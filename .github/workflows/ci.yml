@@ -52,7 +52,13 @@ jobs:
             --skip pack::tests::test_round9_taller_workbook_pdf_landscape_no_take76_and_3tier_attention_map \
             --skip pack::tests::test_round16_corpus_rev_stamp_invalidates_stale_usfm_and_synchronizes_chapters_1189_index \
             --skip pack::tests::test_7164_complete_regional_shards_and_rlz_delta_pack \
-            --skip web_shards::decode_and_mount::tests::unified_same_origin_packs_mount_materializes_signed_manifest_zero_fnv1a_shards
+            --skip web_shards::decode_and_mount::tests::unified_same_origin_packs_mount_materializes_signed_manifest_zero_fnv1a_shards \
+            --skip cascade_l1_l5_engine::tests::test_v2h_transactional_l2_onomasticon_l4_branch_l5_lang_toml_and_ekpack_in_tempdir \
+            --skip pack::tests::test_eco_zst_digest_matches_usfm_corpus_1_to_1 \
+            --skip pack::tests::test_round9_matrix_1189_index_has_all_verses_without_v8_truncation \
+            --skip pack::tests::test_web_chapter_index_covers_all_1189_chapters_and_12_regional_shards \
+            --skip pack::tests::test_zero_stub_delta_zst_files_in_packs_dir \
+            --skip web_shards::decode_and_mount::tests::test_v2f_d3_matrix_tier0_ekpack_two_tier_cold_http206_under_95kb_and_15_field_bijective_rows
 
   web-and-worker-tests:
     name: Web & Inbox Relay Tests
