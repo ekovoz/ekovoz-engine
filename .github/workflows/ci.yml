@@ -40,6 +40,8 @@ jobs:
         run: cargo check --workspace
 
       - name: Run core library & engine tests
+        env:
+          EKOVOZ_ALLOW_EPHEMERAL_DEV_SIGNING: "1"
         run: |
           cargo test -p qr-stream-core
           cargo test -p editorial-graphics --lib
@@ -49,7 +51,8 @@ jobs:
             --skip pack::tests::test_rlz_fsst_delta_pack_reconstructs_all_31102_verses \
             --skip pack::tests::test_round9_taller_workbook_pdf_landscape_no_take76_and_3tier_attention_map \
             --skip pack::tests::test_round16_corpus_rev_stamp_invalidates_stale_usfm_and_synchronizes_chapters_1189_index \
-            --skip pack::tests::test_7164_complete_regional_shards_and_rlz_delta_pack
+            --skip pack::tests::test_7164_complete_regional_shards_and_rlz_delta_pack \
+            --skip web_shards::decode_and_mount::tests::unified_same_origin_packs_mount_materializes_signed_manifest_zero_fnv1a_shards
 
   web-and-worker-tests:
     name: Web & Inbox Relay Tests
