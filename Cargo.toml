@@ -1,0 +1,112 @@
+[workspace]
+members = [
+    "crates/editorial-core",
+    "crates/editorial-graphics",
+    "crates/editorial-typeset",
+    "crates/ekovoz-cli",
+    "crates/qr-stream-core",
+    "crates/qr-stream-transmitter",
+    "crates/qr-stream-receiver-wasm",
+    "crates/xtask",
+    "crates/ekovoz-player-wasm"
+]
+resolver = "2"
+
+[profile.release]
+lto = "thin"
+opt-level = 3
+panic = "abort"
+codegen-units = 16
+strip = "symbols"
+
+[profile.dev.package.editorial-core]
+opt-level = 2
+
+[profile.dev.package.editorial-typeset]
+opt-level = 2
+
+[profile.dev.package.zstd-safe]
+opt-level = 2
+
+[profile.dev.package.rustybuzz]
+opt-level = 2
+
+[profile.dev.package.tiny-skia]
+opt-level = 2
+
+[profile.dev.package.zstd-sys]
+opt-level = 2
+
+[profile.dev.package.hayro]
+opt-level = 2
+
+[profile.dev.package.hayro-ccitt]
+opt-level = 2
+
+[profile.dev.package.hayro-cmap]
+opt-level = 2
+
+[profile.dev.package.hayro-interpret]
+opt-level = 2
+
+[profile.dev.package.hayro-jbig2]
+opt-level = 2
+
+[profile.dev.package.hayro-jpeg2000]
+opt-level = 2
+
+[profile.dev.package.hayro-postscript]
+opt-level = 2
+
+[profile.dev.package.hayro-svg]
+opt-level = 2
+
+[profile.dev.package.hayro-syntax]
+opt-level = 2
+
+[profile.dev.package.hayro-write]
+opt-level = 2
+
+[profile.dev.package.flate2]
+opt-level = 2
+
+[profile.dev.package.miniz_oxide]
+opt-level = 2
+
+[profile.dev.package.subsetter]
+opt-level = 2
+
+[profile.dev.package.skrifa]
+opt-level = 2
+
+[profile.dev.package.read-fonts]
+opt-level = 2
+
+[profile.dev.package.kurbo]
+opt-level = 2
+
+[profile.dev.package.sha2]
+opt-level = 2
+
+[profile.dev.package.ed25519-compact]
+opt-level = 2
+
+[profile.dev.package.ttf-parser]
+opt-level = 2
+
+[profile.release.package.ekovoz-player-wasm]
+opt-level = "z"
+
+[profile.release.package.qr-stream-receiver-wasm]
+opt-level = "z"
+
+[profile.wasm-size]
+inherits = "release"
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+
+

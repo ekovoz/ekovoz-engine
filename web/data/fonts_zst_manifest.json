@@ -1,0 +1,355 @@
+{
+  "bundleBytes": 5716563,
+  "bundleFile": "ekovoz_fonts_bundle_v1.ekfonts",
+  "bundleSha256": "8cc7f8f613e65d175c7c134f0e44536105dd8292aa8069005036d361b79a3d08",
+  "bundleUrl": "/packs/fonts/ekovoz_fonts_bundle_v1.ekfonts",
+  "codec": "RFC8878_ZSTD_LEVEL_22",
+  "fonts": [
+    {
+      "file": "Cardo-Regular.ttf",
+      "rawBytes": 400468,
+      "rawSha256": "bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/Cardo-Regular.ttf.zst",
+      "zstBytes": 189920,
+      "zstFile": "Cardo-Regular.ttf.zst",
+      "zstSha256": "bef35b898954ae359af8b44ed0ad0fbb221b7f3056a9b88f290cca6430e0604d"
+    },
+    {
+      "file": "CharisSIL-Bold.ttf",
+      "rawBytes": 805096,
+      "rawSha256": "968b864a931777ff1b686abde4ec236e5eb0c44138fc69c8d25f2d57f91d7796",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/CharisSIL-Bold.ttf.zst",
+      "zstBytes": 340711,
+      "zstFile": "CharisSIL-Bold.ttf.zst",
+      "zstSha256": "074d5b19f525cfa034540fb16cf595a86a96bfedaf54bc0075ab605b2c6a42c5"
+    },
+    {
+      "file": "CharisSIL-Regular.ttf",
+      "rawBytes": 752900,
+      "rawSha256": "346337374aa347d64ee015b26d441f1970d8631914e2f3941b00e1c4761e28c5",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/CharisSIL-Regular.ttf.zst",
+      "zstBytes": 317122,
+      "zstFile": "CharisSIL-Regular.ttf.zst",
+      "zstSha256": "c82db84b6f3d8b952c59c042363369c089546acff6d1c630b934eae058f76c40"
+    },
+    {
+      "file": "EBGaramond-Regular.ttf",
+      "rawBytes": 851176,
+      "rawSha256": "ef9512f92f6d579e5dc75af59a5a4b1b8b47d2eda89e00b954d44520e5369027",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/EBGaramond-Regular.ttf.zst",
+      "zstBytes": 345051,
+      "zstFile": "EBGaramond-Regular.ttf.zst",
+      "zstSha256": "d99ee40fa13f2fabff84604431078f152b9b5a6184ea340ece6dcb124a23c43c"
+    },
+    {
+      "file": "NotoNaskhArabic-Regular.ttf",
+      "rawBytes": 178388,
+      "rawSha256": "2f4b88e6ee50fa82c617e2d1d4ba18281cb1c6cd71c3af3ec64970c23995db4b",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoNaskhArabic-Regular.ttf.zst",
+      "zstBytes": 75891,
+      "zstFile": "NotoNaskhArabic-Regular.ttf.zst",
+      "zstSha256": "67727d62d852dc0eef65202d921b977236e818c26d4649a300e6eec4b5406034"
+    },
+    {
+      "file": "NotoNastaliqUrdu-Regular.ttf",
+      "rawBytes": 690304,
+      "rawSha256": "98a4787f34eb6fde57fb9a1121a8f216301196ab0da98ea110cad581be8abbcd",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoNastaliqUrdu-Regular.ttf.zst",
+      "zstBytes": 311284,
+      "zstFile": "NotoNastaliqUrdu-Regular.ttf.zst",
+      "zstSha256": "4fc1a8a93ff04f9bf761d9790e2205bb2f9cbf363c47cd0863cae446d5342a53"
+    },
+    {
+      "file": "NotoSans-Regular.ttf",
+      "rawBytes": 569208,
+      "rawSha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSans-Regular.ttf.zst",
+      "zstBytes": 238810,
+      "zstFile": "NotoSans-Regular.ttf.zst",
+      "zstSha256": "83db8b2af3864eac8f6cbfea85b8eeef2645faeaab2d7fad34b32fc1fe4ca284"
+    },
+    {
+      "file": "NotoSansArabic-Regular.ttf",
+      "rawBytes": 240456,
+      "rawSha256": "ceea25b464a656dc3b26849bab9356740401af62aedf1bfa8b7f0d9b75925b1b",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansArabic-Regular.ttf.zst",
+      "zstBytes": 91800,
+      "zstFile": "NotoSansArabic-Regular.ttf.zst",
+      "zstSha256": "1f3a9c9b5c0a1d5e8914f6869251d7bce278687a39d41298f28a8d64f16a844a"
+    },
+    {
+      "file": "NotoSansBengali-Regular.ttf",
+      "rawBytes": 463668,
+      "rawSha256": "dcd42978094e584a849c84a51450eeac40c8826057d566ea6d4b9627a403a05a",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansBengali-Regular.ttf.zst",
+      "zstBytes": 276832,
+      "zstFile": "NotoSansBengali-Regular.ttf.zst",
+      "zstSha256": "f073dadfff560e821786ef69091c169db87d1f05909131ff42dad57db4264113"
+    },
+    {
+      "file": "NotoSansDevanagari-Regular.ttf",
+      "rawBytes": 219212,
+      "rawSha256": "385e78e6359a9d88a0f243d53b1209d7548361ba2194e2b9ec779bcaa7e8949d",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansDevanagari-Regular.ttf.zst",
+      "zstBytes": 84041,
+      "zstFile": "NotoSansDevanagari-Regular.ttf.zst",
+      "zstSha256": "b11afb143c208f29a1e1f21b7018f9847b6404f08d136dc6f43ffe8b625b0e55"
+    },
+    {
+      "file": "NotoSansEthiopic-Regular.ttf",
+      "rawBytes": 376804,
+      "rawSha256": "f6f7fc379db9438959a2b0527e7a2cf36ea9c84626d56ec444fff37fc24c3c10",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansEthiopic-Regular.ttf.zst",
+      "zstBytes": 119443,
+      "zstFile": "NotoSansEthiopic-Regular.ttf.zst",
+      "zstSha256": "cc3ba1f164bf0ab07203eb75bd18c0ac0a6a97efdce75ec375eadaadaef192fb"
+    },
+    {
+      "file": "NotoSansGujarati-Regular.ttf",
+      "rawBytes": 200704,
+      "rawSha256": "9b5a7aaeeb649a2e75a49d8b006a1f87db1b61c0df3b001609f4e0725d88dbf6",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansGujarati-Regular.ttf.zst",
+      "zstBytes": 69154,
+      "zstFile": "NotoSansGujarati-Regular.ttf.zst",
+      "zstSha256": "f82cb75312a964773080e66ca0dfea0d274aefba17f67fc0abcbffdeb75789b7"
+    },
+    {
+      "file": "NotoSansGurmukhi-Regular.ttf",
+      "rawBytes": 55172,
+      "rawSha256": "658d0207da305a1411c539a8b0bbeda64d4146e54fb4827facddb890b6b90d74",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansGurmukhi-Regular.ttf.zst",
+      "zstBytes": 27095,
+      "zstFile": "NotoSansGurmukhi-Regular.ttf.zst",
+      "zstSha256": "3ce1391e7f089913d0334e904bcd177571f630f18f1537a7a78551f618dbb626"
+    },
+    {
+      "file": "NotoSansHebrew-Regular.ttf",
+      "rawBytes": 26860,
+      "rawSha256": "cdefaf8efd47045f6820928eba84db5bed7557539328952b5f828315485e02ee",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansHebrew-Regular.ttf.zst",
+      "zstBytes": 12857,
+      "zstFile": "NotoSansHebrew-Regular.ttf.zst",
+      "zstSha256": "5486728d69e36d5d2ac9f270f7cfffc35f9dc4172c9240391386ff3ccf1d0a76"
+    },
+    {
+      "file": "NotoSansJP-Regular.ttf",
+      "rawBytes": 997552,
+      "rawSha256": "0144ff736a7a5b710ddcbfe02809e6a10954eb20b5c6501ef5821ab5fe9170c2",
+      "subsettedBiblical": true,
+      "url": "packs/fonts/NotoSansJP-Regular.ttf.zst",
+      "zstBytes": 532556,
+      "zstFile": "NotoSansJP-Regular.ttf.zst",
+      "zstSha256": "1a424e9efc4beb18c7856c715085af2d6f32532adf94b92a8c21fd89791285e4"
+    },
+    {
+      "file": "NotoSansKR-Regular.ttf",
+      "rawBytes": 297876,
+      "rawSha256": "44cf08bab2dc3a2c1d6b5eceac6a94930c351e82ea9d3ceebed25c4abf2abb09",
+      "subsettedBiblical": true,
+      "url": "packs/fonts/NotoSansKR-Regular.ttf.zst",
+      "zstBytes": 128474,
+      "zstFile": "NotoSansKR-Regular.ttf.zst",
+      "zstSha256": "d4d18f8f4935ee29469450ad7afcd96540250e9623564971a081d05fee8fa2eb"
+    },
+    {
+      "file": "NotoSansKannada-Regular.ttf",
+      "rawBytes": 182416,
+      "rawSha256": "9ad74dc64838c6855b96f671fc08e425a58921b9d0c71712ea79c328a27e6e38",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansKannada-Regular.ttf.zst",
+      "zstBytes": 64927,
+      "zstFile": "NotoSansKannada-Regular.ttf.zst",
+      "zstSha256": "59de63ae86ac23228266be20f4b4304df5a1888c1cb14465c14ae3368c73607d"
+    },
+    {
+      "file": "NotoSansKhmer-Regular.ttf",
+      "rawBytes": 114576,
+      "rawSha256": "e66675f2082788f0511a714bef5a1748928294b38c8e286a96ea73a864b5e605",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansKhmer-Regular.ttf.zst",
+      "zstBytes": 42211,
+      "zstFile": "NotoSansKhmer-Regular.ttf.zst",
+      "zstSha256": "88878e48e483f461a5523a9d7ed02d9daea283c8f236c09a37d538c3a51b9eaa"
+    },
+    {
+      "file": "NotoSansLao-Regular.ttf",
+      "rawBytes": 35884,
+      "rawSha256": "0a86e5e1ccfe34ca78c43fac6829dc751b42bcc469272a9a55325aae587bfbe7",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansLao-Regular.ttf.zst",
+      "zstBytes": 17031,
+      "zstFile": "NotoSansLao-Regular.ttf.zst",
+      "zstSha256": "b6c6cda186cb64ffe83fd46f3d5468bc3bc8e1786fd3abd5adf7fdb525fedcc1"
+    },
+    {
+      "file": "NotoSansMalayalam-Regular.ttf",
+      "rawBytes": 112936,
+      "rawSha256": "c08de7fa8d032a5d6a4d120fb82c78cec60b362a4e73fa26360d89759ff2a7f9",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansMalayalam-Regular.ttf.zst",
+      "zstBytes": 50558,
+      "zstFile": "NotoSansMalayalam-Regular.ttf.zst",
+      "zstSha256": "00d18976acfd7c9b80f4375553edc157edcb6eac8b5355d8b29ed0f81de8ce9b"
+    },
+    {
+      "file": "NotoSansMyanmar-Regular.ttf",
+      "rawBytes": 195088,
+      "rawSha256": "fafce4db400bc0b214907ccdbfb0ad2f18a57bfefd08c8a571830b84088cf2fc",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansMyanmar-Regular.ttf.zst",
+      "zstBytes": 81270,
+      "zstFile": "NotoSansMyanmar-Regular.ttf.zst",
+      "zstSha256": "56ce51edc9642f6e0be0bae9eac9e04ea797ce2e5a76b4cbc3da06909353127d"
+    },
+    {
+      "file": "NotoSansOriya-Regular.ttf",
+      "rawBytes": 131216,
+      "rawSha256": "a16645d056017927406546aa78e4ce15e782fd8783467267b75450453d007415",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansOriya-Regular.ttf.zst",
+      "zstBytes": 49655,
+      "zstFile": "NotoSansOriya-Regular.ttf.zst",
+      "zstSha256": "5cdec0f3125894833848d8560f52998806ed03d27240ff44153d0997729f24c0"
+    },
+    {
+      "file": "NotoSansSC-Regular.ttf",
+      "rawBytes": 1311896,
+      "rawSha256": "e805e0cc18e88192f9c0eacba6efc13bdb40dd3f20fdddcab87f8854b724b5f0",
+      "subsettedBiblical": true,
+      "url": "packs/fonts/NotoSansSC-Regular.ttf.zst",
+      "zstBytes": 685110,
+      "zstFile": "NotoSansSC-Regular.ttf.zst",
+      "zstSha256": "2bd4b1089c2c97cd34af2f44f1762725c08b0e2b57e7457141d22ab0b575b1ad"
+    },
+    {
+      "file": "NotoSansSinhala-Regular.ttf",
+      "rawBytes": 154912,
+      "rawSha256": "9e32612d47004552f3125e78648a9e2e7899a216ccd3cefbb93a9b5f4c809feb",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansSinhala-Regular.ttf.zst",
+      "zstBytes": 61231,
+      "zstFile": "NotoSansSinhala-Regular.ttf.zst",
+      "zstSha256": "ae74a6ee301ff390fb5229cfa7e592dcb462209ededd5e0ea695de80f3e9847f"
+    },
+    {
+      "file": "NotoSansSyriac-Regular.ttf",
+      "rawBytes": 73796,
+      "rawSha256": "4440929bf1a47bb50179e8d8495641d208c63d607355e451f29ea2d3e5343290",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansSyriac-Regular.ttf.zst",
+      "zstBytes": 29055,
+      "zstFile": "NotoSansSyriac-Regular.ttf.zst",
+      "zstSha256": "6b7515177a3b5eeeee27a9fff0d5d1401561fa02754cca791587b22b8acef79b"
+    },
+    {
+      "file": "NotoSansTC-Regular.ttf",
+      "rawBytes": 1322568,
+      "rawSha256": "fa335c3472707d2bb52e1c7cbda6b075c1b3cb942a407912c4a728a373696705",
+      "subsettedBiblical": true,
+      "url": "packs/fonts/NotoSansTC-Regular.ttf.zst",
+      "zstBytes": 689386,
+      "zstFile": "NotoSansTC-Regular.ttf.zst",
+      "zstSha256": "66612b6325357512f1a48dbc28b2365a445406756dc6c76634fc7c2504e3dcdb"
+    },
+    {
+      "file": "NotoSansTamil-Regular.ttf",
+      "rawBytes": 73992,
+      "rawSha256": "3c0a186feb3c63c7f6d63e1511dcdc144e745ae09b98e217c83f3e317974f6f9",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansTamil-Regular.ttf.zst",
+      "zstBytes": 34608,
+      "zstFile": "NotoSansTamil-Regular.ttf.zst",
+      "zstSha256": "0b949552061b13169931ace4e08cbc82ff2ab031b47b6e6613729db85b5095de"
+    },
+    {
+      "file": "NotoSansTelugu-Regular.ttf",
+      "rawBytes": 235176,
+      "rawSha256": "b274780b69d1d23fe84b55e809a152cb2ac5306d33864b1f87622f6971871aae",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansTelugu-Regular.ttf.zst",
+      "zstBytes": 80963,
+      "zstFile": "NotoSansTelugu-Regular.ttf.zst",
+      "zstSha256": "c84c1b8a50212a4d5f993d40d6d961eb8c460c2ffba550da2864fb53a87fbd92"
+    },
+    {
+      "file": "NotoSansThaana-Regular.ttf",
+      "rawBytes": 27308,
+      "rawSha256": "7543935bdcef770c9d3dd54222651b29040e5ec82f3bc58542392b2c7a9cbd3c",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansThaana-Regular.ttf.zst",
+      "zstBytes": 14837,
+      "zstFile": "NotoSansThaana-Regular.ttf.zst",
+      "zstSha256": "52aa59b946d5a0de04f94e5907979942213cb800eaf813d0b4bb6d05d94b14f6"
+    },
+    {
+      "file": "NotoSansThai-Regular.ttf",
+      "rawBytes": 37780,
+      "rawSha256": "61cf814eec46b294d6ea4401ac295d0cecd5207bd2331dcc5a15e7301d30ee44",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansThai-Regular.ttf.zst",
+      "zstBytes": 18339,
+      "zstFile": "NotoSansThai-Regular.ttf.zst",
+      "zstSha256": "dd42e48f6e2775d1766e23184423cf0b861a1e3683ba9cb098869077deccb1a5"
+    },
+    {
+      "file": "NotoSansTifinagh-Regular.ttf",
+      "rawBytes": 117568,
+      "rawSha256": "b08755bdee9835ebbca1095460e36a9e2f3ae396919fd0fa2377d9b4a3388f7e",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSansTifinagh-Regular.ttf.zst",
+      "zstBytes": 53447,
+      "zstFile": "NotoSansTifinagh-Regular.ttf.zst",
+      "zstSha256": "58c76050301df8f298a0e77fa08addb5a978af6af10af37fd0a1e88e237116eb"
+    },
+    {
+      "file": "NotoSerifArmenian-Regular.ttf",
+      "rawBytes": 292528,
+      "rawSha256": "9354b74384d093d59f9a4ad958e188808d58b6f15debeaab18e07bc432f8ce0c",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSerifArmenian-Regular.ttf.zst",
+      "zstBytes": 157135,
+      "zstFile": "NotoSerifArmenian-Regular.ttf.zst",
+      "zstSha256": "561a47eb2d3ad73558f9b6e8df75744dcc4af92b7606e6c25658a2507791a432"
+    },
+    {
+      "file": "NotoSerifGeorgian-Regular.ttf",
+      "rawBytes": 381592,
+      "rawSha256": "a13a90c44a612ab80f79032d3edbbc7f6757f0c6b1613dba1a92f38077cccc57",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSerifGeorgian-Regular.ttf.zst",
+      "zstBytes": 218660,
+      "zstFile": "NotoSerifGeorgian-Regular.ttf.zst",
+      "zstSha256": "05f38e8881c4ede9b80c5bcfec4456d7b11f86ef416b9fcc34b967417d7c6a77"
+    },
+    {
+      "file": "NotoSerifTibetan-Regular.ttf",
+      "rawBytes": 609688,
+      "rawSha256": "ee97bf3dc56e813651db734c9f35f8f1d41e7e31acf5f7d893e64ad22b292446",
+      "subsettedBiblical": false,
+      "url": "packs/fonts/NotoSerifTibetan-Regular.ttf.zst",
+      "zstBytes": 197136,
+      "zstFile": "NotoSerifTibetan-Regular.ttf.zst",
+      "zstSha256": "aee67253a4f4a74dd626c2f980be58d27309dadeecd9fbf66e1d82dd7e8da6b5"
+    }
+  ],
+  "mount": "packs/fonts",
+  "schema": "ekovoz.same_origin_fonts_zst.v1",
+  "tier0_offline_bundle_bytes": 825864,
+  "total_fonts": 34,
+  "total_raw_bytes": 12536764,
+  "total_zst_bytes": 5706600
+}

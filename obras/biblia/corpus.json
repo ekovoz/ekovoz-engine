@@ -1,0 +1,12 @@
+{
+  "project": "Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos)",
+  "work_id": "biblia",
+  "layout_mode": "flow",
+  "total_books": 66,
+  "total_chapters": 1189,
+  "total_verses": 31102,
+  "total_canonical_blocks": 80,
+  "audio_bytes_allowed": 0,
+  "jpg_raster_bytes_allowed": 0
+}
+

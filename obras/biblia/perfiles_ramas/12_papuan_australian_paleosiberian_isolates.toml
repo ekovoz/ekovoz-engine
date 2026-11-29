@@ -1,0 +1,25 @@
+branch_id = 12
+slug = "12_papuan_australian_paleosiberian_isolates"
+name_es = "Rama 12: Papú (Trans-Nueva Guinea), Australiana, Norteamericana y Aisladas"
+word_order = "SOV"
+alignment = "ERG_ABS"
+morphology = "POLYSYNTHETIC_MEDIAL"
+anchor_languages = [
+    "tpi",
+    "chr",
+    "cre",
+    "eus",
+    "tsz",
+]
+morphosyntactic_transfer_rule = "CLAUSE_CHAINING_MEDIAL_FINAL_SWITCH_REFERENCE_OBVIATIVE"
+
+[grambank_features]
+GB020 = "0_switch_reference_medial_verbs"
+GB070 = "1_dual_trial_plural_verbal_number"
+GB130 = "0_verb_initial"
+GB131 = "0_VO"
+GB132 = "1_OV_clause_chaining"
+GB133 = "1_SOV_final_finite_verb"
+GB193 = "1_direct_inverse_obviative_hierarchy"
+GB309 = "1_inclusive_exclusive_dual_plural"
+GB409 = "1_ergative_absolutive_or_direct_inverse"

@@ -1,0 +1,711 @@
+{
+  "total_scripts_iso15924": 31,
+  "total_canonical_scripts_v2": 31,
+  "total_sovereign_fonts": 34,
+  "license_policy": "SIL Open Font License 1.1 (OFL-1.1)",
+  "physical_bundled_hashes": [
+    [
+      "Cardo-Regular.ttf",
+      "bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261",
+      400468
+    ],
+    [
+      "CharisSIL-Bold.ttf",
+      "968b864a931777ff1b686abde4ec236e5eb0c44138fc69c8d25f2d57f91d7796",
+      805096
+    ],
+    [
+      "CharisSIL-Regular.ttf",
+      "346337374aa347d64ee015b26d441f1970d8631914e2f3941b00e1c4761e28c5",
+      752900
+    ],
+    [
+      "EBGaramond-Regular.ttf",
+      "ef9512f92f6d579e5dc75af59a5a4b1b8b47d2eda89e00b954d44520e5369027",
+      851176
+    ],
+    [
+      "NotoNaskhArabic-Regular.ttf",
+      "2f4b88e6ee50fa82c617e2d1d4ba18281cb1c6cd71c3af3ec64970c23995db4b",
+      178388
+    ],
+    [
+      "NotoNastaliqUrdu-Regular.ttf",
+      "98a4787f34eb6fde57fb9a1121a8f216301196ab0da98ea110cad581be8abbcd",
+      690304
+    ],
+    [
+      "NotoSans-Regular.ttf",
+      "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+      569208
+    ],
+    [
+      "NotoSansArabic-Regular.ttf",
+      "ceea25b464a656dc3b26849bab9356740401af62aedf1bfa8b7f0d9b75925b1b",
+      240456
+    ],
+    [
+      "NotoSansBengali-Regular.ttf",
+      "dcd42978094e584a849c84a51450eeac40c8826057d566ea6d4b9627a403a05a",
+      463668
+    ],
+    [
+      "NotoSansDevanagari-Regular.ttf",
+      "385e78e6359a9d88a0f243d53b1209d7548361ba2194e2b9ec779bcaa7e8949d",
+      219212
+    ],
+    [
+      "NotoSansEthiopic-Regular.ttf",
+      "f6f7fc379db9438959a2b0527e7a2cf36ea9c84626d56ec444fff37fc24c3c10",
+      376804
+    ],
+    [
+      "NotoSansGujarati-Regular.ttf",
+      "9b5a7aaeeb649a2e75a49d8b006a1f87db1b61c0df3b001609f4e0725d88dbf6",
+      200704
+    ],
+    [
+      "NotoSansGurmukhi-Regular.ttf",
+      "658d0207da305a1411c539a8b0bbeda64d4146e54fb4827facddb890b6b90d74",
+      55172
+    ],
+    [
+      "NotoSansHebrew-Regular.ttf",
+      "cdefaf8efd47045f6820928eba84db5bed7557539328952b5f828315485e02ee",
+      26860
+    ],
+    [
+      "NotoSansJP-Regular.ttf",
+      "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f",
+      9589900
+    ],
+    [
+      "NotoSansKR-Regular.ttf",
+      "194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252",
+      10414588
+    ],
+    [
+      "NotoSansKannada-Regular.ttf",
+      "9ad74dc64838c6855b96f671fc08e425a58921b9d0c71712ea79c328a27e6e38",
+      182416
+    ],
+    [
+      "NotoSansKhmer-Regular.ttf",
+      "e66675f2082788f0511a714bef5a1748928294b38c8e286a96ea73a864b5e605",
+      114576
+    ],
+    [
+      "NotoSansLao-Regular.ttf",
+      "0a86e5e1ccfe34ca78c43fac6829dc751b42bcc469272a9a55325aae587bfbe7",
+      35884
+    ],
+    [
+      "NotoSansMalayalam-Regular.ttf",
+      "c08de7fa8d032a5d6a4d120fb82c78cec60b362a4e73fa26360d89759ff2a7f9",
+      112936
+    ],
+    [
+      "NotoSansMyanmar-Regular.ttf",
+      "fafce4db400bc0b214907ccdbfb0ad2f18a57bfefd08c8a571830b84088cf2fc",
+      195088
+    ],
+    [
+      "NotoSansOriya-Regular.ttf",
+      "a16645d056017927406546aa78e4ce15e782fd8783467267b75450453d007415",
+      131216
+    ],
+    [
+      "NotoSansSC-Regular.ttf",
+      "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+      17772300
+    ],
+    [
+      "NotoSansSinhala-Regular.ttf",
+      "9e32612d47004552f3125e78648a9e2e7899a216ccd3cefbb93a9b5f4c809feb",
+      154912
+    ],
+    [
+      "NotoSansSyriac-Regular.ttf",
+      "4440929bf1a47bb50179e8d8495641d208c63d607355e451f29ea2d3e5343290",
+      73796
+    ],
+    [
+      "NotoSansTC-Regular.ttf",
+      "864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f",
+      11941968
+    ],
+    [
+      "NotoSansTamil-Regular.ttf",
+      "3c0a186feb3c63c7f6d63e1511dcdc144e745ae09b98e217c83f3e317974f6f9",
+      73992
+    ],
+    [
+      "NotoSansTelugu-Regular.ttf",
+      "b274780b69d1d23fe84b55e809a152cb2ac5306d33864b1f87622f6971871aae",
+      235176
+    ],
+    [
+      "NotoSansThaana-Regular.ttf",
+      "7543935bdcef770c9d3dd54222651b29040e5ec82f3bc58542392b2c7a9cbd3c",
+      27308
+    ],
+    [
+      "NotoSansThai-Regular.ttf",
+      "61cf814eec46b294d6ea4401ac295d0cecd5207bd2331dcc5a15e7301d30ee44",
+      37780
+    ],
+    [
+      "NotoSansTifinagh-Regular.ttf",
+      "b08755bdee9835ebbca1095460e36a9e2f3ae396919fd0fa2377d9b4a3388f7e",
+      117568
+    ],
+    [
+      "NotoSerifArmenian-Regular.ttf",
+      "9354b74384d093d59f9a4ad958e188808d58b6f15debeaab18e07bc432f8ce0c",
+      292528
+    ],
+    [
+      "NotoSerifGeorgian-Regular.ttf",
+      "a13a90c44a612ab80f79032d3edbbc7f6757f0c6b1613dba1a92f38077cccc57",
+      381592
+    ],
+    [
+      "NotoSerifTibetan-Regular.ttf",
+      "ee97bf3dc56e813651db734c9f35f8f1d41e7e31acf5f7d893e64ad22b292446",
+      609688
+    ]
+  ],
+  "scripts": [
+    {
+      "script_iso15924": "Latn",
+      "script_name": "Latin (IPA/African/Indigenous)",
+      "direction": "ltr",
+      "primary_font_family": "Charis SIL / EB Garamond",
+      "local_bundle_file": "CharisSIL-Regular.ttf",
+      "secondary_bundle_file": "CharisSIL-Bold.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.18,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": false,
+      "shaping_mode": "cmap_hmtx_alphabetic"
+    },
+    {
+      "script_iso15924": "Arab",
+      "script_name": "Arabic Naskh (Tashkeel)",
+      "direction": "rtl",
+      "primary_font_family": "Noto Naskh Arabic",
+      "local_bundle_file": "NotoNaskhArabic-Regular.ttf",
+      "secondary_bundle_file": "NotoSansArabic-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.38,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Aran",
+      "script_name": "Arabic Nastaliq (Urdu/Shahmukhi)",
+      "direction": "rtl",
+      "primary_font_family": "Noto Nastaliq Urdu",
+      "local_bundle_file": "NotoNastaliqUrdu-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.65,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Syrc",
+      "script_name": "Syriac (Estrangela/Madnhaya)",
+      "direction": "rtl",
+      "primary_font_family": "Noto Sans Syriac",
+      "local_bundle_file": "NotoSansSyriac-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.35,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Hebr",
+      "script_name": "Hebrew (Cantillation/Niqqud)",
+      "direction": "rtl",
+      "primary_font_family": "Cardo / Noto Sans Hebrew",
+      "local_bundle_file": "Cardo-Regular.ttf",
+      "secondary_bundle_file": "NotoSansHebrew-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.25,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Grek",
+      "script_name": "Greek (Polytonic)",
+      "direction": "ltr",
+      "primary_font_family": "EB Garamond",
+      "local_bundle_file": "EBGaramond-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.2,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": false,
+      "shaping_mode": "cmap_hmtx_alphabetic"
+    },
+    {
+      "script_iso15924": "Cyrl",
+      "script_name": "Cyrillic (Slavic/Central Asian)",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans",
+      "local_bundle_file": "NotoSans-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.18,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": false,
+      "shaping_mode": "cmap_hmtx_alphabetic"
+    },
+    {
+      "script_iso15924": "Deva",
+      "script_name": "Devanagari (Hindi/Marathi/Nepali)",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Devanagari",
+      "local_bundle_file": "NotoSansDevanagari-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.28,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Beng",
+      "script_name": "Bengali / Assamese",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Bengali",
+      "local_bundle_file": "NotoSansBengali-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.28,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Guru",
+      "script_name": "Gurmukhi (Punjabi)",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Gurmukhi",
+      "local_bundle_file": "NotoSansGurmukhi-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.28,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Gujr",
+      "script_name": "Gujarati",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Gujarati",
+      "local_bundle_file": "NotoSansGujarati-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.26,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Orya",
+      "script_name": "Odia",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Oriya",
+      "local_bundle_file": "NotoSansOriya-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.28,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Taml",
+      "script_name": "Tamil",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Tamil",
+      "local_bundle_file": "NotoSansTamil-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.26,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Telu",
+      "script_name": "Telugu",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Telugu",
+      "local_bundle_file": "NotoSansTelugu-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.3,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Knda",
+      "script_name": "Kannada",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Kannada",
+      "local_bundle_file": "NotoSansKannada-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.3,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Mlym",
+      "script_name": "Malayalam",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Malayalam",
+      "local_bundle_file": "NotoSansMalayalam-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.28,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Sinh",
+      "script_name": "Sinhala",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Sinhala",
+      "local_bundle_file": "NotoSansSinhala-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.28,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Thaa",
+      "script_name": "Thaana (Dhivehi)",
+      "direction": "rtl",
+      "primary_font_family": "Noto Sans Thaana",
+      "local_bundle_file": "NotoSansThaana-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.3,
+      "opentype_tables": [
+        "cmap",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": false,
+      "shaping_mode": "gpos_mark_attachment"
+    },
+    {
+      "script_iso15924": "Tibt",
+      "script_name": "Tibetan / Dzongkha (Stacked)",
+      "direction": "ltr",
+      "primary_font_family": "Noto Serif Tibetan",
+      "local_bundle_file": "NotoSerifTibetan-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.45,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Hans",
+      "script_name": "Han Simplified",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans SC",
+      "local_bundle_file": "NotoSansSC-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.24,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": false,
+      "shaping_mode": "cmap_hmtx_alphabetic"
+    },
+    {
+      "script_iso15924": "Hant",
+      "script_name": "Han Traditional / Cantonese",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans TC",
+      "local_bundle_file": "NotoSansTC-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.24,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": false,
+      "shaping_mode": "cmap_hmtx_alphabetic"
+    },
+    {
+      "script_iso15924": "Jpan",
+      "script_name": "Japanese (Kanji + Furigana)",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans JP",
+      "local_bundle_file": "NotoSansJP-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.32,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": false,
+      "shaping_mode": "cmap_hmtx_alphabetic"
+    },
+    {
+      "script_iso15924": "Kore",
+      "script_name": "Korean (Hangul)",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans KR",
+      "local_bundle_file": "NotoSansKR-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.24,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": false,
+      "shaping_mode": "cmap_hmtx_alphabetic"
+    },
+    {
+      "script_iso15924": "Thai",
+      "script_name": "Thai (Stacked Tone Marks)",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Thai",
+      "local_bundle_file": "NotoSansThai-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.25,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Laoo",
+      "script_name": "Lao",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Lao",
+      "local_bundle_file": "NotoSansLao-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.25,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Khmr",
+      "script_name": "Khmer (Subscript Coeng)",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Khmer",
+      "local_bundle_file": "NotoSansKhmer-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.35,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Mymr",
+      "script_name": "Myanmar (Kinzi/Medials)",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Myanmar",
+      "local_bundle_file": "NotoSansMyanmar-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.35,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": true,
+      "shaping_mode": "gsub_gpos_complex"
+    },
+    {
+      "script_iso15924": "Ethi",
+      "script_name": "Ethiopic Ge'ez / Amharic / Tigrinya",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Ethiopic",
+      "local_bundle_file": "NotoSansEthiopic-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.22,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": false,
+      "shaping_mode": "cmap_hmtx_alphabetic"
+    }
+  ],
+  "extended_v2_scripts": [
+    {
+      "script_iso15924": "Tfng",
+      "script_name": "Tifinagh (Amazigh / Tamazight)",
+      "direction": "ltr",
+      "primary_font_family": "Noto Sans Tifinagh",
+      "local_bundle_file": "NotoSansTifinagh-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.22,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": false,
+      "shaping_mode": "cmap_hmtx_alphabetic"
+    },
+    {
+      "script_iso15924": "Geor",
+      "script_name": "Georgian (Mkhedruli)",
+      "direction": "ltr",
+      "primary_font_family": "Noto Serif Georgian",
+      "local_bundle_file": "NotoSerifGeorgian-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.22,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": false,
+      "shaping_mode": "cmap_hmtx_alphabetic"
+    },
+    {
+      "script_iso15924": "Armn",
+      "script_name": "Armenian",
+      "direction": "ltr",
+      "primary_font_family": "Noto Serif Armenian",
+      "local_bundle_file": "NotoSerifArmenian-Regular.ttf",
+      "license": "OFL-1.1",
+      "min_line_height_em": 1.22,
+      "opentype_tables": [
+        "cmap",
+        "GSUB",
+        "GPOS",
+        "GDEF"
+      ],
+      "requires_harfbuzz_complex_shaping": false,
+      "shaping_mode": "cmap_hmtx_alphabetic"
+    }
+  ]
+}

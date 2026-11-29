@@ -1,0 +1,46 @@
+# Límites tipológicos y variantes textuales declarativas (SLICE-EKO-MOD-06)
+schema_version = "1.0"
+
+# Familia -> [min_graphemes_per_token, max_graphemes_per_token]
+[family_bounds]
+SemiticAbjad = [2.0, 18.5]
+IndoEuropeanAlphabetic = [2.0, 14.5]
+UtoAztecanPolysyntheticVso = [2.0, 16.0]
+AlgonquianPolysynthetic = [2.5, 22.0]
+AgglutinativeBantuTurkic = [2.2, 18.0]
+HellenicPolytonic = [1.8, 14.0]
+TonalIsolating = [1.5, 9.5]
+ScriptioContinuaCjk = [1.0, 48.0]
+LogographicCjk = [1.0, 12.0]
+
+# Variantes críticas TR <-> SRGNT/NA28 donde los versículos omitidos o breves son legítimos
+[critical_variants]
+tr_srgnt_omissions = [
+  "MAT.17.21",
+  "MAT.18.11",
+  "MAT.23.14",
+  "MRK.7.16",
+  "MRK.9.44",
+  "MRK.9.46",
+  "MRK.11.26",
+  "MRK.15.28",
+  "LUK.17.36",
+  "LUK.23.17",
+  "JHN.5.4",
+  "ACT.8.37",
+  "ACT.15.34",
+  "ACT.24.7",
+  "ACT.28.29",
+  "ROM.16.24",
+  "1JN.5.7",
+]
+
+# Techos de peso .ekpack estratificados por ancho UTF-8 (Coupe et al. Sci. Adv. 2019, RFC 3629)
+[utf8_byte_width_caps]
+band_1byte_kb = 1100
+band_2byte_kb = 1220
+band_3byte_abugida_kb = 1280
+
+# Marcadores canónicos explícitos de puente/omisión editorial reconocidos sin relajar P2 sobre truncamientos
+[explicit_bridge_markers]
+canonical_omission_marker = "⟦—⟧"

@@ -1,0 +1,27 @@
+branch_id = 3
+slug = "03_mayan_totonacan"
+name_es = "Rama 03: Maya y Totonaco-Tepehua"
+word_order = "VOS"
+alignment = "ERG_ABS"
+morphology = "POLYSYNTHETIC"
+anchor_languages = [
+    "yua",
+    "quc",
+    "kek",
+    "mam",
+    "tzj",
+    "ctu",
+    "top",
+]
+morphosyntactic_transfer_rule = "VOS_ERGATIVE_SET_A_SET_B_DIRECTIONAL_CLITICS"
+
+[grambank_features]
+GB020 = "1_definite_determiner"
+GB070 = "1_plural_suffix_oob_ab"
+GB130 = "1_VOS_verb_initial"
+GB131 = "1_VO"
+GB132 = "0_OV"
+GB133 = "0_verb_final"
+GB193 = "1_AN_numeral_classifier"
+GB309 = "1_set_A_ergative_set_B_absolutive"
+GB409 = "1_ergative_absolutive_cross_reference"

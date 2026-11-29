@@ -1,0 +1,13 @@
+profile_id = "standard-1col"
+title_es = "Edición Estándar de Una Columna (Simplex/Duplex)"
+columns = 1
+font_size_pt = 10.5
+line_spacing_em = 0.65
+duplex = false
+paper = "us-letter"
+margin_inside_mm = 20.0
+margin_outside_mm = 10.0
+poetry_caesura = false
+bilingual_ratio = "none"
+register_mode = "intergenerational_core"
+

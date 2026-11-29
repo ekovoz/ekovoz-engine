@@ -1,0 +1,26 @@
+branch_id = 4
+slug = "04_quechuan_aymaran_andean"
+name_es = "Rama 04: Quechua, Aymara y Andino-Amazónica"
+word_order = "SOV"
+alignment = "NOM_ACC"
+morphology = "AGGLUTINATIVE_SUFFIXING"
+anchor_languages = [
+    "quz",
+    "quy",
+    "ayr",
+    "agr",
+    "guc",
+    "gn",
+]
+morphosyntactic_transfer_rule = "SOV_AGGLUTINATIVE_EVIDENTIAL_MI_SHI_CHA_SWITCH_REFERENCE"
+
+[grambank_features]
+GB020 = "0_no_definite_article"
+GB070 = "1_plural_suffix_kuna_naka"
+GB130 = "0_verb_initial"
+GB131 = "0_VO"
+GB132 = "1_OV_strict"
+GB133 = "1_SOV_verb_final"
+GB193 = "1_AN_modifier_precedes_noun"
+GB309 = "1_obligatory_4_person_clusivity_noqanchis_noqayku"
+GB409 = "1_threefold_evidentiality_mi_shi_cha"

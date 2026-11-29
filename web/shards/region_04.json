@@ -1,0 +1,668 @@
+{
+  "macro_region_id": 4,
+  "region_name_es": "Europa Oriental y Eurasia Eslava",
+  "total_languages": 110,
+  "subclades_covered": 30,
+  "featured_languages": [
+    [
+      "akv",
+      "Akhvakh",
+      "Akhvakh (akv)",
+      "East_Europe"
+    ],
+    [
+      "ale",
+      "Aleut",
+      "Aleut (ale)",
+      "East_Europe"
+    ],
+    [
+      "alr",
+      "Alutor",
+      "Alutor (alr)",
+      "East_Europe"
+    ],
+    [
+      "ani",
+      "Andi",
+      "Andi (ani)",
+      "East_Europe"
+    ],
+    [
+      "aqc",
+      "Archi",
+      "Archi (aqc)",
+      "East_Europe"
+    ],
+    [
+      "atv",
+      "Northern Altai",
+      "Northern Altai (atv)",
+      "East_Europe"
+    ],
+    [
+      "bel",
+      "Belarusian",
+      "Belarusian (bel)",
+      "East_Europe"
+    ],
+    [
+      "bgx",
+      "Balkan Gagauz Turkish",
+      "Balkan Gagauz Turkish (bgx)",
+      "East_Europe"
+    ],
+    [
+      "bos",
+      "Bosnian",
+      "Bosnian (bos)",
+      "East_Europe"
+    ],
+    [
+      "bph",
+      "Botlikh",
+      "Botlikh (bph)",
+      "East_Europe"
+    ],
+    [
+      "bqn",
+      "Bulgarian Sign Language",
+      "Bulgarian Sign Language (bqn)",
+      "East_Europe"
+    ],
+    [
+      "bua",
+      "Buriat",
+      "Buriat (bua)",
+      "East_Europe"
+    ],
+    [
+      "bul",
+      "Bulgarian",
+      "Bulgarian (bul)",
+      "East_Europe"
+    ],
+    [
+      "chm",
+      "Mari (Russia)",
+      "Mari (Russia) (chm)",
+      "East_Europe"
+    ],
+    [
+      "chv",
+      "Chuvash",
+      "Chuvash (chv)",
+      "East_Europe"
+    ],
+    [
+      "cji",
+      "Chamalal",
+      "Chamalal (cji)",
+      "East_Europe"
+    ],
+    [
+      "cjs",
+      "Shor",
+      "Shor (cjs)",
+      "East_Europe"
+    ],
+    [
+      "ckm",
+      "Chakavian",
+      "Chakavian (ckm)",
+      "East_Europe"
+    ],
+    [
+      "ckt",
+      "Chukot",
+      "Chukot (ckt)",
+      "East_Europe"
+    ],
+    [
+      "clw",
+      "Chulym",
+      "Chulym (clw)",
+      "East_Europe"
+    ],
+    [
+      "cnr",
+      "Montenegrin",
+      "Montenegrin (cnr)",
+      "East_Europe"
+    ],
+    [
+      "crh",
+      "Crimean Tatar",
+      "Crimean Tatar (crh)",
+      "East_Europe"
+    ],
+    [
+      "csb",
+      "Kashubian",
+      "Kashubian (csb)",
+      "East_Europe"
+    ],
+    [
+      "cse",
+      "Czech Sign Language",
+      "Czech Sign Language (cse)",
+      "East_Europe"
+    ],
+    [
+      "csq",
+      "Croatia Sign Language",
+      "Croatia Sign Language (csq)",
+      "East_Europe"
+    ],
+    [
+      "cug",
+      "Chungmboko",
+      "Chungmboko (cug)",
+      "East_Europe"
+    ],
+    [
+      "dlg",
+      "Dolgan",
+      "Dolgan (dlg)",
+      "East_Europe"
+    ],
+    [
+      "ekk",
+      "Standard Estonian",
+      "Standard Estonian (ekk)",
+      "East_Europe"
+    ],
+    [
+      "enf",
+      "Forest Enets",
+      "Forest Enets (enf)",
+      "East_Europe"
+    ],
+    [
+      "enh",
+      "Tundra Enets",
+      "Tundra Enets (enh)",
+      "East_Europe"
+    ],
+    [
+      "eso",
+      "Estonian Sign Language",
+      "Estonian Sign Language (eso)",
+      "East_Europe"
+    ],
+    [
+      "ess",
+      "Central Siberian Yupik",
+      "Central Siberian Yupik (ess)",
+      "East_Europe"
+    ],
+    [
+      "eve",
+      "Even",
+      "Even (eve)",
+      "East_Europe"
+    ],
+    [
+      "fin",
+      "Finnish",
+      "Finnish (fin)",
+      "East_Europe"
+    ],
+    [
+      "gag",
+      "Gagauz",
+      "Gagauz (gag)",
+      "East_Europe"
+    ],
+    [
+      "gdo",
+      "Ghodoberi",
+      "Ghodoberi (gdo)",
+      "East_Europe"
+    ],
+    [
+      "gin",
+      "Hinukh",
+      "Hinukh (gin)",
+      "East_Europe"
+    ],
+    [
+      "hbs",
+      "Serbo-Croatian",
+      "Serbo-Croatian (hbs)",
+      "East_Europe"
+    ],
+    [
+      "hsh",
+      "Hungarian Sign Language",
+      "Hungarian Sign Language (hsh)",
+      "East_Europe"
+    ],
+    [
+      "ist",
+      "Istriot",
+      "Istriot (ist)",
+      "East_Europe"
+    ],
+    [
+      "itl",
+      "Itelmen",
+      "Itelmen (itl)",
+      "East_Europe"
+    ],
+    [
+      "izh",
+      "Ingrian",
+      "Ingrian (izh)",
+      "East_Europe"
+    ],
+    [
+      "jct",
+      "Krymchak",
+      "Krymchak (jct)",
+      "East_Europe"
+    ],
+    [
+      "kbd",
+      "Kabardian",
+      "Kabardian (kbd)",
+      "East_Europe"
+    ],
+    [
+      "kca",
+      "Khanty",
+      "Khanty (kca)",
+      "East_Europe"
+    ],
+    [
+      "kdr",
+      "Karaim",
+      "Karaim (kdr)",
+      "East_Europe"
+    ],
+    [
+      "ket",
+      "Ket",
+      "Ket (ket)",
+      "East_Europe"
+    ],
+    [
+      "khv",
+      "Khvarshi",
+      "Khvarshi (khv)",
+      "East_Europe"
+    ],
+    [
+      "kim",
+      "Karagas",
+      "Karagas (kim)",
+      "East_Europe"
+    ],
+    [
+      "koi",
+      "Komi-Permyak",
+      "Komi-Permyak (koi)",
+      "East_Europe"
+    ],
+    [
+      "kom",
+      "Komi",
+      "Komi (kom)",
+      "East_Europe"
+    ],
+    [
+      "kpe",
+      "Kpelle",
+      "Kpelle (kpe)",
+      "East_Europe"
+    ],
+    [
+      "kpt",
+      "Karata",
+      "Karata (kpt)",
+      "East_Europe"
+    ],
+    [
+      "kpv",
+      "Komi-Zyrian",
+      "Komi-Zyrian (kpv)",
+      "East_Europe"
+    ],
+    [
+      "kpy",
+      "Koryak",
+      "Koryak (kpy)",
+      "East_Europe"
+    ],
+    [
+      "kva",
+      "Bagvalal",
+      "Bagvalal (kva)",
+      "East_Europe"
+    ],
+    [
+      "lav",
+      "Latvian",
+      "Latvian (lav)",
+      "East_Europe"
+    ],
+    [
+      "lit",
+      "Lithuanian",
+      "Lithuanian (lit)",
+      "East_Europe"
+    ],
+    [
+      "liv",
+      "Liv",
+      "Liv (liv)",
+      "East_Europe"
+    ],
+    [
+      "lls",
+      "Lithuanian Sign Language",
+      "Lithuanian Sign Language (lls)",
+      "East_Europe"
+    ],
+    [
+      "lsl",
+      "Latvian Sign Language",
+      "Latvian Sign Language (lsl)",
+      "East_Europe"
+    ],
+    [
+      "ltg",
+      "Latgalian",
+      "Latgalian (ltg)",
+      "East_Europe"
+    ],
+    [
+      "lud",
+      "Ludian",
+      "Ludian (lud)",
+      "East_Europe"
+    ],
+    [
+      "lvs",
+      "Standard Latvian",
+      "Standard Latvian (lvs)",
+      "East_Europe"
+    ],
+    [
+      "mdf",
+      "Moksha",
+      "Moksha (mdf)",
+      "East_Europe"
+    ],
+    [
+      "mns",
+      "Mansi",
+      "Mansi (mns)",
+      "East_Europe"
+    ],
+    [
+      "mrj",
+      "Western Mari",
+      "Western Mari (mrj)",
+      "East_Europe"
+    ],
+    [
+      "mud",
+      "Mednyj Aleut",
+      "Mednyj Aleut (mud)",
+      "East_Europe"
+    ],
+    [
+      "neg",
+      "Negidal",
+      "Negidal (neg)",
+      "East_Europe"
+    ],
+    [
+      "nio",
+      "Nganasan",
+      "Nganasan (nio)",
+      "East_Europe"
+    ],
+    [
+      "niv",
+      "Gilyak",
+      "Gilyak (niv)",
+      "East_Europe"
+    ],
+    [
+      "oac",
+      "Oroch",
+      "Oroch (oac)",
+      "East_Europe"
+    ],
+    [
+      "oss",
+      "Ossetian",
+      "Ossetian (oss)",
+      "East_Europe"
+    ],
+    [
+      "pnt",
+      "Pontic",
+      "Pontic (pnt)",
+      "East_Europe"
+    ],
+    [
+      "pol",
+      "Polish",
+      "Polish (pol)",
+      "East_Europe"
+    ],
+    [
+      "prg",
+      "Prussian",
+      "Prussian (prg)",
+      "East_Europe"
+    ],
+    [
+      "pso",
+      "Polish Sign Language",
+      "Polish Sign Language (pso)",
+      "East_Europe"
+    ],
+    [
+      "rml",
+      "Baltic Romani",
+      "Baltic Romani (rml)",
+      "East_Europe"
+    ],
+    [
+      "rms",
+      "Romanian Sign Language",
+      "Romanian Sign Language (rms)",
+      "East_Europe"
+    ],
+    [
+      "rom",
+      "Romany",
+      "Romany (rom)",
+      "East_Europe"
+    ],
+    [
+      "ron",
+      "Romanian",
+      "Romanian (ron)",
+      "East_Europe"
+    ],
+    [
+      "rsb",
+      "Romano-Serbian",
+      "Romano-Serbian (rsb)",
+      "East_Europe"
+    ],
+    [
+      "rsl",
+      "Russian Sign Language",
+      "Russian Sign Language (rsl)",
+      "East_Europe"
+    ],
+    [
+      "rus",
+      "Ruso",
+      "Русский",
+      "Moscow,Siberia,Caucasus"
+    ],
+    [
+      "rue",
+      "Rusyn",
+      "Rusyn (rue)",
+      "East_Europe"
+    ],
+    [
+      "ruo",
+      "Istro Romanian",
+      "Istro Romanian (ruo)",
+      "East_Europe"
+    ],
+    [
+      "sah",
+      "Yakut",
+      "Yakut (sah)",
+      "East_Europe"
+    ],
+    [
+      "sel",
+      "Selkup",
+      "Selkup (sel)",
+      "East_Europe"
+    ],
+    [
+      "sgs",
+      "Samogitian",
+      "Samogitian (sgs)",
+      "East_Europe"
+    ],
+    [
+      "sjd",
+      "Kildin Sami",
+      "Kildin Sami (sjd)",
+      "East_Europe"
+    ],
+    [
+      "sjt",
+      "Ter Sami",
+      "Ter Sami (sjt)",
+      "East_Europe"
+    ],
+    [
+      "sli",
+      "Lower Silesian",
+      "Lower Silesian (sli)",
+      "East_Europe"
+    ],
+    [
+      "sty",
+      "Siberian Tatar",
+      "Siberian Tatar (sty)",
+      "East_Europe"
+    ],
+    [
+      "svk",
+      "Slovakian Sign Language",
+      "Slovakian Sign Language (svk)",
+      "East_Europe"
+    ],
+    [
+      "szl",
+      "Silesian",
+      "Silesian (szl)",
+      "East_Europe"
+    ],
+    [
+      "tin",
+      "Tindi",
+      "Tindi (tin)",
+      "East_Europe"
+    ],
+    [
+      "ude",
+      "Udihe",
+      "Udihe (ude)",
+      "East_Europe"
+    ],
+    [
+      "ukr",
+      "Ukrainian",
+      "Українська",
+      "Kyiv,Lviv"
+    ],
+    [
+      "ukl",
+      "Ukrainian Sign Language",
+      "Ukrainian Sign Language (ukl)",
+      "East_Europe"
+    ],
+    [
+      "ulc",
+      "Ulch",
+      "Ulch (ulc)",
+      "East_Europe"
+    ],
+    [
+      "vep",
+      "Veps",
+      "Veps (vep)",
+      "East_Europe"
+    ],
+    [
+      "vot",
+      "Votic",
+      "Votic (vot)",
+      "East_Europe"
+    ],
+    [
+      "vro",
+      "Võro",
+      "Võro (vro)",
+      "East_Europe"
+    ],
+    [
+      "vsi",
+      "Moldova Sign Language",
+      "Moldova Sign Language (vsi)",
+      "East_Europe"
+    ],
+    [
+      "wym",
+      "Wymysorys",
+      "Wymysorys (wym)",
+      "East_Europe"
+    ],
+    [
+      "ykg",
+      "Northern Yukaghir",
+      "Northern Yukaghir (ykg)",
+      "East_Europe"
+    ],
+    [
+      "ynk",
+      "Naukan Yupik",
+      "Naukan Yupik (ynk)",
+      "East_Europe"
+    ],
+    [
+      "yrk",
+      "Nenets",
+      "Nenets (yrk)",
+      "East_Europe"
+    ],
+    [
+      "ysl",
+      "Yugoslavian Sign Language",
+      "Yugoslavian Sign Language (ysl)",
+      "East_Europe"
+    ],
+    [
+      "yux",
+      "Southern Yukaghir",
+      "Southern Yukaghir (yux)",
+      "East_Europe"
+    ]
+  ]
+}

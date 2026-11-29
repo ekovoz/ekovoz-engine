@@ -1,0 +1,11 @@
+﻿code = "fr"
+slug = "fr"
+name = "Francés"
+autonym = "Français"
+direction = "ltr"
+script = "latin"
+font_family = "EB Garamond"
+line_height_scale = 1
+font_size_scale = 0.92
+locale = "fr_FR"
+approved = true

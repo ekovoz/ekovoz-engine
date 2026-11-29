@@ -1,0 +1,13 @@
+# Plantilla Soberana de Corrección de Campo L1-L5 (CC0-1.0)
+lang_code = "stp"
+merkle_base_sha256 = "881e5ce7d139c63f3209ee945eae8f3c1195e34846941868cd1b11f75c7efdb9"
+audio_bytes_allowed = 0
+jpg_bytes_allowed = 0
+
+[[patches]]
+patch_id = "PATCH-STP-L1-001"
+cascade_level = "L1"
+target_ref_or_lemma = "EZR.3.8"
+old_surface = ""
+new_surface = ""
+note_pure_text = "Revisión comunitaria en texto puro (0 Bytes Audio)"

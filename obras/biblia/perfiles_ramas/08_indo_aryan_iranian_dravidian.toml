@@ -1,0 +1,30 @@
+branch_id = 8
+slug = "08_indo_aryan_iranian_dravidian"
+name_es = "Rama 08: Indo-Aria, Irania y Dravídica"
+word_order = "SOV"
+alignment = "ERG_SPLIT"
+morphology = "FUSIONAL_AGGLUTINATIVE"
+anchor_languages = [
+    "hin",
+    "ben",
+    "urd",
+    "pan",
+    "tam",
+    "tel",
+    "kan",
+    "mal",
+    "pes",
+    "pbt",
+]
+morphosyntactic_transfer_rule = "SOV_POSTPOSITIONAL_SPLIT_ERGATIVE_CORRELATIVE_PARTICIPLE"
+
+[grambank_features]
+GB020 = "0_no_definite_article"
+GB070 = "1_oblique_plural_case_postpositions"
+GB130 = "0_verb_initial"
+GB131 = "0_VO"
+GB132 = "1_OV"
+GB133 = "1_SOV_strict"
+GB193 = "1_AN_prenominal_participle"
+GB309 = "1_dravidian_clusivity_indo_aryan_honorific_3"
+GB409 = "1_split_ergative_perfective_ne"

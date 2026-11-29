@@ -1,0 +1,91 @@
+{
+  "canonical_target": "Protestant_KJV",
+  "supported_traditions": [
+    "Protestant_KJV",
+    "Catholic_Vulgate",
+    "LXX_Septuagint",
+    "Eastern_Synodal",
+    "Masoretic_MT",
+    "Ethiopic_Custom"
+  ],
+  "rules": [
+    {
+      "rule_id": "VRS-PSA-LXX-VUL-009-113",
+      "source_tradition": "LXX_Septuagint",
+      "book_usfm": "PSA",
+      "source_chapter_range": [
+        9,
+        113
+      ],
+      "target_kjv_chapter_delta": 1,
+      "target_kjv_verse_delta": 0,
+      "superscription_verse_zero": true,
+      "description": "Salmos 9-10 unidos en LXX/Vulgata/Sinodal desplazan la numeración de Salmos 10..113 en +1 hacia KJV."
+    },
+    {
+      "rule_id": "VRS-PSA-MT-SUPERSCRIPTION",
+      "source_tradition": "Masoretic_MT",
+      "book_usfm": "PSA",
+      "source_chapter_range": [
+        3,
+        149
+      ],
+      "target_kjv_chapter_delta": 0,
+      "target_kjv_verse_delta": -1,
+      "superscription_verse_zero": true,
+      "description": "El Texto Masorético numera el sobrescrito del Salmo como v.1, desplazando v.2..N a v.1..N-1 en KJV."
+    },
+    {
+      "rule_id": "VRS-MAL-MT-VUL-CH3-4",
+      "source_tradition": "Masoretic_MT",
+      "book_usfm": "MAL",
+      "source_chapter_range": [
+        3,
+        3
+      ],
+      "target_kjv_chapter_delta": 1,
+      "target_kjv_verse_delta": -18,
+      "superscription_verse_zero": false,
+      "description": "Malaquías 3:19-24 en MT/Vulgata corresponde a Malaquías 4:1-6 en el canon base KJV."
+    },
+    {
+      "rule_id": "VRS-JOL-MT-CH3-4",
+      "source_tradition": "Masoretic_MT",
+      "book_usfm": "JOL",
+      "source_chapter_range": [
+        3,
+        4
+      ],
+      "target_kjv_chapter_delta": -1,
+      "target_kjv_verse_delta": 27,
+      "superscription_verse_zero": false,
+      "description": "Joel 3:1-5 en MT se fusiona con Joel 2:28-32 en KJV, y Joel 4 en MT pasa a ser Joel 3 en KJV."
+    },
+    {
+      "rule_id": "VRS-DAN-LXX-CH3",
+      "source_tradition": "Catholic_Vulgate",
+      "book_usfm": "DAN",
+      "source_chapter_range": [
+        3,
+        3
+      ],
+      "target_kjv_chapter_delta": 0,
+      "target_kjv_verse_delta": -67,
+      "superscription_verse_zero": false,
+      "description": "Daniel 3:24-90 (cántico deuterocanónico en Vulgata/LXX) se aísla para alinear 3:91-100 con Daniel 3:24-30 KJV."
+    },
+    {
+      "rule_id": "VRS-ETH-AMH-PSA-MAL",
+      "source_tradition": "Ethiopic_Custom",
+      "book_usfm": "PSA",
+      "source_chapter_range": [
+        9,
+        147
+      ],
+      "target_kjv_chapter_delta": 1,
+      "target_kjv_verse_delta": 0,
+      "superscription_verse_zero": true,
+      "description": "Versificación etiópica tradicional (amh/tir) alineada al esquema septuagintal en Salmos y Malaquías."
+    }
+  ]
+}

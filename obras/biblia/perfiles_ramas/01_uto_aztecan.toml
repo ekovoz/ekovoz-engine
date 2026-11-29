@@ -1,0 +1,25 @@
+branch_id = 1
+slug = "01_uto_aztecan"
+name_es = "Rama 01: Uto-Azteca / Tepimana / Corachol"
+word_order = "VSO"
+alignment = "NOM_ACC"
+morphology = "POLYSYNTHETIC"
+anchor_languages = [
+    "stp",
+    "nah",
+    "tar",
+    "cor",
+    "hch",
+]
+morphosyntactic_transfer_rule = "VSO_HEAD_MARKING_TEPIMAN_GU_DETERMINER"
+
+[grambank_features]
+GB020 = "1_definite_article_gu"
+GB070 = "1_morphological_number_reduplication"
+GB130 = "1_VSO_clause_initial_verb"
+GB131 = "1_VO"
+GB132 = "0_OV"
+GB133 = "0_verb_final"
+GB193 = "1_AN_prenominal_modifier"
+GB309 = "1_inclusivity_distinction_1PL"
+GB409 = "0_ergative_alignment"

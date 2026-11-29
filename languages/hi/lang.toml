@@ -1,0 +1,11 @@
+﻿code = "hi"
+slug = "hi"
+name = "Hindi"
+autonym = "हिन्दी"
+direction = "ltr"
+script = "devanagari"
+font_family = "Noto Sans Devanagari"
+line_height_scale = 1.15
+font_size_scale = 0.95
+locale = "hi_IN"
+approved = true

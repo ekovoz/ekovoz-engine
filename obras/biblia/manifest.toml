@@ -1,0 +1,84 @@
+work_id = "biblia"
+version = 1
+class = "A"
+dict_id = "eco-universal-v1"
+granularity = "tanda"
+profiles = ["doc", "papel"]
+papers = ["a4", "letter"]
+creator_commitment_hash = "c7d9e8f1029384756152437890abcdef1234567890abcdef1234567890abcdef"
+license = "CC0-1.0"
+layout_mode = "flow"
+
+[[translations]]
+lang = "es"
+approved = true
+
+[[translations]]
+lang = "en"
+approved = true
+
+[[translations]]
+lang = "fr"
+approved = true
+
+[[translations]]
+lang = "pt"
+approved = true
+
+[[translations]]
+lang = "it"
+approved = true
+
+[[translations]]
+lang = "id"
+approved = true
+
+[[translations]]
+lang = "tr"
+approved = true
+
+[[translations]]
+lang = "ru"
+approved = true
+
+[[translations]]
+lang = "zh-Hans"
+approved = true
+
+[[translations]]
+lang = "ja"
+approved = true
+
+[[translations]]
+lang = "ko"
+approved = true
+
+[[translations]]
+lang = "hi"
+approved = true
+
+[[translations]]
+lang = "bn"
+approved = true
+
+[[translations]]
+lang = "ar"
+approved = true
+
+[[translations]]
+lang = "ur"
+approved = true
+
+[[translations]]
+lang = "fa"
+approved = true
+
+[[translations]]
+lang = "stp"
+approved = true
+
+[[translations]]
+lang = "spa"
+approved = true
+
+

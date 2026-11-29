@@ -1,0 +1,181 @@
+{
+  "audio_bytes_allowed": 0,
+  "total_sentences": 25,
+  "sentences": [
+    {
+      "sentence_id": 1,
+      "g12_parameter_probed": "G12_01_Alignment_Transitivity",
+      "prompt_es": "El pastor buscó a la oveja perdida y la encontró.",
+      "prompt_en": "The shepherd looked for the lost sheep and found it.",
+      "diagnostic_contrast": "Contrasta sujeto transitivo (A) vs sujeto intransitivo (S) y paciente (O)."
+    },
+    {
+      "sentence_id": 2,
+      "g12_parameter_probed": "G12_01_Alignment_SplitErgative",
+      "prompt_es": "Ayer nosotros caminamos al río; hoy nosotros sembramos el maíz.",
+      "prompt_en": "Yesterday we walked to the river; today we plant the corn.",
+      "diagnostic_contrast": "Detecta ergatividad escindida por tiempo/aspecto (perfectivo vs imperfectivo)."
+    },
+    {
+      "sentence_id": 3,
+      "g12_parameter_probed": "G12_02_Constituent_Order",
+      "prompt_es": "Dios creó el cielo y la tierra en el principio.",
+      "prompt_en": "God created the heaven and the earth in the beginning.",
+      "diagnostic_contrast": "Determina orden básico de constituyentes SVO / SOV / VSO / VOS."
+    },
+    {
+      "sentence_id": 4,
+      "g12_parameter_probed": "G12_03_Head_Dependent_Marking",
+      "prompt_es": "La casa del hermano de mi padre está sobre la roca.",
+      "prompt_en": "The house of my father's brother stands upon the rock.",
+      "diagnostic_contrast": "Distingue marcación en el núcleo (estado constructo/posesivo) vs dependiente (genitivo)."
+    },
+    {
+      "sentence_id": 5,
+      "g12_parameter_probed": "G12_04_Morphological_Polysynthesis",
+      "prompt_es": "Ellos nos volverán a ayudar a construir juntos el camino.",
+      "prompt_en": "They will help us build the road together again.",
+      "diagnostic_contrast": "Mide incorporación verbal, afijos aplicativos y grado de síntesis."
+    },
+    {
+      "sentence_id": 6,
+      "g12_parameter_probed": "G12_05_Clusivity_Inclusive",
+      "prompt_es": "Padre nuestro, tú estás con todos nosotros (incluyéndote a ti que me escuchas).",
+      "prompt_en": "Our Father, you are with all of us (including the listener).",
+      "diagnostic_contrast": "Aísla el pronombre 1PL inclusivo (receptor incluido)."
+    },
+    {
+      "sentence_id": 7,
+      "g12_parameter_probed": "G12_05_Clusivity_Exclusive",
+      "prompt_es": "Señor, nosotros (mis compañeros y yo, sin ti) te pedimos perdón.",
+      "prompt_en": "Lord, we (my companions and I, excluding addressee) ask your forgiveness.",
+      "diagnostic_contrast": "Aísla el pronombre 1PL exclusivo (receptor excluido, vital en plegaria)."
+    },
+    {
+      "sentence_id": 8,
+      "g12_parameter_probed": "G12_05_Dual_Number",
+      "prompt_es": "Los dos discípulos iban caminando juntos hacia la aldea.",
+      "prompt_en": "The two disciples were walking together toward the village.",
+      "diagnostic_contrast": "Detecta número dual obligatorio en pronombres y verbos."
+    },
+    {
+      "sentence_id": 9,
+      "g12_parameter_probed": "G12_06_Evidentiality_Direct",
+      "prompt_es": "Nosotros mismos vimos con nuestros ojos la luz en el monte.",
+      "prompt_en": "We ourselves saw the light on the mountain with our own eyes.",
+      "diagnostic_contrast": "Aísla el marcador evidencial de testigo presencial directo."
+    },
+    {
+      "sentence_id": 10,
+      "g12_parameter_probed": "G12_06_Evidentiality_Reportative",
+      "prompt_es": "Hace mucho tiempo, según contaron los antiguos, hubo una gran hambre.",
+      "prompt_en": "Long ago, as the elders reported, there was a great famine.",
+      "diagnostic_contrast": "Aísla el marcador evidencial reportativo/narrativo histórico."
+    },
+    {
+      "sentence_id": 11,
+      "g12_parameter_probed": "G12_07_Noun_Classes_Animacy",
+      "prompt_es": "El niño pequeño tomó tres piedras lisas del arroyo y un pez vivo.",
+      "prompt_en": "The small child took three smooth stones from the brook and one live fish.",
+      "diagnostic_contrast": "Identifica clasificadores numerales y clases nominales por animacidad/forma."
+    },
+    {
+      "sentence_id": 12,
+      "g12_parameter_probed": "G12_07_Possession_Inalienable",
+      "prompt_es": "Mi corazón y mis manos descansan en mi casa y con mi rebaño.",
+      "prompt_en": "My heart and my hands rest in my house and with my flock.",
+      "diagnostic_contrast": "Distingue posesión inalienable (partes del cuerpo/parentesco) vs alienable."
+    },
+    {
+      "sentence_id": 13,
+      "g12_parameter_probed": "G12_08_Voice_Passive_To_Active",
+      "prompt_es": "Todo árbol que no da buen fruto será cortado y echado al fuego.",
+      "prompt_en": "Every tree that does not bear good fruit will be cut down and thrown into the fire.",
+      "diagnostic_contrast": "Evalúa si la pasiva sin agente exige conversión a 3PL activa o antipa-siva."
+    },
+    {
+      "sentence_id": 14,
+      "g12_parameter_probed": "G12_08_Causative_Applicative",
+      "prompt_es": "El padre hizo vestir a su hijo con la mejor ropa y le puso un anillo.",
+      "prompt_en": "The father had his son clothed in the best robe and put a ring on him.",
+      "diagnostic_contrast": "Mide morfología causativa sintética vs perifrástica."
+    },
+    {
+      "sentence_id": 15,
+      "g12_parameter_probed": "G12_09_Clause_Chaining_SwitchRef",
+      "prompt_es": "Él se levantó, fue hacia su padre, y cuando su padre lo vio, corrió a abrazarlo.",
+      "prompt_en": "He arose, went to his father, and when his father saw him, he ran to embrace him.",
+      "diagnostic_contrast": "Detecta verbos mediales y cambio de sujeto (Same-Subject vs Different-Subject)."
+    },
+    {
+      "sentence_id": 16,
+      "g12_parameter_probed": "G12_09_Relative_Clause_Order",
+      "prompt_es": "Bienaventurado el hombre que confía en la palabra que Dios habló.",
+      "prompt_en": "Blessed is the man who trusts in the word that God spoke.",
+      "diagnostic_contrast": "Determina si las cláusulas relativas son prenominales (SOV) o posnominales."
+    },
+    {
+      "sentence_id": 17,
+      "g12_parameter_probed": "G12_10_Honorifics_Divine_Address",
+      "prompt_es": "Un hijo habla con respeto profundo a su padre; el pueblo habla con reverencia a Dios.",
+      "prompt_en": "A son speaks with deep respect to his father; the people speak with reverence to God.",
+      "diagnostic_contrast": "Determina registro honorífico filial y sagrado sin servilismo cortesano."
+    },
+    {
+      "sentence_id": 18,
+      "g12_parameter_probed": "G12_10_Speech_Levels_Peer",
+      "prompt_es": "Dos hermanos conversan en confianza junto al pozo de agua.",
+      "prompt_en": "Two brothers speak in trust beside the well of water.",
+      "diagnostic_contrast": "Aísla el nivel de trato simétrico/familiar entre iguales."
+    },
+    {
+      "sentence_id": 19,
+      "g12_parameter_probed": "G12_11_Phonotactics_Transliteration",
+      "prompt_es": "Abraham, David, Jerusalén, María y Pablo viajaron desde Galilea.",
+      "prompt_en": "Abraham, David, Jerusalem, Mary, and Paul traveled from Galilee.",
+      "diagnostic_contrast": "Calibra adaptación fonotáctica de ataques complejos y codas en nombres propios."
+    },
+    {
+      "sentence_id": 20,
+      "g12_parameter_probed": "G12_11_Orthography_Glottal_Tone",
+      "prompt_es": "La palabra buena da paz al alma; él cortó la rama seca.",
+      "prompt_en": "The good word brings peace to the soul; he cut the dry branch.",
+      "diagnostic_contrast": "Detecta representación ortográfica de cierre glotal (saltillo/apóstrofo) y tono."
+    },
+    {
+      "sentence_id": 21,
+      "g12_parameter_probed": "G12_12_Biblical_KeyTerms_Hesed",
+      "prompt_es": "Tu amor fiel que nunca falla nos sostiene de generación en generación.",
+      "prompt_en": "Your faithful love that never fails sustains us from generation to generation.",
+      "diagnostic_contrast": "Ancla el equivalente léxico de ḥesed / agapē."
+    },
+    {
+      "sentence_id": 22,
+      "g12_parameter_probed": "G12_12_Biblical_KeyTerms_Forgiveness",
+      "prompt_es": "Tú perdonas nuestra culpa y limpias nuestro corazón como agua limpia.",
+      "prompt_en": "You forgive our guilt and cleanse our heart like clean water.",
+      "diagnostic_contrast": "Ancla el equivalente léxico de perdón, expiación y pureza."
+    },
+    {
+      "sentence_id": 23,
+      "g12_parameter_probed": "G12_12_Biblical_KeyTerms_Covenant",
+      "prompt_es": "Dios hizo un pacto firme de paz con su pueblo para siempre.",
+      "prompt_en": "God made a firm covenant of peace with his people forever.",
+      "diagnostic_contrast": "Ancla el equivalente de berît / diathēkē (alianza/pacto)."
+    },
+    {
+      "sentence_id": 24,
+      "g12_parameter_probed": "G12_12_Biblical_KeyTerms_Spirit_Life",
+      "prompt_es": "El aliento y Espíritu de Dios da vida nueva a todo ser viviente.",
+      "prompt_en": "The breath and Spirit of God gives new life to every living being.",
+      "diagnostic_contrast": "Distingue rûaḥ / pneuma (Espíritu Santo vs viento/aliento vital)."
+    },
+    {
+      "sentence_id": 25,
+      "g12_parameter_probed": "G12_12_Dialogue_Quotation_Framing",
+      "prompt_es": "Entonces Jesús les respondió diciendo: «No tengan miedo, yo estoy con ustedes».",
+      "prompt_en": "Then Jesus answered them saying: 'Do not be afraid, I am with you.'",
+      "diagnostic_contrast": "Verifica el marco citativo de discurso directo y balanceo de comillas."
+    }
+  ]
+}

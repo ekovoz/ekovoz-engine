@@ -1,0 +1,198 @@
+/* states_and_visibility.src.css — Plan HIG13 (D1-HIG13: terminal @layer visibility eradicates A->B->A) */
+@layer states {
+  [data-slot-order="0"] {
+    order: 0;
+  }
+
+  [data-slot-order="1"] {
+    order: 1;
+  }
+
+  [data-slot-order="2"] {
+    order: 2;
+  }
+
+  [data-slot-order="3"] {
+    order: 3;
+  }
+
+  [data-slot-order="4"] {
+    order: 4;
+  }
+
+  [data-slot-order="5"] {
+    order: 5;
+  }
+
+  .wfst-scriptio-badge.is-active {
+    border-color: var(--accent-amber);
+    font-weight: 700;
+  }
+
+  .eco-pack-download-link.is-selected {
+    border: 2px solid var(--accent-primary);
+    font-weight: 700;
+  }
+
+  .vault-pack-row.is-matrix-highlight {
+    border-color: var(--accent-amber);
+    background: var(--badge-bg);
+  }
+
+  details>summary::after {
+    content: "▸";
+    margin-inline-start: .4rem;
+    font-size: .82em;
+  }
+
+  details[open]>summary::after {
+    content: "▾";
+  }
+
+  [data-chrome-priority="primary"][data-chrome-salience="active"] {
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  [data-chrome-priority="primary"][data-chrome-salience="idle"] {
+    font-weight: 500;
+  }
+
+  [data-chrome-priority="expert"] {
+    opacity: .88;
+    font-weight: 500;
+  }
+
+  .uls-badge.is-active-syllable {
+    background: var(--accent-primary);
+    color: var(--card-bg);
+    border-color: var(--accent-primary);
+    font-weight: 700;
+    opacity: 1;
+  }
+
+  .subtabs-bar>button:is([aria-selected="true"], [aria-pressed="true"], .is-active) {
+    background: var(--pill-active-bg);
+    color: var(--pill-active-text);
+    border-color: var(--card-border);
+    box-shadow: 0 1px 3px rgba(28, 25, 23, .12);
+    font-weight: 600;
+  }
+
+  .ek-seg-tab:is([aria-selected="true"], [aria-pressed="true"], .is-active) {
+    background: var(--accent-primary);
+    color: var(--card-bg);
+    border-color: var(--accent-primary);
+  }
+
+  .btn-modal-action,
+  a[href].btn-modal-action {
+    background: var(--accent-primary);
+    color: #fff;
+  }
+
+  [data-theme="dark"] .btn-modal-action,
+  [data-theme="dark"] a[href].btn-modal-action {
+    background: #f5f5f4;
+    color: #1c1917;
+  }
+
+  .uls-chip:is([aria-selected="true"], [aria-pressed="true"], .is-active, .is-selected) .ek-iso-tag {
+    background: transparent;
+    border-color: currentColor;
+    color: inherit;
+  }
+
+  .uls-chip[aria-selected="true"],
+  .uls-chip[aria-pressed="true"],
+  .uls-chip.is-active,
+  .uls-chip.is-selected,
+  .uls-chip[data-open="true"] {
+    background: var(--accent-primary);
+    color: var(--card-bg);
+    border-color: var(--accent-primary);
+    font-weight: 600;
+  }
+
+  :root[data-theme="dark"] .uls-chip[aria-selected="true"],
+  :root[data-theme="dark"] .uls-chip[aria-pressed="true"],
+  :root[data-theme="dark"] .uls-chip.is-active,
+  :root[data-theme="dark"] .uls-chip.is-selected,
+  :root[data-theme="dark"] .uls-chip[data-open="true"] {
+    background: #f5f5f4;
+    color: #1c1917;
+    border-color: #f5f5f4;
+  }
+
+  @media (min-width:1024px) {
+    #btnStickyJumpToCanvas {
+      display: none;
+    }
+  }
+}
+
+@layer utilities {
+  @media print {
+    body {
+      background: #fff;
+      color: #000;
+      padding: 0;
+      margin: 0;
+    }
+
+    .container {
+      box-shadow: none;
+      border: none;
+      padding: 0;
+      max-width: 100%;
+      background: #fff;
+    }
+
+    header,
+    nav,
+    .category-badge,
+    h1,
+    .subtitle,
+    .paper-toggle-wrapper,
+    .offline-badge,
+    .footer-note,
+    footer,
+    dialog,
+    .focal-controls,
+    .focal-quick-actions,
+    .focal-plate-overlay,
+    .toast,
+    .fold-guide-trigger {
+      display: none;
+    }
+
+    .focal-viewer {
+      margin: 0;
+      max-width: 100%;
+    }
+
+    .focal-plate-frame {
+      border: none;
+      box-shadow: none;
+      max-height: none;
+      height: 98vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .focal-plate-frame img {
+      max-width: 100%;
+      max-height: 98vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+  }
+}
+
+@layer visibility {
+  [hidden] {
+    display: none;
+  }
+}

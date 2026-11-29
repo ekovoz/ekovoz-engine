@@ -1,0 +1,11 @@
+﻿code = "ko"
+slug = "ko"
+name = "Coreano"
+autonym = "한국어"
+direction = "ltr"
+script = "cjk_kr"
+font_family = "Noto Sans KR"
+line_height_scale = 1
+font_size_scale = 1
+locale = "ko_KR"
+approved = true

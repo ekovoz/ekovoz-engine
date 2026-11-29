@@ -1,0 +1,13 @@
+profile_id = "one-column-reading"
+title_es = "Edición de Lectura Continua Literaria (1 Columna)"
+columns = 1
+font_size_pt = 10.5
+line_spacing_em = 0.65
+duplex = true
+paper = "a4"
+margin_inside_mm = 18.0
+margin_outside_mm = 14.0
+poetry_caesura = false
+bilingual_ratio = "none"
+register_mode = "intergenerational_core"
+

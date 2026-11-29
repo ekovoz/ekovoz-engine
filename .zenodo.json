@@ -1,0 +1,26 @@
+{
+  "title": "Ekovoz: Editorial Platform & Visual Coloring Canon",
+  "description": "Ekovoz is an offline-first editorial platform and publishing canon providing printable, high-density line art coloring books (Felices, Evangelios) across 11 languages with optical relay distribution, cryptographic provenance verification, and zero-tracker static presentation.",
+  "upload_type": "publication",
+  "publication_type": "book",
+  "creators": [
+    {
+      "name": "Ekovoz Open Publishing Initiative",
+      "affiliation": "Open Cultural Heritage Collective"
+    }
+  ],
+  "access_right": "open",
+  "license": "cc-by-sa-4.0",
+  "keywords": [
+    "open-access",
+    "childrens-book",
+    "coloring-book",
+    "gospels",
+    "offline-first",
+    "typography",
+    "provenance",
+    "open-publishing"
+  ],
+  "language": "spa",
+  "version": "1.0.0"
+}

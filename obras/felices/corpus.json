@@ -1,0 +1,1843 @@
+{
+  "date_extracted": "2026-09-19",
+  "gate_d9_compliance": "CRITICAL: Only 'es' is canonical. Translations in zh-Hans, hi, ar, bn, en, fr originated from 2021-2022 machine translation and REQUIRE native speaker vetting before field (campo) distribution.",
+  "plates": [
+    {
+      "plate_id": "0001",
+      "reference": "Título",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "شعب الرب يسوع المبتهجون"
+        },
+        "bn": {
+          "register": "bn-IN (Traditional Chalit / Carey)",
+          "status": "unvetted_machine_translation_2022",
+          "text": "প্রভু যীশুর আনন্দময় মানুষ",
+          "text_bn_bd": "ঈসা মসীহের মোবারক মানুষ (মতী ৫)"
+        },
+        "bn-BD": {
+          "register": "bn-BD (Bangladesh Kitabul Mokaddos / Musalmani Bangla)",
+          "status": "canonico_comunitario_abierto",
+          "text": "ঈসা মসীহের মোবারক মানুষ"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "The blessed of the Lord Jesus"
+        },
+        "es": {
+          "status": "canonico",
+          "text": "Los felices del Señor Jesús"
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "مبارک‌بادهای خداوند عیسی"
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Les heureux du Seigneur Jésus"
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "प्रभु यीशु के हर्षित लोग"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Mereka yang Berbahagia dari Tuhan Yesus"
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "I beati del Signore Gesù"
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "主イエスのさいわいな人々"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "주 예수님의 복된 사람들"
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Os bem-aventurados do Senhor Jesus"
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Блаженные Господа Иисуса"
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Gu jix bhaan jumai bhaan guch Xoi'kam Jesús"
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Rab İsa'nın Mutlu Olanları"
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "خداوند یسوع کے مبارک لوگ"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "主耶稣蒙福的百姓"
+        }
+      },
+      "type": "portada"
+    },
+    {
+      "plate_id": "0002",
+      "reference": "Guarda / Respeto",
+      "texts": null,
+      "type": "blanco"
+    },
+    {
+      "plate_id": "0003",
+      "reference": "Separador Gráfico (Ondas)",
+      "texts": null,
+      "type": "separador"
+    },
+    {
+      "plate_id": "0004",
+      "reference": "Página de Cortesía",
+      "texts": null,
+      "type": "blanco"
+    },
+    {
+      "plate_id": "0005",
+      "reference": "Mt 5:2",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "وتحدث ليعلمهم قائلاً"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "এবং তার মুখ খুলে, তিনি তাদের শিক্ষা দিয়ে, বললেন:"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "and opening His mouth, He taught them, saying:"
+        },
+        "es": {
+          "status": "canonico",
+          "text": "y abriendo Su boca, les enseñaba diciendo:"
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "و دهان خود را گشوده، بدیشان تعلیم داده، گفت:"
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "et ouvrant sa bouche, il les enseigna :"
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "और अपना मुंह खोलकर, उसने उन्हें यह कहते हुए सिखाया:"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Maka Yesus pun mulai berbicara dan mengajar mereka, kata-Nya:"
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "E aperta la bocca, insegnava loro dicendo:"
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "口を開き、彼らに教えて言われた："
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "입을 열어 그들을 가르쳐 이르시되:"
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "e, abrindo a sua boca, os ensinava, dizendo:"
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "И Он, отверзши уста Свои, учил их, говоря:"
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "baꞌ gu Jesuus bhaiꞌ ji chu ja aꞌgi, jup ja tɨtda:"
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Ve ağzını açıp onlara öğreterek şöyle dedi:"
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "اور اپنا منہ کھول کر ان کو یوں تعلیم دینے لگے:"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "他开口教导他们，说："
+        }
+      },
+      "type": "apertura"
+    },
+    {
+      "plate_id": "0006",
+      "reference": "Mt 5:3a",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "المبتهجون هم المدركون لفقرهم الروحي"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "সুখী তারাই যারা আত্মার দরিদ্র ...",
+          "text_bn_bd": "মোবারক তারাই যারা রূহে দরিদ্র, কারণ আসমানের রাজ্য তাদেরই..."
+        },
+        "bn-BD": {
+          "status": "canonico_comunitario_abierto",
+          "text": "মোবারক তারাই যারা রূহে দরিদ্র, কারণ আসমানের রাজ্য তাদেরই..."
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Blessed are the poor in spirit..."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "Felices los pobres de espíritu…"
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "خوشابه‌حال مسکینان در روح…"
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Heureux les pauvres en esprit..."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "धन्य हैं आत्मा में गरीब..."
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Berbahagialah orang yang miskin di hadapan Allah…"
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Beati i poveri in spirito…"
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "心の貧しい人々は幸いである……"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "심령이 가난한 자는 복이 있나니…"
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Bem-aventurados os pobres de espírito…"
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Блаженны нищие духом…"
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "―Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam jɨꞌk jix maat na ja aꞌm jum aaꞌ nam miꞌ puiꞌ jiimdaꞌ na jax jix aaꞌ gu Dios, na guꞌ gammɨjɨ ja aꞌm tɨ nɨidhidhaꞌ."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Ne mutlu ruhta yoksul olanlara…"
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "مبارک ہیں وہ جو دل کے غریب ہیں…"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "在灵里贫乏的人的人有福了……"
+        }
+      },
+      "type": "condicion"
+    },
+    {
+      "plate_id": "0007",
+      "reference": "Mt 5:3b",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "لأنهم ملكوت السموات"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...কারণ তারা স্বর্গরাজ্য।"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "…because they are the kingdom of heaven."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "…pues ellos son el reino del cielo."
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…زیرا پادشاهی آسمان از آن ایشان است."
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...car ils sont le royaume des cieux."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "... क्योंकि वे स्वर्ग का राज्य हैं।"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…karena merekalah yang empunya Kerajaan Sorga."
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…perché di loro è il regno dei cieli."
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "……天の御国はその人たちのものだからです。"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…천국이 그들의 것임이요."
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…porque deles é o reino dos céus."
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…ибо их есть Царство Небесное."
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "―Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam jɨꞌk jix maat na ja aꞌm jum aaꞌ nam miꞌ puiꞌ jiimdaꞌ na jax jix aaꞌ gu Dios, na guꞌ gammɨjɨ ja aꞌm tɨ nɨidhidhaꞌ."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…çünkü Göklerin Hükümranlığı onlarındır."
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…کیونکہ آسمان کی بادشاہی انہی کی ہے۔"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "……因为他们即为天国。"
+        }
+      },
+      "type": "promesa"
+    },
+    {
+      "plate_id": "0008",
+      "reference": "Mt 5:4a",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "المبتهجون هم الحَزَانَى"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "ধন্য সেই শোককারীরা ..."
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Blessed are the sorrowful..."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "Felices los afligidos…"
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "خوشابه‌حال ماتم‌زدگان…"
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Heureux les affligés..."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "धन्य हैं उदास मन वाले..."
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Berbahagialah orang yang berdukacita…"
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Beati quelli che fanno cordoglio…"
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "悲しむ人々は幸いである……"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "애통하는 자는 복이 있나니…"
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Bem-aventurados os que choram…"
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Блаженны плачущие…"
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam jɨꞌk jix buam jum aaꞌ, nam guꞌx maat na gu Dios gammɨjɨ ja guguuxiꞌñdhaꞌ."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Ne mutlu yaslı olanlara…"
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "مبارک ہیں وہ جو غمگین ہیں…"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "悲伤的人有福了……"
+        }
+      },
+      "type": "condicion"
+    },
+    {
+      "plate_id": "0009",
+      "reference": "Mt 5:4b",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "لأنهم سيُعزَّون"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...কারণ তারা সান্ত্বনা পাবে।"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "…because they will be comforted."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "…pues serán reconfortados."
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…زیرا ایشان تسلی خواهند یافت."
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...car ils seront réconfortés."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "... क्योंकि उन्हें आराम मिलेगा।"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…karena mereka akan dihibur."
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…perché saranno consolati."
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "……その人たちは慰められるからです。"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…그들이 위로를 받을 것임이요."
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…porque eles serão consolados."
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…ибо они утешатся."
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam jɨꞌk jix buam jum aaꞌ, nam guꞌx maat na gu Dios gammɨjɨ ja guguuxiꞌñdhaꞌ."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…çünkü onlar teselli edilecekler."
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…کیونکہ وہ تسلی پائیں گے۔"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "……因为他们会得到安慰。"
+        }
+      },
+      "type": "promesa"
+    },
+    {
+      "plate_id": "0010",
+      "reference": "Mt 5:5a",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "المبتهجون هم المتواضعون"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "ধন্য তারা নম্র ..."
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Blessed are the humble..."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "Felices los humildes…"
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "خوشابه‌حال حلیمان…"
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Heureux les humbles..."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "धन्य हैं वे जो विनम्र हैं..."
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Berbahagialah orang yang lemah lembut…"
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Beati i mansueti…"
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "柔和な人々は幸いである……"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "온유한 자는 복이 있나니…"
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Bem-aventurados os mansos…"
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Блаженны кроткие…"
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam jɨꞌk cham gɇꞌgɇrkam jum taat, na guꞌ gu Dios ja makiaꞌ guiꞌ nat tuꞌ ja iimchuda."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Ne mutlu uysal olanlara…"
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "مبارک ہیں وہ جو حلیم ہیں…"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "谦逊的人有福了……"
+        }
+      },
+      "type": "condicion"
+    },
+    {
+      "plate_id": "0011",
+      "reference": "Mt 5:5b",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "لأنهم سيرثون الأرض"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...কারণ তারা পৃথিবীর উত্তরাধিকারী হবে।"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "…because they will inherit the earth."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "…pues serán herederos de la tierra."
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…زیرا ایشان وارث زمین خواهند شد."
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...car ils hériteront la terre."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "... क्योंकि वे पृथ्वी के वारिस होंगे।"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…karena mereka akan memiliki bumi."
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…perché erediteranno la terra."
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "……その人たちは地を受け継ぐからです。"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…그들이 땅을 기업으로 받을 것임이요."
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…porque eles herdarão a terra."
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…ибо они наследуют землю."
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam jɨꞌk cham gɇꞌgɇrkam jum taat, na guꞌ gu Dios ja makiaꞌ guiꞌ nat tuꞌ ja iimchuda."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…çünkü onlar yeri miras alacaklar."
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…کیونکہ وہ زمین کے وارث ہوں گے۔"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "……因为他们将承受地土。"
+        }
+      },
+      "type": "promesa"
+    },
+    {
+      "plate_id": "0012",
+      "reference": "Mt 5:6a",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "المبتهجون هم جوعى البِر والمتعطّشون له"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "সুখী তারাই যারা ধার্মিকতার জন্য ক্ষুধার্ত ও তৃষ্ণার্ত..."
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Blessed are those who are hungry and thirsty for righteousness..."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "Felices los hambrientos y sedientos de la rectitud…"
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "خوشابه‌حال گرسنگان و تشنگان عدالت…"
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Heureux ceux qui ont faim et soif de justice..."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "धन्य हैं वे जो न्याय के भूखे प्यासे हैं..."
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Berbahagialah orang yang lapar dan haus akan kebenaran…"
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Beati coloro che sono affamati e assetati di giustizia…"
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "義に飢え渇く人々は幸いである……"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "의에 주리고 목마른 자는 복이 있나니…"
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Bem-aventurados os que têm fome e sede de justiça…"
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Блаженны алчущие и жаждущие правды…"
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam jɨꞌk jaꞌp ji buan nam jix bhioꞌ gu ja iꞌiiꞌmdaꞌ am bhaan, nam jix aaꞌ nam gammɨjɨ miꞌ puiꞌ jiimdaꞌ na jax jix aaꞌ gu Dios, na guꞌ puiꞌ tu duñiaꞌ na puiꞌ ji buusniaꞌ nam jax ɨlhiiꞌñdhaꞌ."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Ne mutlu doğruluğa acıkıp susayanlara…"
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "مبارک ہیں وہ جو راستبازی کے بھوکے اور پیاسے ہیں…"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "饥渴慕义的人有福了……"
+        }
+      },
+      "type": "condicion"
+    },
+    {
+      "plate_id": "0013",
+      "reference": "Mt 5:6b",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "لأنهم سيُرضون"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...কারণ তারা সন্তুষ্ট হবে।"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...because they will be satisfied."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "…pues serán satisfechos."
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…زیرا ایشان سیر خواهند شد."
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...car ils seront satisfaits."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "... क्योंकि वे संतुष्ट होंगे।"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…karena mereka akan dipuaskan."
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…perché saranno saziati."
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "……その人たちは満ち足りるからです。"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…그들이 배부를 것임이요."
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…porque eles serão fartos."
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…ибо они насытятся."
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam jɨꞌk jaꞌp ji buan nam jix bhioꞌ gu ja iꞌiiꞌmdaꞌ am bhaan, nam jix aaꞌ nam gammɨjɨ miꞌ puiꞌ jiimdaꞌ na jax jix aaꞌ gu Dios, na guꞌ puiꞌ tu duñiaꞌ na puiꞌ ji buusniaꞌ nam jax ɨlhiiꞌñdhaꞌ."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…çünkü onlar doyurulacaklar."
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…کیونکہ وہ آسودہ ہوں گے۔"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "……因为他们会满意的。"
+        }
+      },
+      "type": "promesa"
+    },
+    {
+      "plate_id": "0014",
+      "reference": "Mt 5:7a",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "المبتهجون هم الرحماء"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "ধন্য তারা যারা সহানুভূতিশীল ..."
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Blessed are the compassionate..."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "Felices los compasivos…"
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "خوشابه‌حال رحیمان…"
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Heureux sont ceux qui témoignent de la compassion..."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "धन्य हैं वे जो दयालु हैं ..."
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Berbahagialah orang yang murah hatinya…"
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Beati i misericordiosi…"
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "あわれみ深い人々は幸いである……"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "긍휼히 여기는 자는 복이 있나니…"
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Bem-aventurados os misericordiosos…"
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Блаженны милостивые…"
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam jɨꞌk jix chu joiꞌgɨꞌn, na guꞌ gu Dios puiꞌx joiꞌmdaip ja tɨgiaꞌ."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Ne mutlu merhametli olanlara…"
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "مبارک ہیں وہ جو رحم دل ہیں…"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "有同情心的人有福了……"
+        }
+      },
+      "type": "condicion"
+    },
+    {
+      "plate_id": "0015",
+      "reference": "Mt 5:7b",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "لأن سيُرحمون"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "... কারণ তাদের করুণা করা হবে।"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "…because they will receive compassion."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "…pues ellos recibirán compasión."
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…زیرا بر ایشان رحمت خواهد شد."
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...car ils recevront de la compassion."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "... क्योंकि वे करुणा प्राप्त करेंगे।"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…karena mereka akan beroleh kemurahan."
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…perché troveranno misericordia."
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "……その人たちはあわれみを受けるからです。"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…그들이 긍휼히 여김을 받을 것임이요."
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…porque eles alcançarão misericórdia."
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…ибо они помилованы будут."
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam jɨꞌk jix chu joiꞌgɨꞌn, na guꞌ gu Dios puiꞌx joiꞌmdaip ja tɨgiaꞌ."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…çünkü onlara merhamet edilecek."
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…کیونکہ ان پر رحم کیا جائے گا۔"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "……因为他们会得到怜悯。"
+        }
+      },
+      "type": "promesa"
+    },
+    {
+      "plate_id": "0016",
+      "reference": "Mt 5:8a",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "المبتهجون هم أنقياء القلب"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "ধন্য যারা হৃদয় বিশুদ্ধ ..."
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Blessed are the pure of heart..."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "Felices los de limpio corazón…"
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "خوشابه‌حال پاک‌دلان…"
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Heureux sont ceux qui ont le cœur pur..."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "खुशनसीब होते हैं वो जिनका दिल साफ होता है..."
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Berbahagialah orang yang suci hatinya…"
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Beati i puri di cuore…"
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "心の清い人々は幸いである……"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "마음이 청결한 자는 복이 있나니…"
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Bem-aventurados os limpos de coração…"
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Блаженны чистые сердцем…"
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam jɨꞌk cham uꞌuaꞌtulhdhix gu ja jujur am bhaan, nam guꞌx maat nar tuꞌp tuꞌm daꞌ gu Dios."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Ne mutlu yüreği temiz olanlara…"
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "مبارک ہیں وہ جو پاک دل ہیں…"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "心灵纯净的人有福了..."
+        }
+      },
+      "type": "condicion"
+    },
+    {
+      "plate_id": "0017",
+      "reference": "Mt 5:8b",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "لأنهم سيرون الله"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...কারণ তারা ঈশ্বরকে দেখতে পাবে।"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "…because they will see God."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "…pues ellos verán a Dios."
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…زیرا ایشان خدا را خواهند دید."
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...car ils verront Dieu."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "... क्योंकि वे भगवान को देखेंगे।"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…karena mereka akan melihat Allah."
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…perché vedranno Dio."
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "……その人たちは神を見るからです。"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…그들이 하나님을 볼 것임이요."
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…porque eles verão a Deus."
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…ибо они Бога узрят."
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam jɨꞌk cham uꞌuaꞌtulhdhix gu ja jujur am bhaan, nam guꞌx maat nar tuꞌp tuꞌm daꞌ gu Dios."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…çünkü onlar Tanrı'yı görecekler."
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…کیونکہ وہ خدا کو دیکھیں گے۔"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "......因为他们会看到上帝。"
+        }
+      },
+      "type": "promesa"
+    },
+    {
+      "plate_id": "0018",
+      "reference": "Mt 5:9a",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "المبتهجون هم صانعو السلام"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "ধন্য শান্তিরক্ষীরা ..."
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Blessed are the peacemakers..."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "Felices los pacificadores…"
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "خوشابه‌حال صلح‌کنندگان…"
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Heureux sont les artisans de paix..."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "धन्य हैं वे जो शांतिदूत हैं..."
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Berbahagialah orang yang membawa damai…"
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Beati gli operatori di pace…"
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "平和をつくる人々は幸いである……"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "화평하게 하는 자는 복이 있나니…"
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Bem-aventurados os pacificadores…"
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Блаженны миротворцы…"
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam jɨꞌk gammɨjɨr jix bhabhaiꞌkam kaꞌ, na guꞌ gu Dios puiꞌ ja iim nam jir maamraꞌn."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Ne mutlu barışı sağlayanlara…"
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "مبارک ہیں وہ جو صلح کرواتے ہیں…"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "和平缔造者有福了……"
+        }
+      },
+      "type": "condicion"
+    },
+    {
+      "plate_id": "0019",
+      "reference": "Mt 5:9b",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "لأنهم سيُدعون أولاد الله"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...কারণ তাদের বলা হবে ঈশ্বরের সন্তান।"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "…because they will be called children of God."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "…pues serán llamados hijos de Dios."
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…زیرا ایشان فرزندان خدا خوانده خواهند شد."
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...car ils seront appelés fils de Dieu."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "... क्योंकि वे परमेश्वर की सन्तान कहलाएंगे।"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…karena mereka akan disebut anak-anak Allah."
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…perché saranno chiamati figli di Dio."
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "……その人たちは神の子どもと呼ばれるからです。"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…그들이 하나님의 아들이라 일컬음을 받을 것임이요."
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…porque eles serão chamados filhos de Deus."
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…ибо они будут наречены сынами Божиими."
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam jɨꞌk gammɨjɨr jix bhabhaiꞌkam kaꞌ, na guꞌ gu Dios puiꞌ ja iim nam jir maamraꞌn."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…çünkü onlara Tanrı oğulları denecek."
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…کیونکہ وہ خدا کے بیٹے کہلائیں گے۔"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "……因为他们将被称作神的儿女。"
+        }
+      },
+      "type": "promesa"
+    },
+    {
+      "plate_id": "0020",
+      "reference": "Mt 5:10a",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "المبتهجون هم المضطَهَدون في سبيل البِر"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "সুখী তারা যারা ধার্মিকতার জন্য নির্যাতিত হয়..."
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Blessed are those who are persecuted for the sake of righteousness..."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "Felices los perseguidos debido a la rectitud…"
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "خوشابه‌حال آنان که به خاطر عدالت جفا می‌بینند…"
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Heureux sont ceux qui sont persécutés à cause de la justice..."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "धन्य हैं वे जिन्हें न्याय के लिए सताया जाता है..."
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Berbahagialah orang yang dianiaya oleh sebab kebenaran…"
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Beati i perseguitati per motivo di giustizia…"
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "義のために迫害されている人々は幸いである……"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "의를 위하여 박해를 받은 자는 복이 있나니…"
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Bem-aventurados os que sofrem perseguição por causa da justiça…"
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Блаженны изгнанные за правду…"
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam giilhim jum tulhiiñ nam jix ja bhaamkiꞌñ gu jaꞌtkam nam miꞌ puiꞌ jiim na jax jix aaꞌ gu Dios, na guꞌ gammɨjɨ ja aꞌm ba tɨ nɨidhidhaꞌ."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Ne mutlu doğruluk uğruna zulüm görenlere…"
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "مبارک ہیں وہ جو راستبازی کے سبب سے ستائے گئے ہیں…"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "为求正义而被迫害的人有福了……"
+        }
+      },
+      "type": "condicion"
+    },
+    {
+      "plate_id": "0021",
+      "reference": "Mt 5:10b",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "لأنهم ملكوت السموات"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...কারণ তারা স্বর্গরাজ্য।"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "…because they are the kingdom of heaven."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "…pues ellos son el reino del cielo."
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…زیرا پادشاهی آسمان از آن ایشان است."
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...car ils sont le royaume des cieux."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "... क्योंकि वे स्वर्ग का राज्य हैं।"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…karena merekalah yang empunya Kerajaan Sorga."
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…perché di loro è il regno dei cieli."
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "……天の御国はその人たちのものだからです。"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…천국이 그들의 것임이요."
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…porque deles é o reino dos céus."
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…ибо их есть Царство Небесное."
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu ja jim guiꞌ nam giilhim jum tulhiiñ nam jix ja bhaamkiꞌñ gu jaꞌtkam nam miꞌ puiꞌ jiim na jax jix aaꞌ gu Dios, na guꞌ gammɨjɨ ja aꞌm ba tɨ nɨidhidhaꞌ."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…çünkü Göklerin Hükümranlığı onlarındır."
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…کیونکہ آسمان کی بادشاہی انہی کی ہے۔"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "……因为他们即为天国。"
+        }
+      },
+      "type": "promesa"
+    },
+    {
+      "plate_id": "0022",
+      "reference": "Mt 5:11",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "أنت المبتهج إذا أهانك الناس واضطهدوك وقالوا عنك كذباً كل أنواع الخبائث بسببي"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "আনন্দিত হও যখন লোকেরা তোমাকে অপমান করে, তোমাকে নির্যাতন করে এবং মিথ্যাভাবে তোমার সম্পর্কে সব ধরনের খারাপ কথা বলে আমার কারণে।"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Blessed are you when people insult you, persecute you, and falsely say all kinds of evil things about you because of Me."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "Felices son cuando los insultan, persiguen y falsamente dicen toda maldad contra ustedes debido a Mí."
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "خوشابه‌حال شما آنگاه که به خاطر من به شما دشنام دهند و جفا رسانند و هر سخن بدی را به دروغ بر شما بگویند."
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Heureux êtes-vous quand les personnes vous insultent, vous persécutent et disent faussement toutes sortes de mauvaises choses à votre sujet à cause de Moi."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "आनन्दित रहो जब लोग तुम्हारा अपमान करें, तुम्हें सताएं, और मेरे कारण तुम्हारे बारे में हर तरह की बुरी बातें कहें।"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Berbahagialah kamu, jika karena Aku kamu dicela dan dianiaya dan kepadamu difitnahkan segala yang jahat."
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Beati voi, quando vi insulteranno e vi perseguiteranno e, mentendo, diranno contro di voi ogni sorta di male per causa mia."
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "わたしのために人々があなたがたをののしり、迫害し、ありとあらゆる悪口を浴びせるとき、あなたがたは幸いです。"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "나로 말미암아 너희를 욕하고 박해하고 거짓으로 너희를 거슬러 모든 악한 말을 할 때에는 너희에게 복이 있나니."
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Bem-aventurados sois vós, quando vos injuriarem e perseguirem, e mentindo, disserem todo o mal contra vós por minha causa."
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Блаженны вы, когда будут поносить вас и гнать и всячески неправедно злословить за Меня."
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "'Jaꞌp moo joidham jix bhaiꞌ tu jam jimiaꞌ noꞌ pim cham jax jum aaꞌ nam paiꞌ dhuuk giilhim jam tɨtdadaꞌ gu jaꞌtkam, piam noꞌm buam pɨx jam bua, piam noꞌm bɨɨx aixim jam iattulhiꞌñ nam xi jam bhaamkidhat na pim tɨ jɨɨgiꞌñ aañ jiñ bui."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Benim yüzümden insanlar size sövüp zulmettikleri, yalan yere size karşı her türlü kötülüğü söyledikleri zaman ne mutlusunuz!"
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "جب لوگ میرے سبب سے تم کو لعن طعن کریں گے اور ستائیں گے اور طرح طرح کی بدگوئی کریں گے تو تم مبارک ہو گے۔"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "当人们因为我而侮辱你、迫害你、撒谎说你的各种坏话时，你是有福的。"
+        }
+      },
+      "type": "conclusion"
+    },
+    {
+      "plate_id": "0023",
+      "reference": "Mt 5:12a",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "افرح وابتهج لأن أجرك عظيم في الجنة"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "আনন্দিত হও এবং আনন্দ কর, কারণ স্বর্গে তোমার পুরস্কার অনেক বড় ..."
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Be glad and rejoice because great will be your reward in heaven..."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "Alégrense y celebren, porque grande es su recompensa en el cielo…"
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "شاد و خرسند باشید، زیرا پاداش شما در آسمان عظیم است…"
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Soyez dans l'allégresse et réjouissez-vous, car grande sera votre récompense dans les cieux..."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "आनन्दित और आनन्दित रहो, क्योंकि स्वर्ग में तुम्हारा प्रतिफल महान है ..."
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Bersukacita dan bergembiralah, karena upahmu besar di sorga…"
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Rallegratevi e giubilate, perché il vostro premio è grande nei cieli…"
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "喜びなさい、大いに喜べ。天においてあなたがたの受ける報いは大きいからである……"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "기뻐하고 즐거워하라 하늘에서 너희의 상이 큼이라…"
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Alegrai-vos e exultai, porque é grande o vosso galardão nos céus…"
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Радуйтесь и веселитесь, ибо велика ваша награда на небесах…"
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Baꞌ aapiꞌm cham jax jum aaꞌndaꞌ sia kum cham jam kɨɨgalhiꞌñ gu jaꞌtkam, jix bhaiꞌ pim pɨx jum taat kaꞌ, na pim guꞌ maiꞌchiaꞌ gux dhaꞌram namkɨm bhammɨx dhaam. Na guꞌ sia guiꞌ nam jɨꞌk bɨjɨk ya jaꞌp bhaankam jup tu aꞌgimɨk gu Dios puꞌñi cham jup ja kɨɨgalh jamɨt gu jaꞌtkam, dai na mɨt bɨɨx aixim ja buimɨk ja koi nam cham ja kaim kaꞌ nam tɨi tu ja aagiꞌñdhaꞌ na jax jaꞌk jix aaꞌ gu Dios."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Sevinin, sevinçle coşun! Çünkü göklerdeki ödülünüz büyüktür…"
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "خوشی کرنا اور نہایت شادمان ہونا کیونکہ آسمان پر تمہارا اجر بڑا ہے…"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "应当欢喜快乐，因为你们将在天堂中得以赏赐回报……"
+        }
+      },
+      "type": "conclusion"
+    },
+    {
+      "plate_id": "0024",
+      "reference": "Mt 5:12b",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "لأنك على خطى من تحدث قبلك؛ فقد تعرضوا هم أيضاً للاضطهاد"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "…কারণ এইভাবে, আপনার আগে আসা মুখপাত্ররাও নির্যাতিত হয়েছিল।"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "…because in this same way, the spokespeople who came before you were also persecuted."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "…porque de esta forma persiguieron a los portavoces antes que ustedes."
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…چرا که پیش از شما بر انبیایی نیز که بودند همین‌گونه جفا می‌رسانیدند."
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "...car c'est ainsi que les messagers qui vous ont précédés ont été persécutés."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "... क्योंकि इसी तरह से आपके सामने आने वाले वक्ताओं को भी सताया गया था।"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…sebab demikian juga telah dianiaya nabi-nabi yang sebelum kamu."
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…poiché così hanno perseguitato i profeti che sono stati prima di voi."
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "……あなたがたより前にいた預言者たちをも、人々はそのように迫害したのです。"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…너희 전에 있던 선지자들도 이같이 박해하였느니라."
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…pois assim perseguiram os profetas que foram antes de vós."
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…ибо так гнали и пророков, бывших прежде вас."
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Baꞌ aapiꞌm cham jax jum aaꞌndaꞌ sia kum cham jam kɨɨgalhiꞌñ gu jaꞌtkam, jix bhaiꞌ pim pɨx jum taat kaꞌ, na pim guꞌ maiꞌchiaꞌ gux dhaꞌram namkɨm bhammɨx dhaam. Na guꞌ sia guiꞌ nam jɨꞌk bɨjɨk ya jaꞌp bhaankam jup tu aꞌgimɨk gu Dios puꞌñi cham jup ja kɨɨgalh jamɨt gu jaꞌtkam, dai na mɨt bɨɨx aixim ja buimɨk ja koi nam cham ja kaim kaꞌ nam tɨi tu ja aagiꞌñdhaꞌ na jax jaꞌk jix aaꞌ gu Dios."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "…çünkü sizden önceki peygamberlere de böyle zulmettiler."
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "…کیونکہ انہوں نے ان نبیوں کو بھی ستایا جو تم سے پہلے تھے۔"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "……因为同样的，那些比你更早的使者也受到了迫害。"
+        }
+      },
+      "type": "conclusion"
+    },
+    {
+      "plate_id": "0025",
+      "reference": "Mt 5:1a",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "عندما أبصَر الجموع، صعد إلى جانب التل وجلس"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "যখন তিনি ভিড় দেখলেন, তিনি পাহাড়ের চূড়ায় উঠে বসলেন।"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "When He saw the crowds, He climbed the hillside and sat down."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "Cuando vio a las multitudes, subió a la colina y tomó asiento."
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "چون عیسی جمعیت‌ها را دید، بر فراز تپه رفت و نشست."
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Quand Il vit la foule, Il monta sur le flanc de la colline et s'assit."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "भीड़ को देखकर वह पहाड़ी पर चढ़कर बैठ गया।"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Ketika Yesus melihat orang banyak itu, naiklah Ia ke atas bukit dan setelah Ia duduk."
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Vedendo le folle, salì sul monte; e messosi a sedere."
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "イエスはこの群衆を見て、山に登り、座につかれると、"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "예수께서 무리를 보시고 산에 올라가 앉으시니"
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "E Jesus, vendo a multidão, subiu a um monte, e, assentando-se,"
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Увидев народ, Он взошел на гору; и, когда сел."
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Baꞌ na naiꞌ xi ja nɨiꞌñ gu Jesuus gu jaꞌtkam nam jix ioꞌm nammɨ xi juꞌ nam muiꞌ miꞌp tuꞌiiꞌ, baꞌ maaꞌn kap oidhaꞌ taꞌm xi jimɨɨk bha jaꞌp ji dhaibo. Baꞌ gu noonbiꞌñ muiꞌ ji ai mɨt amuub,"
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "İsa kalabalıkları görünce dağa çıktı. Oturunca."
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "وہ بھیڑوں کو دیکھ کر پہاڑ پر چڑھ گیا اور بیٹھ گیا،"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "他看见众人，就爬上山坡坐下。"
+        }
+      },
+      "type": "narrativa"
+    },
+    {
+      "plate_id": "0026",
+      "reference": "Mt 5:1b",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "أتى تلاميذه إليه"
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "তাঁর ছাত্ররা তাঁর কাছে এসেছিল,"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "His students came to Him,"
+        },
+        "es": {
+          "status": "canonico",
+          "text": "Sus alumnos se acercaron a Él,"
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "و شاگردانش نزد وی آمدند،"
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Ses étudiants vinrent auprès de Lui,"
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "उनके छात्र उनके पास आए,"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Datanglah murid-murid-Nya kepada-Nya,"
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "I suoi discepoli gli si accostarono,"
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "弟子たちがみもとに近寄って来た。"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "제자들이 나아온지라,"
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "aproximaram-se dele os seus discípulos;"
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Приступили к Нему ученики Его,"
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Baꞌ na naiꞌ xi ja nɨiꞌñ gu Jesuus gu jaꞌtkam nam jix ioꞌm nammɨ xi juꞌ nam muiꞌ miꞌp tuꞌiiꞌ, baꞌ maaꞌn kap oidhaꞌ taꞌm xi jimɨɨk bha jaꞌp ji dhaibo. Baꞌ gu noonbiꞌñ muiꞌ ji ai mɨt amuub,"
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Öğrencileri O'na geldi,"
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "اور اس کے شاگرد اس کے پاس آئے۔"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "他的学生来到他面前，"
+        }
+      },
+      "type": "narrativa"
+    },
+    {
+      "plate_id": "0027",
+      "reference": "Colofón",
+      "texts": {
+        "ar": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "فوجههم لمشاركة هذا العمل بحرية بين مبتهجيه. إنهم صغار ملكوت السموات."
+        },
+        "bn": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "তিনি এই কাজকে তাঁর আনন্দিতদের মধ্যে অবাধে ভাগ করে নেওয়ার নির্দেশ দিয়েছিলেন। স্বর্গরাজ্যে সবচেয়ে ছোট।"
+        },
+        "en": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "He gave instructions to freely share this work among His joyful. The smallest ones in the Kingdom of Heaven."
+        },
+        "es": {
+          "status": "canonico",
+          "text": "Él indicó que esta obra sea compartida libremente entre sus felices. Los más pequeñitos del reino del cielo."
+        },
+        "fa": {
+          "status": "canonico_comunitario_abierto",
+          "text": "او فرمان داد که این اثر آزادانه در میان مبارکانش به اشتراک گذاشته شود. کوچک‌ترین‌ها در پادشاهی آسمان."
+        },
+        "fr": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "Il donna des instructions pour le partage libre de ce travail auprès de ses heureux. Les plus petits dans le royaume des cieux."
+        },
+        "hi": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "उन्होंने इस काम को अपने आनंदित लोगों के बीच स्वतंत्र रूप से साझा करने का निर्देश दिया। उनके लिए जो स्वर्ग के राज्य में छोटे हैं।"
+        },
+        "id": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Dia menyatakan agar karya ini dibagikan secara cuma-cuma di antara mereka yang berbahagia. Yang terkecil dalam Kerajaan Sorga."
+        },
+        "it": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Egli ha indicato che quest'opera sia condivisa liberamente tra i suoi beati. I più piccoli del regno dei cieli."
+        },
+        "ja": {
+          "status": "canonico_comunitario_abierto",
+          "text": "主はこの作品が主の幸いな人々の間で自由に分かち合われることを望まれました。天の御国において最も小さい者たちへ。"
+        },
+        "ko": {
+          "status": "canonico_comunitario_abierto",
+          "text": "그분께서는 이 작품이 그분의 복된 자들 사이에 자유롭게 공유되기를 명하셨습니다. 천국에서 지극히 작은 자들에게."
+        },
+        "pt": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Ele orientou que esta obra seja compartilhada livremente entre os seus bem-aventurados. Os pequeninos do reino dos céus."
+        },
+        "ru": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "Он указал, чтобы этот труд свободно распространялся среди Его блаженных. Наименьших в Царстве Небесном."
+        },
+        "stp": {
+          "status": "canonico_comunitario_abierto",
+          "text": "Jix bhaan jup jumai bhaan gu tɨkɨr Jawatan Dios."
+        },
+        "tr": {
+          "status": "borrador_canonico_dominio_publico",
+          "text": "O, bu eserin Kendi mutlu olanları arasında serbestçe paylaşılmasını buyurdu. Göklerin Egemenliğinde en küçük olanlar için."
+        },
+        "ur": {
+          "status": "canonico_comunitario_abierto",
+          "text": "انہوں نے ہدایت دی کہ یہ کام ان کے مبارک لوگوں میں آزادانہ طور پر شیئر کیا جائے۔ آسمان کی بادشاہی میں سب سے چھوٹوں کے لیے۔"
+        },
+        "zh-Hans": {
+          "status": "unvetted_machine_translation_2022",
+          "text": "他指示要在他喜乐的子民中自由地分享这项工作。献给天国中最小的人。"
+        }
+      },
+      "type": "dedicatoria"
+    }
+  ],
+  "pluricentric_bn_metadata": {
+    "bn-BD": "Bangladesh Kitabul Mokaddos / Musalmani Bangla (Bangladesh BBS: ঈসা মসীহ, আল্লাহ / মাবুদ, আসমানের রাজ্য, পাক-রূহ, মতী)",
+    "bn-IN": "Traditional Chalit / Carey (West Bengal & Traditional Protestant: প্রভু যীশু, ঈশ্বর, স্বর্গরাজ্য, মথি)"
+  },
+  "project": "Los Felices del Señor Jesús",
+  "schema_version": "1.0.0",
+  "total_plates": 27
+}

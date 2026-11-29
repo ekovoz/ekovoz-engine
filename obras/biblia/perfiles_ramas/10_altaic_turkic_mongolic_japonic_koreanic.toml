@@ -1,0 +1,27 @@
+branch_id = 10
+slug = "10_altaic_turkic_mongolic_japonic_koreanic"
+name_es = "Rama 10: Turca, Mongólica, Japónica, Coreánica y Caucásica"
+word_order = "SOV"
+alignment = "NOM_ACC"
+morphology = "AGGLUTINATIVE_HARMONIC"
+anchor_languages = [
+    "tur",
+    "uzn",
+    "mon",
+    "jpn",
+    "kor",
+    "kat",
+    "abk",
+]
+morphosyntactic_transfer_rule = "SOV_LEFT_BRANCHING_VOWEL_HARMONY_CONVERB_HONORIFIC"
+
+[grambank_features]
+GB020 = "0_topic_wa_un_accusative_marked"
+GB070 = "1_agglutinative_plural_lar_ler_dul"
+GB130 = "0_verb_initial"
+GB131 = "0_VO"
+GB132 = "1_OV_strict"
+GB133 = "1_SOV_converb_chaining"
+GB193 = "1_left_branching_relative_clauses"
+GB309 = "1_honorific_speech_levels_keigo_jondaetmal"
+GB409 = "1_caucasian_ergative_turkic_evidential_mis"

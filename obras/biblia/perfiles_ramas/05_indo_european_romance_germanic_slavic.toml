@@ -1,0 +1,29 @@
+branch_id = 5
+slug = "05_indo_european_romance_germanic_slavic"
+name_es = "Rama 05: Indoeuropea Occidental y Eslava"
+word_order = "SVO"
+alignment = "NOM_ACC"
+morphology = "FUSIONAL"
+anchor_languages = [
+    "spa",
+    "eng",
+    "fra",
+    "por",
+    "ita",
+    "deu",
+    "rus",
+    "ukr",
+    "ell",
+]
+morphosyntactic_transfer_rule = "SVO_FUSIONAL_DEPENDENT_MARKING_HYPOTACTIC"
+
+[grambank_features]
+GB020 = "1_definite_article"
+GB070 = "1_fusional_plural"
+GB130 = "0_verb_initial"
+GB131 = "1_SVO_dominant"
+GB132 = "0_OV"
+GB133 = "0_verb_final"
+GB193 = "1_gender_number_concord"
+GB309 = "0_no_clusivity"
+GB409 = "0_nominative_accusative"

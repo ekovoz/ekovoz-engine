@@ -1,0 +1,28 @@
+branch_id = 6
+slug = "06_afroasiatic_semitic_berber_cushitic"
+name_es = "Rama 06: Afroasiática (Semítica, Bereber, Cushítica, Chádica)"
+word_order = "VSO"
+alignment = "NOM_ACC"
+morphology = "TEMPLATIC_ROOT"
+anchor_languages = [
+    "arb",
+    "heb",
+    "amh",
+    "tir",
+    "som",
+    "tzm",
+    "hau",
+    "syr",
+]
+morphosyntactic_transfer_rule = "VSO_TEMPLATIC_ROOT_CONSTRUCT_STATE_PARATACTIC_WA"
+
+[grambank_features]
+GB020 = "1_prefixed_article_al_ha"
+GB070 = "1_broken_and_sound_plural_dual"
+GB130 = "1_VSO_alternating_SVO"
+GB131 = "1_VO"
+GB132 = "0_OV"
+GB133 = "0_verb_final"
+GB193 = "0_NA_construct_state_idafa"
+GB309 = "0_gender_2SG_3SG_distinction"
+GB409 = "0_triconsonantal_binyan_templates"

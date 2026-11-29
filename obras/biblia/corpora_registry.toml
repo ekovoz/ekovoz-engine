@@ -1,0 +1,1321 @@
+# Manifiesto Declarativo Multi-Tier de Ekovoz (SSOT Corpora Registry, D1-TIER..D3-TIER)
+# 100% lenguas humanas vivas (excluye epo, lat, dif, awk, hbo y duplicados ISO 639-1/3); he/grc son Tier 0.
+schema_version = "ekovoz.corpora_registry.v1"
+
+[[corpus]]
+lang_code          = "he"
+iso639_3           = "heb"
+ebible_id          = "wlc-delitzsch"
+source_provider    = "local"
+tier               = 0
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Hebr"
+spdx_license       = "PD"
+macro_region_id    = 6
+entropy_class      = "SemiticAbjad"
+versification_hint = "org"
+status             = "active"
+
+[[corpus]]
+lang_code          = "grc"
+iso639_3           = "grc"
+ebible_id          = "swete-catss-srgnt"
+source_provider    = "local"
+tier               = 0
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Grek"
+spdx_license       = "PD"
+macro_region_id    = 3
+entropy_class      = "HellenicPolytonic"
+versification_hint = "lxx"
+status             = "active"
+
+[[corpus]]
+lang_code          = "es"
+iso639_3           = "spa"
+ebible_id          = "es-rv1909-sxxi"
+source_provider    = "local"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 1
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "en"
+iso639_3           = "eng"
+ebible_id          = "engbsb"
+source_provider    = "local"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "PD"
+spdx_proof_url     = "https://ebible.org/engbsb/copr.htm"
+translation_name   = "Berean Standard Bible"
+publication_year   = 2023
+reading_register   = "contemporary"
+autonym            = "English"
+macro_region_id    = 2
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "ar"
+iso639_3           = "arb"
+ebible_id          = "arbnav"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Arab"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Biblica Open New Arabic Version (Ketab El Hayat)"
+publication_year   = 2012
+reading_register   = "contemporary"
+autonym            = "العربية"
+macro_region_id    = 6
+entropy_class      = "SemiticAbjad"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "zh-Hans"
+iso639_3           = "cmn"
+ebible_id          = "cmncbs"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Hans"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Biblica Open Contemporary Chinese (Simplified)"
+publication_year   = 2010
+reading_register   = "contemporary"
+autonym            = "简体中文"
+macro_region_id    = 10
+entropy_class      = "ScriptioContinuaCjk"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "fr"
+iso639_3           = "fra"
+ebible_id          = "frasbl"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "PD"
+spdx_proof_url     = "https://ebible.org/frasbl/copr.htm"
+translation_name   = "Sainte Bible libre pour le monde"
+publication_year   = 2023
+reading_register   = "contemporary"
+autonym            = "Français"
+macro_region_id    = 3
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "pt"
+iso639_3           = "por"
+ebible_id          = "porbr2018"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "CC-BY-3.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by/3.0/br/"
+translation_name   = "Bíblia Livre (2018)"
+publication_year   = 2018
+reading_register   = "contemporary"
+autonym            = "Português"
+macro_region_id    = 1
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "ru"
+iso639_3           = "rus"
+ebible_id          = "rusfb"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Cyrl"
+spdx_license       = "PD"
+spdx_proof_url     = "https://ebible.org/rusfb/copr.htm"
+translation_name   = "Библия свободы (Freedom Bible)"
+publication_year   = 2022
+reading_register   = "contemporary"
+autonym            = "Русский"
+macro_region_id    = 4
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "hi"
+iso639_3           = "hin"
+ebible_id          = "hin2017"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Deva"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 9
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "bn"
+iso639_3           = "ben"
+ebible_id          = "benirv"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Beng"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 9
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "ur"
+iso639_3           = "urd"
+ebible_id          = "urdgvu"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Arab"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 9
+entropy_class      = "SemiticAbjad"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "fa"
+iso639_3           = "pes"
+ebible_id          = "pesopcb"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Arab"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Biblica Open Persian Contemporary Bible 2022"
+publication_year   = 2022
+reading_register   = "contemporary"
+autonym            = "فارسی"
+macro_region_id    = 6
+entropy_class      = "SemiticAbjad"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "id"
+iso639_3           = "ind"
+ebible_id          = "indayt"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 11
+entropy_class      = "AgglutinativeBantuTurkic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "tr"
+iso639_3           = "tur"
+ebible_id          = "turytc"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 5
+entropy_class      = "AgglutinativeBantuTurkic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "it"
+iso639_3           = "ita"
+ebible_id          = "ita1927"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 3
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "ja"
+iso639_3           = "jpn"
+ebible_id          = "jpnm"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Jpan"
+spdx_license       = "PD"
+macro_region_id    = 10
+entropy_class      = "ScriptioContinuaCjk"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "ko"
+iso639_3           = "kor"
+ebible_id          = "kor"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Hang"
+spdx_license       = "PD"
+macro_region_id    = 10
+entropy_class      = "LogographicCjk"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "sw"
+iso639_3           = "swh"
+ebible_id          = "swhulb"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 8
+entropy_class      = "AgglutinativeBantuTurkic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "de"
+iso639_3           = "deu"
+ebible_id          = "deu1951"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "CC-BY-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by/4.0/"
+translation_name   = "Die Schlachter-Bibel 1951"
+publication_year   = 1951
+reading_register   = "mid_century"
+autonym            = "Deutsch"
+macro_region_id    = 3
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "stp"
+iso639_3           = "stp"
+ebible_id          = "stp-sil-2016"
+source_provider    = "local"
+tier               = 2
+ot_books           = 0
+nt_books           = 27
+expected_books     = 27
+script             = "Latn"
+spdx_license       = "CC-BY-4.0"
+macro_region_id    = 1
+entropy_class      = "UtoAztecanPolysyntheticVso"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "arp"
+iso639_3           = "arp"
+ebible_id          = "arp"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 0
+nt_books           = 1
+expected_books     = 1
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 2
+entropy_class      = "AlgonquianPolysynthetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "bre"
+iso639_3           = "bre"
+ebible_id          = "breBRG"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 0
+nt_books           = 4
+expected_books     = 4
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 3
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "cha"
+iso639_3           = "cha"
+ebible_id          = "cha"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 0
+nt_books           = 6
+expected_books     = 6
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "ceb"
+iso639_3           = "ceb"
+ebible_id          = "cebulb"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 11
+entropy_class      = "AgglutinativeBantuTurkic"
+versification_hint = "eng"
+status             = "active"
+[[corpus]]
+lang_code          = "nld"
+iso639_3           = "nld"
+ebible_id          = "nld"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 3
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "quarantined"
+quarantine_reason  = "[nld HEB.7.21] P2 catastrophic entropic Z-score failure: z=-15.58 outside [-11.5, 13.5] (ratio=0.00)"
+[[corpus]]
+lang_code          = "ron"
+iso639_3           = "ron"
+ebible_id          = "ron1924"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Cyrl"
+spdx_license       = "PD"
+spdx_proof_url     = "https://ebible.org/ron1924/copr.htm"
+translation_name   = "Biblia Cornilescu 1924 (Grafie Chirilică)"
+publication_year   = 1924
+reading_register   = "archaic_hold"
+autonym            = "Română"
+macro_region_id    = 4
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "archaic_hold"
+
+[[corpus]]
+lang_code          = "tgl"
+iso639_3           = "tgl"
+ebible_id          = "tglulb"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 11
+entropy_class      = "AgglutinativeBantuTurkic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "vie"
+iso639_3           = "vie"
+ebible_id          = "vie2011"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "CC0-1.0"
+macro_region_id    = 11
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "yor"
+iso639_3           = "yor"
+ebible_id          = "yor"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Biblica Open Yoruba Contemporary Bible 2017"
+publication_year   = 2017
+reading_register   = "contemporary"
+autonym            = "Yorùbá"
+macro_region_id    = 8
+entropy_class      = "TonalIsolating"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "ces"
+iso639_3           = "ces"
+ebible_id          = "ces1613"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "PD"
+spdx_proof_url     = "https://ebible.org/ces1613/copr.htm"
+translation_name   = "Bible Kralická 1613"
+publication_year   = 1613
+reading_register   = "archaic_hold"
+autonym            = "Čeština"
+macro_region_id    = 4
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "archaic_hold"
+
+[[corpus]]
+lang_code          = "hat"
+iso639_3           = "hat"
+ebible_id          = "hat"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 1
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "cek"
+iso639_3           = "cek"
+ebible_id          = "cekak"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "haw"
+iso639_3           = "haw"
+ebible_id          = "haw1868"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "hlt"
+iso639_3           = "hlt"
+ebible_id          = "hlt"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "ilo"
+iso639_3           = "ilo"
+ebible_id          = "iloulb"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "kos"
+iso639_3           = "kos"
+ebible_id          = "kos"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "mya"
+iso639_3           = "mya"
+ebible_id          = "mya"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Mymr"
+spdx_license       = "PD"
+spdx_proof_url     = "https://ebible.org/mya/copr.htm"
+autonym            = "မြန်မာ"
+macro_region_id    = 12
+entropy_class      = "ScriptioContinuaCjk"
+versification_hint = "eng"
+status             = "quarantined"
+quarantine_reason  = "P3 UAX24 failure at RUT.4.10: P3 UAX#24 failure: Latin character U+0067 ('g') leaked in non-Latn corpus 'mya'"
+[[corpus]]
+lang_code          = "npi"
+iso639_3           = "npi"
+ebible_id          = "npiulb"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Deva"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "quarantined"
+quarantine_reason  = "P3 UAX24 failure at ACT.2.22: P3 UAX#24 failure: cross-script codepoint U+2236 ('∶') detected in 'npi' (Deva)"
+[[corpus]]
+lang_code          = "srp"
+iso639_3           = "srp"
+ebible_id          = "srponspc"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Cyrl"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Biblica Open Novi srpski prevod"
+publication_year   = 2020
+reading_register   = "contemporary"
+autonym            = "Српски"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "tha"
+iso639_3           = "tha"
+ebible_id          = "thafb"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Thai"
+spdx_license       = "PD"
+spdx_proof_url     = "https://ebible.org/thafb/copr.htm"
+autonym            = "ไทย"
+macro_region_id    = 12
+entropy_class      = "ScriptioContinuaCjk"
+versification_hint = "eng"
+status             = "active"
+[[corpus]]
+lang_code          = "ton"
+iso639_3           = "ton"
+ebible_id          = "ton"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "ukr"
+iso639_3           = "ukr"
+ebible_id          = "ukrfb"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Cyrl"
+spdx_license       = "PD"
+spdx_proof_url     = "https://ebible.org/ukrfb/copr.htm"
+translation_name   = "Біблія свободи (Freedom Bible)"
+publication_year   = 2022
+reading_register   = "contemporary"
+autonym            = "Українська"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "hrv"
+iso639_3           = "hrv"
+ebible_id          = "hrv"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 38
+nt_books           = 27
+expected_books     = 65
+script             = "Latn"
+spdx_license       = "PD"
+spdx_proof_url     = "https://ebible.org/hrv/copr.htm"
+autonym            = "Hrvatski"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+[[corpus]]
+lang_code          = "pon"
+iso639_3           = "pon"
+ebible_id          = "pon"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 1
+nt_books           = 27
+expected_books     = 28
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "amo"
+iso639_3           = "amo"
+ebible_id          = "amo"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 0
+nt_books           = 27
+expected_books     = 27
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "dov"
+iso639_3           = "dov"
+ebible_id          = "dov"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 0
+nt_books           = 27
+expected_books     = 27
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "queued"
+
+[[corpus]]
+lang_code          = "hau"
+iso639_3           = "hau"
+ebible_id          = "hauulb"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 0
+nt_books           = 27
+expected_books     = 27
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "jid"
+iso639_3           = "jid"
+ebible_id          = "jid"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 0
+nt_books           = 27
+expected_books     = 27
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "ndg"
+iso639_3           = "ndg"
+ebible_id          = "ndg"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 0
+nt_books           = 27
+expected_books     = 27
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "reg"
+iso639_3           = "reg"
+ebible_id          = "reg"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 0
+nt_books           = 27
+expected_books     = 27
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "sbk"
+iso639_3           = "sbk"
+ebible_id          = "sbk"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 0
+nt_books           = 27
+expected_books     = 27
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "wbi"
+iso639_3           = "wbi"
+ebible_id          = "wbi"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 0
+nt_books           = 27
+expected_books     = 27
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "bsj"
+iso639_3           = "bsj"
+ebible_id          = "bsj"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 0
+nt_books           = 26
+expected_books     = 26
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "nay"
+iso639_3           = "nay"
+ebible_id          = "nay"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 0
+nt_books           = 4
+expected_books     = 4
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "tsn"
+iso639_3           = "tsn"
+ebible_id          = "tsnfb"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 0
+nt_books           = 4
+expected_books     = 4
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "ulk"
+iso639_3           = "ulk"
+ebible_id          = "ulk1902"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 0
+nt_books           = 4
+expected_books     = 4
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "wro"
+iso639_3           = "wro"
+ebible_id          = "wro"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 0
+nt_books           = 2
+expected_books     = 2
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "bea"
+iso639_3           = "bea"
+ebible_id          = "bea"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 0
+nt_books           = 1
+expected_books     = 1
+script             = "Latn"
+spdx_license       = "PD"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "zh-Hant"
+iso639_3           = "cmn"
+ebible_id          = "cmncbt"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Hant"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Biblica Open Contemporary Chinese (Traditional)"
+publication_year   = 2010
+reading_register   = "contemporary"
+autonym            = "繁體中文"
+macro_region_id    = 12
+entropy_class      = "LogographicCjk"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "bla"
+iso639_3           = "bla"
+ebible_id          = "bla"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 0
+nt_books           = 1
+expected_books     = 1
+script             = "Latin"
+spdx_license       = "PD"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "queued"
+
+[[corpus]]
+lang_code          = "kky"
+iso639_3           = "kky"
+ebible_id          = "kky"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 0
+nt_books           = 1
+expected_books     = 1
+script             = "Latin"
+spdx_license       = "PD"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "adn"
+iso639_3           = "adn"
+ebible_id          = "bahtraku/PB-Adang-Edisi-Percobaan"
+source_provider    = "door43"
+tier               = 2
+ot_books           = 0
+nt_books           = 27
+expected_books     = 27
+script             = "Latn"
+spdx_license       = "CC-BY-SA-4.0"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "asm"
+iso639_3           = "asm"
+ebible_id          = "asmfb"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Bengali"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Assamese Indian Revised Version Bible"
+publication_year   = 2017
+reading_register   = "contemporary"
+autonym            = "Assamese"
+macro_region_id    = 12
+entropy_class      = "AgglutinativeBantuTurkic"
+versification_hint = "eng"
+status             = "quarantined"
+
+quarantine_reason  = "SecurityError: Zstd decompressed output exceeded bound 262144 B"
+[[corpus]]
+lang_code          = "beo"
+iso639_3           = "beo"
+ebible_id          = "beo"
+source_provider    = "ebible"
+tier               = 1
+ot_books           = 39
+nt_books           = 27
+expected_books     = 66
+script             = "Latin"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Bedamuni Bible"
+publication_year   = 2000
+reading_register   = "contemporary"
+autonym            = "Beami"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "quarantined"
+
+quarantine_reason  = "[beo] P2 extreme Z-score (|z|>6.5) count 195/30057 exceeds 0.2% tail ceiling"
+[[corpus]]
+lang_code          = "ahr"
+iso639_3           = "ahr"
+ebible_id          = "ahr"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 11
+nt_books           = 27
+expected_books     = 38
+script             = "Latin"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Ahirani Matthew and Mark"
+publication_year   = 2023
+reading_register   = "contemporary"
+autonym            = "Ahirani"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "quarantined"
+
+quarantine_reason  = "[ahr GEN.1.1] P3 UAX#24 failure: foreign script codepoint U+0938 ('स') detected in Latn corpus 'ahr'"
+[[corpus]]
+lang_code          = "alw"
+iso639_3           = "alw"
+ebible_id          = "alw"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 0
+nt_books           = 27
+expected_books     = 27
+script             = "Latin"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Alaba-K’abeena NT"
+publication_year   = 2025
+reading_register   = "contemporary"
+autonym            = "Alaba-K’abeena"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "quarantined"
+
+quarantine_reason  = "[alw MAT.1.1] P3 UAX#24 failure: foreign script codepoint U+1218 ('መ') detected in Latn corpus 'alw'"
+[[corpus]]
+lang_code          = "asj"
+iso639_3           = "asj"
+ebible_id          = "asj"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 0
+nt_books           = 27
+expected_books     = 27
+script             = "Latin"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Sari NT+"
+publication_year   = 2024
+reading_register   = "contemporary"
+autonym            = "Sari"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "bdv"
+iso639_3           = "bdv"
+ebible_id          = "bdv"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 0
+nt_books           = 27
+expected_books     = 27
+script             = "Latin"
+spdx_license       = "CC-BY-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by/4.0/"
+translation_name   = "Bodo Parja: BOPO Bible"
+publication_year   = 2020
+reading_register   = "contemporary"
+autonym            = "Bodo Parja"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "quarantined"
+
+quarantine_reason  = "P3 UAX24 failure at MAT.1.1: P3 UAX#24 failure: cross-script codepoint U+0B07 ('ଇ') detected in 'bdv' (Deva)"
+[[corpus]]
+lang_code          = "bfz"
+iso639_3           = "bfz"
+ebible_id          = "bfz"
+source_provider    = "ebible"
+tier               = 2
+ot_books           = 0
+nt_books           = 27
+expected_books     = 27
+script             = "Latin"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Baghlayani Bible"
+publication_year   = 2021
+reading_register   = "contemporary"
+autonym            = "Mahasu Pahari"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "quarantined"
+
+quarantine_reason  = "[bfz MAT.1.1] P3 UAX#24 failure: foreign script codepoint U+092F ('य') detected in Latn corpus 'bfz'"
+[[corpus]]
+lang_code          = "asg"
+iso639_3           = "asg"
+ebible_id          = "asg"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 31
+nt_books           = 0
+expected_books     = 31
+script             = "Latin"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Cishingini Bible"
+publication_year   = 2025
+reading_register   = "contemporary"
+autonym            = "Cishingini"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "queued"
+
+[[corpus]]
+lang_code          = "abc"
+iso639_3           = "abc"
+ebible_id          = "abc"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 0
+nt_books           = 6
+expected_books     = 6
+script             = "Latin"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Ayta Ambala NT Portions"
+publication_year   = 2024
+reading_register   = "contemporary"
+autonym            = "Ambala Ayta"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "anh"
+iso639_3           = "anh"
+ebible_id          = "anh"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 0
+nt_books           = 1
+expected_books     = 1
+script             = "Latin"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Mark in Nend"
+publication_year   = 2003
+reading_register   = "contemporary"
+autonym            = "Nend"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"
+
+[[corpus]]
+lang_code          = "aqk"
+iso639_3           = "aqk"
+ebible_id          = "aqk"
+source_provider    = "ebible"
+tier               = 3
+ot_books           = 0
+nt_books           = 1
+expected_books     = 1
+script             = "Latin"
+spdx_license       = "CC-BY-SA-4.0"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Aninka Bible"
+publication_year   = 2025
+reading_register   = "contemporary"
+autonym            = "Aninka"
+macro_region_id    = 12
+entropy_class      = "IndoEuropeanAlphabetic"
+versification_hint = "eng"
+status             = "active"

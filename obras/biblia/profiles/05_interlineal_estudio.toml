@@ -1,0 +1,16 @@
+profile_id = "05_interlineal_estudio"
+work_id = "biblia"
+description = "Edición Interlineal de Estudio 15 Columnas (WLC/SRGNT + Léxico + Morfología + Dominios + NSM-65 en A4)."
+columns = 1
+font_size_pt = 9.0
+leading_ratio = 1.50
+paper_size = "A4"
+imposition_mode = "single_sheet_20mm"
+gutter_mm = 20.0
+cpl_target = 68
+duplex = true
+interlinear_columns = 15
+bilingual_ratio = "none"
+register_mode = "interlinear_matrix"
+audio_bytes_allowed = 0
+jpg_raster_bytes_allowed = 0

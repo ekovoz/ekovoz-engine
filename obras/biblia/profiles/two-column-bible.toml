@@ -1,0 +1,13 @@
+profile_id = "two-column-bible"
+title_es = "Biblia Estándar de Púlpito y Hogar (2 Columnas)"
+columns = 2
+font_size_pt = 9.5
+line_spacing_em = 0.58
+duplex = true
+paper = "us-letter"
+margin_inside_mm = 16.0
+margin_outside_mm = 12.0
+poetry_caesura = false
+bilingual_ratio = "none"
+register_mode = "intergenerational_core"
+

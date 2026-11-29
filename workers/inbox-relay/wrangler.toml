@@ -1,0 +1,13 @@
+name = "ekovoz-inbox-relay"
+main = "src/index.js"
+compatibility_date = "2025-10-01"
+
+[vars]
+GITHUB_OWNER = "ekovoz"
+GITHUB_REPO = "ekovoz-inbox"
+ALLOWED_ORIGINS = "https://ekovoz.github.io,http://localhost,http://127.0.0.1"
+MAX_REQUESTS_PER_WINDOW = "10"
+RATE_WINDOW_MS = "60000"
+
+# Configure secret token scoped strictly to `Issues: Read & Write` on the private inbox repo:
+#   npx wrangler secret put GITHUB_TOKEN

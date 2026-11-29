@@ -1,0 +1,61 @@
+lang_code	testament	book_usfm	verse_id	strong_pairs_or_chain	human_text
+es	NT	JHN	JHN.1.1	H7225=En el principio|H1254=creó|H0430=Dios|H8064=los cielos|H0776=y la tierra|H3068=Jehová|H7462=es mi pastor|H2637=nada me faltará|H5375=No alzará|H1471=espada nación|H2719=contra nación|H1697=Vino palabra de Jehová|H0559=a|H3124=Jonás	En el principio era el Verbo, y el Verbo era con Dios, y el Verbo era Dios.
+es	OT	GEN	GEN.1.1	H7225:OBL|H0430:S|H1254:V|H8064:O|H0776:O	En el principio Dios creó los cielos y la tierra.
+es	OT	PSA	PSA.23.1	H3068:S|H7462:V|H2637:O	Jehová es mi pastor; nada me faltará.
+es	OT	ISA	ISA.2.4	H5375:S|H1471:V|H2719:O	No alzará espada nación contra nación.
+es	OT	JON	JON.1.1	H1697:S|H0559:V|H3124:O	Vino palabra de Jehová a Jonás.
+en	NT	JHN	JHN.1.1	H7225=In the beginning|H1254=created|H0430=God|H8064=the heavens|H0776=and the earth|H3068=The LORD|H7462=is my shepherd|H2637=I shall not want|H5375=shall not lift up|H1471=Nation|H2719=sword against nation|H1697=The word of the LORD|H0559=came unto|H3124=Jonah	In the beginning was the Word, and the Word was with God, and the Word was God.
+en	OT	GEN	GEN.1.1	H7225:OBL|H0430:S|H1254:V|H8064:O|H0776:O	In the beginning God created the heavens and the earth.
+en	OT	PSA	PSA.23.1	H3068:S|H7462:V|H2637:O	The LORD is my shepherd; I shall not want.
+en	OT	ISA	ISA.2.4	H1471:S|H5375:V|H2719:O	Nation shall not lift up sword against nation.
+en	OT	JON	JON.1.1	H1697:S|H0559:V|H3124:O	The word of the LORD came unto Jonah.
+he	NT	JHN	JHN.1.1	H7225=בְּרֵאשִׁית|H1254=בָּרָא|H0430=אֱלֹהִים|H8064=אֵת הַשָּׁמַיִם|H0776=וְאֵת הָאָרֶץ|H3068=רֹעִי|H7462=יְהוָה|H2637=לֹא אֶחְסָר|H5375=לֹא־יִשָּׂא|H1471=גוֹי|H2719=אֶל־גוֹי חֶרֶב|H1697=דְּבַר־יְהוָה|H0559=וַיְהִי|H3124=אֶל־יוֹנָה	בְּרֵאשִׁית הָיָה הַדָּבָר וְהַדָּבָר הָיָה אֵת הָאֱלֹהִים וֵאלֹהִים הָיָה הַדָּבָר׃
+he	OT	GEN	GEN.1.1	H7225:OBL|H1254:V|H0430:S|H8064:O|H0776:O	בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ׃
+he	OT	PSA	PSA.23.1	H7462:V|H3068:S|H2637:O	יְהוָה רֹעִי לֹא אֶחְסָר׃
+he	OT	ISA	ISA.2.4	H5375:V|H1471:S|H2719:O	לֹא־יִשָּׂא גוֹי אֶל־גוֹי חֶרֶב׃
+he	OT	JON	JON.1.1	H0559:V|H1697:S|H3124:O	וַיְהִי דְּבַר־יְהוָה אֶל־יוֹנָה׃
+grc	NT	JHN	JHN.1.1	H7225=Ἐν ἀρχῇ|H1254=ἐποίησεν|H0430=ὁ Θεὸς|H8064=τὸν οὐρανὸν|H0776=καὶ τὴν γῆν|H3068=Κύριος|H7462=ποιμαίνει με|H2637=καὶ οὐδέν με ὑστερήσει|H5375=οὐ λήμψεται|H1471=ἔθνος|H2719=ἐπ᾽ ἔθνος μάχαιραν|H1697=Καὶ ἐγένετο|H0559=λόγος Κυρίου|H3124=πρὸς Ἰωνᾶν	Ἐν ἀρχῇ ἦν ὁ Λόγος, καὶ ὁ Λόγος ἦν πρὸς τὸν Θεόν, καὶ Θεὸς ἦν ὁ Λόγος.
+grc	OT	GEN	GEN.1.1	H7225:OBL|H0430:S|H1254:V|H8064:O|H0776:O	Ἐν ἀρχῇ ὁ Θεὸς ἐποίησεν τὸν οὐρανὸν καὶ τὴν γῆν.
+grc	OT	PSA	PSA.23.1	H3068:S|H7462:V|H2637:O	Κύριος ποιμαίνει με καὶ οὐδέν με ὑστερήσει.
+grc	OT	ISA	ISA.2.4	H5375:S|H1471:V|H2719:O	οὐ λήμψεται ἔθνος ἐπ᾽ ἔθνος μάχαιραν.
+grc	OT	JON	JON.1.1	H1697:S|H0559:V|H3124:O	Καὶ ἐγένετο λόγος Κυρίου πρὸς Ἰωνᾶν.
+fr	NT	JHN	JHN.1.1	H7225=Au commencement|H1254=créa|H0430=Dieu|H8064=les cieux|H0776=et la terre|H3068=L'Éternel|H7462=est mon berger|H2637=je ne manquerai de rien|H5375=ne tirera plus|H1471=Une nation|H2719=l'épée contre une autre|H1697=La parole de l'Éternel|H0559=fut adressée|H3124=à Jonas	Au commencement était la Parole, et la Parole était avec Dieu, et la Parole était Dieu.
+fr	OT	GEN	GEN.1.1	H7225:OBL|H0430:S|H1254:V|H8064:O|H0776:O	Au commencement, Dieu créa les cieux et la terre.
+fr	OT	PSA	PSA.23.1	H3068:S|H7462:V|H2637:O	L'Éternel est mon berger: je ne manquerai de rien.
+fr	OT	ISA	ISA.2.4	H1471:S|H5375:V|H2719:O	Une nation ne tirera plus l'épée contre une autre.
+fr	OT	JON	JON.1.1	H1697:S|H0559:V|H3124:O	La parole de l'Éternel fut adressée à Jonas.
+de	NT	JHN	JHN.1.1	H7225=Am Anfang|H1254=schuf|H0430=Gott|H8064=Himmel|H0776=und Erde|H3068=Der HERR|H7462=ist mein Hirte|H2637=mir wird nichts mangeln|H5375=wird wider das andere|H1471=Kein Volk|H2719=das Schwert aufheben|H1697=Es geschah|H0559=das Wort des HERRN|H3124=zu Jona	Am Anfang war das Wort, und das Wort war bei Gott, und Gott war das Wort.
+de	OT	GEN	GEN.1.1	H7225:OBL|H0430:S|H1254:V|H8064:O|H0776:O	Am Anfang Gott schuf Himmel und Erde.
+de	OT	PSA	PSA.23.1	H3068:S|H7462:V|H2637:O	Der HERR ist mein Hirte, mir wird nichts mangeln.
+de	OT	ISA	ISA.2.4	H1471:S|H5375:V|H2719:O	Kein Volk wird wider das andere das Schwert aufheben.
+de	OT	JON	JON.1.1	H1697:S|H0559:V|H3124:O	Es geschah das Wort des HERRN zu Jona.
+pt	NT	JHN	JHN.1.1	H7225=No princípio|H1254=criou|H0430=Deus|H8064=os céus|H0776=e a terra|H3068=O SENHOR|H7462=é o meu pastor|H2637=nada me faltará|H5375=espada nação|H1471=Não levantará|H2719=contra nação|H1697=E veio|H0559=a palavra do SENHOR|H3124=a Jonas	No princípio era o Verbo, e o Verbo estava com Deus, e o Verbo era Deus.
+pt	OT	GEN	GEN.1.1	H7225:OBL|H0430:S|H1254:V|H8064:O|H0776:O	No princípio Deus criou os céus e a terra.
+pt	OT	PSA	PSA.23.1	H3068:S|H7462:V|H2637:O	O SENHOR é o meu pastor; nada me faltará.
+pt	OT	ISA	ISA.2.4	H1471:S|H5375:V|H2719:O	Não levantará espada nação contra nação.
+pt	OT	JON	JON.1.1	H1697:S|H0559:V|H3124:O	E veio a palavra do SENHOR a Jonas.
+ar	NT	JHN	JHN.1.1	H7225=فِي الْبَدْءِ|H1254=خَلَقَ|H0430=اللّٰهُ|H8064=السَّمَاوَاتِ|H0776=وَالْأَرْضَ|H3068=رَاعِيَّ|H7462=الرَّبُّ|H2637=فَلَا يُعْوِزُنِي شَيْءٌ|H5375=لَا تَرْفَعُ|H1471=أُمَّةٌ|H2719=عَلَى أُمَّةٍ سَيْفًا|H1697=قَوْلُ الرَّبِّ|H0559=وَصَارَ|H3124=إِلَى يُونَانَ	فِي الْبَدْءِ كَانَ الْكَلِمَةُ وَالْكَلِمَةُ كَانَ عِنْدَ اللّٰهِ وَكَانَ الْكَلِمَةُ اللّٰهَ.
+ar	OT	GEN	GEN.1.1	H7225:OBL|H1254:V|H0430:S|H8064:O|H0776:O	فِي الْبَدْءِ خَلَقَ اللّٰهُ السَّمَاوَاتِ وَالْأَرْضَ.
+ar	OT	PSA	PSA.23.1	H7462:V|H3068:S|H2637:O	الرَّبُّ رَاعِيَّ فَلَا يُعْوِزُنِي شَيْءٌ.
+ar	OT	ISA	ISA.2.4	H5375:V|H1471:S|H2719:O	لَا تَرْفَعُ أُمَّةٌ عَلَى أُمَّةٍ سَيْفًا.
+ar	OT	JON	JON.1.1	H0559:V|H1697:S|H3124:O	وَصَارَ قَوْلُ الرَّبِّ إِلَى يُونَانَ.
+hi	NT	JHN	JHN.1.1	H7225=आदि में|H1254=सृष्टि की|H0430=परमेश्वर ने|H8064=आकाश|H0776=और पृथ्वी की|H3068=यहोवा|H7462=घटी न होगी|H2637=मेरा चरवाहा है मुझे कुछ|H5375=न उठाएगी|H1471=एक जाति|H2719=दूसरी जाति के विरुद्ध तलवार|H1697=यहोवा का वचन|H0559=पहुँचा|H3124=योना के पास	आदि में वचन था, और वचन परमेश्वर के साथ था, और वचन परमेश्वर था।
+hi	OT	GEN	GEN.1.1	H7225:OBL|H0430:S|H8064:O|H0776:O|H1254:V	आदि में परमेश्वर ने आकाश और पृथ्वी की सृष्टि की।
+hi	OT	PSA	PSA.23.1	H3068:S|H2637:O|H7462:V	यहोवा मेरा चरवाहा है, मुझे कुछ घटी न होगी।
+hi	OT	ISA	ISA.2.4	H1471:S|H2719:O|H5375:V	एक जाति दूसरी जाति के विरुद्ध तलवार न उठाएगी।
+hi	OT	JON	JON.1.1	H1697:S|H3124:O|H0559:V	यहोवा का वचन योना के पास पहुँचा।
+sw	NT	JHN	JHN.1.1	H7225=Hapo mwanzo|H1254=aliziumba|H0430=Mungu|H8064=mbingu|H0776=na nchi|H3068=BWANA|H7462=ndiye mchungaji wangu|H2637=sitapungukiwa na kitu|H5375=halitainua|H1471=Taifa|H2719=upanga juu ya taifa lingine|H1697=Neno la BWANA|H0559=lilimjia|H3124=Yona	Hapo mwanzo kulikuwako Neno, naye Neno alikuwako kwa Mungu, naye Neno alikuwa Mungu.
+sw	OT	GEN	GEN.1.1	H7225:OBL|H0430:S|H1254:V|H8064:O|H0776:O	Hapo mwanzo Mungu aliziumba mbingu na nchi.
+sw	OT	PSA	PSA.23.1	H3068:S|H7462:V|H2637:O	BWANA ndiye mchungaji wangu, sitapungukiwa na kitu.
+sw	OT	ISA	ISA.2.4	H1471:S|H5375:V|H2719:O	Taifa halitainua upanga juu ya taifa lingine.
+sw	OT	JON	JON.1.1	H1697:S|H0559:V|H3124:O	Neno la BWANA lilimjia Yona.
+id	NT	JHN	JHN.1.1	H7225=Pada mulanya|H1254=menciptakan|H0430=Allah|H8064=langit|H0776=dan bumi|H3068=TUHAN|H7462=adalah gembalaku|H2637=takkan kekurangan aku|H5375=tidak akan mengangkat|H1471=Bangsa|H2719=pedang terhadap bangsa|H1697=Datanglah|H0559=firman TUHAN|H3124=kepada Yunus	Pada mulanya adalah Firman; Firman itu bersama-sama dengan Allah dan Firman itu adalah Allah.
+id	OT	GEN	GEN.1.1	H7225:OBL|H0430:S|H1254:V|H8064:O|H0776:O	Pada mulanya Allah menciptakan langit dan bumi.
+id	OT	PSA	PSA.23.1	H3068:S|H7462:V|H2637:O	TUHAN adalah gembalaku, takkan kekurangan aku.
+id	OT	ISA	ISA.2.4	H1471:S|H5375:V|H2719:O	Bangsa tidak akan mengangkat pedang terhadap bangsa.
+id	OT	JON	JON.1.1	H1697:S|H0559:V|H3124:O	Datanglah firman TUHAN kepada Yunus.
+tr	NT	JHN	JHN.1.1	H7225=Başlangıçta|H1254=yarattı|H0430=Tanrı|H8064=göğü|H0776=ve yeri|H3068=RAB|H7462=olmaz|H2637=çobanımdır eksiğim|H5375=kaldırmayacak|H1471=Ulus|H2719=ulusa kılıç|H1697=RAB'bin sözü|H0559=geldi|H3124=Yunus'a	Başlangıçta Söz vardı. Söz Tanrı'yla birlikteydi ve Söz Tanrı'ydı.
+tr	OT	GEN	GEN.1.1	H7225:OBL|H0430:S|H8064:O|H0776:O|H1254:V	Başlangıçta Tanrı göğü ve yeri yarattı.
+tr	OT	PSA	PSA.23.1	H3068:S|H2637:O|H7462:V	RAB çobanımdır, eksiğim olmaz.
+tr	OT	ISA	ISA.2.4	H1471:S|H2719:O|H5375:V	Ulus ulusa kılıç kaldırmayacak.
+tr	OT	JON	JON.1.1	H1697:S|H3124:O|H0559:V	RAB'bin sözü Yunus'a geldi.

@@ -1,0 +1,7 @@
+# Gobernanza de concurrencia NTFS para pruebas que mapean (`memmap2::Mmap`) y regeneran artefactos compartidos (`D7-V2E`).
+[test-groups.ntfs-mmap-corpus]
+max-threads = 1
+
+[[profile.default.overrides]]
+filter = "package(editorial-core) or package(editorial-typeset) or package(xtask) or package(ekovoz-cli)"
+test-group = "ntfs-mmap-corpus"

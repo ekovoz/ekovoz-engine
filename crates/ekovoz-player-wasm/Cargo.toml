@@ -1,0 +1,35 @@
+[package]
+name    = "ekovoz-player-wasm"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default             = []
+legacy-audio        = []
+native-typeset-pool = []
+typeset-worker      = ["dep:ttf-parser", "dep:rustybuzz", "dep:unicode-bidi", "dep:subsetter", "dep:flate2"]
+
+[dependencies]
+ttf-parser      = { version = "0.25.1", optional = true }
+rustybuzz       = { version = "0.20.1", optional = true }
+unicode-bidi    = { version = "0.3.18", optional = true }
+subsetter       = { version = "0.2.6", optional = true }
+flate2          = { version = "1.0", optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+wasm-bindgen = "0.2"
+raptorq      = "1.8"
+ttf-parser   = "0.25.1"
+rustybuzz    = "0.20.1"
+unicode-bidi = "0.3.18"
+subsetter    = "0.2.6"
+flate2       = "1.0"
+
+[dev-dependencies]
+editorial-core          = { path = "../editorial-core" }
+qr-stream-receiver-wasm = { path = "../qr-stream-receiver-wasm" }
+ed25519-compact         = { version = "2.1", default-features = false, features = ["opt_size"] }
+ruzstd                  = { version = "0.9", default-features = false }

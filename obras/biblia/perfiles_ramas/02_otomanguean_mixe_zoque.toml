@@ -1,0 +1,25 @@
+branch_id = 2
+slug = "02_otomanguean_mixe_zoque"
+name_es = "Rama 02: Otomangue y Mixe-Zoque"
+word_order = "VSO"
+alignment = "SPLIT_S"
+morphology = "TONAL_FUSIONAL"
+anchor_languages = [
+    "ote",
+    "maz",
+    "zap",
+    "mix",
+    "mxp",
+]
+morphosyntactic_transfer_rule = "VSO_TONAL_PROCLITIC_INALIENABLE_POSSESSION"
+
+[grambank_features]
+GB020 = "1_proclitic_determiner"
+GB070 = "1_prefixal_number"
+GB130 = "1_VSO_strict"
+GB131 = "1_VO"
+GB132 = "0_OV"
+GB133 = "0_verb_final"
+GB193 = "0_NA_postnominal"
+GB309 = "1_inclusive_exclusive_1PL"
+GB409 = "0_tonal_aspect_alignment"

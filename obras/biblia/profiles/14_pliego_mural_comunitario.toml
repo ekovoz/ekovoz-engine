@@ -1,0 +1,16 @@
+profile_id = "14_pliego_mural_comunitario"
+work_id = "biblia"
+description = "Pliego Mural Comunitario A3 en 3 columnas para estudio colectivo y escuelas rurales."
+columns = 3
+font_size_pt = 11.0
+leading_ratio = 1.40
+paper_size = "A3"
+imposition_mode = "single_sheet_20mm"
+gutter_mm = 20.0
+cpl_target = 64
+duplex = false
+poetry_caesura = true
+bilingual_ratio = "none"
+register_mode = "intergenerational_core"
+audio_bytes_allowed = 0
+jpg_raster_bytes_allowed = 0

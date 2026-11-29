@@ -1,0 +1,58 @@
+work_id = "evangelios"
+version = 1
+class = "C"
+dict_id = "eco-universal-v1"
+granularity = "season"
+profiles = ["papel", "doc"]
+papers = ["a4", "letter"]
+creator_commitment_hash = "bdb8423146188e112909c557f25005378b561015101ee3f9ce635751e4b0596c"
+license = "CC-BY-SA-4.0"
+
+[[translations]]
+lang = "es"
+approved = true
+
+[[translations]]
+lang = "it"
+approved = false
+
+[[translations]]
+lang = "id"
+approved = false
+
+[[translations]]
+lang = "tr"
+approved = false
+
+[[translations]]
+lang = "ru"
+approved = false
+
+[[translations]]
+lang = "en"
+approved = false
+
+[[translations]]
+lang = "fr"
+approved = false
+
+[[translations]]
+lang = "zh-Hans"
+approved = false
+
+[[translations]]
+lang = "hi"
+approved = false
+
+[[translations]]
+lang = "bn"
+approved = false
+
+[[translations]]
+lang = "ar"
+approved = false
+
+[[translations]]
+lang = "stp"
+approved = true
+

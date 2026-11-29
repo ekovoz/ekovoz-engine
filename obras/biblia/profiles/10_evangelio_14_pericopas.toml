@@ -1,0 +1,15 @@
+profile_id = "10_evangelio_14_pericopas"
+work_id = "biblia"
+description = "Edición Evangelística de las 14 Perícopas Clave de los Evangelios en formato saddle-stitch."
+columns = 2
+font_size_pt = 10.0
+leading_ratio = 1.35
+paper_size = "A4"
+imposition_mode = "saddle_stitch"
+gutter_mm = 9.215
+cpl_target = 50
+duplex = true
+bilingual_ratio = "none"
+register_mode = "gospel_pericopes"
+audio_bytes_allowed = 0
+jpg_raster_bytes_allowed = 0

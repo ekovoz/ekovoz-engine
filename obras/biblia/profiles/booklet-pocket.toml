@@ -1,0 +1,13 @@
+profile_id = "booklet-pocket"
+title_es = "Refugio Bíblico de Bolsillo (4 Hojas = 16 Páginas Saddle-Stitch)"
+columns = 2
+font_size_pt = 9.0
+line_spacing_em = 0.54
+duplex = true
+paper = "us-letter"
+margin_inside_mm = 12.0
+margin_outside_mm = 10.0
+poetry_caesura = false
+bilingual_ratio = "none"
+register_mode = "intergenerational_core"
+

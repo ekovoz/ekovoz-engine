@@ -1,0 +1,15 @@
+profile_id = "13_contraste_extremo_baja_vision"
+work_id = "biblia"
+description = "Edición de Baja Visión y Contraste Extremo WCAG AAA (>= 7.0:1 tras 5a fotocopia) en 1 columna de 18.0 pt."
+columns = 1
+font_size_pt = 18.0
+leading_ratio = 1.50
+paper_size = "Letter"
+imposition_mode = "single_sheet_20mm"
+gutter_mm = 20.0
+cpl_target = 46
+duplex = true
+bilingual_ratio = "none"
+register_mode = "intergenerational_core"
+audio_bytes_allowed = 0
+jpg_raster_bytes_allowed = 0

@@ -1,0 +1,526 @@
+strong_id	lemma	translit	gloss_es	nsm_primitives	theological_domain
+H0430	אֱלֹהִים	Elohim	Dios Creador Soberano	ALGUIEN SOBRE TODOS + ANTES DE TODO + HIZO TODO + PUEDE HACER TODO + BUENO | CLICS3:GOD~CREATOR	Deidad
+H3068	יְהוָה	YHWH	El Señor (El Eterno que Es y Está Presente)	ALGUIEN QUE VIVE SIEMPRE + ESTÁ CON SU PUEBLO + CUMPLE LO QUE DICE | CLICS3:ETERNAL~LORD	Deidad_Alianza
+H2617	חֶסֶד	chesed	amor fiel e inquebrantable	SENTIR ALGO BUENO HACIA ALGUIEN + HACER BIEN SIEMPRE + NO DEJAR DE HACERLO | CLICS3:LOVE~LOYAL~MERCY	Gracia_Pacto
+H7965	שָׁלוֹם	shalom	paz plena y bienestar integral	TODO ESTÁ BIEN + NADA MALO PASA + VIVIR BIEN CON DIOS Y CON OTROS | CLICS3:PEACE~WHOLE~WELL	Paz_Plenitud
+H1285	בְּרִית	berith	pacto o alianza solemne	DECIR ALGO VERDADERO A OTRO + PROMETER VIVIR JUNTOS ASÍ SIEMPRE | CLICS3:PROMISE~BOND~COVENANT	Alianza
+H6664	צֶדֶק	tsedeq	justicia recta y fidelidad	HACER LO QUE ES RECTO Y BUENO CON TODOS + NO ENGAÑAR A NADIE | CLICS3:STRAIGHT~JUST~RIGHT	Justicia
+H4941	מִשְׁפָּט	mishpat	juicio justo y defensa del débil	DECIDIR LO BUENO + DEFENDER AL QUE NO TIENE FUERZA | CLICS3:JUDGE~RIGHT~DECIDE	Justicia_Social
+H7356	רַחֲמִים	rachamim	compasión entrañable y ternura	SENTIR EN EL INTERIOR COMO UNA MADRE POR SU HIJO + QUERER CUIDAR | CLICS3:WOMB~PITY~COMPASSION	Compasion
+H0539	אָמַן	aman	creer con firmeza y permanecer fiel	SABER QUE ALGUIEN ES FIRME COMO UNA ROCA + DESCANSAR EN SU PALABRA | CLICS3:FIRM~TRUE~TRUST	Fe_Fidelidad
+H3722	כָּפַר	kaphar	cubrir la culpa y reconciliar	QUITAR LO MALO QUE SEPARABA + LIMPIAR PARA ESTAR JUNTOS EN PAZ | CLICS3:COVER~CLEAN~FORGIVE	Expiacion
+H1350	גָּאַל	gaal	rescatar como pariente redentor	SER DE LA MISMA FAMILIA + PAGAR EL PRECIO PARA LIBERAR AL HERMANO | CLICS3:KIN~REDEEM~FREE	Redencion
+H7307	רוּחַ	ruach	Espíritu, aliento de vida y viento de Dios	ALIENTO VIVO DE DIOS QUE MUEVE Y DA VIDA A LOS SERES VIVOS | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Vida
+H5315	נֶפֶשׁ	nephesh	vida entera, ser viviente y persona	LA PERSONA VIVA COMPLETA QUE RESPIRA, SIENTE Y DESEA VIVIR | CLICS3:BREATH~LIFE~SOUL	Persona_Vida
+H8451	תּוֹרָה	torah	enseñanza e instrucción luminosa de Dios	PALABRAS BUENAS DE UN PADRE SABIO QUE MUESTRAN EL CAMINO DE LA VIDA | CLICS3:TEACH~WAY~LAW	Ley_Ensenanza
+H3519	כָּבוֹד	kavod	gloria, peso de honor y resplandor divino	GRANDEZA Y LUZ HERMOSA QUE MUESTRA CUÁN IMPORTANTE Y BUENO ES DIOS | CLICS3:HEAVY~HONOR~GLORY	Gloria_Presencia
+G0026	ἀγάπη	agape	amor entregado que busca el bien del otro	QUERER QUE ALGO MUY BUENO LE PASE A OTRO + HACER ALGO GRANDE POR ESA PERSONA | CLICS3:LOVE~CARE~GOOD	Amor_Redentor
+G5485	χάρις	charis	gracia y favor inmerecido	DAR ALGO MUY BUENO A ALGUIEN + NO PORQUE ESA PERSONA HIZO ALGO ANTES | CLICS3:GIFT~FAVOR~GRACE	Gracia
+G3056	λόγος	logos	Palabra viva y mensaje verdadero	DECIR ALGO VERDADERO + PENSAR CON SABIDURÍA + DAR VIDA AL DECIRLO | CLICS3:WORD~SPEECH~REASON	Revelacion
+G3341	μετάνοια	metanoia	volver el corazón y cambiar de camino hacia Dios	PENSAR DE OTRA MANERA + DEJAR DE HACER LO MALO + VOLVER A DIOS | CLICS3:TURN~MIND~REPENT	Conversion
+G4102	πίστις	pistis	fe y confianza fiel	SABER QUE ALGUIEN DICE LA VERDAD + CONFIAR EN ESA PERSONA + VIVIR ASÍ | CLICS3:TRUST~FAITH~TRUE	Fe
+G1343	δικαιοσύνη	dikaiosyne	rectitud y relación justa con Dios	ESTAR BIEN CON DIOS + VIVIR HACIENDO LO QUE ES RECTO Y VERDADERO | CLICS3:JUST~RIGHT~STRAIGHT	Justificacion
+G1656	ἔλεος	eleos	misericordia activa que socorre al que sufre	VER A ALGUIEN SUFRIENDO + SENTIR COMPASIÓN + ACERCARSE A AYUDARLO | CLICS3:PITY~MERCY~HELP	Misericordia
+G1680	ἐλπίς	elpis	esperanza cierta y gozosa en la promesa	SABER QUE DIOS HARÁ LO BUENO QUE PROMETIÓ + ESPERAR CON PAZ | CLICS3:WAIT~HOPE~EXPECT	Esperanza
+G2842	κοινωνία	koinonia	comunión fraternal y participación mutua	SER COMO UNA SOLA FAMILIA + COMPARTIR LA VIDA Y EL PAN JUNTOS | CLICS3:SHARE~TOGETHER~FELLOWSHIP	Comunidad
+G4991	σωτηρία	soteria	salvación, rescate y salud integral	SER LIBRADO DE UN GRAN PELIGRO + VIVIR SEGURO Y SANO CON DIOS | CLICS3:SAVE~HEAL~WHOLE	Salvacion
+H7225	רֵאשִׁית	rashyt	principio [GEN.1.1]	ANTES DE TODO + CUANDO ALGO EMPIEZA POR PRIMERA VEZ | CLICS3:BEGIN~FIRST	Tiempo_Origen
+H1254	בָּרָא	bra	crear [GEN.1.1]	HACER ALGO NUEVO DONDE NO HABIA NADA ANTES | CLICS3:CREATE~MAKE	Creacion_Obra
+H8064	שָׁמַיִם	shmym	cielos [GEN.1.1]	LUGAR MUY ARRIBA SOBRE TODA LA TIERRA | CLICS3:SKY~HEAVEN	Cosmologia_Cielo
+H0776	אֶרֶץ	arts	tierra [GEN.1.1]	LUGAR GRANDE ABAJO DONDE VIVEN LAS PERSONAS Y CRECE TODO | CLICS3:EARTH~LAND	Cosmologia_Tierra
+H8414	תֹּהוּ	thv	desordenada [GEN.1.2]	∅	Sin_Dominio_Asignado
+H0922	בֹּהוּ	bhv	vacía [GEN.1.2]	∅	Sin_Dominio_Asignado
+H2822	חֹשֶׁךְ	chshk	tinieblas [GEN.1.2]	CUANDO NO HAY LUZ Y NO SE PUEDE VER BIEN | CLICS3:DARK~NIGHT	Tinieblas_Sombra
+H6440	פָּנֶה	pnh	faz [GEN.1.2]	PARTE DEL CUERPO HUMANO QUE SIENTE, ACTUA O DA VIDA | CLICS3:BODY~HEART~HAND	Cuerpo_Vital
+H8415	תְּהוֹם	thvm	abismo [GEN.1.2]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+H7363	רָחַף	rchp	moverse [GEN.1.2]	∅	Sin_Dominio_Asignado
+H4325	מַיִם	mym	aguas [GEN.1.2]	ALGO LIQUIDO QUE CORRE EN RIOS Y MARES Y SE BEBE | CLICS3:WATER~LIQUID	Agua_Mar
+H0559	אָמַר	amr	decir [GEN.1.3]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+H0216	אוֹר	avr	luz [GEN.1.3]	ALGO BRILLANTE POR LO CUAL LAS PERSONAS PUEDEN VER | CLICS3:LIGHT~BRIGHT	Luz_Resplandor
+H7200	רָאָה	rah	ver [GEN.1.4]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+H2896	טוֹב	tvb	bueno [GEN.1.4]	ALGO BUENO QUE DA BIENESTAR Y TRANQUILIDAD A TODOS | CLICS3:GOOD~PEACE	Bien_Paz
+H0914	בָּדַל	bdl	separar [GEN.1.4]	∅	Sin_Dominio_Asignado
+H9002	וְ	v	alianza [GEN.1.4]	∅	Sin_Dominio_Asignado
+H7121	קָרָא	qra	llamar [GEN.1.5]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+H3117	יוֹם	yvm	día [GEN.1.5]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+H3915	לַיְלָה	lylh	noche [GEN.1.5]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+H6153	עֶרֶב	erb	tarde [GEN.1.5]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+H1242	בֹּקֶר	bqr	mañana [GEN.1.5]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+H0259	אֶחָד	achd	uno [GEN.1.5]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H7549	רָקִיעַ	rqye	expansión [GEN.1.6]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+H8432	תָּוֶךְ	tvk	medio [GEN.1.6]	∅	Sin_Dominio_Asignado
+H6213	עָשָׂה	eshh	hacer [GEN.1.7]	HACER UN TRABAJO CON LAS MANOS PARA PRODUCIR ALGO | CLICS3:DO~WORK~MAKE	Trabajo_Accion
+H4480	מִן	mn	de [GEN.1.7]	∅	Sin_Dominio_Asignado
+H8145	שֵׁנִי	shny	segundo [GEN.1.8]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H6960	קָוָה	qvh	juntar [GEN.1.9]	∅	Sin_Dominio_Asignado
+H4725	מָקוֹם	mqvm	lugar [GEN.1.9]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H3004	יַבָּשָׁה	ybshh	tierra seca [GEN.1.9]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H4723	מִקְוֶה	mqvh	reunión [GEN.1.10]	∅	Sin_Dominio_Asignado
+H3220	יָם	ym	mares [GEN.1.10]	GRAN EXTENSION DE AGUAS PROFUNDAS EN LA TIERRA | CLICS3:SEA~OCEAN	Mar_Aguas
+H1876	דָּשָׁא	dsha	brotar [GEN.1.11]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H1877	דֶּשֶׁא	dsha	hierba [GEN.1.11]	∅	Sin_Dominio_Asignado
+H6212	עֵשֶׂב	eshb	planta [GEN.1.11]	∅	Sin_Dominio_Asignado
+H2232	זָרַע	zre	sembrar [GEN.1.11]	∅	Sin_Dominio_Asignado
+H2233	זֶרַע	zre	semilla [GEN.1.11]	PLANTA, ARBOL O SEMILLA QUE CRECE DESDE LA TIERRA | CLICS3:TREE~SEED~PLANT	Flora_Cosecha
+H6086	עֵץ	ets	árbol [GEN.1.11]	PLANTA, ARBOL O SEMILLA QUE CRECE DESDE LA TIERRA | CLICS3:TREE~SEED~PLANT	Flora_Cosecha
+H6529	פְּרִי	pry	fruto [GEN.1.11]	∅	Sin_Dominio_Asignado
+H4327	מִין	myn	género [GEN.1.11]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H9003	בְּ	b	alianza [GEN.1.11]	∅	Sin_Dominio_Asignado
+H3318	יָצָא	ytsa	salir [GEN.1.12]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H7992	שְׁלִישִׁי	shlyshy	tercero [GEN.1.13]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H3974	מָאוֹר	mavr	lumbreras [GEN.1.14]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H0226	אוֹת	avt	señal [GEN.1.14]	∅	Sin_Dominio_Asignado
+H4150	מוֹעֵד	mved	estaciones [GEN.1.14]	∅	Sin_Dominio_Asignado
+H8141	שָׁנָה	shnh	años [GEN.1.14]	∅	Sin_Dominio_Asignado
+H0215	אוֹר	avr	ser luminoso [GEN.1.15]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H8147	שְׁנַיִם	shnym	dos [GEN.1.16]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H1419	גָּדוֹל	gdvl	grande [GEN.1.16]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H4475	מֶמְשֶׁלֶת	mmshlt	señorear [GEN.1.16]	∅	Sin_Dominio_Asignado
+H6996	קָטֹן	qtn	pequeño [GEN.1.16]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H3556	כּוֹכָב	kvkb	estrellas [GEN.1.16]	LUZ PUESTA EN EL CIELO QUE MARCA DIAS, MESES Y ESTACIONES | CLICS3:SUN~MOON~STAR	Astros_Firmamento
+H5414	נָתַן	ntn	dar [GEN.1.17]	PASAR ALGO DE UNA MANO A OTRA CON VOLUNTAD | CLICS3:GIVE~TAKE	Intercambio_Don
+H4910	מָשַׁל	mshl	gobernar [GEN.1.18]	∅	Sin_Dominio_Asignado
+H7243	רְבִיעִי	rbyey	cuarto [GEN.1.19]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H8317	שָׁרַץ	shrts	producir [GEN.1.20]	∅	Sin_Dominio_Asignado
+H8318	שֶׁרֶץ	shrts	enjambre [GEN.1.20]	∅	Sin_Dominio_Asignado
+H2416	חַי	chy	viviente [GEN.1.20]	VIDA DE LA PERSONA COMPLETA QUE RESPIRA Y SIENTE | CLICS3:LIFE~SOUL	Alma_Vida
+H5775	עוֹף	evp	ave [GEN.1.20]	SER VIVO ANIMAL QUE VUELA, NADA O CAMINA EN LA TIERRA | CLICS3:ANIMAL~BIRD~FISH	Fauna_SerVivo
+H5774	עוּף	evp	volar [GEN.1.20]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H8577	תַּנִּין	tnyn	gran monstruo marino [GEN.1.21]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H3605	כֹּל	kl	todo [GEN.1.21]	∅	Sin_Dominio_Asignado
+H7430	רָמַשׂ	rmsh	arrastrarse [GEN.1.21]	∅	Sin_Dominio_Asignado
+H3671	כָּנָף	knp	ala [GEN.1.21]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H1288	בָּרַךְ	brk	bendecir [GEN.1.22]	PEDIR Y DESEAR BIEN GRANDE DE PARTE DE DIOS PARA OTRO | CLICS3:BLESS~GOOD	Bendicion_Favor
+H6509	פָּרָה	prh	fructificar [GEN.1.22]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H7235	רָבָה	rbh	multiplicar [GEN.1.22]	∅	Sin_Dominio_Asignado
+H4390	מָלֵא	mla	llenar [GEN.1.22]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H2549	חֲמִישִׁי	chmyshy	quinto [GEN.1.23]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H0929	בְּהֵמָה	bhmh	bestia [GEN.1.24]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H7431	רֶמֶשׂ	rmsh	reptil [GEN.1.24]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H0127	אֲדָמָה	admh	tierra [GEN.1.25]	LUGAR GRANDE ABAJO DONDE VIVEN LAS PERSONAS Y CRECE TODO | CLICS3:EARTH~LAND	Cosmologia_Tierra
+H0120	אָדָם	adm	hombre [GEN.1.26]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H6754	צֶלֶם	tslm	imagen [GEN.1.26]	∅	Sin_Dominio_Asignado
+H1823	דְּמוּת	dmvt	semejanza [GEN.1.26]	∅	Sin_Dominio_Asignado
+H7287	רָדָה	rdh	señorear [GEN.1.26]	∅	Sin_Dominio_Asignado
+H1710	דָּגָה	dgh	peces [GEN.1.26]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H2145	זָכָר	zkr	varón [GEN.1.27]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H5347	נְקֵבָה	nqbh	hembra [GEN.1.27]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H9005	לְ	l	alianza [GEN.1.28]	∅	Sin_Dominio_Asignado
+H3533	כָּבַשׁ	kbsh	sojuzgar [GEN.1.28]	∅	Sin_Dominio_Asignado
+H2009	הִנֵּה	hnh	he aquí [GEN.1.29]	∅	Sin_Dominio_Asignado
+H0402	אׇכְלָה	aklh	comida, alimento [GEN.1.29]	∅	Sin_Dominio_Asignado
+H3418	יֶרֶק	yrq	verde [GEN.1.30]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H3966	מְאֹד	mad	mucho [GEN.1.31]	∅	Sin_Dominio_Asignado
+H8345	שִׁשִּׁי	shshy	sexto [GEN.1.31]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H3615	כָּלָה	klh	acabar [GEN.2.1]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H6635	צָבָא	tsba	ejército [GEN.2.1]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+H7637	שְׁבִיעִי	shbyey	séptimo [GEN.2.2]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H4399	מְלֶאכֶת	mlakt	obra [GEN.2.2]	∅	Sin_Dominio_Asignado
+H7673	שָׁבַת	shbt	reposar [GEN.2.2]	∅	Sin_Dominio_Asignado
+H6942	קָדַשׁ	qdsh	santificar [GEN.2.3]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H0428	אֵלֶּה	alh	estos [GEN.2.4]	∅	Sin_Dominio_Asignado
+H8435	תּוֹלֵדוֹת	tvldvt	descendencia [GEN.2.4]	∅	Sin_Dominio_Asignado
+H7880	שִׂיחַ	shych	planta [GEN.2.5]	∅	Sin_Dominio_Asignado
+H7704	שָׂדֶה	shdh	campo [GEN.2.5]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+H2962	טֶרֶם	trm	antes / aún no [GEN.2.5]	∅	Sin_Dominio_Asignado
+H6779	צָמַח	tsmch	brotar [GEN.2.5]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H4305	מָטַר	mtr	llover, hacer llover [GEN.2.5]	∅	Sin_Dominio_Asignado
+H0369	אַיִן	ayn	no hay [GEN.2.5]	∅	Sin_Dominio_Asignado
+H5647	עָבַד	ebd	servir [GEN.2.5]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H0108	אֵד	ad	niebla [GEN.2.6]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+H5927	עָלָה	elh	subir [GEN.2.6]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H8248	שָׁקָה	shqh	abrevar [GEN.2.6]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H3335	יָצַר	ytsr	moldear en una forma [GEN.2.7]	∅	Sin_Dominio_Asignado
+H6083	עָפָר	epr	polvo [GEN.2.7]	∅	Sin_Dominio_Asignado
+H5301	נָפַח	npch	soplar [GEN.2.7]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H0639	אַף	ap	ira [GEN.2.7]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H5397	נְשָׁמָה	nshmh	aliento [GEN.2.7]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H5193	נָטַע	nte	plantar [GEN.2.8]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H1588	גַּן	gn	huerto [GEN.2.8]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+H5731	עֵדֶן	edn	edén [GEN.2.8]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+H6924	קֶדֶם	qdm	oriente / antigüedad [GEN.2.8]	∅	Sin_Dominio_Asignado
+H7760	שׂים	shym	poner [GEN.2.8]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H8033	שָׁם	shm	allí [GEN.2.8]	∅	Sin_Dominio_Asignado
+H2530	חָמַד	chmd	deleitarse en, codiciar [GEN.2.9]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H4758	מַרְאֶה	mrah	aspecto / apariencia / visión [GEN.2.9]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+H3978	מַאֲכָל	makl	algo comestible [GEN.2.9]	∅	Sin_Dominio_Asignado
+H1847	דַּעַת	det	conocimiento [GEN.2.9]	∅	Sin_Dominio_Asignado
+H7451	רַע	re	mal [GEN.2.9]	HACER LO MALO QUE DANA Y ROMPE LA RELACION CON DIOS | CLICS3:BAD~SIN	Mal_Pecado
+H5104	נָהָר	nhr	río [GEN.2.10]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+H6504	פָּרַד	prd	abrirse paso [GEN.2.10]	∅	Sin_Dominio_Asignado
+H0702	אַרְבַּע	arbe	cuatro [GEN.2.10]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H7218	רֹאשׁ	rash	cabeza [GEN.2.10]	∅	Sin_Dominio_Asignado
+H8034	שֵׁם	shm	nombre [GEN.2.11]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+H6376	פִּישׁוֹן	pyshvn	pisón [GEN.2.11]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+H1931	הוּא	hva	él [GEN.2.11]	∅	Sin_Dominio_Asignado
+H5437	סָבַב	sbb	rodear [GEN.2.11]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H2341	חֲוִילָה	chvylh	havila [GEN.2.11]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+H2091	זָהָב	zhb	oro [GEN.2.11]	∅	Sin_Dominio_Asignado
+H0916	בְּדֹלַח	bdlch	algo hecho pedazos [GEN.2.12]	∅	Sin_Dominio_Asignado
+H0068	אֶבֶן	abn	piedra [GEN.2.12]	∅	Sin_Dominio_Asignado
+H7718	שֹׁהַם	shhm	gema [GEN.2.12]	∅	Sin_Dominio_Asignado
+H1521	גִּיחוֹן	gychvn	gihón [GEN.2.13]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+H3568	כּוּשׁ	kvsh	cus [GEN.2.13]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+H2313	חִדֶּקֶל	chdql	es hiddekel [GEN.2.14]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+H1980	הָלַךְ	hlk	andar [GEN.2.14]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+H6926	קִדְמָה	qdmh	parte delantera [GEN.2.14]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H0804	אַשּׁוּר	ashvr	asiria [GEN.2.14]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+H6578	פְּרָת	prt	perat [GEN.2.14]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+H3947	לָקַח	lqch	tomar [GEN.2.15]	PASAR ALGO DE UNA MANO A OTRA CON VOLUNTAD | CLICS3:GIVE~TAKE	Intercambio_Don
+H5117	נוח	nvch	reposar [GEN.2.15]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H8104	שָׁמַר	shmr	guardar [GEN.2.15]	∅	Sin_Dominio_Asignado
+H6680	צָוָה	tsvh	mandar [GEN.2.16]	∅	Sin_Dominio_Asignado
+H0398	אָכַל	akl	comer [GEN.2.16]	ALIMENTO O BEBIDA QUE SE COME PARA SEGUIR CON VIDA | CLICS3:FOOD~EAT~DRINK	Alimento_Sustento
+H4191	מוּת	mvt	morir [GEN.2.17]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H0905	בַּד	bd	solo / aparte [GEN.2.18]	∅	Sin_Dominio_Asignado
+H5828	עֵזֶר	ezr	ayuda [GEN.2.18]	∅	Sin_Dominio_Asignado
+H5048	נֶגֶד	ngd	frente [GEN.2.18]	∅	Sin_Dominio_Asignado
+H0935	בּוֹא	bva	venir [GEN.2.19]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+H4100	מָה	mh	qué [GEN.2.19]	∅	Sin_Dominio_Asignado
+H0121	אָדָם	adm	adán [GEN.2.20]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H4672	מָצָא	mtsa	hallar [GEN.2.20]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H5307	נָפַל	npl	caer [GEN.2.21]	∅	Sin_Dominio_Asignado
+H8639	תַּרְדֵּמָה	trdmh	deep sleep [GEN.2.21]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H3462	יָשֵׁן	yshn	dormir [GEN.2.21]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H6763	צֵלָע	tsle	costilla [GEN.2.21]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H5462	סָגַר	sgr	cerrar [GEN.2.21]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+H1320	בָּשָׂר	bshr	carne [GEN.2.21]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H1129	בָּנָה	bnh	edificar [GEN.2.22]	∅	Sin_Dominio_Asignado
+H0802	אִשָּׁה	ashh	mujer [GEN.2.22]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H2063	זֹאת	zat	esto [GEN.2.23]	∅	Sin_Dominio_Asignado
+H6471	פַּעַם	pem	golpe [GEN.2.23]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H6106	עֶצֶם	etsm	hueso [GEN.2.23]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H0376	אִישׁ	aysh	varón [GEN.2.23]	PERSONA HUMANA QUE VIVE EN LA TIERRA | CLICS3:PERSON~MAN	Humanidad_Persona
+H5800	עָזַב	ezb	dejar [GEN.2.24]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H0001	אָב	ab	padre [GEN.2.24]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H0517	אֵם	am	madre [GEN.2.24]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H1692	דָּבַק	dbq	adherirse / unirse [GEN.2.24]	∅	Sin_Dominio_Asignado
+H6174	עָרוֹם	ervm	desnudo [GEN.2.25]	∅	Sin_Dominio_Asignado
+H0954	בּוֹשׁ	bvsh	avergonzarse [GEN.2.25]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H5175	נָחָשׁ	nchsh	serpiente [GEN.3.1]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H6175	עָרוּם	ervm	astuto [GEN.3.1]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H0637	אַף	ap	también / aún más [GEN.3.1]	∅	Sin_Dominio_Asignado
+H5060	נָגַע	nge	tocar [GEN.3.3]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+H6435	פֶּן	pn	alejamiento [GEN.3.3]	∅	Sin_Dominio_Asignado
+H3045	יָדַע	yde	conocer [GEN.3.5]	SABER Y PENSAR BIEN PARA HACER LO QUE CONVIENE | CLICS3:KNOW~WISE	Conocimiento_Sabiduria
+H6491	פָּקַח	pqch	abrir [GEN.3.5]	ABRIR LOS OJOS PARA QUE SE PUEDA VER | CLICS3:OPEN~SEE	Percepcion_Apertura
+H5869	עַיִן	eyn	ojo [GEN.3.5]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H8378	תַּאֲוָה	tavh	anhelo [GEN.3.6]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H7919	שָׂכַל	shkl	entender [GEN.3.6]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H1571	גַּם	gm	también [GEN.3.6]	∅	Sin_Dominio_Asignado
+H5973	עִם	em	con [GEN.3.6]	∅	Sin_Dominio_Asignado
+H5903	עֵירֹם	eyrm	desnudez [GEN.3.7]	∅	Sin_Dominio_Asignado
+H1992	הֵם	hm	ellos [GEN.3.7]	∅	Sin_Dominio_Asignado
+H8609	תָּפַר	tpr	coser [GEN.3.7]	∅	Sin_Dominio_Asignado
+H5929	עָלֶה	elh	hoja [GEN.3.7]	∅	Sin_Dominio_Asignado
+H8384	תְּאֵנָה	tanh	higuera [GEN.3.7]	∅	Sin_Dominio_Asignado
+H2290	חֲגוֹרָה	chgvrh	cinto [GEN.3.7]	∅	Sin_Dominio_Asignado
+H8085	שָׁמַע	shme	oír [GEN.3.8]	OIR SONIDOS Y PALABRAS CON LOS OIDOS Y ATENDER | CLICS3:HEAR~LISTEN	Percepcion_Oido
+H6963	קוֹל	qvl	voz [GEN.3.8]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+H2244	חָבָא	chba	esconder [GEN.3.8]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H0335	אַי	ay	dónde [GEN.3.9]	∅	Sin_Dominio_Asignado
+H3372	יָרֵא	yra	temer [GEN.3.10]	SENTIR MIEDO O REVERENCIA ANTE ALGO MUY GRANDE | CLICS3:FEAR~AWE	Temor_Reverencia
+H0595	אָנֹכִי	anky	yo [GEN.3.10]	∅	Sin_Dominio_Asignado
+H4310	מִי	my	quién [GEN.3.11]	∅	Sin_Dominio_Asignado
+H5046	נָגַד	ngd	declarar [GEN.3.11]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+H0859	אַתָּה	ath	tú [GEN.3.11]	∅	Sin_Dominio_Asignado
+H9009	הֲ	h	alianza [GEN.3.11]	∅	Sin_Dominio_Asignado
+H5978	עִמָּד	emd	compañera [GEN.3.12]	∅	Sin_Dominio_Asignado
+H5377	נָשָׁא	nsha	descarriar [GEN.3.13]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H0779	אָרַר	arr	maldecir [GEN.3.14]	HACER LO MALO QUE DANA Y ROMPE LA RELACION CON DIOS | CLICS3:BAD~SIN	Mal_Pecado
+H1512	גָּחוֹן	gchvn	vientre [GEN.3.14]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H0342	אֵיבָה	aybh	hostilidad [GEN.3.15]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H7896	שִׁית	shyt	poner [GEN.3.15]	∅	Sin_Dominio_Asignado
+H7779	שׁוּף	shvp	magulladura / herir [GEN.3.15]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H6119	עָקֵב	eqb	talón [GEN.3.15]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H6093	עִצָּבוֹן	etsbvn	afán [GEN.3.16]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H2032	הֵרֹון	hrvn	preñez [GEN.3.16]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H6089	עֶצֶב	etsb	vasija de barro [GEN.3.16]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H3205	יָלַד	yld	engendrar [GEN.3.16]	∅	Sin_Dominio_Asignado
+H1121	בֵּן	bn	hijo [GEN.3.16]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H8669	תְּשׁוּקָה	tshvqh	anhelo [GEN.3.16]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H5668	עָבוּר	ebvr	cruzado [GEN.3.17]	∅	Sin_Dominio_Asignado
+H6975	קוֹץ	qvts	espino, abrojo [GEN.3.18]	∅	Sin_Dominio_Asignado
+H1863	דַּרְדַּר	drdr	espina [GEN.3.18]	∅	Sin_Dominio_Asignado
+H2188	זֵעָה	zeh	transpiración [GEN.3.19]	∅	Sin_Dominio_Asignado
+H3899	לֶחֶם	lchm	pan [GEN.3.19]	ALIMENTO O BEBIDA QUE SE COME PARA SEGUIR CON VIDA | CLICS3:FOOD~EAT~DRINK	Alimento_Sustento
+H5704	עַד	ed	hasta [GEN.3.19]	∅	Sin_Dominio_Asignado
+H7725	שׁוּב	shvb	volver [GEN.3.19]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H2332	חַוָּה	chvh	eva [GEN.3.20]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+H3801	כֻּתֹּנֶת	ktnt	túnica [GEN.3.21]	∅	Sin_Dominio_Asignado
+H5785	עוֹר	evr	piel [GEN.3.21]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H3847	לָבֵשׁ	lbsh	vestir [GEN.3.21]	∅	Sin_Dominio_Asignado
+H2005	הֵן	hn	he aquí [GEN.3.22]	∅	Sin_Dominio_Asignado
+H6258	עַתָּה	eth	ahora [GEN.3.22]	∅	Sin_Dominio_Asignado
+H7971	שָׁלַח	shlch	enviar [GEN.3.22]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H3027	יָד	yd	mano [GEN.3.22]	PARTE DEL CUERPO HUMANO QUE SIENTE, ACTUA O DA VIDA | CLICS3:BODY~HEART~HAND	Cuerpo_Vital
+H2421	חיה	chyh	vivir [GEN.3.22]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H5769	עוֹלָם	evlm	eternidad [GEN.3.22]	∅	Sin_Dominio_Asignado
+H1644	גָּרַשׁ	grsh	expulsar de una posesión [GEN.3.24]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+H7931	שָׁכַן	shkn	morar [GEN.3.24]	∅	Sin_Dominio_Asignado
+H3742	כְּרוּב	krvb	querubín [GEN.3.24]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H3858	לַהַט	lht	llamarada [GEN.3.24]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H2719	חֶרֶב	chrb	espada [GEN.3.24]	∅	Sin_Dominio_Asignado
+H2015	הָפַךְ	hpk	voltear o trastornar [GEN.3.24]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H1870	דֶּרֶךְ	drk	camino [GEN.3.24]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+H2029	הָרָה	hrh	estar encinta, concebir [GEN.4.1]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H7014	קַיִן	qyn	caín [GEN.4.1]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+H7069	קָנָה	qnh	erigir [GEN.4.1]	∅	Sin_Dominio_Asignado
+H3254	יָסַף	ysp	añadir [GEN.4.2]	MOVERSE O HACER ALGO EN UN LUGAR Y TIEMPO DADOS | CLICS3:MOVE~ACT	Accion_Movimiento
+H0251	אָח	ach	hermano [GEN.4.2]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H1893	הֶבֶל	hbl	abel [GEN.4.2]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+H7473	רָעָה	reh	mal haya el pastor [GEN.4.2]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H6629	צֹאן	tsan	rebaño [GEN.4.2]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+H7093	קֵץ	qts	fin [GEN.4.3]	∅	Sin_Dominio_Asignado
+H4503	מִנְחָה	mnchh	ofrenda [GEN.4.3]	∅	Sin_Dominio_Asignado
+H1060	בְּכֹר	bkr	primogénito [GEN.4.4]	ALIENTO VIVO O VIENTO QUE MUEVE SIN VERSE | CLICS3:BREATH~SPIRIT~WIND	Espiritu_Aliento
+G1078	γένεσις	genesis	generación [MAT.1.1]	FAMILIA DE PADRE, MADRE, HIJOS Y PARIENTES CERCANOS | CLICS3:KIN~FAMILY	Familia_Parentesco
+G2424	Ἰησοῦς	iesos	jesús [MAT.1.1]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G5547	χριστός	christos	cristo [MAT.1.1]	ALGUIEN SOBRE TODOS + ANTES DE TODO + HIZO TODO | CLICS3:GOD~DEITY	Teologia_Deidad
+G5207	υἱός	yios	Hijo [MAT.1.1]	FAMILIA DE PADRE, MADRE, HIJOS Y PARIENTES CERCANOS | CLICS3:KIN~FAMILY	Familia_Parentesco
+G1138	Δαυίδ	dayid	david [MAT.1.1]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0011	Ἀβραάμ	abraam	abraham [MAT.1.1]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G1080	γεννάω	gennao	engendrar [MAT.1.2]	NACIMIENTO, GESTACION Y VIDA NUEVA QUE VIENE AL MUNDO | CLICS3:BIRTH~BEGET~WOMB	Nacimiento_Vida
+G2464	Ἰσαάκ	isaak	isaac [MAT.1.2]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2384	Ἰακώβ	iakob	jacob [MAT.1.2]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2455	Ἰούδας	ioydas	judas [MAT.1.2]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0080	ἀδελφός	adelphos	hermano [MAT.1.2]	FAMILIA DE PADRE, MADRE, HIJOS Y PARIENTES CERCANOS | CLICS3:KIN~FAMILY	Familia_Parentesco
+G5329	Φαρές	phares	phares [MAT.1.3]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2196	Ζάρα	zara	zara [MAT.1.3]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2283	Θαμάρ	thamar	thamar [MAT.1.3]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2074	Ἑσρώμ	esrom	esrom [MAT.1.3]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0689	Ἀράμ	aram	aram [MAT.1.3]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0284	Ἀμιναδάβ	aminadab	aminadab [MAT.1.4]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G3476	Ναασσών	naasson	naassón [MAT.1.4]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G4533	Σαλμών	salmon	salmón [MAT.1.4]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G1003	Βόες	boes	booz [MAT.1.5]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G4477	Ῥαχάβ	achab	rachâb [MAT.1.5]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G5601	Ἰωβήδ	iobed	obed [MAT.1.5]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G4503	Ῥούθ	oyth	ruth [MAT.1.5]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2421	Ἰεσσαί	iessai	jessé [MAT.1.5]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0935	βασιλεύς	basileys	rey [MAT.1.6]	PERSONA CON AUTORIDAD QUE GOBIERNA SOBRE UN PUEBLO | CLICS3:KING~RULE	Reino_Gobierno
+G4672	Σολομών	solomon	salomón [MAT.1.6]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G3774	Οὐρίας	oyrias	urías [MAT.1.6]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G4497	Ῥοβοάμ	oboam	roboam [MAT.1.7]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0007	Ἀβιά	abia	abías [MAT.1.7]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0760	Ἀσάφ	asaph	asa [MAT.1.7]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2498	Ἰωσαφάτ	iosaphat	josaphat [MAT.1.8]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2496	Ἰωράμ	ioram	joram [MAT.1.8]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G3604	Ὀζίας	ozias	ozías [MAT.1.8]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2488	Ἰωαθάμ	ioatham	joatam [MAT.1.9]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0881	Ἀχάζ	achaz	achâz [MAT.1.9]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G1478	Ἑζεκίας	ezekias	ezechîas [MAT.1.9]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G3128	Μανασσῆ	manass	manasés [MAT.1.10]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0301	Ἀμώς	amos	fué de amós [MAT.1.10]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2502	Ἰωσίας	iosias	josías [MAT.1.10]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2423	Ἰεχονίας	iechonias	jechônías [MAT.1.11]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G1909	ἐπί	epi	sobre [MAT.1.11]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+G3350	μετοικεσία	metoikesia	transmigración [MAT.1.11]	∅	Sin_Dominio_Asignado
+G0897	Βαβυλών	babylon	babilonia [MAT.1.11]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G3326	μετά	meta	con [MAT.1.12]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+G4528	Σαλαθιήλ	salathiel	salathiel [MAT.1.12]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2216	Ζοροβαβέλ	zorobabel	zorobabel [MAT.1.12]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0010	Ἀβιούδ	abioyd	abiud [MAT.1.13]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G1662	Ἐλιακείμ	eliakeim	eliachîm [MAT.1.13]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0107	Ἀζώρ	azor	azor [MAT.1.13]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G4524	Σαδώκ	sadok	sadoc [MAT.1.14]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0885	Ἀχείμ	acheim	achîm [MAT.1.14]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G1664	Ἐλιούδ	elioyd	eliud [MAT.1.14]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G1648	Ἐλεάζαρ	eleazar	eleazar [MAT.1.15]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G3157	Ματθάν	matthan	mathán [MAT.1.15]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2501	Ἰωσήφ	ioseph	josé [MAT.1.16]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0435	ἀνήρ	aner	varón [MAT.1.16]	PERSONA HUMANA QUE VIVE EN LA TIERRA | CLICS3:PERSON~MAN	Humanidad_Persona
+G3137	Μαρία	maria	maría o mariam [MAT.1.16]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G3739	ὅς	os	que [MAT.1.16]	∅	Sin_Dominio_Asignado
+G3004	λέγω	lego	decir [MAT.1.16]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+G3956	πᾶς	ps	todo [MAT.1.17]	∅	Sin_Dominio_Asignado
+G3767	οὖν	oyn	pues [MAT.1.17]	RELACION LOGICA QUE UNE PALABRAS O IDEAS EN EL DISCURSO | CLICS3:AND~WITH~RELATION	Relacion_Discurso
+G1074	γενεά	genea	generación [MAT.1.17]	FAMILIA DE PADRE, MADRE, HIJOS Y PARIENTES CERCANOS | CLICS3:KIN~FAMILY	Familia_Parentesco
+G0575	ἀπό	apo	away from [MAT.1.17]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+G2193	ἕως	eos	hasta [MAT.1.17]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+G1180	δεκατέσσαρες	dekatessares	catorce [MAT.1.17]	∅	Sin_Dominio_Asignado
+G3779	οὕτως	oytos	así [MAT.1.18]	∅	Sin_Dominio_Asignado
+G1510	εἰμί	eimi	ser [MAT.1.18]	∅	Sin_Dominio_Asignado
+G3423	μνηστεύω	mnesteyo	desposada [MAT.1.18]	∅	Sin_Dominio_Asignado
+G3384	μήτηρ	meter	madre [MAT.1.18]	FAMILIA DE PADRE, MADRE, HIJOS Y PARIENTES CERCANOS | CLICS3:KIN~FAMILY	Familia_Parentesco
+G4250	πρίν	prin	antes [MAT.1.18]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+G2228	ἤ	e	disyuntivo [MAT.1.18]	∅	Sin_Dominio_Asignado
+G4905	συνέρχομαι	synerchomai	habían juntado [MAT.1.18]	PROCESO VITAL DE RESPIRAR, DORMIR, VIVIR O MORIR | CLICS3:LIFE~BREATH~SLEEP	Ciclo_Vital
+G2147	εὑρίσκω	eyrisko	hallar [MAT.1.18]	∅	Sin_Dominio_Asignado
+G1064	γαστήρ	gaster	preñadas [MAT.1.18]	NACIMIENTO, GESTACION Y VIDA NUEVA QUE VIENE AL MUNDO | CLICS3:BIRTH~BEGET~WOMB	Nacimiento_Vida
+G2192	ἔχω	echo	tener [MAT.1.18]	NACIMIENTO, GESTACION Y VIDA NUEVA QUE VIENE AL MUNDO | CLICS3:BIRTH~BEGET~WOMB	Nacimiento_Vida
+G4151	πνεῦμα	pnema	Espíritu [MAT.1.18]	ALGUIEN SOBRE TODOS + ANTES DE TODO + HIZO TODO | CLICS3:GOD~DEITY	Teologia_Deidad
+G0040	ἅγιος	agios	santo [MAT.1.18]	ALGO BUENO QUE DA BIENESTAR Y TRANQUILIDAD A TODOS | CLICS3:GOOD~PEACE	Bien_Paz
+G1342	δίκαιος	dikaios	justo [MAT.1.19]	ALGO BUENO QUE DA BIENESTAR Y TRANQUILIDAD A TODOS | CLICS3:GOOD~PEACE	Bien_Paz
+G2309	θέλω	thelo	querer [MAT.1.19]	QUERER MUCHO EL BIEN DE OTRA PERSONA Y CUIDARLA | CLICS3:LOVE~CARE	Amor_Compasion
+G1165	δειγματίζω	deigmatizo	sacólos [MAT.1.19]	QUERER MUCHO EL BIEN DE OTRA PERSONA Y CUIDARLA | CLICS3:LOVE~CARE	Amor_Compasion
+G1014	βούλομαι	boylomai	queriendo [MAT.1.19]	∅	Sin_Dominio_Asignado
+G2977	λάθρᾳ	lathr	secreto [MAT.1.19]	∅	Sin_Dominio_Asignado
+G0630	ἀπολύω	apolyo	liberar plenamente [MAT.1.19]	∅	Sin_Dominio_Asignado
+G3778	οὗτος	oytos	este [MAT.1.20]	∅	Sin_Dominio_Asignado
+G1760	ἐνθυμέομαι	enthymeomai	pensando [MAT.1.20]	∅	Sin_Dominio_Asignado
+G3708	ὁράω	orao	ha visto [MAT.1.20]	VER ALGO CON LOS OJOS Y DARSE CUENTA DE ELLO | CLICS3:SEE~EYE	Percepcion_Vista
+G0032	ἄγγελος	aggelos	ángel [MAT.1.20]	ALGUIEN QUE DIOS ENVIA DESDE ARRIBA PARA DECIR O HACER ALGO | CLICS3:MESSENGER~ANGEL	Seres_Celestiales
+G2962	κύριος	kyrios	señor [MAT.1.20]	ALGUIEN SOBRE TODOS + ANTES DE TODO + HIZO TODO | CLICS3:GOD~DEITY	Teologia_Deidad
+G2596	κατά	kata	según [MAT.1.20]	∅	Sin_Dominio_Asignado
+G3677	ὄναρ	onar	sueños [MAT.1.20]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+G5316	φαίνω	phaino	resplandecer [MAT.1.20]	OIR SONIDOS Y PALABRAS CON LOS OIDOS Y ATENDER | CLICS3:HEAR~LISTEN	Percepcion_Oido
+G5399	φοβέω	phobeo	temer [MAT.1.20]	QUERER MUCHO EL BIEN DE OTRA PERSONA Y CUIDARLA | CLICS3:LOVE~CARE	Amor_Compasion
+G3880	παραλαμβάνω	paralambano	toma [MAT.1.20]	∅	Sin_Dominio_Asignado
+G1135	γυνή	gyne	mujer [MAT.1.20]	FAMILIA DE PADRE, MADRE, HIJOS Y PARIENTES CERCANOS | CLICS3:KIN~FAMILY	Familia_Parentesco
+G4771	σύ	sy	tú [MAT.1.20]	∅	Sin_Dominio_Asignado
+G5088	τίκτω	tikto	parió [MAT.1.21]	NACIMIENTO, GESTACION Y VIDA NUEVA QUE VIENE AL MUNDO | CLICS3:BIRTH~BEGET~WOMB	Nacimiento_Vida
+G2564	καλέω	kaleo	llamar [MAT.1.21]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+G3686	ὄνομα	onoma	nombre [MAT.1.21]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+G4982	σῴζω	szo	salvar [MAT.1.21]	LIBRAR DEL PELIGRO O PERDONAR LA CULPA CON BONDAD | CLICS3:SAVE~FORGIVE~GRACE	Salvacion_Gracia
+G2992	λαός	laos	pueblo [MAT.1.21]	MUCHAS PERSONAS DE UN MISMO LUGAR, LENGUA Y TRADICION | CLICS3:PEOPLE~NATION	Pueblo_Nacion
+G0266	ἁμαρτία	amartia	pecado [MAT.1.21]	ALGO BUENO QUE DA BIENESTAR Y TRANQUILIDAD A TODOS | CLICS3:GOOD~PEACE	Bien_Paz
+G3650	ὅλος	olos	toda [MAT.1.22]	∅	Sin_Dominio_Asignado
+G1096	γίνομαι	ginomai	llegar a ser [MAT.1.22]	∅	Sin_Dominio_Asignado
+G2443	ἵνα	ina	para que [MAT.1.22]	RELACION LOGICA QUE UNE PALABRAS O IDEAS EN EL DISCURSO | CLICS3:AND~WITH~RELATION	Relacion_Discurso
+G4137	πληρόω	pleroo	cumplir [MAT.1.22]	∅	Sin_Dominio_Asignado
+G5259	ὑπό	ypo	por [MAT.1.22]	∅	Sin_Dominio_Asignado
+G1223	διά	dia	por medio de [MAT.1.22]	∅	Sin_Dominio_Asignado
+G4396	προφήτης	prophetes	profeta [MAT.1.22]	MENSAJERO O MINISTRO QUE SIRVE EN LAS COSAS SAGRADAS | CLICS3:PRIEST~PROPHET~ANGEL	Ministerio_Mensajero
+G3933	παρθένος	parthenos	virgen [MAT.1.23]	PERSONA HUMANA QUE VIVE EN LA TIERRA | CLICS3:PERSON~MAN	Humanidad_Persona
+G1694	Ἐμμανουήλ	emmanoyel	emmanuel [MAT.1.23]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G3177	μεθερμηνεύω	methermeneyo	declarado [MAT.1.23]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+G1473	ἐγώ	ego	yo [MAT.1.23]	∅	Sin_Dominio_Asignado
+G2316	θεός	theos	Dios [MAT.1.23]	ALGUIEN SOBRE TODOS + ANTES DE TODO + HIZO TODO | CLICS3:GOD~DEITY	Teologia_Deidad
+G1453	ἐγείρω	egeiro	levantar [MAT.1.24]	PROCESO VITAL DE RESPIRAR, DORMIR, VIVIR O MORIR | CLICS3:LIFE~BREATH~SLEEP	Ciclo_Vital
+G5258	ὕπνος	ypnos	sleep [MAT.1.24]	PROCESO VITAL DE RESPIRAR, DORMIR, VIVIR O MORIR | CLICS3:LIFE~BREATH~SLEEP	Ciclo_Vital
+G4160	ποιέω	poieo	hacer [MAT.1.24]	HACER UN TRABAJO CON LAS MANOS PARA PRODUCIR ALGO | CLICS3:DO~WORK~MAKE	Trabajo_Accion
+G5613	ὡς	os	como [MAT.1.24]	∅	Sin_Dominio_Asignado
+G4367	προστάσσω	prostasso	mandó [MAT.1.24]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+G1097	γινώσκω	ginosko	conocer [MAT.1.25]	SABER Y PENSAR BIEN PARA HACER LO QUE CONVIENE | CLICS3:KNOW~WISE	Conocimiento_Sabiduria
+G0965	Βηθλέεμ	bethleem	bethlehem [MAT.2.1]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2449	Ἰουδαία	ioydaia	judea [MAT.2.1]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2250	ἡμέρα	emera	día [MAT.2.1]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+G2264	Ἡρῴδης	rdes	herodes [MAT.2.1]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G3097	μάγος	magos	magos [MAT.2.1]	SABER Y PENSAR BIEN PARA HACER LO QUE CONVIENE | CLICS3:KNOW~WISE	Conocimiento_Sabiduria
+G0395	ἀνατολή	anatole	oriente [MAT.2.1]	∅	Sin_Dominio_Asignado
+G3854	παραγίνομαι	paraginomai	vinieron [MAT.2.1]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+G2414	Ἱεροσόλυμα	ierosolyma	jerusalén [MAT.2.1]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G4226	ποῦ	po	dónde [MAT.2.2]	∅	Sin_Dominio_Asignado
+G2453	Ἰουδαῖος	ioydaos	judío [MAT.2.2]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0792	ἀστήρ	aster	estrellas [MAT.2.2]	MONTE ALTO DE TIERRA Y PIEDRA QUE SE VE DESDE LEJOS | CLICS3:MOUNTAIN~STONE	Relieve_Topografia
+G2064	ἔρχομαι	erchomai	venir [MAT.2.2]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+G4352	προσκυνέω	proskyneo	adorar [MAT.2.2]	LUGAR U OFRENDA DEDICADA AL CULTO SAGRADO | CLICS3:TEMPLE~ALTAR~SACRIFICE	Culto_Santuario
+G0191	ἀκούω	akoyo	oír [MAT.2.3]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+G5015	ταράσσω	tarasso	turbó [MAT.2.3]	QUERER MUCHO EL BIEN DE OTRA PERSONA Y CUIDARLA | CLICS3:LOVE~CARE	Amor_Compasion
+G4863	συνάγω	synago	juntaron [MAT.2.4]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+G0749	ἀρχιερεύς	archiereys	sumo sacerdote [MAT.2.4]	LUGAR U OFRENDA DEDICADA AL CULTO SAGRADO | CLICS3:TEMPLE~ALTAR~SACRIFICE	Culto_Santuario
+G1122	γραμματεύς	grammateys	escriba [MAT.2.4]	LUGAR U OFRENDA DEDICADA AL CULTO SAGRADO | CLICS3:TEMPLE~ALTAR~SACRIFICE	Culto_Santuario
+G4441	πυνθάνομαι	pynthanomai	preguntó [MAT.2.4]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+G3844	παρά	para	de parte de [MAT.2.4]	∅	Sin_Dominio_Asignado
+G1125	γράφω	grapho	escribir [MAT.2.5]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+G1093	γῆ	g	tierra [MAT.2.6]	LUGAR GRANDE ABAJO DONDE VIVEN LAS PERSONAS Y CRECE TODO | CLICS3:EARTH~LAND	Cosmologia_Tierra
+G3760	οὐδαμῶς	oydams	no [MAT.2.6]	∅	Sin_Dominio_Asignado
+G1646	ἐλάχιστος	elachistos	muy poco [MAT.2.6]	∅	Sin_Dominio_Asignado
+G2232	ἡγεμών	egemon	presidente [MAT.2.6]	PERSONA CON AUTORIDAD QUE GOBIERNA SOBRE UN PUEBLO | CLICS3:KING~RULE	Reino_Gobierno
+G1831	ἐξέρχομαι	exerchomai	salió [MAT.2.6]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+G2233	ἡγέομαι	egeomai	pastores [MAT.2.6]	PERSONA CON AUTORIDAD QUE GOBIERNA SOBRE UN PUEBLO | CLICS3:KING~RULE	Reino_Gobierno
+G3748	ὅστις	ostis	que [MAT.2.6]	∅	Sin_Dominio_Asignado
+G4165	ποιμαίνω	poimaino	apacienta [MAT.2.6]	∅	Sin_Dominio_Asignado
+G2474	Ἰσραήλ	israel	israel [MAT.2.6]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G5119	τότε	tote	entonces [MAT.2.7]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+G0198	ἀκριβόω	akriboo	entendió [MAT.2.7]	∅	Sin_Dominio_Asignado
+G5550	χρόνος	chronos	tiempo [MAT.2.7]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+G3992	πέμπω	pempo	enviar [MAT.2.8]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+G4198	πορεύω	poreyo	ir [MAT.2.8]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+G1833	ἐξετάζω	exetazo	preguntad [MAT.2.8]	∅	Sin_Dominio_Asignado
+G0199	ἀκριβῶς	akribs	diligencia [MAT.2.8]	∅	Sin_Dominio_Asignado
+G4012	περί	peri	acerca de [MAT.2.8]	∅	Sin_Dominio_Asignado
+G3813	παιδίον	paidion	un niñito [MAT.2.8]	PERSONA HUMANA QUE VIVE EN LA TIERRA | CLICS3:PERSON~MAN	Humanidad_Persona
+G1875	ἐπάν	epan	si [MAT.2.8]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+G0518	ἀπαγγέλλω	apaggello	contaron [MAT.2.8]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+G3704	ὅπως	opos	que [MAT.2.8]	RELACION LOGICA QUE UNE PALABRAS O IDEAS EN EL DISCURSO | CLICS3:AND~WITH~RELATION	Relacion_Discurso
+G2504	κἀγώ	kago	yo [MAT.2.8]	RELACION LOGICA QUE UNE PALABRAS O IDEAS EN EL DISCURSO | CLICS3:AND~WITH~RELATION	Relacion_Discurso
+G4254	προάγω	proago	iban [MAT.2.9]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+G2476	ἵστημι	istemi	estar firme [MAT.2.9]	∅	Sin_Dominio_Asignado
+G1883	ἐπάνω	epano	sobre [MAT.2.9]	∅	Sin_Dominio_Asignado
+G3757	οὗ	oy	donde [MAT.2.9]	∅	Sin_Dominio_Asignado
+G5463	χαίρω	chairo	regocijarse [MAT.2.10]	QUERER MUCHO EL BIEN DE OTRA PERSONA Y CUIDARLA | CLICS3:LOVE~CARE	Amor_Compasion
+G5479	χαρά	chara	gozo [MAT.2.10]	QUERER MUCHO EL BIEN DE OTRA PERSONA Y CUIDARLA | CLICS3:LOVE~CARE	Amor_Compasion
+G3173	μέγας	megas	grande [MAT.2.10]	∅	Sin_Dominio_Asignado
+G4970	σφόδρα	sphodra	gran [MAT.2.10]	∅	Sin_Dominio_Asignado
+G3614	οἰκία	oikia	casa [MAT.2.11]	CASA O CIUDAD DONDE VIVEN JUNTAS MUCHAS FAMILIAS | CLICS3:HOUSE~CITY	Vivienda_Ciudad
+G4098	πίπτω	pipto	caer [MAT.2.11]	∅	Sin_Dominio_Asignado
+G0455	ἀνοίγω	anoigo	abrir [MAT.2.11]	∅	Sin_Dominio_Asignado
+G2344	θησαυρός	thesayros	tesoro [MAT.2.11]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+G4374	προσφέρω	prosphero	trajeron [MAT.2.11]	PASAR ALGO DE UNA MANO A OTRA CON VOLUNTAD | CLICS3:GIVE~TAKE	Intercambio_Don
+G1435	δῶρον	dron	presente [MAT.2.11]	PASAR ALGO DE UNA MANO A OTRA CON VOLUNTAD | CLICS3:GIVE~TAKE	Intercambio_Don
+G5557	χρυσός	chrysos	oro [MAT.2.11]	∅	Sin_Dominio_Asignado
+G3030	λίβανος	libanos	é incienso [MAT.2.11]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+G4666	σμύρνα	smyrna	mirra [MAT.2.11]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+G5537	χρηματίζω	chrematizo	siendo avisados [MAT.2.12]	∅	Sin_Dominio_Asignado
+G0344	ἀνακάμπτω	anakampto	volviesen [MAT.2.12]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+G0243	ἄλλος	allos	otro [MAT.2.12]	∅	Sin_Dominio_Asignado
+G3598	ὁδός	odos	camino [MAT.2.12]	MONTE ALTO DE TIERRA Y PIEDRA QUE SE VE DESDE LEJOS | CLICS3:MOUNTAIN~STONE	Relieve_Topografia
+G0402	ἀναχωρέω	anachoreo	fué [MAT.2.12]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+G5561	χώρα	chora	provincia [MAT.2.12]	MONTE ALTO DE TIERRA Y PIEDRA QUE SE VE DESDE LEJOS | CLICS3:MOUNTAIN~STONE	Relieve_Topografia
+G5343	φεύγω	pheygo	huye [MAT.2.13]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+G0125	Αἴγυπτος	aigyptos	egipto [MAT.2.13]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G1563	ἐκεῖ	eke	allí [MAT.2.13]	∅	Sin_Dominio_Asignado
+G0302	ἄν	an	que [MAT.2.13]	∅	Sin_Dominio_Asignado
+G3195	μέλλω	mello	ensue [MAT.2.13]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+G2212	ζητέω	zeteo	buscar [MAT.2.13]	∅	Sin_Dominio_Asignado
+G0622	ἀπολλύω	apollyo	perecer [MAT.2.13]	∅	Sin_Dominio_Asignado
+G3571	νύξ	nyx	noche [MAT.2.14]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+G5054	τελευτή	teleyte	muerte [MAT.2.15]	PROCESO VITAL DE RESPIRAR, DORMIR, VIVIR O MORIR | CLICS3:LIFE~BREATH~SLEEP	Ciclo_Vital
+G1702	ἐμπαίζω	empaizo	burlaban [MAT.2.16]	ALGO BUENO QUE DA BIENESTAR Y TRANQUILIDAD A TODOS | CLICS3:GOOD~PEACE	Bien_Paz
+G2373	θυμόω	thymoo	enojó [MAT.2.16]	ALGO BUENO QUE DA BIENESTAR Y TRANQUILIDAD A TODOS | CLICS3:GOOD~PEACE	Bien_Paz
+G3029	λίαν	lian	mucho [MAT.2.16]	∅	Sin_Dominio_Asignado
+G0649	ἀποστέλλω	apostello	enviar [MAT.2.16]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+G0337	ἀναιρέω	anaireo	matarle [MAT.2.16]	∅	Sin_Dominio_Asignado
+G3816	παῖς	pas	siervo [MAT.2.16]	PERSONA HUMANA QUE VIVE EN LA TIERRA | CLICS3:PERSON~MAN	Humanidad_Persona
+G3725	ὅριον	orion	términos [MAT.2.16]	MONTE ALTO DE TIERRA Y PIEDRA QUE SE VE DESDE LEJOS | CLICS3:MOUNTAIN~STONE	Relieve_Topografia
+G1332	διετής	dietes	dos años [MAT.2.16]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+G2736	κατωτέρω	katotero	abajo [MAT.2.16]	∅	Sin_Dominio_Asignado
+G2408	Ἰερεμίας	ieremias	jeremías [MAT.2.17]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G5456	φωνή	phone	voz [MAT.2.18]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+G4471	Ῥαμά	ama	ramá [MAT.2.18]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2805	κλαυθμός	klaythmos	lloro [MAT.2.18]	QUERER MUCHO EL BIEN DE OTRA PERSONA Y CUIDARLA | CLICS3:LOVE~CARE	Amor_Compasion
+G3602	ὀδυρμός	odyrmos	gemido [MAT.2.18]	∅	Sin_Dominio_Asignado
+G4183	πολύς	polys	mucho [MAT.2.18]	∅	Sin_Dominio_Asignado
+G4478	Ῥαχήλ	achel	rachêl [MAT.2.18]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2799	κλαίω	klaio	llorando [MAT.2.18]	CUANDO ALGUIEN MUERE O LLORA DE GRAN DOLOR | CLICS3:DEATH~WEEP	Muerte_Duelo
+G5043	τέκνον	teknon	hijo [MAT.2.18]	FAMILIA DE PADRE, MADRE, HIJOS Y PARIENTES CERCANOS | CLICS3:KIN~FAMILY	Familia_Parentesco
+G3870	παρακαλέω	parakaleo	consolar [MAT.2.18]	QUERER MUCHO EL BIEN DE OTRA PERSONA Y CUIDARLA | CLICS3:LOVE~CARE	Amor_Compasion
+G5053	τελευτάω	teleytao	muere [MAT.2.19]	PROCESO VITAL DE RESPIRAR, DORMIR, VIVIR O MORIR | CLICS3:LIFE~BREATH~SLEEP	Ciclo_Vital
+G2348	θνῄσκω	thnsko	difunto [MAT.2.20]	PROCESO VITAL DE RESPIRAR, DORMIR, VIVIR O MORIR | CLICS3:LIFE~BREATH~SLEEP	Ciclo_Vital
+G5590	ψυχή	psyche	alma [MAT.2.20]	VIDA DE LA PERSONA COMPLETA QUE RESPIRA Y SIENTE | CLICS3:LIFE~SOUL	Alma_Vida
+G1525	εἰσέρχομαι	eiserchomai	entrar [MAT.2.21]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+G0745	Ἀρχέλαος	archelaos	archelao [MAT.2.22]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0936	βασιλεύω	basileyo	reine [MAT.2.22]	PERSONA CON AUTORIDAD QUE GOBIERNA SOBRE UN PUEBLO | CLICS3:KING~RULE	Reino_Gobierno
+G0473	ἀντί	anti	enfrente [MAT.2.22]	PASAR ALGO DE UNA MANO A OTRA CON VOLUNTAD | CLICS3:GIVE~TAKE	Intercambio_Don
+G3962	πατήρ	pater	Padre [MAT.2.22]	FAMILIA DE PADRE, MADRE, HIJOS Y PARIENTES CERCANOS | CLICS3:KIN~FAMILY	Familia_Parentesco
+G0565	ἀπέρχομαι	aperchomai	fué [MAT.2.22]	CAMINO POR DONDE SE ANDA O VIAJA DE UN LUGAR A OTRO | CLICS3:PATH~WALK~COME	Camino_Desplazamiento
+G3313	μέρος	meros	parte [MAT.2.22]	MONTE ALTO DE TIERRA Y PIEDRA QUE SE VE DESDE LEJOS | CLICS3:MOUNTAIN~STONE	Relieve_Topografia
+G1056	Γαλιλαία	galilaia	galilea [MAT.2.22]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G2730	κατοικέω	katoikeo	moran [MAT.2.23]	∅	Sin_Dominio_Asignado
+G4172	πόλις	polis	ciudad [MAT.2.23]	MONTE ALTO DE TIERRA Y PIEDRA QUE SE VE DESDE LEJOS | CLICS3:MOUNTAIN~STONE	Relieve_Topografia
+G3478	Ναζαρέθ	nazareth	nazaret [MAT.2.23]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G3480	Ναζωραῖος	nazoraos	nazareno [MAT.2.23]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G1565	ἐκεῖνος	ekenos	pedro [MAT.3.1]	∅	Sin_Dominio_Asignado
+G2491	Ἰωάννης	ioannes	juan [MAT.3.1]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0910	βαπτιστής	baptistes	un bautizador [MAT.3.1]	LUGAR U OFRENDA DEDICADA AL CULTO SAGRADO | CLICS3:TEMPLE~ALTAR~SACRIFICE	Culto_Santuario
+G2784	κηρύσσω	kerysso	predicar [MAT.3.1]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+G2048	ἔρημος	eremos	desierto [MAT.3.1]	MONTE ALTO DE TIERRA Y PIEDRA QUE SE VE DESDE LEJOS | CLICS3:MOUNTAIN~STONE	Relieve_Topografia
+G3340	μετανοέω	metanoeo	arrepentirse [MAT.3.2]	HACER UN TRABAJO CON LAS MANOS PARA PRODUCIR ALGO | CLICS3:DO~WORK~MAKE	Trabajo_Accion
+G1448	ἐγγίζω	eggizo	ha llegado [MAT.3.2]	TIEMPO CUANDO HAY LUZ O OSCURIDAD Y LAS PERSONAS VIVEN | CLICS3:TIME~DAY	Tiempo_Ciclo
+G0932	βασιλεία	basileia	reino [MAT.3.2]	PERSONA CON AUTORIDAD QUE GOBIERNA SOBRE UN PUEBLO | CLICS3:KING~RULE	Reino_Gobierno
+G3772	οὐρανός	oyranos	cielo [MAT.3.2]	LUGAR MUY ARRIBA SOBRE TODA LA TIERRA | CLICS3:SKY~HEAVEN	Cosmologia_Cielo
+G2268	Ἠσαΐας	saas	isaías [MAT.3.3]	NOMBRE PROPIO CON QUE SE CONOCE A UNA PERSONA O LUGAR | CLICS3:NAME~PROPER	Onomasticon_Biblico
+G0994	βοάω	boao	clama [MAT.3.3]	DECIR PALABRAS CON LA BOCA PARA QUE OTROS OIGAN Y ENTIENDAN | CLICS3:SPEAK~WORD	Comunicacion_Palabra
+G2090	ἑτοιμάζω	etoimazo	aparejad [MAT.3.3]	∅	Sin_Dominio_Asignado
+G2117	εὐθύς	eythys	luego [MAT.3.3]	∅	Sin_Dominio_Asignado
+G5147	τρίβος	tribos	veredas [MAT.3.3]	MONTE ALTO DE TIERRA Y PIEDRA QUE SE VE DESDE LEJOS | CLICS3:MOUNTAIN~STONE	Relieve_Topografia
+G1742	ἔνδυμα	endyma	vestido [MAT.3.4]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+G2359	θρίξ	thrix	cabellos [MAT.3.4]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+G2574	κάμηλος	kamelos	camello [MAT.3.4]	SER VIVO ANIMAL QUE VUELA, NADA O CAMINA EN LA TIERRA | CLICS3:ANIMAL~BIRD~FISH	Fauna_SerVivo
+G2223	ζώνη	zone	cinto [MAT.3.4]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+G1193	δερμάτινος	dermatinos	cuero [MAT.3.4]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+G3751	ὀσφῦς	osphs	lomos [MAT.3.4]	OBJETO MATERIAL QUE LAS PERSONAS TOCAN O USAN | CLICS3:THING~OBJECT	Realia_Material
+G5160	τροφή	trophe	comida [MAT.3.4]	ALIMENTO O BEBIDA QUE SE COME PARA SEGUIR CON VIDA | CLICS3:FOOD~EAT~DRINK	Alimento_Sustento
+G0200	ἀκρίς	akris	langostas [MAT.3.4]	SER VIVO ANIMAL QUE VUELA, NADA O CAMINA EN LA TIERRA | CLICS3:ANIMAL~BIRD~FISH	Fauna_SerVivo

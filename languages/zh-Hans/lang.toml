@@ -1,0 +1,11 @@
+﻿code = "zh-Hans"
+slug = "zh"
+name = "Chino Simplificado"
+autonym = "简体中文"
+direction = "ltr"
+script = "cjk_sc"
+font_family = "Noto Sans SC"
+line_height_scale = 1
+font_size_scale = 1
+locale = "zh_CN"
+approved = true

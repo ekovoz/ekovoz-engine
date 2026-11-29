@@ -1,0 +1,11 @@
+﻿code = "es"
+slug = "es"
+name = "Español"
+autonym = "Español"
+direction = "ltr"
+script = "latin"
+font_family = "EB Garamond"
+line_height_scale = 1
+font_size_scale = 1
+locale = "es_ES"
+approved = true

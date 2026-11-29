@@ -1,0 +1,16 @@
+profile_id = "11_braille_nemeth_b70"
+work_id = "biblia"
+description = "Edición Táctil Braille Marburg Medium (2.5 mm, B70, 40 celdas/línea BRF, Nemeth matemático, 0 glifos .notdef tofu)."
+columns = 1
+font_size_pt = 16.0
+leading_ratio = 1.65
+paper_size = "B70-Braille"
+imposition_mode = "single_sheet_20mm"
+gutter_mm = 22.0
+cpl_target = 40
+duplex = true
+braille_standard = "Marburg-Medium-2.5mm"
+brf_cells_per_line = 40
+nemeth_math_enabled = true
+audio_bytes_allowed = 0
+jpg_raster_bytes_allowed = 0

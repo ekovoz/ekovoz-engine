@@ -1,0 +1,11 @@
+# Ekovoz local Cargo profile — HRV Binding Constraint fix (D2-HRV, D5-HRV)
+# Preserves global sccache + CARGO_INCREMENTAL=0 from ~/.cargo/config.toml (GOLD-672 QLC NVMe protection)
+# while eliminating embedded DWARF bloat (~253 MB -> <60 MB) on x86_64-pc-windows-gnu dev/test binaries.
+
+[profile.dev]
+debug = 0
+strip = "debuginfo"
+
+[profile.test]
+debug = 0
+strip = "debuginfo"

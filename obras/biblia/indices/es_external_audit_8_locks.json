@@ -1,0 +1,21 @@
+{
+  "lang_code": "es",
+  "input_source": "obras/biblia/indices/test_external_draft.docx",
+  "detected_format": "DOCX_OOXML",
+  "detected_tradition": "ProtestantKjv",
+  "normalized_verses_count": 2,
+  "lock_1_zero_omission_pass": true,
+  "lock_2_gale_church_bounds_pass": true,
+  "lock_3_pda_quote_balance_pass": true,
+  "lock_4_anti_calque_mdd_pass": true,
+  "lock_5_versification_kjv_pass": true,
+  "lock_6_rosetta_key_terms_pass": true,
+  "lock_7_register_aoa_pass": true,
+  "lock_8_phonotactic_orthography_pass": true,
+  "all_8_locks_passed": true,
+  "pda_unbalanced_count": 0,
+  "rosetta_key_terms_extracted": 552,
+  "rosetta_onomasticon_rules": 3100,
+  "rosetta_realia_nsm_rules": 1800,
+  "report_json_path": "obras/biblia/indices/es_external_audit_8_locks.json"
+}

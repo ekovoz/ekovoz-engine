@@ -1,0 +1,13 @@
+profile_id = "mobile-9x16"
+title_es = "Edición Vertical Móvil y E-Reader 6 Pulgadas (9:16)"
+columns = 1
+font_size_pt = 11.5
+line_spacing_em = 0.68
+duplex = true
+paper = "a5"
+margin_inside_mm = 8.0
+margin_outside_mm = 8.0
+poetry_caesura = false
+bilingual_ratio = "none"
+register_mode = "intergenerational_core"
+

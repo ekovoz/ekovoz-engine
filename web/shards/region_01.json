@@ -1,0 +1,4766 @@
+{
+  "macro_region_id": 1,
+  "region_name_es": "Mesoamérica, Andes y Amazonía",
+  "total_languages": 793,
+  "subclades_covered": 36,
+  "featured_languages": [
+    [
+      "aan",
+      "Anambé",
+      "Anambé (aan)",
+      "Para,Amazonas"
+    ],
+    [
+      "aap",
+      "Pará Arára",
+      "Pará Arára (aap)",
+      "Para,Amazonas"
+    ],
+    [
+      "aca",
+      "Achagua",
+      "Achagua (aca)",
+      "Meta,Casanare"
+    ],
+    [
+      "acc",
+      "Achi', Cubulco",
+      "Achi', Cubulco (acc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "acf",
+      "Saint Lucian Creole French",
+      "Saint Lucian Creole French (acf)",
+      "Castries,Carib"
+    ],
+    [
+      "acr",
+      "Achi",
+      "Achi (acr)",
+      "Highlands,Huehuetenango,Baja_Verapaz"
+    ],
+    [
+      "acu",
+      "Achuar-Shiwiar",
+      "Achuar-Shiwiar (acu)",
+      "Pastaza,Loreto"
+    ],
+    [
+      "adw",
+      "Amundava",
+      "Amundava (adw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "aed",
+      "Argentine Sign Language",
+      "Argentine Sign Language (aed)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "afs",
+      "Afro-Seminole Creole",
+      "Afro-Seminole Creole (afs)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "agr",
+      "Aguaruna",
+      "Awajún",
+      "Amazonas,Loreto,San_Martin"
+    ],
+    [
+      "agu",
+      "Aguacateco",
+      "Aguacateco (agu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ake",
+      "Akawaio",
+      "Akawaio (ake)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ako",
+      "Akurio",
+      "Akurio (ako)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "alc",
+      "Qawasqar",
+      "Qawasqar (alc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "amc",
+      "Amahuaca",
+      "Amahuaca (amc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ame",
+      "Yanesha'",
+      "Yanesha' (ame)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "amr",
+      "Amarakaeri",
+      "Amarakaeri (amr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "amu",
+      "Guerrero Amuzgo",
+      "Guerrero Amuzgo (amu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ano",
+      "Andoque",
+      "Andoque (ano)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "aoc",
+      "Pemon",
+      "Pemon (aoc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "aoh",
+      "Arma",
+      "Arma (aoh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "aox",
+      "Atorada",
+      "Atorada (aox)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "api",
+      "Apiaká",
+      "Apiaká (api)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "apn",
+      "Apinayé",
+      "Apinayé (apn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "apu",
+      "Apurinã",
+      "Apurinã (apu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "apy",
+      "Apalaí",
+      "Apalaí (apy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "aqt",
+      "Angaité",
+      "Angaité (aqt)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "aqz",
+      "Akuntsu",
+      "Akuntsu (aqz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "arh",
+      "Arhuaco",
+      "Arhuaco (arh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ark",
+      "Arikapú",
+      "Arikapú (ark)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "arl",
+      "Arabela",
+      "Arabela (arl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "arn",
+      "Mapudungun",
+      "Mapudungun (arn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "aro",
+      "Araona",
+      "Araona (aro)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "arr",
+      "Karo (Brazil)",
+      "Karo (Brazil) (arr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "arw",
+      "Arawak",
+      "Arawak (arw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "arx",
+      "Aruá (Rodonia State)",
+      "Aruá (Rodonia State) (arx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "asn",
+      "Xingú Asuriní",
+      "Xingú Asuriní (asn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "asu",
+      "Tocantins Asurini",
+      "Tocantins Asurini (asu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "atr",
+      "Waimiri-Atroari",
+      "Waimiri-Atroari (atr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "atx",
+      "Arutani",
+      "Arutani (atx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "auc",
+      "Waorani",
+      "Waorani (auc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "aud",
+      "Au'dam (Tepehuán del Suroeste)",
+      "Au'dam",
+      "Durango,Pueblo_Nuevo,Lajas"
+    ],
+    [
+      "avv",
+      "Avá-Canoeiro",
+      "Avá-Canoeiro (avv)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "awe",
+      "Awetí",
+      "Awetí (awe)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "awt",
+      "Araweté",
+      "Araweté (awt)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ayc",
+      "Southern Aymara",
+      "Southern Aymara (ayc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "aym",
+      "Aymara",
+      "Aymara (aym)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ayo",
+      "Ayoreo",
+      "Ayoreo (ayo)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ayr",
+      "Central Aymara",
+      "Aymar Aru",
+      "La_Paz,Oruro,Puno"
+    ],
+    [
+      "azd",
+      "Eastern Durango Nahuatl",
+      "Eastern Durango Nahuatl (azd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "azg",
+      "San Pedro Amuzgos Amuzgo",
+      "San Pedro Amuzgos Amuzgo (azg)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "azm",
+      "Ipalapa Amuzgo",
+      "Ipalapa Amuzgo (azm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "azn",
+      "Western Durango Nahuatl",
+      "Western Durango Nahuatl (azn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "azz",
+      "Highland Puebla Nahuatl",
+      "Highland Puebla Nahuatl (azz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "bao",
+      "Waimaha",
+      "Waimaha (bao)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "bdc",
+      "Emberá-Baudó",
+      "Emberá-Baudó (bdc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "bkq",
+      "Bakairí",
+      "Bakairí (bkq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "bmr",
+      "Muinane",
+      "Muinane (bmr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "boa",
+      "Bora",
+      "Bora (boa)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "bor",
+      "Borôro",
+      "Borôro (bor)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "bpb",
+      "Barbacoas",
+      "Barbacoas (bpb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "brg",
+      "Baure",
+      "Baure (brg)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "brn",
+      "Boruca",
+      "Boruca (brn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "bsn",
+      "Barasana-Eduria",
+      "Barasana-Eduria (bsn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "bvl",
+      "Bolivian Sign Language",
+      "Bolivian Sign Language (bvl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "bwi",
+      "Baniwa",
+      "Baniwa (bwi)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "bzd",
+      "Bribri",
+      "Bribri (bzd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "bzj",
+      "Belize Kriol English",
+      "Belize Kriol English (bzj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "bzk",
+      "Nicaragua Creole English",
+      "Nicaragua Creole English (bzk)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "bzs",
+      "Brazilian Sign Language",
+      "Brazilian Sign Language (bzs)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "caa",
+      "Chortí",
+      "Chortí (caa)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cab",
+      "Garifuna",
+      "Garifuna (cab)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cac",
+      "Chuj",
+      "Chuj (cac)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cag",
+      "Nivaclé",
+      "Nivaclé (cag)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cah",
+      "Cahuarano",
+      "Cahuarano (cah)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cak",
+      "Kaqchikel",
+      "Kaqchikel (cak)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cao",
+      "Chácobo",
+      "Chácobo (cao)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cap",
+      "Chipaya",
+      "Chipaya (cap)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "car",
+      "Galibi Carib",
+      "Galibi Carib (car)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cas",
+      "Tsimané",
+      "Tsimané (cas)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cav",
+      "Cavineña",
+      "Cavineña (cav)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "caw",
+      "Callawalla",
+      "Callawalla (caw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cax",
+      "Chiquitano",
+      "Chiquitano (cax)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cbb",
+      "Cabiyarí",
+      "Cabiyarí (cbb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cbc",
+      "Carapana",
+      "Carapana (cbc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cbd",
+      "Carijona",
+      "Carijona (cbd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cbe",
+      "Chipiajes",
+      "Chipiajes (cbe)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cbg",
+      "Chimila",
+      "Chimila (cbg)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cbh",
+      "Cagua",
+      "Cagua (cbh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cbi",
+      "Chachi",
+      "Chachi (cbi)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cbm",
+      "Kaqchikel, Yepocapa Southwestern",
+      "Kaqchikel, Yepocapa Southwestern (cbm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cbr",
+      "Cashibo-Cacataibo",
+      "Cashibo-Cacataibo (cbr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cbs",
+      "Cashinahua",
+      "Cashinahua (cbs)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cbt",
+      "Chayahuita",
+      "Chayahuita (cbt)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cbu",
+      "Candoshi-Shapra",
+      "Candoshi-Shapra (cbu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cbv",
+      "Cacua",
+      "Cacua (cbv)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cby",
+      "Carabayo",
+      "Carabayo (cby)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cca",
+      "Cauca",
+      "Cauca (cca)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ccc",
+      "Chamicuro",
+      "Chamicuro (ccc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ccd",
+      "Cafundo Creole",
+      "Cafundo Creole (ccd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cco",
+      "Comaltepec Chinantec",
+      "Comaltepec Chinantec (cco)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ceg",
+      "Chamacoco",
+      "Chamacoco (ceg)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "chd",
+      "Highland Oaxaca Chontal",
+      "Highland Oaxaca Chontal (chd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "chf",
+      "Tabasco Chontal",
+      "Tabasco Chontal (chf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "chj",
+      "Ojitlán Chinantec",
+      "Ojitlán Chinantec (chj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "chq",
+      "Quiotepec Chinantec",
+      "Quiotepec Chinantec (chq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "chz",
+      "Ozumacín Chinantec",
+      "Ozumacín Chinantec (chz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cin",
+      "Cinta Larga",
+      "Cinta Larga (cin)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cip",
+      "Chiapanec",
+      "Chiapanec (cip)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ciy",
+      "Chaima",
+      "Chaima (ciy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cjo",
+      "Ashéninka Pajonal",
+      "Ashéninka Pajonal (cjo)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cjp",
+      "Cabécar",
+      "Cabécar (cjp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cjr",
+      "Chorotega",
+      "Chorotega (cjr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ckc",
+      "Kaqchikel, Northern",
+      "Kaqchikel, Northern (ckc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ckd",
+      "Kaqchikel, South Central",
+      "Kaqchikel, South Central (ckd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cke",
+      "Kaqchikel, Eastern",
+      "Kaqchikel, Eastern (cke)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ckf",
+      "Kaqchikel, Southern",
+      "Kaqchikel, Southern (ckf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cki",
+      "Kaqchikel, Santa María de Jesús",
+      "Kaqchikel, Santa María de Jesús (cki)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ckj",
+      "Kaqchikel, Santo Domingo Xenacoj",
+      "Kaqchikel, Santo Domingo Xenacoj (ckj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ckk",
+      "Kaqchikel, Akatenango Southwestern",
+      "Kaqchikel, Akatenango Southwestern (ckk)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ckw",
+      "Kaqchikel, Western",
+      "Kaqchikel, Western (ckw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ckz",
+      "Cakchiquel-Quiché Mixed Language",
+      "Cakchiquel-Quiché Mixed Language (ckz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cle",
+      "Lealao Chinantec",
+      "Lealao Chinantec (cle)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "clo",
+      "Lowland Oaxaca Chontal",
+      "Lowland Oaxaca Chontal (clo)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cly",
+      "Eastern Highland Chatino",
+      "Eastern Highland Chatino (cly)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cmi",
+      "Emberá-Chamí",
+      "Emberá-Chamí (cmi)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cni",
+      "Asháninka",
+      "Asháninka (cni)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cnl",
+      "Lalana Chinantec",
+      "Lalana Chinantec (cnl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cnm",
+      "Chuj, Ixtatán",
+      "Chuj, Ixtatán (cnm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cnt",
+      "Tepetotutla Chinantec",
+      "Tepetotutla Chinantec (cnt)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "coc",
+      "Cocopa",
+      "Cocopa (coc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cod",
+      "Cocama-Cocamilla",
+      "Cocama-Cocamilla (cod)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "coe",
+      "Koreguaje",
+      "Koreguaje (coe)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cof",
+      "Colorado",
+      "Colorado (cof)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cok",
+      "Santa Teresa Cora",
+      "Santa Teresa Cora (cok)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "con",
+      "Cofán",
+      "Cofán (con)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cot",
+      "Caquinte",
+      "Caquinte (cot)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cox",
+      "Nanti",
+      "Nanti (cox)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "coy",
+      "Coyaima",
+      "Coyaima (coy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "coz",
+      "Chochotec",
+      "Chochotec (coz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cpa",
+      "Palantla Chinantec",
+      "Palantla Chinantec (cpa)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cpb",
+      "Ucayali-Yurúa Ashéninka",
+      "Ucayali-Yurúa Ashéninka (cpb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cpc",
+      "Ajyíninka Apurucayali",
+      "Ajyíninka Apurucayali (cpc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cpu",
+      "Pichis Ashéninka",
+      "Pichis Ashéninka (cpu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cpy",
+      "South Ucayali Ashéninka",
+      "South Ucayali Ashéninka (cpy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cqu",
+      "Chilean Quechua",
+      "Chilean Quechua (cqu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "crn",
+      "El Nayar Cora",
+      "El Nayar Cora (crn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "crq",
+      "Iyo'wujwa Chorote",
+      "Iyo'wujwa Chorote (crq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "crt",
+      "Iyojwa'ja Chorote",
+      "Iyojwa'ja Chorote (crt)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "csa",
+      "Chiltepec Chinantec",
+      "Chiltepec Chinantec (csa)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "csf",
+      "Cuba Sign Language",
+      "Cuba Sign Language (csf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "csg",
+      "Chilean Sign Language",
+      "Chilean Sign Language (csg)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "csn",
+      "Colombian Sign Language",
+      "Colombian Sign Language (csn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cso",
+      "Sochiapam Chinantec",
+      "Sochiapam Chinantec (cso)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "csr",
+      "Costa Rican Sign Language",
+      "Costa Rican Sign Language (csr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cta",
+      "Tataltepec Chatino",
+      "Tataltepec Chatino (cta)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cte",
+      "Tepinapa Chinantec",
+      "Tepinapa Chinantec (cte)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cti",
+      "Chol, Tila",
+      "Chol, Tila (cti)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ctl",
+      "Tlacoatzintepec Chinantec",
+      "Tlacoatzintepec Chinantec (ctl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cto",
+      "Emberá-Catío",
+      "Emberá-Catío (cto)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ctp",
+      "Western Highland Chatino",
+      "Western Highland Chatino (ctp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ctu",
+      "Chol",
+      "Chol (ctu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ctz",
+      "Zacatepec Chatino",
+      "Zacatepec Chatino (ctz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cub",
+      "Cubeo",
+      "Cubeo (cub)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cuc",
+      "Usila Chinantec",
+      "Usila Chinantec (cuc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cui",
+      "Cuiba",
+      "Cuiba (cui)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cuj",
+      "Mashco Piro",
+      "Mashco Piro (cuj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cuk",
+      "San Blas Kuna",
+      "San Blas Kuna (cuk)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cul",
+      "Culina",
+      "Culina (cul)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cum",
+      "Cumeral",
+      "Cumeral (cum)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cun",
+      "K'iche', Cunén",
+      "K'iche', Cunén (cun)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cut",
+      "Teutila Cuicatec",
+      "Teutila Cuicatec (cut)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cux",
+      "Tepeuxila Cuicatec",
+      "Tepeuxila Cuicatec (cux)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cuy",
+      "Cuitlatec",
+      "Cuitlatec (cuy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cvn",
+      "Valle Nacional Chinantec",
+      "Valle Nacional Chinantec (cvn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cya",
+      "Nopala Chatino",
+      "Nopala Chatino (cya)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "cym",
+      "Welsh",
+      "Welsh (cym)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "czn",
+      "Zenzontepec Chatino",
+      "Zenzontepec Chatino (czn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "des",
+      "Desano",
+      "Desano (des)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "dih",
+      "Kumiai",
+      "Kumiai (dih)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "djk",
+      "Eastern Maroon Creole",
+      "Eastern Maroon Creole (djk)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "dny",
+      "Dení",
+      "Dení (dny)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "doq",
+      "Dominican Sign Language",
+      "Dominican Sign Language (doq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ecs",
+      "Ecuadorian Sign Language",
+      "Ecuadorian Sign Language (ecs)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "eme",
+      "Emerillon",
+      "Emerillon (eme)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "emm",
+      "Mamulique",
+      "Mamulique (emm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "emo",
+      "Emok",
+      "Emok (emo)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "emp",
+      "Northern Emberá",
+      "Northern Emberá (emp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "emy",
+      "Epigraphic Mayan",
+      "Epigraphic Mayan (emy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "enl",
+      "Enlhet",
+      "Enlhet (enl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "enx",
+      "Enxet",
+      "Enxet (enx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "spa",
+      "Español",
+      "Español",
+      "Durango,Chiapas,Oaxaca"
+    ],
+    [
+      "ese",
+      "Ese Ejja",
+      "Ese Ejja (ese)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "esn",
+      "Salvadoran Sign Language",
+      "Salvadoran Sign Language (esn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "eud",
+      "Eudeve",
+      "Eudeve (eud)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "fun",
+      "Fulniô",
+      "Fulniô (fun)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gae",
+      "Guarequena",
+      "Guarequena (gae)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gcl",
+      "Grenadian Creole English",
+      "Grenadian Creole English (gcl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gcr",
+      "Guianese Creole French",
+      "Guianese Creole French (gcr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gct",
+      "Colonia Tovar German",
+      "Colonia Tovar German (gct)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gnw",
+      "Western Bolivian Guaraní",
+      "Western Bolivian Guaraní (gnw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gob",
+      "Playero",
+      "Playero (gob)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "grn",
+      "Guarani",
+      "Guarani (grn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gsm",
+      "Guatemalan Sign Language",
+      "Guatemalan Sign Language (gsm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gta",
+      "Guató",
+      "Guató (gta)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gub",
+      "Guajajára",
+      "Guajajára (gub)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "guc",
+      "Wayuu",
+      "Wayuunaiki",
+      "La_Guajira,Zulia"
+    ],
+    [
+      "gug",
+      "Paraguayan Guaraní",
+      "Paraguayan Guaraní (gug)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "guh",
+      "Guahibo",
+      "Guahibo (guh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gui",
+      "Eastern Bolivian Guaraní",
+      "Eastern Bolivian Guaraní (gui)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gum",
+      "Guambiano",
+      "Guambiano (gum)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gun",
+      "Mbyá Guaraní",
+      "Mbyá Guaraní (gun)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "guo",
+      "Guayabero",
+      "Guayabero (guo)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "guq",
+      "Aché",
+      "Aché (guq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gut",
+      "Maléku Jaíka",
+      "Maléku Jaíka (gut)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "guu",
+      "Yanomamö",
+      "Yanomamö (guu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gva",
+      "Guana (Paraguay)",
+      "Guana (Paraguay) (gva)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gvc",
+      "Guanano",
+      "Guanano (gvc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gvj",
+      "Guajá",
+      "Guajá (gvj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gvo",
+      "Gavião Do Jiparaná",
+      "Gavião Do Jiparaná (gvo)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gvp",
+      "Pará Gavião",
+      "Pará Gavião (gvp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gym",
+      "Ngäbere",
+      "Ngäbere (gym)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gyn",
+      "Guyanese Creole English",
+      "Guyanese Creole English (gyn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "gyr",
+      "Guarayu",
+      "Guarayu (gyr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hch",
+      "Huichol",
+      "Huichol (hch)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hds",
+      "Honduras Sign Language",
+      "Honduras Sign Language (hds)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hir",
+      "Himarimã",
+      "Himarimã (hir)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hix",
+      "Hixkaryána",
+      "Hixkaryána (hix)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hns",
+      "Caribbean Hindustani",
+      "Caribbean Hindustani (hns)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hrx",
+      "Hunsrik",
+      "Hunsrik (hrx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hat",
+      "Haitian Creole",
+      "Kreyòl Ayisyen",
+      "Ouest,Artibonite"
+    ],
+    [
+      "hto",
+      "Minica Huitoto",
+      "Minica Huitoto (hto)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hub",
+      "Huambisa",
+      "Huambisa (hub)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hue",
+      "San Francisco Del Mar Huave",
+      "San Francisco Del Mar Huave (hue)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hug",
+      "Huachipaeri",
+      "Huachipaeri (hug)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "huh",
+      "Huilliche",
+      "Huilliche (huh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hus",
+      "Huastec",
+      "Huastec (hus)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "huu",
+      "Murui Huitoto",
+      "Murui Huitoto (huu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "huv",
+      "San Mateo Del Mar Huave",
+      "San Mateo Del Mar Huave (huv)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hux",
+      "Nüpode Huitoto",
+      "Nüpode Huitoto (hux)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hvc",
+      "Haitian Vodoun Culture Language",
+      "Haitian Vodoun Culture Language (hvc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hve",
+      "San Dionisio Del Mar Huave",
+      "San Dionisio Del Mar Huave (hve)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "hvv",
+      "Santa María Del Mar Huave",
+      "Santa María Del Mar Huave (hvv)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "icr",
+      "Islander Creole English",
+      "Islander Creole English (icr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ign",
+      "Ignaciano",
+      "Ignaciano (ign)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "inb",
+      "Inga",
+      "Inga (inb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "inj",
+      "Jungle Inga",
+      "Jungle Inga (inj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "inp",
+      "Iñapari",
+      "Iñapari (inp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "iqu",
+      "Iquito",
+      "Iquito (iqu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "irn",
+      "Irántxe",
+      "Irántxe (irn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "isc",
+      "Isconahua",
+      "Isconahua (isc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ito",
+      "Itonama",
+      "Itonama (ito)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "itz",
+      "Itzá",
+      "Itzá (itz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ixc",
+      "Ixcatec",
+      "Ixcatec (ixc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ixl",
+      "Ixil",
+      "Ixil (ixl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jaa",
+      "Jamamadí",
+      "Jamamadí (jaa)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jac",
+      "Popti'",
+      "Popti' (jac)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jam",
+      "Jamaican Creole English",
+      "Jamaican Creole English (jam)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jbt",
+      "Jabutí",
+      "Jabutí (jbt)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jcs",
+      "Jamaican Country Sign Language",
+      "Jamaican Country Sign Language (jcs)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jeb",
+      "Jebero",
+      "Jebero (jeb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jic",
+      "Tol",
+      "Tol (jic)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jiv",
+      "Shuar",
+      "Shuar (jiv)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jls",
+      "Jamaican Sign Language",
+      "Jamaican Sign Language (jls)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jmx",
+      "Western Juxtlahuaca Mixtec",
+      "Western Juxtlahuaca Mixtec (jmx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jqr",
+      "Jaqaru",
+      "Jaqaru (jqr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jru",
+      "Japrería",
+      "Japrería (jru)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jua",
+      "Júma",
+      "Júma (jua)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jup",
+      "Hupdë",
+      "Hupdë (jup)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jur",
+      "Jurúna",
+      "Jurúna (jur)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "jvn",
+      "Caribbean Javanese",
+      "Caribbean Javanese (jvn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kaq",
+      "Capanahua",
+      "Capanahua (kaq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kav",
+      "Katukína",
+      "Katukína (kav)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kay",
+      "Kamayurá",
+      "Kamayurá (kay)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kbc",
+      "Kadiwéu",
+      "Kadiwéu (kbc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kbh",
+      "Camsá",
+      "Camsá (kbh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kek",
+      "Kekchí",
+      "Kekchí (kek)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kgk",
+      "Kaiwá",
+      "Kaiwá (kgk)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kgp",
+      "Kaingang",
+      "Kaingang (kgp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kic",
+      "Kickapoo",
+      "Kickapoo (kic)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kjb",
+      "Q'anjob'al",
+      "Q'anjob'al (kjb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "klb",
+      "Kiliwa",
+      "Kiliwa (klb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kmv",
+      "Karipúna Creole French",
+      "Karipúna Creole French (kmv)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "knj",
+      "Western Kanjobal",
+      "Western Kanjobal (knj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "knm",
+      "Kanamarí",
+      "Kanamarí (knm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "knt",
+      "Panoan Katukína",
+      "Panoan Katukína (knt)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kog",
+      "Cogui",
+      "Cogui (kog)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kpc",
+      "Curripaco",
+      "Curripaco (kpc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kpj",
+      "Karajá",
+      "Karajá (kpj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kqq",
+      "Krenak",
+      "Krenak (kqq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kre",
+      "Panará",
+      "Panará (kre)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ktn",
+      "Karitiâna",
+      "Karitiâna (ktn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ktx",
+      "Kaxararí",
+      "Kaxararí (ktx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kui",
+      "Kuikúro-Kalapálo",
+      "Kuikúro-Kalapálo (kui)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kuq",
+      "Karipuna",
+      "Karipuna (kuq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kvn",
+      "Border Kuna",
+      "Border Kuna (kvn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kwa",
+      "Dâw",
+      "Dâw (kwa)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kwi",
+      "Awa-Cuaiquer",
+      "Awa-Cuaiquer (kwi)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kww",
+      "Kwinti",
+      "Kwinti (kww)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kyr",
+      "Kuruáya",
+      "Kuruáya (kyr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "kyz",
+      "Kayabí",
+      "Kayabí (kyz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "lac",
+      "Lacandon",
+      "Lacandon (lac)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "lec",
+      "Leco",
+      "Leco (lec)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "lkd",
+      "Lakondê",
+      "Lakondê (lkd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "lsp",
+      "Panamanian Sign Language",
+      "Panamanian Sign Language (lsp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "lst",
+      "Trinidad and Tobago Sign Language",
+      "Trinidad and Tobago Sign Language (lst)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "lsv",
+      "Sivia Sign Language",
+      "Sivia Sign Language (lsv)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ltn",
+      "Latundê",
+      "Latundê (ltn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "luq",
+      "Lucumi",
+      "Lucumi (luq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "maa",
+      "San Jerónimo Tecóatl Mazatec",
+      "San Jerónimo Tecóatl Mazatec (maa)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mab",
+      "Yutanduchi Mixtec",
+      "Yutanduchi Mixtec (mab)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "maj",
+      "Jalapa De Díaz Mazatec",
+      "Jalapa De Díaz Mazatec (maj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mam",
+      "Mam",
+      "Mam (mam)",
+      "Highlands,Huehuetenango,Baja_Verapaz"
+    ],
+    [
+      "maq",
+      "Chiquihuitlán Mazatec",
+      "Chiquihuitlán Mazatec (maq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mat",
+      "San Francisco Matlatzinca",
+      "San Francisco Matlatzinca (mat)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mau",
+      "Huautla Mazatec",
+      "Huautla Mazatec (mau)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mav",
+      "Sateré-Mawé",
+      "Sateré-Mawé (mav)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "maz",
+      "Central Mazahua",
+      "Central Mazahua (maz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mbc",
+      "Macushi",
+      "Macushi (mbc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mbj",
+      "Nadëb",
+      "Nadëb (mbj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mbl",
+      "Maxakalí",
+      "Maxakalí (mbl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mbn",
+      "Macaguán",
+      "Macaguán (mbn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mbp",
+      "Malayo",
+      "Malayo (mbp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mbr",
+      "Nukak Makú",
+      "Nukak Makú (mbr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mbz",
+      "Amoltepec Mixtec",
+      "Amoltepec Mixtec (mbz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mca",
+      "Maca",
+      "Maca (mca)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mcb",
+      "Machiguenga",
+      "Machiguenga (mcb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mcd",
+      "Sharanahua",
+      "Sharanahua (mcd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mce",
+      "Itundujia Mixtec",
+      "Itundujia Mixtec (mce)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mcf",
+      "Matsés",
+      "Matsés (mcf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mcg",
+      "Mapoyo",
+      "Mapoyo (mcg)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mch",
+      "Maquiritari",
+      "Maquiritari (mch)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mco",
+      "Coatlán Mixe",
+      "Coatlán Mixe (mco)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mdv",
+      "Santa Lucía Monteverde Mixtec",
+      "Santa Lucía Monteverde Mixtec (mdv)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mdz",
+      "Suruí Do Pará",
+      "Suruí Do Pará (mdz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "meh",
+      "Southwestern Tlaxiaco Mixtec",
+      "Southwestern Tlaxiaco Mixtec (meh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mfs",
+      "Mexican Sign Language",
+      "Mexican Sign Language (mfs)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mfy",
+      "Mayo",
+      "Mayo (mfy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mhc",
+      "Mocho",
+      "Mocho (mhc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mht",
+      "Mandahuaca",
+      "Mandahuaca (mht)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mib",
+      "Atatláhuca Mixtec",
+      "Atatláhuca Mixtec (mib)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mie",
+      "Ocotepec Mixtec",
+      "Ocotepec Mixtec (mie)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mig",
+      "San Miguel El Grande Mixtec",
+      "San Miguel El Grande Mixtec (mig)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mih",
+      "Chayuco Mixtec",
+      "Chayuco Mixtec (mih)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mii",
+      "Chigmecatitlán Mixtec",
+      "Chigmecatitlán Mixtec (mii)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mil",
+      "Peñoles Mixtec",
+      "Peñoles Mixtec (mil)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mim",
+      "Alacatlatzala Mixtec",
+      "Alacatlatzala Mixtec (mim)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mio",
+      "Pinotepa Nacional Mixtec",
+      "Pinotepa Nacional Mixtec (mio)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mip",
+      "Apasco-Apoala Mixtec",
+      "Apasco-Apoala Mixtec (mip)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "miq",
+      "Mískito",
+      "Mískito (miq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mir",
+      "Isthmus Mixe",
+      "Isthmus Mixe (mir)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mit",
+      "Southern Puebla Mixtec",
+      "Southern Puebla Mixtec (mit)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "miu",
+      "Cacaloxtepec Mixtec",
+      "Cacaloxtepec Mixtec (miu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mix",
+      "Mixtepec Mixtec",
+      "Mixtepec Mixtec (mix)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "miy",
+      "Ayutla Mixtec",
+      "Ayutla Mixtec (miy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "miz",
+      "Coatzospan Mixtec",
+      "Coatzospan Mixtec (miz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mjc",
+      "San Juan Colorado Mixtec",
+      "San Juan Colorado Mixtec (mjc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mks",
+      "Silacayoapan Mixtec",
+      "Silacayoapan Mixtec (mks)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mlg",
+      "Malagasy",
+      "Malagasy (mlg)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mmc",
+      "Michoacán Mazahua",
+      "Michoacán Mazahua (mmc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mmh",
+      "Mehináku",
+      "Mehináku (mmh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mnd",
+      "Mondé",
+      "Mondé (mnd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "moc",
+      "Mocoví",
+      "Mocoví (moc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mop",
+      "Mopán Maya",
+      "Mopán Maya (mop)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mot",
+      "Barí",
+      "Barí (mot)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mpd",
+      "Machinere",
+      "Machinere (mpd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mpm",
+      "Yosondúa Mixtec",
+      "Yosondúa Mixtec (mpm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mpq",
+      "Matís",
+      "Matís (mpq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mpu",
+      "Makuráp",
+      "Makuráp (mpu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mpw",
+      "Mapidian",
+      "Mapidian (mpw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mqh",
+      "Tlazoyaltepec Mixtec",
+      "Tlazoyaltepec Mixtec (mqh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "msd",
+      "Yucatec Maya Sign Language",
+      "Yucatec Maya Sign Language (msd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mto",
+      "Totontepec Mixe",
+      "Totontepec Mixe (mto)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mtp",
+      "Wichí Lhamtés Nocten",
+      "Wichí Lhamtés Nocten (mtp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mts",
+      "Yora",
+      "Yora (mts)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mtu",
+      "Tututepec Mixtec",
+      "Tututepec Mixtec (mtu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mtx",
+      "Tidaá Mixtec",
+      "Tidaá Mixtec (mtx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mue",
+      "Media Lengua",
+      "Media Lengua (mue)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mvg",
+      "Yucuañe Mixtec",
+      "Yucuañe Mixtec (mvg)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mvm",
+      "Muya",
+      "Muya (mvm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mwp",
+      "Kala Lagaw Ya",
+      "Kala Lagaw Ya (mwp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mwr",
+      "Marwari",
+      "Marwari (mwr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mxa",
+      "Northwest Oaxaca Mixtec",
+      "Northwest Oaxaca Mixtec (mxa)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mxb",
+      "Tezoatlán Mixtec",
+      "Tezoatlán Mixtec (mxb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mxp",
+      "Tlahuitoltepec Mixe",
+      "Tlahuitoltepec Mixe (mxp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mxq",
+      "Juquila Mixe",
+      "Juquila Mixe (mxq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mxs",
+      "Huitepec Mixtec",
+      "Huitepec Mixtec (mxs)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mxt",
+      "Jamiltepec Mixtec",
+      "Jamiltepec Mixtec (mxt)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mxv",
+      "Metlatónoc Mixtec",
+      "Metlatónoc Mixtec (mxv)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mxy",
+      "Southeastern Nochixtlán Mixtec",
+      "Southeastern Nochixtlán Mixtec (mxy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "myp",
+      "Pirahã",
+      "Pirahã (myp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "myr",
+      "Muniche",
+      "Muniche (myr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "myu",
+      "Mundurukú",
+      "Mundurukú (myu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "myy",
+      "Macuna",
+      "Macuna (myy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mza",
+      "Santa María Zacatepec Mixtec",
+      "Santa María Zacatepec Mixtec (mza)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mzh",
+      "Wichí Lhamtés Güisnay",
+      "Wichí Lhamtés Güisnay (mzh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mzi",
+      "Ixcatlán Mazatec",
+      "Ixcatlán Mazatec (mzi)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mzl",
+      "Mazatlán Mixe",
+      "Mazatlán Mixe (mzl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mzp",
+      "Movima",
+      "Movima (mzp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mzr",
+      "Marúbo",
+      "Marúbo (mzr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "mzx",
+      "Mawayana",
+      "Mawayana (mzx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nab",
+      "Southern Nambikuára",
+      "Southern Nambikuára (nab)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nah",
+      "Nahuatl",
+      "Nawatlahtolli",
+      "Puebla,Veracruz,Hidalgo,Guerrero"
+    ],
+    [
+      "naz",
+      "Coatepec Nahuatl",
+      "Coatepec Nahuatl (naz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nch",
+      "Central Huasteca Nahuatl",
+      "Central Huasteca Nahuatl (nch)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ncj",
+      "Northern Puebla Nahuatl",
+      "Northern Puebla Nahuatl (ncj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ncl",
+      "Michoacán Nahuatl",
+      "Michoacán Nahuatl (ncl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ncs",
+      "Nicaraguan Sign Language",
+      "Nicaraguan Sign Language (ncs)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ncx",
+      "Central Puebla Nahuatl",
+      "Central Puebla Nahuatl (ncx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "neq",
+      "North Central Mixe",
+      "North Central Mixe (neq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ngu",
+      "Guerrero Nahuatl",
+      "Guerrero Nahuatl (ngu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nhd",
+      "Chiripá",
+      "Chiripá (nhd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nhe",
+      "Eastern Huasteca Nahuatl",
+      "Eastern Huasteca Nahuatl (nhe)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nhg",
+      "Tetelcingo Nahuatl",
+      "Tetelcingo Nahuatl (nhg)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nhi",
+      "Zacatlán-Ahuacatlán-Tepetzintla Nahuatl",
+      "Zacatlán-Ahuacatlán-Tepetzintla Nahuatl (nhi)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nhk",
+      "Isthmus-Cosoleacaque Nahuatl",
+      "Isthmus-Cosoleacaque Nahuatl (nhk)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nhm",
+      "Morelos Nahuatl",
+      "Morelos Nahuatl (nhm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nhn",
+      "Central Nahuatl",
+      "Central Nahuatl (nhn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nhp",
+      "Isthmus-Pajapan Nahuatl",
+      "Isthmus-Pajapan Nahuatl (nhp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nhq",
+      "Huaxcaleca Nahuatl",
+      "Huaxcaleca Nahuatl (nhq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nht",
+      "Ometepec Nahuatl",
+      "Ometepec Nahuatl (nht)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nhv",
+      "Temascaltepec Nahuatl",
+      "Temascaltepec Nahuatl (nhv)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nhw",
+      "Western Huasteca Nahuatl",
+      "Western Huasteca Nahuatl (nhw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nhx",
+      "Isthmus-Mecayapan Nahuatl",
+      "Isthmus-Mecayapan Nahuatl (nhx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nhy",
+      "Northern Oaxaca Nahuatl",
+      "Northern Oaxaca Nahuatl (nhy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nhz",
+      "Santa María La Alta Nahuatl",
+      "Santa María La Alta Nahuatl (nhz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "njt",
+      "Ndyuka-Trio Pidgin",
+      "Ndyuka-Trio Pidgin (njt)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nlv",
+      "Orizaba Nahuatl",
+      "Orizaba Nahuatl (nlv)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "noa",
+      "Woun Meu",
+      "Woun Meu (noa)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "noj",
+      "Nonuya",
+      "Nonuya (noj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "not",
+      "Nomatsiguenga",
+      "Nomatsiguenga (not)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "npl",
+      "Southeastern Puebla Nahuatl",
+      "Southeastern Puebla Nahuatl (npl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nsu",
+      "Sierra Negra Nahuatl",
+      "Sierra Negra Nahuatl (nsu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ntp",
+      "Northern Tepehuan",
+      "Northern Tepehuan (ntp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "nuz",
+      "Tlamacazapa Nahuatl",
+      "Tlamacazapa Nahuatl (nuz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "oca",
+      "Ocaina",
+      "Ocaina (oca)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ocu",
+      "Atzingo Matlatzinca",
+      "Atzingo Matlatzinca (ocu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "omg",
+      "Omagua",
+      "Omagua (omg)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ona",
+      "Ona",
+      "Ona (ona)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ood",
+      "Tohono O'odham",
+      "Tohono O'odham (ood)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "opy",
+      "Ofayé",
+      "Ofayé (opy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ore",
+      "Orejón",
+      "Orejón (ore)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "orw",
+      "Oro Win",
+      "Oro Win (orw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ote",
+      "Mezquital Otomi",
+      "Mezquital Otomi (ote)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "otl",
+      "Tilapa Otomi",
+      "Tilapa Otomi (otl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "otm",
+      "Eastern Highland Otomi",
+      "Eastern Highland Otomi (otm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "otn",
+      "Tenango Otomi",
+      "Tenango Otomi (otn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "otq",
+      "Querétaro Otomi",
+      "Querétaro Otomi (otq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ots",
+      "Estado de México Otomi",
+      "Estado de México Otomi (ots)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ott",
+      "Temoaya Otomi",
+      "Temoaya Otomi (ott)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "otx",
+      "Texcatepec Otomi",
+      "Texcatepec Otomi (otx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "otz",
+      "Ixtenco Otomi",
+      "Ixtenco Otomi (otz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "oym",
+      "Wayampi",
+      "Wayampi (oym)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pab",
+      "Parecís",
+      "Parecís (pab)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pad",
+      "Paumarí",
+      "Paumarí (pad)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pah",
+      "Tenharim",
+      "Tenharim (pah)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pak",
+      "Parakanã",
+      "Parakanã (pak)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pap",
+      "Papiamento",
+      "Papiamento (pap)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pav",
+      "Pakaásnovos",
+      "Pakaásnovos (pav)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pay",
+      "Pech",
+      "Pech (pay)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pbb",
+      "Páez",
+      "Páez (pbb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pbc",
+      "Patamona",
+      "Patamona (pbc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pbe",
+      "Mezontla Popoloca",
+      "Mezontla Popoloca (pbe)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pbf",
+      "Coyotepec Popoloca",
+      "Coyotepec Popoloca (pbf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pbh",
+      "E'ñapa Woromaipu",
+      "E'ñapa Woromaipu (pbh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pbm",
+      "Puebla Mazatec",
+      "Puebla Mazatec (pbm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pbs",
+      "Central Pame",
+      "Central Pame (pbs)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pca",
+      "Santa Inés Ahuatempan Popoloca",
+      "Santa Inés Ahuatempan Popoloca (pca)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pcp",
+      "Pacahuara",
+      "Pacahuara (pcp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pei",
+      "Chichimeca-Jonaz",
+      "Chichimeca-Jonaz (pei)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pev",
+      "Pémono",
+      "Pémono (pev)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pia",
+      "Pima Bajo",
+      "Pima Bajo (pia)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pib",
+      "Yine",
+      "Yine (pib)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pid",
+      "Piaroa",
+      "Piaroa (pid)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pig",
+      "Pisabo",
+      "Pisabo (pig)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pio",
+      "Piapoco",
+      "Piapoco (pio)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pir",
+      "Piratapuyo",
+      "Piratapuyo (pir)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "plg",
+      "Pilagá",
+      "Pilagá (plg)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pln",
+      "Palenquero",
+      "Palenquero (pln)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "plo",
+      "Oluta Popoluca",
+      "Oluta Popoluca (plo)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pls",
+      "San Marcos Tlacoyalco Popoloca",
+      "San Marcos Tlacoyalco Popoloca (pls)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "plu",
+      "Palikúr",
+      "Palikúr (plu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pmq",
+      "Northern Pame",
+      "Northern Pame (pmq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pnk",
+      "Paunaka",
+      "Paunaka (pnk)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "poc",
+      "Poqomam",
+      "Poqomam (poc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "poe",
+      "San Juan Atzingo Popoloca",
+      "San Juan Atzingo Popoloca (poe)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "poh",
+      "Poqomchi'",
+      "Poqomchi' (poh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "poi",
+      "Highland Popoluca",
+      "Highland Popoluca (poi)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pok",
+      "Pokangá",
+      "Pokangá (pok)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "poq",
+      "Texistepec Popoluca",
+      "Texistepec Popoluca (poq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pos",
+      "Sayula Popoluca",
+      "Sayula Popoluca (pos)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pow",
+      "San Felipe Otlaltepec Popoloca",
+      "San Felipe Otlaltepec Popoloca (pow)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ppi",
+      "Paipai",
+      "Paipai (ppi)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ppl",
+      "Pipil",
+      "Pipil (ppl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pps",
+      "San Luís Temalacayuca Popoloca",
+      "San Luís Temalacayuca Popoloca (pps)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "prl",
+      "Peruvian Sign Language",
+      "Peruvian Sign Language (prl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "prq",
+      "Ashéninka Perené",
+      "Ashéninka Perené (prq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "prz",
+      "Providencia Sign Language",
+      "Providencia Sign Language (prz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "por",
+      "Portugués",
+      "Português",
+      "Sao_Paulo,Amazonas,Luanda"
+    ],
+    [
+      "pta",
+      "Pai Tavytera",
+      "Pai Tavytera (pta)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pto",
+      "Zo'é",
+      "Zo'é (pto)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pua",
+      "Western Highland Purepecha",
+      "Western Highland Purepecha (pua)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pui",
+      "Puinave",
+      "Puinave (pui)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pur",
+      "Puruborá",
+      "Puruborá (pur)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pxm",
+      "Quetzaltepec Mixe",
+      "Quetzaltepec Mixe (pxm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pyn",
+      "Poyanáwa",
+      "Poyanáwa (pyn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "pys",
+      "Paraguayan Sign Language",
+      "Paraguayan Sign Language (pys)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "qub",
+      "Huallaga Huánuco Quechua",
+      "Huallaga Huánuco Quechua (qub)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "quc",
+      "K'iche'",
+      "Qatzijob'al",
+      "Quiche,Totonicapan,Quetzaltenango"
+    ],
+    [
+      "qud",
+      "Calderón Highland Quichua",
+      "Calderón Highland Quichua (qud)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "que",
+      "Quechua",
+      "Quechua (que)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "quf",
+      "Lambayeque Quechua",
+      "Lambayeque Quechua (quf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "qug",
+      "Chimborazo Highland Quichua",
+      "Chimborazo Highland Quichua (qug)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "quh",
+      "South Bolivian Quechua",
+      "South Bolivian Quechua (quh)",
+      "Potosi,Cochabamba"
+    ],
+    [
+      "quk",
+      "Chachapoyas Quechua",
+      "Chachapoyas Quechua (quk)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "qul",
+      "North Bolivian Quechua",
+      "North Bolivian Quechua (qul)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "qum",
+      "Sipacapense",
+      "Sipacapense (qum)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "qup",
+      "Southern Pastaza Quechua",
+      "Southern Pastaza Quechua (qup)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qur",
+      "Yanahuanca Pasco Quechua",
+      "Yanahuanca Pasco Quechua (qur)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "qus",
+      "Santiago del Estero Quichua",
+      "Santiago del Estero Quichua (qus)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "quv",
+      "Sacapulteco",
+      "Sacapulteco (quv)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "quw",
+      "Tena Lowland Quichua",
+      "Tena Lowland Quichua (quw)",
+      "Chimborazo,Imbabura,Napo"
+    ],
+    [
+      "qux",
+      "Yauyos Quechua",
+      "Yauyos Quechua (qux)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "quy",
+      "Ayacucho Quechua",
+      "Ayacucho Quechua (quy)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "quz",
+      "Cusco Quechua",
+      "Runasimi",
+      "Cusco,Puno,Apurimac"
+    ],
+    [
+      "qva",
+      "Ambo-Pasco Quechua",
+      "Ambo-Pasco Quechua (qva)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qvc",
+      "Cajamarca Quechua",
+      "Cajamarca Quechua (qvc)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qve",
+      "Eastern Apurímac Quechua",
+      "Eastern Apurímac Quechua (qve)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qvh",
+      "Huamalíes-Dos de Mayo Huánuco Quechua",
+      "Huamalíes-Dos de Mayo Huánuco Quechua (qvh)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qvi",
+      "Imbabura Highland Quichua",
+      "Imbabura Highland Quichua (qvi)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "qvj",
+      "Loja Highland Quichua",
+      "Loja Highland Quichua (qvj)",
+      "Chimborazo,Imbabura,Napo"
+    ],
+    [
+      "qvl",
+      "Cajatambo North Lima Quechua",
+      "Cajatambo North Lima Quechua (qvl)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qvm",
+      "Margos-Yarowilca-Lauricocha Quechua",
+      "Margos-Yarowilca-Lauricocha Quechua (qvm)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qvn",
+      "North Junín Quechua",
+      "North Junín Quechua (qvn)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qvo",
+      "Napo Lowland Quechua",
+      "Napo Lowland Quechua (qvo)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qvp",
+      "Pacaraos Quechua",
+      "Pacaraos Quechua (qvp)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qvs",
+      "San Martín Quechua",
+      "San Martín Quechua (qvs)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qvw",
+      "Huaylla Wanca Quechua",
+      "Huaylla Wanca Quechua (qvw)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qvz",
+      "Northern Pastaza Quichua",
+      "Northern Pastaza Quichua (qvz)",
+      "Chimborazo,Imbabura,Napo"
+    ],
+    [
+      "qwa",
+      "Corongo Ancash Quechua",
+      "Corongo Ancash Quechua (qwa)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qwh",
+      "Huaylas Ancash Quechua",
+      "Huaylas Ancash Quechua (qwh)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qws",
+      "Sihuas Ancash Quechua",
+      "Sihuas Ancash Quechua (qws)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qxa",
+      "Chiquián Ancash Quechua",
+      "Chiquián Ancash Quechua (qxa)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qxc",
+      "Chincha Quechua",
+      "Chincha Quechua (qxc)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qxh",
+      "Panao Huánuco Quechua",
+      "Panao Huánuco Quechua (qxh)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qxl",
+      "Salasaca Highland Quichua",
+      "Salasaca Highland Quichua (qxl)",
+      "Chimborazo,Imbabura,Napo"
+    ],
+    [
+      "qxn",
+      "Northern Conchucos Ancash Quechua",
+      "Northern Conchucos Ancash Quechua (qxn)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qxo",
+      "Southern Conchucos Ancash Quechua",
+      "Southern Conchucos Ancash Quechua (qxo)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qxp",
+      "Puno Quechua",
+      "Puno Quechua (qxp)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qxr",
+      "Cañar Highland Quichua",
+      "Cañar Highland Quichua (qxr)",
+      "Chimborazo,Imbabura,Napo"
+    ],
+    [
+      "qxt",
+      "Santa Ana de Tusi Pasco Quechua",
+      "Santa Ana de Tusi Pasco Quechua (qxt)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qxu",
+      "Arequipa-La Unión Quechua",
+      "Arequipa-La Unión Quechua (qxu)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "qxw",
+      "Jauja Wanca Quechua",
+      "Jauja Wanca Quechua (qxw)",
+      "Ayacucho,Cusco,Ancash"
+    ],
+    [
+      "ram",
+      "Canela",
+      "Canela (ram)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "rap",
+      "Rapanui",
+      "Rapanui (rap)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "rey",
+      "Reyesano",
+      "Reyesano (rey)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "rgr",
+      "Resígaro",
+      "Resígaro (rgr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "rkb",
+      "Rikbaktsa",
+      "Rikbaktsa (rkb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "rma",
+      "Rama",
+      "Rama (rma)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "sab",
+      "Buglere",
+      "Buglere (sab)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "sae",
+      "Sabanê",
+      "Sabanê (sae)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "scf",
+      "San Miguel Creole French",
+      "San Miguel Creole French (scf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "sei",
+      "Seri",
+      "Seri (sei)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "sey",
+      "Secoya",
+      "Secoya (sey)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "shb",
+      "Ninam",
+      "Ninam (shb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "shp",
+      "Shipibo-Conibo",
+      "Shipibo-Conibo (shp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "sik",
+      "Sikiana",
+      "Sikiana (sik)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "sja",
+      "Epena",
+      "Epena (sja)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "skf",
+      "Sakirabiá",
+      "Sakirabiá (skf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "slc",
+      "Sáliba",
+      "Sáliba (slc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "slj",
+      "Salumá",
+      "Salumá (slj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "snn",
+      "Siona",
+      "Siona (snn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "spc",
+      "Sapé",
+      "Sapé (spc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "spn",
+      "Sanapaná",
+      "Sanapaná (spn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "spq",
+      "Loreto-Ucayali Spanish",
+      "Loreto-Ucayali Spanish (spq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "sri",
+      "Siriano",
+      "Siriano (sri)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "srm",
+      "Saramaccan",
+      "Saramaccan (srm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "srq",
+      "Sirionó",
+      "Sirionó (srq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "sru",
+      "Suruí",
+      "Suruí (sru)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "stp",
+      "Tepehuano del Sur (O'dam)",
+      "O'dam",
+      "Durango,Mezquital"
+    ],
+    [
+      "suy",
+      "Suyá",
+      "Suyá (suy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "swo",
+      "Shanenawa",
+      "Shanenawa (swo)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "swx",
+      "Suruahá",
+      "Suruahá (swx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tac",
+      "Lowland Tarahumara",
+      "Lowland Tarahumara (tac)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tae",
+      "Tariana",
+      "Tariana (tae)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "taf",
+      "Tapirapé",
+      "Tapirapé (taf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tar",
+      "Central Tarahumara",
+      "Central Tarahumara (tar)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tav",
+      "Tatuyo",
+      "Tatuyo (tav)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tba",
+      "Aikanã",
+      "Aikanã (tba)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tbn",
+      "Barro Negro Tunebo",
+      "Barro Negro Tunebo (tbn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tca",
+      "Ticuna",
+      "Ticuna (tca)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tcf",
+      "Malinaltepec Me'phaa",
+      "Malinaltepec Me'phaa (tcf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tcu",
+      "Southeastern Tarahumara",
+      "Southeastern Tarahumara (tcu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tcw",
+      "Tecpatlán Totonac",
+      "Tecpatlán Totonac (tcw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tdc",
+      "Emberá-Tadó",
+      "Emberá-Tadó (tdc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tdm",
+      "Taruma",
+      "Taruma (tdm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tee",
+      "Huehuetla Tepehua",
+      "Huehuetla Tepehua (tee)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "teh",
+      "Tehuelche",
+      "Tehuelche (teh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ter",
+      "Tereno",
+      "Tereno (ter)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tfr",
+      "Teribe",
+      "Teribe (tfr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tgh",
+      "Tobagonian Creole English",
+      "Tobagonian Creole English (tgh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "thh",
+      "Northern Tarahumara",
+      "Northern Tarahumara (thh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tit",
+      "Tinigua",
+      "Tinigua (tit)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tku",
+      "Upper Necaxa Totonac",
+      "Upper Necaxa Totonac (tku)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tla",
+      "Southwestern Tepehuan",
+      "Southwestern Tepehuan (tla)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tlc",
+      "Yecuatla Totonac",
+      "Yecuatla Totonac (tlc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tlp",
+      "Filomena Mata-Coahuitlán Totonac",
+      "Filomena Mata-Coahuitlán Totonac (tlp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tmf",
+      "Toba-Maskoy",
+      "Toba-Maskoy (tmf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tna",
+      "Tacana",
+      "Tacana (tna)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tnb",
+      "Western Tunebo",
+      "Western Tunebo (tnb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tnc",
+      "Tanimuca-Retuarã",
+      "Tanimuca-Retuarã (tnc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tnd",
+      "Angosturas Tunebo",
+      "Angosturas Tunebo (tnd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tno",
+      "Toromono",
+      "Toromono (tno)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tob",
+      "Toba",
+      "Toba (tob)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "toc",
+      "Coyutla Totonac",
+      "Coyutla Totonac (toc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "toj",
+      "Tojolabal",
+      "Tojolabal (toj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "too",
+      "Xicotepec De Juárez Totonac",
+      "Xicotepec De Juárez Totonac (too)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "top",
+      "Papantla Totonac",
+      "Papantla Totonac (top)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tos",
+      "Highland Totonac",
+      "Highland Totonac (tos)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tpc",
+      "Azoyú Me'phaa",
+      "Azoyú Me'phaa (tpc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tpj",
+      "Tapieté",
+      "Tapieté (tpj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tpl",
+      "Tlacoapa Me'phaa",
+      "Tlacoapa Me'phaa (tpl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tpp",
+      "Pisaflores Tepehua",
+      "Pisaflores Tepehua (tpp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tpr",
+      "Tuparí",
+      "Tuparí (tpr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tpt",
+      "Tlachichilco Tepehua",
+      "Tlachichilco Tepehua (tpt)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tpx",
+      "Acatepec Me'phaa",
+      "Acatepec Me'phaa (tpx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tpy",
+      "Trumai",
+      "Trumai (tpy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tqb",
+      "Tembé",
+      "Tembé (tqb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tqt",
+      "Western Totonac",
+      "Western Totonac (tqt)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "trc",
+      "Copala Triqui",
+      "Copala Triqui (trc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "trf",
+      "Trinidadian Creole English",
+      "Trinidadian Creole English (trf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tri",
+      "Trió",
+      "Trió (tri)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "trn",
+      "Trinitario",
+      "Trinitario (trn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "trq",
+      "San Martín Itunyoso Triqui",
+      "San Martín Itunyoso Triqui (trq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "trr",
+      "Taushiro",
+      "Taushiro (trr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "trs",
+      "Chicahuaxtla Triqui",
+      "Chicahuaxtla Triqui (trs)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tsz",
+      "Purepecha",
+      "P'urhépecha",
+      "Michoacan"
+    ],
+    [
+      "ttc",
+      "Tektiteko",
+      "Tektiteko (ttc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ttk",
+      "Totoro",
+      "Totoro (ttk)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tue",
+      "Tuyuca",
+      "Tuyuca (tue)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tuf",
+      "Central Tunebo",
+      "Central Tunebo (tuf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tuo",
+      "Tucano",
+      "Tucano (tuo)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "twr",
+      "Southwestern Tarahumara",
+      "Southwestern Tarahumara (twr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "txi",
+      "Ikpeng",
+      "Ikpeng (txi)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "txu",
+      "Kayapó",
+      "Kayapó (txu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tzh",
+      "Tzeltal",
+      "Tzeltal (tzh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tzj",
+      "Tz'utujil",
+      "Tz'utujil (tzj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "tzo",
+      "Tzotzil",
+      "Tzotzil (tzo)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ugy",
+      "Uruguayan Sign Language",
+      "Uruguayan Sign Language (ugy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "uks",
+      "Urubú-Kaapor Sign Language",
+      "Urubú-Kaapor Sign Language (uks)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ulw",
+      "Ulwa",
+      "Ulwa (ulw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "unk",
+      "Enawené-Nawé",
+      "Enawené-Nawé (unk)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ura",
+      "Urarina",
+      "Urarina (ura)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "urb",
+      "Urubú-Kaapor",
+      "Urubú-Kaapor (urb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ure",
+      "Uru",
+      "Uru (ure)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "urp",
+      "Uru-Pa-In",
+      "Uru-Pa-In (urp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "urz",
+      "Uru-Eu-Wau-Wau",
+      "Uru-Eu-Wau-Wau (urz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "usp",
+      "Uspanteco",
+      "Uspanteco (usp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "var",
+      "Huarijio",
+      "Huarijio (var)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "vec",
+      "Venetian",
+      "Venetian (vec)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "vil",
+      "Vilela",
+      "Vilela (vil)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "vmc",
+      "Juxtlahuaca Mixtec",
+      "Juxtlahuaca Mixtec (vmc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "vmj",
+      "Ixtayutla Mixtec",
+      "Ixtayutla Mixtec (vmj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "vmm",
+      "Mitlatongo Mixtec",
+      "Mitlatongo Mixtec (vmm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "vmp",
+      "Soyaltepec Mazatec",
+      "Soyaltepec Mazatec (vmp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "vmq",
+      "Soyaltepec Mixtec",
+      "Soyaltepec Mixtec (vmq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "vmx",
+      "Tamazola Mixtec",
+      "Tamazola Mixtec (vmx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "vmy",
+      "Ayautla Mazatec",
+      "Ayautla Mazatec (vmy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "vmz",
+      "Mazatlán Mazatec",
+      "Mazatlán Mazatec (vmz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "vsl",
+      "Venezuelan Sign Language",
+      "Venezuelan Sign Language (vsl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "wap",
+      "Wapishana",
+      "Wapishana (wap)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "wau",
+      "Waurá",
+      "Waurá (wau)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "waw",
+      "Waiwai",
+      "Waiwai (waw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "way",
+      "Wayana",
+      "Wayana (way)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "wba",
+      "Warao",
+      "Warao (wba)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "wca",
+      "Yanomámi",
+      "Yanomámi (wca)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "wlv",
+      "Wichí Lhamtés Vejoz",
+      "Wichí Lhamtés Vejoz (wlv)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "wmd",
+      "Mamaindé",
+      "Mamaindé (wmd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "wpc",
+      "Maco",
+      "Maco (wpc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "wyr",
+      "Wayoró",
+      "Wayoró (wyr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xat",
+      "Katawixi",
+      "Katawixi (xat)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xav",
+      "Xavánte",
+      "Xavánte (xav)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xer",
+      "Xerénte",
+      "Xerénte (xer)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xet",
+      "Xetá",
+      "Xetá (xet)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xiy",
+      "Xipaya",
+      "Xipaya (xiy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xmo",
+      "Morerebi",
+      "Morerebi (xmo)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xok",
+      "Xokleng",
+      "Xokleng (xok)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xor",
+      "Korubo",
+      "Korubo (xor)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xpk",
+      "Kulina Pano",
+      "Kulina Pano (xpk)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xra",
+      "Krahô",
+      "Krahô (xra)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xre",
+      "Kreye",
+      "Kreye (xre)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xri",
+      "Krikati-Timbira",
+      "Krikati-Timbira (xri)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xsu",
+      "Sanumá",
+      "Sanumá (xsu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xta",
+      "Alcozauca Mixtec",
+      "Alcozauca Mixtec (xta)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xtb",
+      "Chazumba Mixtec",
+      "Chazumba Mixtec (xtb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xtd",
+      "Diuxi-Tilantongo Mixtec",
+      "Diuxi-Tilantongo Mixtec (xtd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xti",
+      "Sinicahua Mixtec",
+      "Sinicahua Mixtec (xti)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xtj",
+      "San Juan Teita Mixtec",
+      "San Juan Teita Mixtec (xtj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xtl",
+      "Tijaltepec Mixtec",
+      "Tijaltepec Mixtec (xtl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xtm",
+      "Magdalena Peñasco Mixtec",
+      "Magdalena Peñasco Mixtec (xtm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xtn",
+      "Northern Tlaxiaco Mixtec",
+      "Northern Tlaxiaco Mixtec (xtn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xtp",
+      "San Miguel Piedras Mixtec",
+      "San Miguel Piedras Mixtec (xtp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xts",
+      "Sindihui Mixtec",
+      "Sindihui Mixtec (xts)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xtt",
+      "Tacahua Mixtec",
+      "Tacahua Mixtec (xtt)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xtu",
+      "Cuyamecalco Mixtec",
+      "Cuyamecalco Mixtec (xtu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xtw",
+      "Tawandê",
+      "Tawandê (xtw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xty",
+      "Yoloxochitl Mixtec",
+      "Yoloxochitl Mixtec (xty)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "xwa",
+      "Kwaza",
+      "Kwaza (xwa)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yaa",
+      "Yaminahua",
+      "Yaminahua (yaa)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yab",
+      "Yuhup",
+      "Yuhup (yab)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yad",
+      "Yagua",
+      "Yagua (yad)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yae",
+      "Pumé",
+      "Pumé (yae)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yag",
+      "Yámana",
+      "Yámana (yag)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yan",
+      "Mayangna",
+      "Mayangna (yan)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yaq",
+      "Yaqui",
+      "Yaqui (yaq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yar",
+      "Yabarana",
+      "Yabarana (yar)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yau",
+      "Yuwana",
+      "Yuwana (yau)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yaw",
+      "Yawalapití",
+      "Yawalapití (yaw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ycn",
+      "Yucuna",
+      "Yucuna (ycn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ydd",
+      "Eastern Yiddish",
+      "Eastern Yiddish (ydd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yrl",
+      "Nhengatu",
+      "Nhengatu (yrl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yro",
+      "Yaroamë",
+      "Yaroamë (yro)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yua",
+      "Yucatec Maya",
+      "Maaya T'aan",
+      "Yucatan,Quintana_Roo,Campeche"
+    ],
+    [
+      "yui",
+      "Yurutí",
+      "Yurutí (yui)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yup",
+      "Yukpa",
+      "Yukpa (yup)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yuq",
+      "Yuqui",
+      "Yuqui (yuq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "yuz",
+      "Yuracare",
+      "Yuracare (yuz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ywn",
+      "Yawanawa",
+      "Yawanawa (ywn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zaa",
+      "Sierra de Juárez Zapotec",
+      "Sierra de Juárez Zapotec (zaa)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zab",
+      "Western Tlacolula Valley Zapotec",
+      "Western Tlacolula Valley Zapotec (zab)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zac",
+      "Ocotlán Zapotec",
+      "Ocotlán Zapotec (zac)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zad",
+      "Cajonos Zapotec",
+      "Cajonos Zapotec (zad)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zae",
+      "Yareni Zapotec",
+      "Yareni Zapotec (zae)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zaf",
+      "Ayoquesco Zapotec",
+      "Ayoquesco Zapotec (zaf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zai",
+      "Isthmus Zapotec",
+      "Isthmus Zapotec (zai)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zam",
+      "Miahuatlán Zapotec",
+      "Miahuatlán Zapotec (zam)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zao",
+      "Ozolotepec Zapotec",
+      "Ozolotepec Zapotec (zao)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zap",
+      "Zapotec",
+      "Zapotec (zap)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zaq",
+      "Aloápam Zapotec",
+      "Aloápam Zapotec (zaq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zar",
+      "Rincón Zapotec",
+      "Rincón Zapotec (zar)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zas",
+      "Santo Domingo Albarradas Zapotec",
+      "Santo Domingo Albarradas Zapotec (zas)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zat",
+      "Tabaa Zapotec",
+      "Tabaa Zapotec (zat)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zav",
+      "Yatzachi Zapotec",
+      "Yatzachi Zapotec (zav)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zaw",
+      "Mitla Zapotec",
+      "Mitla Zapotec (zaw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zax",
+      "Xadani Zapotec",
+      "Xadani Zapotec (zax)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zca",
+      "Coatecas Altas Zapotec",
+      "Coatecas Altas Zapotec (zca)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zoc",
+      "Copainalá Zoque",
+      "Copainalá Zoque (zoc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zoh",
+      "Chimalapa Zoque",
+      "Chimalapa Zoque (zoh)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zoo",
+      "Asunción Mixtepec Zapotec",
+      "Asunción Mixtepec Zapotec (zoo)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zoq",
+      "Tabasco Zoque",
+      "Tabasco Zoque (zoq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zor",
+      "Rayón Zoque",
+      "Rayón Zoque (zor)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zos",
+      "Francisco León Zoque",
+      "Francisco León Zoque (zos)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpa",
+      "Lachiguiri Zapotec",
+      "Lachiguiri Zapotec (zpa)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpb",
+      "Yautepec Zapotec",
+      "Yautepec Zapotec (zpb)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpc",
+      "Choapan Zapotec",
+      "Choapan Zapotec (zpc)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpd",
+      "Southeastern Ixtlán Zapotec",
+      "Southeastern Ixtlán Zapotec (zpd)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpe",
+      "Petapa Zapotec",
+      "Petapa Zapotec (zpe)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpf",
+      "San Pedro Quiatoni Zapotec",
+      "San Pedro Quiatoni Zapotec (zpf)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpg",
+      "Guevea De Humboldt Zapotec",
+      "Guevea De Humboldt Zapotec (zpg)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zph",
+      "Totomachapan Zapotec",
+      "Totomachapan Zapotec (zph)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpi",
+      "Santa María Quiegolani Zapotec",
+      "Santa María Quiegolani Zapotec (zpi)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpj",
+      "Quiavicuzas Zapotec",
+      "Quiavicuzas Zapotec (zpj)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpk",
+      "Tlacolulita Zapotec",
+      "Tlacolulita Zapotec (zpk)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpl",
+      "Lachixío Zapotec",
+      "Lachixío Zapotec (zpl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpm",
+      "Mixtepec Zapotec",
+      "Mixtepec Zapotec (zpm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpn",
+      "Santa Inés Yatzechi Zapotec",
+      "Santa Inés Yatzechi Zapotec (zpn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpo",
+      "Amatlán Zapotec",
+      "Amatlán Zapotec (zpo)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpp",
+      "El Alto Zapotec",
+      "El Alto Zapotec (zpp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpq",
+      "Zoogocho Zapotec",
+      "Zoogocho Zapotec (zpq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpr",
+      "Santiago Xanica Zapotec",
+      "Santiago Xanica Zapotec (zpr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zps",
+      "Coatlán Zapotec",
+      "Coatlán Zapotec (zps)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpt",
+      "San Vicente Coatlán Zapotec",
+      "San Vicente Coatlán Zapotec (zpt)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpu",
+      "Yalálag Zapotec",
+      "Yalálag Zapotec (zpu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpv",
+      "Chichicapan Zapotec",
+      "Chichicapan Zapotec (zpv)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpw",
+      "Zaniza Zapotec",
+      "Zaniza Zapotec (zpw)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpx",
+      "San Baltazar Loxicha Zapotec",
+      "San Baltazar Loxicha Zapotec (zpx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpy",
+      "Mazaltepec Zapotec",
+      "Mazaltepec Zapotec (zpy)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zpz",
+      "Texmelucan Zapotec",
+      "Texmelucan Zapotec (zpz)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zro",
+      "Záparo",
+      "Záparo (zro)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zsr",
+      "Southern Rincon Zapotec",
+      "Southern Rincon Zapotec (zsr)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zte",
+      "Elotepec Zapotec",
+      "Elotepec Zapotec (zte)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ztg",
+      "Xanaguía Zapotec",
+      "Xanaguía Zapotec (ztg)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ztl",
+      "Lapaguía-Guivini Zapotec",
+      "Lapaguía-Guivini Zapotec (ztl)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ztm",
+      "San Agustín Mixtepec Zapotec",
+      "San Agustín Mixtepec Zapotec (ztm)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ztn",
+      "Santa Catarina Albarradas Zapotec",
+      "Santa Catarina Albarradas Zapotec (ztn)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ztp",
+      "Loxicha Zapotec",
+      "Loxicha Zapotec (ztp)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ztq",
+      "Quioquitani-Quierí Zapotec",
+      "Quioquitani-Quierí Zapotec (ztq)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zts",
+      "Tilquiapan Zapotec",
+      "Tilquiapan Zapotec (zts)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ztt",
+      "Tejalapan Zapotec",
+      "Tejalapan Zapotec (ztt)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ztu",
+      "Güilá Zapotec",
+      "Güilá Zapotec (ztu)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "ztx",
+      "Zaachila Zapotec",
+      "Zaachila Zapotec (ztx)",
+      "Mesoamerica_Andes_Amazonia"
+    ],
+    [
+      "zty",
+      "Yatee Zapotec",
+      "Yatee Zapotec (zty)",
+      "Mesoamerica_Andes_Amazonia"
+    ]
+  ]
+}

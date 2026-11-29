@@ -1,0 +1,18 @@
+# Perfil Soberano de Impresión Comunitaria e Imposición Multi-Cuadernillo (obras/biblia/profiles/papel.toml)
+# Independiente de felices y evangelios: 0 Bytes de Audio y 0 Bytes de JPG.
+
+profile_id = "papel"
+work_id = "biblia"
+description = "Imposición física por libro, tanda o 80 Bloques Canónicos en cuadernillos M=8 (32 pág., creep <= 2.45 mm) para papel bond 75 g/m2."
+default_columns = 2
+allowed_columns = [1, 2, 3]
+max_sheets_per_signature = 8
+max_pages_per_signature = 32
+shingling_offset_per_sheet_mm = 0.35
+max_signature_creep_mm = 2.45
+simplex_spine_margin_mm = 20.0
+peasant_stitch_hole_diameter_mm = 4.0
+refugio_pocket_sheets = 4
+audio_bytes_allowed = 0
+jpg_raster_bytes_allowed = 0
+

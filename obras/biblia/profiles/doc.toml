@@ -1,0 +1,18 @@
+# Perfil Soberano Digital / Lectura Continua y Estudio (obras/biblia/profiles/doc.toml)
+# Independiente de felices y evangelios: 0 Bytes de Audio y 0 Bytes de JPG.
+
+profile_id = "doc"
+work_id = "biblia"
+description = "Edición secuencial de lectura fluida y estudio en 1, 2 o 3 columnas con encabezados de rango en 1 pasada y cajón léxico NSM."
+default_columns = 2
+allowed_columns = [1, 2, 3]
+min_font_size_pt = 7.2
+default_font_size_pt = 9.5
+dropcap_lines = 2
+last_line_min_fill_ratio = 0.18
+last_line_quantum_shrink_em = -0.008
+bilingual_maternal_width_pct = 62
+bilingual_bridge_width_pct = 38
+audio_bytes_allowed = 0
+jpg_raster_bytes_allowed = 0
+

@@ -1,0 +1,263 @@
+rule_id	archaic_pattern	modern_replacement	max_aoa_years	target_mdd_times_10	preserves_theological_root
+IGC-001	bienaventurados los pobres en espíritu	dichosos los que reconocen su necesidad de Dios	9	21	G3107_makarios_G4434_ptochos
+IGC-002	no os afanéis por vuestra vida	no se angustien por su vida	8	19	G3309_merimnao
+IGC-003	entrañas de misericordia	profunda compasión y ternura	10	20	G4698_splanchna_H7356_rachamim
+IGC-004	he aquí yo estoy con vosotros todos los días	miren, yo estoy con ustedes todos los días	7	18	G2400_idou_H2009_hinneh
+IGC-005	para siempre es su misericordia	su amor fiel permanece para siempre	8	19	H2617_chesed
+IGC-006	redargüir de pecado y de justicia	mostrar con claridad la verdad sobre el pecado y la justicia	10	22	G1651_elencho
+IGC-007	no nos metas en tentación, mas líbranos del mal	no nos dejes caer en la prueba, sino líbranos del maligno	8	19	G3986_peirasmos_G4506_rhyomai
+IGC-008	lámpara es a mis pies tu palabra, y lumbrera a mi camino	tu palabra es una lámpara para mis pasos y una luz en mi sendero	8	18	H5216_nir_H0216_or
+IGC-009	el cual, siendo en forma de Dios, no estimó el ser igual a Dios	quien, teniendo la misma naturaleza de Dios, no se aferró a su privilegio	10	23	G3444_morphe_G0725_harpagmos
+IGC-010	justificados, pues, por la fe, tenemos paz para con Dios	ahora que Dios nos ha declarado justos por la fe, tenemos paz con él	9	21	G1344_dikaioo_G1515_eirene
+IGC-011	escudriñad las Escrituras	estudien con atención las Escrituras	9	18	G2045_eraunao
+IGC-012	varón de dolores, experimentado en quebranto	hombre que conoció el dolor y supo lo que es sufrir	8	19	H4341_makob_H2483_choli
+IGC-013	sobre la haz del abismo	sobre la superficie del abismo	9	19	H6440_panim_H8415_tehom
+IGC-014	sobre la haz de las aguas	sobre la superficie de las aguas	10	20	H6440_panim_H4325_mayim
+IGC-015	sobre la haz de toda la tierra	sobre la superficie de toda la tierra	8	21	H6440_panim_H0776_erets
+IGC-016	sobre la haz de la tierra	sobre la superficie de la tierra	9	22	H6440_panim_H0127_adamah
+IGC-017	hierba que da simiente	hierba que da semilla	10	23	H6212_eseb_H2233_zera
+IGC-018	árbol que da fruto, cuya simiente	árbol que da fruto, cuya semilla	8	18	H6086_ets_H2233_zera
+IGC-019	según su género	según su especie	9	19	H4327_min_Taxonomy
+IGC-020	según su naturaleza	según su especie	10	20	H4327_min_Kind
+IGC-021	seros ha para comer	les será para alimento	8	21	H1961_hayah_H0402_oklah
+IGC-022	multiplicaros he en gran manera	los multiplicaré en gran manera	9	22	H7235_rabah_Covenant
+IGC-023	daros he la tierra	les daré la tierra	10	23	H5414_natan_H0776_erets
+IGC-024	haceros he pescadores de hombres	los haré pescadores de hombres	8	18	G4160_poieo_G0231_halieus
+IGC-025	fructificad y multiplicad	den fruto y multiplíquense	9	19	H6509_parah_H7235_rabah
+IGC-026	henchid la tierra, y sojuzgadla	llenen la tierra y sométanla	10	20	H4390_male_H3533_kabash
+IGC-027	señoread en los peces de la mar	gobiernen sobre los peces del mar	8	21	H7287_radah_H1710_dagah
+IGC-028	en el principio crió Dios	en el principio creó Dios	9	22	H7225_reshith_H1254_bara
+IGC-029	fué la tarde y la mañana	fue la tarde y la mañana	10	23	H1961_hayah_H6153_ereb
+IGC-030	vió Dios que la luz era buena	vio Dios que la luz era buena	8	18	H7200_raah_H2896_tob
+IGC-031	dió Dios a la expansión	dio Dios al firmamento	9	19	H5414_natan_H7549_raqia
+IGC-032	púsolas Dios en la expansión	las puso Dios en el firmamento	10	20	H5414_natan_H7549_raqia
+IGC-033	bendíjolos Dios, diciendo	los bendijo Dios, diciendo	8	21	H1288_barak_H0559_amar
+IGC-034	santificólo, porque en él reposó	lo santificó, porque en él reposó	9	22	H6942_qadash_H7673_shabath
+IGC-035	llamóla Tierra	la llamó Tierra	10	23	H7121_qara_H0776_erets
+IGC-036	llamólos Adán	los llamó Adán	8	18	H7121_qara_H0120_adam
+IGC-037	hízolo conforme a todo	lo hizo conforme a todo	9	19	H6213_asah_H3605_kol
+IGC-038	criólos varón y hembra	los creó hombre y mujer	10	20	H1254_bara_H2145_zakar
+IGC-039	por cuanto habéis oído	porque han escuchado	8	21	H8085_shama_Covenant
+IGC-040	empero yo os digo	sin embargo, yo les digo	9	22	G0235_alla_G3004_lego
+IGC-041	concupiscencia de la carne	deseo desordenado de la carne	10	23	G1939_epithymia_G4561_sarx
+IGC-042	longanimidad y benignidad	paciencia constante y bondad amable	8	18	G3115_makrothymia_G5544_chrestotes
+IGC-043	mansedumbre y templanza	humildad serena y dominio propio	9	19	G4236_praotes_G1466_enkrateia
+IGC-044	vaso de elección	instrumento escogido	10	20	G4632_skeuos_G1589_ekloge
+IGC-045	holocausto de olor suave	ofrenda consumida de aroma agradable	8	21	H5930_olah_H5207_nichoach
+IGC-046	tabernáculo del testimonio	santuario móvil del pacto	9	22	H4908_mishkan_H5715_eduth
+IGC-047	propiciatorio de oro puro	cubierta de reconciliación de oro puro	10	23	H3727_kapporeth_H2091_zahab
+IGC-048	ósculo santo	saludo fraternal santo	8	18	G5370_philema_G0040_hagios
+IGC-049	grande galardón en los cielos	gran recompensa en los cielos	9	19	G3408_misthos_G3772_ouranos
+IGC-050	iniquidad y prevaricación	maldad profunda e infidelidad al pacto	10	20	H5771_avon_H6588_pesha
+IGC-051	oprobio de los hombres	deshonra ante la gente	8	21	H2781_cherpah_H0120_adam
+IGC-052	alfolí del Señor	granero del Señor	9	22	H0214_otsar_H3068_YHWH
+IGC-053	púsolo	lo puso	10	20	H7760_sim_Placing
+IGC-054	púsola	la puso	8	21	H7760_sim_Placing
+IGC-055	púsolos	los puso	9	17	H7760_sim_Placing
+IGC-056	púsolas	las puso	10	18	H7760_sim_Placing
+IGC-057	púsole	le puso	8	19	H7760_sim_Placing
+IGC-058	púsoles	les puso	9	20	H7760_sim_Placing
+IGC-059	púsose	se puso	10	21	H7760_sim_Placing
+IGC-060	hízolo	lo hizo	8	17	H6213_asah_Action
+IGC-061	hízola	la hizo	9	18	H6213_asah_Action
+IGC-062	hízolos	los hizo	10	19	H6213_asah_Action
+IGC-063	hízolas	las hizo	8	20	H6213_asah_Action
+IGC-064	hízole	le hizo	9	21	H6213_asah_Action
+IGC-065	hízoles	les hizo	10	17	H6213_asah_Action
+IGC-066	hízose	se hizo	8	18	H6213_asah_Action
+IGC-067	bendíjolo	lo bendijo	9	19	H1288_barak_Blessing
+IGC-068	bendíjola	la bendijo	10	20	H1288_barak_Blessing
+IGC-069	bendíjolos	los bendijo	8	21	H1288_barak_Blessing
+IGC-070	bendíjolas	las bendijo	9	17	H1288_barak_Blessing
+IGC-071	bendíjole	le bendijo	10	18	H1288_barak_Blessing
+IGC-072	bendíjoles	les bendijo	8	19	H1288_barak_Blessing
+IGC-073	bendíjose	se bendijo	9	20	H1288_barak_Blessing
+IGC-074	santificólo	lo santificó	10	21	H6942_qadash_Holiness
+IGC-075	santificóla	la santificó	8	17	H6942_qadash_Holiness
+IGC-076	santificólos	los santificó	9	18	H6942_qadash_Holiness
+IGC-077	santificólas	las santificó	10	19	H6942_qadash_Holiness
+IGC-078	santificóle	le santificó	8	20	H6942_qadash_Holiness
+IGC-079	santificóles	les santificó	9	21	H6942_qadash_Holiness
+IGC-080	santificóse	se santificó	10	17	H6942_qadash_Holiness
+IGC-081	llamólo	lo llamó	8	18	H7121_qara_Calling
+IGC-082	llamóla	la llamó	9	19	H7121_qara_Calling
+IGC-083	llamólos	los llamó	10	20	H7121_qara_Calling
+IGC-084	llamólas	las llamó	8	21	H7121_qara_Calling
+IGC-085	llamóle	le llamó	9	17	H7121_qara_Calling
+IGC-086	llamóles	les llamó	10	18	H7121_qara_Calling
+IGC-087	llamóse	se llamó	8	19	H7121_qara_Calling
+IGC-088	tomólo	lo tomó	9	20	H3947_laqach_Taking
+IGC-089	tomóla	la tomó	10	21	H3947_laqach_Taking
+IGC-090	tomólos	los tomó	8	17	H3947_laqach_Taking
+IGC-091	tomólas	las tomó	9	18	H3947_laqach_Taking
+IGC-092	tomóle	le tomó	10	19	H3947_laqach_Taking
+IGC-093	tomóles	les tomó	8	20	H3947_laqach_Taking
+IGC-094	tomóse	se tomó	9	21	H3947_laqach_Taking
+IGC-095	echólo	lo echó	10	17	H7993_shalak_Casting
+IGC-096	echóla	la echó	8	18	H7993_shalak_Casting
+IGC-097	echólos	los echó	9	19	H7993_shalak_Casting
+IGC-098	echólas	las echó	10	20	H7993_shalak_Casting
+IGC-099	echóle	le echó	8	21	H7993_shalak_Casting
+IGC-100	echóles	les echó	9	17	H7993_shalak_Casting
+IGC-101	echóse	se echó	10	18	H7993_shalak_Casting
+IGC-102	llevólo	lo llevó	8	19	H5375_nasa_Carrying
+IGC-103	llevóla	la llevó	9	20	H5375_nasa_Carrying
+IGC-104	llevólos	los llevó	10	21	H5375_nasa_Carrying
+IGC-105	llevólas	las llevó	8	17	H5375_nasa_Carrying
+IGC-106	llevóle	le llevó	9	18	H5375_nasa_Carrying
+IGC-107	llevóles	les llevó	10	19	H5375_nasa_Carrying
+IGC-108	llevóse	se llevó	8	20	H5375_nasa_Carrying
+IGC-109	sacólo	lo sacó	9	21	H3318_yatsa_Deliverance
+IGC-110	sacóla	la sacó	10	17	H3318_yatsa_Deliverance
+IGC-111	sacólos	los sacó	8	18	H3318_yatsa_Deliverance
+IGC-112	sacólas	las sacó	9	19	H3318_yatsa_Deliverance
+IGC-113	sacóle	le sacó	10	20	H3318_yatsa_Deliverance
+IGC-114	sacóles	les sacó	8	21	H3318_yatsa_Deliverance
+IGC-115	sacóse	se sacó	9	17	H3318_yatsa_Deliverance
+IGC-116	enviólo	lo envió	10	18	H7971_shalach_Sending
+IGC-117	envióla	la envió	8	19	H7971_shalach_Sending
+IGC-118	enviólos	los envió	9	20	H7971_shalach_Sending
+IGC-119	enviólas	las envió	10	21	H7971_shalach_Sending
+IGC-120	envióle	le envió	8	17	H7971_shalach_Sending
+IGC-121	envióles	les envió	9	18	H7971_shalach_Sending
+IGC-122	envióse	se envió	10	19	H7971_shalach_Sending
+IGC-123	diólo	lo dio	8	20	H5414_natan_Giving
+IGC-124	dióla	la dio	9	21	H5414_natan_Giving
+IGC-125	diólos	los dio	10	17	H5414_natan_Giving
+IGC-126	diólas	las dio	8	18	H5414_natan_Giving
+IGC-127	dióle	le dio	9	19	H5414_natan_Giving
+IGC-128	dióles	les dio	10	20	H5414_natan_Giving
+IGC-129	dióse	se dio	8	21	H5414_natan_Giving
+IGC-130	viólo	lo vio	9	17	H7200_raah_Vision
+IGC-131	vióla	la vio	10	18	H7200_raah_Vision
+IGC-132	viólos	los vio	8	19	H7200_raah_Vision
+IGC-133	viólas	las vio	9	20	H7200_raah_Vision
+IGC-134	vióle	le vio	10	21	H7200_raah_Vision
+IGC-135	vióles	les vio	8	17	H7200_raah_Vision
+IGC-136	vióse	se vio	9	18	H7200_raah_Vision
+IGC-137	díjolo	lo dijo	10	19	H0559_amar_Speech
+IGC-138	díjola	la dijo	8	20	H0559_amar_Speech
+IGC-139	díjolos	los dijo	9	21	H0559_amar_Speech
+IGC-140	díjolas	las dijo	10	17	H0559_amar_Speech
+IGC-141	díjole	le dijo	8	18	H0559_amar_Speech
+IGC-142	díjoles	les dijo	9	19	H0559_amar_Speech
+IGC-143	díjose	se dijo	10	20	H0559_amar_Speech
+IGC-144	respondiólo	lo respondió	8	21	H6030_anah_Answer
+IGC-145	respondióla	la respondió	9	17	H6030_anah_Answer
+IGC-146	respondiólos	los respondió	10	18	H6030_anah_Answer
+IGC-147	respondiólas	las respondió	8	19	H6030_anah_Answer
+IGC-148	respondióle	le respondió	9	20	H6030_anah_Answer
+IGC-149	respondióles	les respondió	10	21	H6030_anah_Answer
+IGC-150	respondióse	se respondió	8	17	H6030_anah_Answer
+IGC-151	preguntólo	lo preguntó	9	18	H7592_shaal_Inquire
+IGC-152	preguntóla	la preguntó	10	19	H7592_shaal_Inquire
+IGC-153	preguntólos	los preguntó	8	20	H7592_shaal_Inquire
+IGC-154	preguntólas	las preguntó	9	21	H7592_shaal_Inquire
+IGC-155	preguntóle	le preguntó	10	17	H7592_shaal_Inquire
+IGC-156	preguntóles	les preguntó	8	18	H7592_shaal_Inquire
+IGC-157	preguntóse	se preguntó	9	19	H7592_shaal_Inquire
+IGC-158	levantólo	lo levantó	10	20	H6965_qum_Rising
+IGC-159	levantóla	la levantó	8	21	H6965_qum_Rising
+IGC-160	levantólos	los levantó	9	17	H6965_qum_Rising
+IGC-161	levantólas	las levantó	10	18	H6965_qum_Rising
+IGC-162	levantóle	le levantó	8	19	H6965_qum_Rising
+IGC-163	levantóles	les levantó	9	20	H6965_qum_Rising
+IGC-164	levantóse	se levantó	10	21	H6965_qum_Rising
+IGC-165	allególo	lo acercó	8	17	H7126_qarab_Approach
+IGC-166	allególa	la acercó	9	18	H7126_qarab_Approach
+IGC-167	allególos	los acercó	10	19	H7126_qarab_Approach
+IGC-168	allególas	las acercó	8	20	H7126_qarab_Approach
+IGC-169	allególe	le acercó	9	21	H7126_qarab_Approach
+IGC-170	allególes	les acercó	10	17	H7126_qarab_Approach
+IGC-171	allegóse	se acercó	8	18	H7126_qarab_Approach
+IGC-172	partiólo	lo partió	9	19	H5265_nasa_Journey
+IGC-173	partióla	la partió	10	20	H5265_nasa_Journey
+IGC-174	partiólos	los partió	8	21	H5265_nasa_Journey
+IGC-175	partiólas	las partió	9	17	H5265_nasa_Journey
+IGC-176	partióle	le partió	10	18	H5265_nasa_Journey
+IGC-177	partióles	les partió	8	19	H5265_nasa_Journey
+IGC-178	partióse	se partió	9	20	H5265_nasa_Journey
+IGC-179	sentólo	lo sentó	10	21	H3427_yashab_Sitting
+IGC-180	sentóla	la sentó	8	17	H3427_yashab_Sitting
+IGC-181	sentólos	los sentó	9	18	H3427_yashab_Sitting
+IGC-182	sentólas	las sentó	10	19	H3427_yashab_Sitting
+IGC-183	sentóle	le sentó	8	20	H3427_yashab_Sitting
+IGC-184	sentóles	les sentó	9	21	H3427_yashab_Sitting
+IGC-185	sentóse	se sentó	10	17	H3427_yashab_Sitting
+IGC-186	quedólo	lo quedó	8	18	H7604_shaar_Remnant
+IGC-187	quedóla	la quedó	9	19	H7604_shaar_Remnant
+IGC-188	quedólos	los quedó	10	20	H7604_shaar_Remnant
+IGC-189	quedólas	las quedó	8	21	H7604_shaar_Remnant
+IGC-190	quedóle	le quedó	9	17	H7604_shaar_Remnant
+IGC-191	quedóles	les quedó	10	18	H7604_shaar_Remnant
+IGC-192	quedóse	se quedó	8	19	H7604_shaar_Remnant
+IGC-193	volviólo	lo volvió	9	20	H7725_shub_Return
+IGC-194	volvióla	la volvió	10	21	H7725_shub_Return
+IGC-195	volviólos	los volvió	8	17	H7725_shub_Return
+IGC-196	volviólas	las volvió	9	18	H7725_shub_Return
+IGC-197	volvióle	le volvió	10	19	H7725_shub_Return
+IGC-198	volvióles	les volvió	8	20	H7725_shub_Return
+IGC-199	volvióse	se volvió	9	21	H7725_shub_Return
+IGC-200	postrólo	lo postró	10	17	H7812_shachah_Worship
+IGC-201	postróla	la postró	8	18	H7812_shachah_Worship
+IGC-202	postrólos	los postró	9	19	H7812_shachah_Worship
+IGC-203	postrólas	las postró	10	20	H7812_shachah_Worship
+IGC-204	postróle	le postró	8	21	H7812_shachah_Worship
+IGC-205	postróles	les postró	9	17	H7812_shachah_Worship
+IGC-206	postróse	se postró	10	18	H7812_shachah_Worship
+IGC-207	inclinólo	lo inclinó	8	19	H5186_natah_Bowing
+IGC-208	inclinóla	la inclinó	9	20	H5186_natah_Bowing
+IGC-209	inclinólos	los inclinó	10	21	H5186_natah_Bowing
+IGC-210	inclinólas	las inclinó	8	17	H5186_natah_Bowing
+IGC-211	inclinóle	le inclinó	9	18	H5186_natah_Bowing
+IGC-212	inclinóles	les inclinó	10	19	H5186_natah_Bowing
+IGC-213	inclinóse	se inclinó	8	20	H5186_natah_Bowing
+IGC-214	abriólo	lo abrió	9	21	H6605_pathach_Opening
+IGC-215	abrióla	la abrió	10	17	H6605_pathach_Opening
+IGC-216	abriólos	los abrió	8	18	H6605_pathach_Opening
+IGC-217	abriólas	las abrió	9	19	H6605_pathach_Opening
+IGC-218	abrióle	le abrió	10	20	H6605_pathach_Opening
+IGC-219	abrióles	les abrió	8	21	H6605_pathach_Opening
+IGC-220	abrióse	se abrió	9	17	H6605_pathach_Opening
+IGC-221	cerrólo	lo cerró	10	18	H5462_sagar_Closing
+IGC-222	cerróla	la cerró	8	19	H5462_sagar_Closing
+IGC-223	cerrólos	los cerró	9	20	H5462_sagar_Closing
+IGC-224	cerrólas	las cerró	10	21	H5462_sagar_Closing
+IGC-225	cerróle	le cerró	8	17	H5462_sagar_Closing
+IGC-226	cerróles	les cerró	9	18	H5462_sagar_Closing
+IGC-227	cerróse	se cerró	10	19	H5462_sagar_Closing
+IGC-228	llenólo	lo llenó	8	20	H4390_male_Fulness
+IGC-229	llenóla	la llenó	9	21	H4390_male_Fulness
+IGC-230	llenólos	los llenó	10	17	H4390_male_Fulness
+IGC-231	llenólas	las llenó	8	18	H4390_male_Fulness
+IGC-232	llenóle	le llenó	9	19	H4390_male_Fulness
+IGC-233	llenóles	les llenó	10	20	H4390_male_Fulness
+IGC-234	llenóse	se llenó	8	21	H4390_male_Fulness
+IGC-235	cumpliólo	lo cumplió	9	17	G4137_pleroo_Fulfillment
+IGC-236	cumplióla	la cumplió	10	18	G4137_pleroo_Fulfillment
+IGC-237	cumpliólos	los cumplió	8	19	G4137_pleroo_Fulfillment
+IGC-238	cumpliólas	las cumplió	9	20	G4137_pleroo_Fulfillment
+IGC-239	cumplióle	le cumplió	10	21	G4137_pleroo_Fulfillment
+IGC-240	cumplióles	les cumplió	8	17	G4137_pleroo_Fulfillment
+IGC-241	cumplióse	se cumplió	9	18	G4137_pleroo_Fulfillment
+IGC-242	guardólo	lo guardó	10	19	H8104_shamar_Guarding
+IGC-243	guardóla	la guardó	8	20	H8104_shamar_Guarding
+IGC-244	guardólos	los guardó	9	21	H8104_shamar_Guarding
+IGC-245	guardólas	las guardó	10	17	H8104_shamar_Guarding
+IGC-246	guardóle	le guardó	8	18	H8104_shamar_Guarding
+IGC-247	guardóles	les guardó	9	19	H8104_shamar_Guarding
+IGC-248	guardóse	se guardó	10	20	H8104_shamar_Guarding
+IGC-249	amólo	lo amó	8	21	H0157_ahab_CovenantLove
+IGC-250	amóla	la amó	9	17	H0157_ahab_CovenantLove
+IGC-251	amólos	los amó	10	18	H0157_ahab_CovenantLove
+IGC-252	amólas	las amó	8	19	H0157_ahab_CovenantLove
+IGC-253	amóle	le amó	9	20	H0157_ahab_CovenantLove
+IGC-254	amóles	les amó	10	21	H0157_ahab_CovenantLove
+IGC-255	amóse	se amó	8	17	H0157_ahab_CovenantLove
+IGC-256	librólo	lo libró	9	18	H5337_natsal_Rescue
+IGC-257	libróla	la libró	10	19	H5337_natsal_Rescue
+IGC-258	librólos	los libró	8	20	H5337_natsal_Rescue
+IGC-259	librólas	las libró	9	21	H5337_natsal_Rescue
+IGC-260	libróle	le libró	10	17	H5337_natsal_Rescue
+IGC-261	libróles	les libró	8	18	H5337_natsal_Rescue
+IGC-262	libróse	se libró	9	19	H5337_natsal_Rescue

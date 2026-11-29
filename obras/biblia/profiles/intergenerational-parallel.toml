@@ -1,0 +1,17 @@
+profile_id = "intergenerational-parallel"
+title_es = "Edición Paralela Intergeneracional (Clásica Dignificada + Núcleo Vivo)"
+columns = 2
+font_size_pt = 9.5
+line_spacing_em = 0.58
+duplex = true
+paper = "us-letter"
+margin_inside_mm = 16.0
+margin_outside_mm = 12.0
+poetry_caesura = false
+bilingual_ratio = "50_50"
+bilingual_bridge_lang = "es_clasica"
+register_mode = "parallel_diachronic"
+register_left = "classic"
+register_right = "contemporary"
+
+

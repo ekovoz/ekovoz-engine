@@ -1,0 +1,30 @@
+branch_id = 9
+slug = "09_sino_tibetan_hmong_mien_kra_dai"
+name_es = "Rama 09: Sino-Tibetana, Kra-Dai y Austroasiática"
+word_order = "SVO"
+alignment = "NOM_ACC"
+morphology = "ISOLATING_TONAL"
+anchor_languages = [
+    "zho",
+    "zht",
+    "yue",
+    "bod",
+    "dzo",
+    "mya",
+    "tha",
+    "lao",
+    "vie",
+    "khm",
+]
+morphosyntactic_transfer_rule = "TOPIC_COMMENT_CLASSIFIER_SERIAL_VERB_ASPECT_PARTICLES"
+
+[grambank_features]
+GB020 = "0_topic_comment_demonstrative"
+GB070 = "1_obligatory_numeral_classifiers"
+GB130 = "0_verb_initial"
+GB131 = "1_SVO_sinitic_SOV_tibeto_burman"
+GB132 = "1_ba_construction_tibetan_OV"
+GB133 = "0_serial_verb_constructions"
+GB193 = "1_AN_associative_de"
+GB309 = "1_zanmen_women_clusivity"
+GB409 = "1_tibetan_ergative_egophoric"

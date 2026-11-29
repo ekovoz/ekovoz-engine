@@ -1,0 +1,13 @@
+profile_id = "three-column-compact"
+title_es = "Biblia Compacta de Bolsillo (3 Columnas)"
+columns = 3
+font_size_pt = 8.0
+line_spacing_em = 0.50
+duplex = true
+paper = "a4"
+margin_inside_mm = 14.0
+margin_outside_mm = 10.0
+poetry_caesura = true
+bilingual_ratio = "none"
+register_mode = "intergenerational_core"
+

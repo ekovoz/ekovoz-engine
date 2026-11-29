@@ -1,0 +1,19 @@
+{
+  "lang_code": "quy",
+  "family_subclade": "Quechuan::Southern-Quechua",
+  "word_order": "Sov",
+  "is_head_final_postpositional": true,
+  "narrative_wayyiqtol_particle": "Chaymantataq",
+  "adversative_particle": "Ichaqa",
+  "causal_particle": "Imaraykuchus",
+  "purpose_complementizer": "-paq",
+  "definite_determiner": "",
+  "copula_affirmative": "kan",
+  "negation_preverbal": "mana",
+  "negation_postverbal_jespersen": "-chu",
+  "ergative_or_subject_marker": "-qa",
+  "accusative_or_object_marker": "-ta",
+  "genitive_linker": "-pa",
+  "relative_clause_introducer": "ima-chus",
+  "naming_ditransitive_verb": "suticharqan"
+}

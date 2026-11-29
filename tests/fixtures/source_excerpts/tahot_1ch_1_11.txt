@@ -1,0 +1,11 @@
+Eng (Heb) Ref & Type	Hebrew	Transliteration	Translation	dStrongs	Grammar	Meaning Variants	Spelling Variants	Root dStrong+Instance	Alternative Strongs+Instance	Conjoin word	Expanded Strong tags					
+1Ch.1.11#01=L	וּ/מִצְרַ֡יִם	u./mitz.Ra.yim	and/ Mizraim	H9002/{H4714H}	HC/Npm			H4714H			H9002=ו=and/{H4714H=מִצְרַ֫יִם=Egypt»Egypt@Gen.10.6-1Ch}					
+1Ch.1.11#02=L	יָלַ֞ד	ya.Lad	he fathered	{H3205}	HVqp3ms			H3205			{H3205=יָלַד=to beget}					
+1Ch.1.11#03=L	אֶת\־	'et-	<obj.>	{H0853}\H9014	HTo			H0853_A			{H0853=אֵת=[Obj.]}\H9014=־=link					
+1Ch.1.11#04=Q(K)	לוּדִ֧ים	lu.di.yim	[the] Ludites	{H3866G}	HNpl	K= lu.di.yim (לוּדִיִּים) "[the] Ludiites" (H3866G=HNpl)	L= לוּדִ֧יים ¦ ;	H3866G			{H3866G=לוּדִי=Ludim»Ludim@Gen.10.13-1Ch}					
+1Ch.1.11#05=L	וְ/אֶת\־	ve./'Et	and/ <obj.>	H9002/{H0853}\H9014	HC/To			H0853_B			H9002=ו=and/{H0853=אֵת=[Obj.]}\H9014=־=link					
+1Ch.1.11#06=L	עֲנָמִ֛ים	'a.na.Mim	[the] Anamites	{H6047}	HNgmpa			H6047			{H6047=עֲנָמִים=Anamim»Anamim@Gen.10.13-1Ch}					
+1Ch.1.11#07=L	וְ/אֶת\־	ve./'Et	and/ <obj.>	H9002/{H0853}\H9014	HC/To			H0853_C			H9002=ו=and/{H0853=אֵת=[Obj.]}\H9014=־=link					
+1Ch.1.11#08=L	לְהָבִ֖ים	le.ha.Vim	[the] Lehabites	{H3853}	HNpm			H3853			{H3853=לְהָבִים=Lehabim»Lehabim@Gen.10.13-1Ch}					
+1Ch.1.11#09=L	וְ/אֶת\־	ve./'Et	and/ <obj.>	H9002/{H0853}\H9014	HC/To			H0853_D			H9002=ו=and/{H0853=אֵת=[Obj.]}\H9014=־=link					
+1Ch.1.11#10=L	נַפְתֻּחִֽים\׃	naf.tu.Chim	[the] Naphtuhites	{H5320}\H9016	HNpl			H5320			{H5320=נַפְתֻּחִים=Naphtuhim»Naphtuhim@Gen.10.13-1Ch}\H9016=׃=verseEnd					

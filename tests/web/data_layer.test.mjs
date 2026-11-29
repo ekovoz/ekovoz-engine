@@ -1,0 +1,938 @@
+// Pruebas de la capa de datos (Ronda 20, S09). El adaptador de disco lee los shards reales que
+// genera `xtask build-web-data` en web/data/.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import {
+  ARTIFACT_PROJECTION_SCHEMA,
+  createDataLayer,
+  resolveLocalizedBookMeta,
+  STATUS,
+  verifyArtifactProjectionClosure,
+} from "../../web/mostrador/data_layer.js";
+import { runWithoutProcess } from "../no_process_runner.mjs";
+
+const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/mostrador");
+const webDir = path.resolve(here, "..");
+
+function resolveDiskPath(rel) {
+  if (rel.startsWith("packs/")) {
+    const rootPackPath = path.resolve(webDir, "..", rel);
+    if (fs.existsSync(rootPackPath)) return rootPackPath;
+  }
+  return path.join(webDir, rel);
+}
+
+function diskSource({ delays = {} } = {}) {
+  const wait = (rel) => new Promise((r) => setTimeout(r, delays[rel] || 0));
+  return {
+    async getJson(rel) {
+      await wait(rel);
+      const file = resolveDiskPath(rel);
+      return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+    },
+    async getBytes(rel) {
+      await wait(rel);
+      const file = resolveDiskPath(rel);
+      return fs.existsSync(file) ? new Uint8Array(fs.readFileSync(file)) : null;
+    },
+    async getRangeBytes(rel, startByte, endByteInclusive) {
+      await wait(rel);
+      const file = resolveDiskPath(rel);
+      if (!fs.existsSync(file)) return null;
+      const fd = fs.openSync(file, "r");
+      try {
+        const size = fs.fstatSync(fd).size;
+        if (size === 0 || startByte >= size) return null;
+        const clampedEnd = Math.min(size - 1, endByteInclusive);
+        const len = clampedEnd - startByte + 1;
+        const buf = Buffer.allocUnsafe(len);
+        fs.readSync(fd, buf, 0, len, startByte);
+        return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+      } finally {
+        fs.closeSync(fd);
+      }
+    },
+    async getText(rel) {
+      await wait(rel);
+      const file = resolveDiskPath(rel);
+      return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+    },
+  };
+}
+
+test("rom_1_es_contains_pablo", async () => {
+  const layer = createDataLayer({ source: diskSource() });
+  const ch = await layer.loadChapter({ lang: "es", book: "ROM", chapter: 1 });
+  assert.equal(ch.status, STATUS.READY);
+  assert.equal(ch.key, "ROM.1");
+  assert.match(ch.verses[0].text, /Pablo/i);
+  assert.doesNotMatch(ch.verses[0].text, /En el principio era el Verbo/);
+  assert.equal(ch.provenance.tier, "canonical_human_complete");
+});
+
+test("all_1189_chapters_resolve_to_their_own_key", async () => {
+  const layer = createDataLayer({ source: diskSource(), cacheLimit: 80 });
+  const catalog = await layer.loadCatalog();
+  let chapters = 0;
+  for (const book of catalog.book_order) {
+    const counts = catalog.verse_counts[book];
+    for (let c = 1; c <= counts.length; c++) {
+      const ch = await layer.loadChapter({ lang: "es", book, chapter: c });
+      assert.equal(ch.status, STATUS.READY, `${book} ${c}`);
+      assert.equal(ch.key, `${book}.${c}`);
+      const lastVerse = Math.max(...ch.verses.map((v) => v.end));
+      assert.equal(lastVerse, counts[c - 1], `${book} ${c}: último versículo`);
+      chapters += 1;
+    }
+  }
+  assert.equal(chapters, 1189);
+});
+
+test("missing_lang_is_unavailable_not_fallback", async () => {
+  const layer = createDataLayer({ source: diskSource() });
+  const missing = await layer.loadChapter({ lang: "xx", book: "ROM", chapter: 1 });
+  assert.equal(missing.status, STATUS.UNAVAILABLE);
+  assert.deepEqual(missing.verses, []);
+  const beyond = await layer.loadChapter({ lang: "es", book: "ROM", chapter: 17 });
+  assert.equal(beyond.status, STATUS.UNAVAILABLE);
+  const injected = await layer.loadChapter({ lang: "../x", book: "ROM", chapter: 1 });
+  assert.equal(injected.status, STATUS.UNAVAILABLE);
+  assert.equal(await layer.loadBytes("data/../../secret"), null);
+});
+
+test("stale_navigation_is_discarded", async () => {
+  const baseSource = diskSource();
+  let callIdx = 0;
+  const staggeredSource = {
+    ...baseSource,
+    async getRangeBytes(rel, s, e) {
+      callIdx += 1;
+      if (callIdx === 1) await new Promise((r) => setTimeout(r, 60));
+      return baseSource.getRangeBytes(rel, s, e);
+    },
+  };
+  const layer = createDataLayer({ source: staggeredSource });
+  const first = layer.navigate({ lang: "es", book: "GEN", chapter: 1 });
+  const second = layer.navigate({ lang: "es", book: "ROM", chapter: 1 });
+  const [r1, r2] = await Promise.all([first.result, second.result]);
+  assert.equal(first.isCurrent(), false);
+  assert.equal(second.isCurrent(), true);
+  assert.equal(r1.key, "GEN.1");
+  assert.equal(r2.key, "ROM.1");
+});
+
+test("matrix_chapter_has_columns_rows_and_attribution", async () => {
+  const layer = createDataLayer({ source: diskSource() });
+  const m = await layer.loadChapterMatrix("ROM", 1);
+  assert.equal(m.status, STATUS.READY);
+  assert.equal(m.columns[0], "verse");
+  assert.equal(m.rows[0][0], 1);
+  assert.match(m.rows[0][1], /Παῦλος/);
+  assert.match(m.attribution, /CC BY 4\.0/);
+});
+
+test("zero_node_fs_tokens_in_module", () => {
+  const src = fs.readFileSync(path.join(here, "data_layer.js"), "utf8");
+  for (const token of ["node:fs", "process.versions", "readFileSync", "require(", "getBuiltinModule"]) {
+    assert.ok(!src.includes(token), `data_layer.js contiene ${token}`);
+  }
+});
+
+test("runs_with_process_undefined", () => {
+  const esPackPath = resolveDiskPath("packs/es.ekpack");
+  const wasmManifestPath = path.join(webDir, "wasm/wasm_manifest.json");
+  const playerWasmPath = path.join(webDir, "wasm/ekovoz_player_wasm.wasm");
+  const out = runWithoutProcess(
+    path.join(here, "data_layer.js"),
+    `async (m) => {
+      const nodeFs = await import("node:fs");
+      const diskAdapter = {
+        async getJson(rel) {
+          if (rel === "wasm/wasm_manifest.json") {
+            return JSON.parse(nodeFs.readFileSync(${JSON.stringify(wasmManifestPath)}, "utf8"));
+          }
+          return null;
+        },
+        async getBytes(rel) {
+          if (rel === "packs/es.ekpack" || rel === "data/packs/es.ekpack") return new Uint8Array(nodeFs.readFileSync(${JSON.stringify(esPackPath)}));
+          if (rel === "wasm/ekovoz_player_wasm.wasm") return new Uint8Array(nodeFs.readFileSync(${JSON.stringify(playerWasmPath)}));
+          return null;
+        },
+      };
+      const layer = m.createDataLayer({ source: diskAdapter });
+      const ch = await layer.loadChapter({ lang: "es", book: "ROM", chapter: 1 });
+      return { status: ch.status, key: ch.key, first: ch.verses[0].text.slice(0, 40) };
+    }`
+  );
+  assert.equal(out.processType, "undefined");
+  assert.equal(out.result.status, "ready");
+  assert.equal(out.result.key, "ROM.1");
+  assert.match(out.result.first, /Pablo/i);
+});
+
+test("all_6_verified_registers_including_grc_load_rom_1_with_sovereign_tier", async () => {
+  const layer = createDataLayer({ source: diskSource() });
+  const catalog = await layer.loadCatalog();
+  const codes = catalog.languages.map((l) => l.code);
+  assert.deepEqual(codes, [
+    "es",
+    "es-1909",
+    "en",
+    "stp",
+    "he",
+    "grc",
+  ]);
+  for (const code of codes) {
+    const ch = await layer.loadChapter({ lang: code, book: "ROM", chapter: 1 });
+    assert.equal(ch.status, STATUS.READY, `ROM 1 en ${code}`);
+    assert.ok(ch.verses.length >= 25, `ROM 1 en ${code} tiene ${ch.verses.length} versículos`);
+    const expectedTier =
+      code === "he" || code === "grc"
+        ? "tier0_autograph_witness"
+        : code === "stp"
+          ? "tier2_nt_human_ot_synthesized"
+          : "tier1_canonical_human_66";
+    assert.equal(ch.provenance.sovereign_tier, expectedTier, `sovereign_tier en ${code}`);
+  }
+});
+
+test("tier4_unavailable_lang_renders_gmis_4line_scaffold_from_matrix_shard", async () => {
+  const { createMostradorController } = await import("../../web/mostrador.js");
+  const elements = new Map();
+  const makeEl = (id) => ({
+    id,
+    innerHTML: "",
+    textContent: "",
+    value: "",
+    hidden: true,
+    attrs: {},
+    setAttribute(k, v) {
+      this.attrs[k] = String(v);
+    },
+    getAttribute(k) {
+      return this.attrs[k] ?? null;
+    },
+  });
+  for (const id of [
+    "bibleVerseViewport",
+    "bibleSovereignSection",
+    "epistemicStatusSeal",
+    "btnOpenCompass",
+  ]) {
+    elements.set(id, makeEl(id));
+  }
+  const fakeDoc = {
+    getElementById(id) {
+      return elements.get(id) || null;
+    },
+  };
+  const layer = createDataLayer({ source: diskSource() });
+  const ctrl = createMostradorController({
+    doc: fakeDoc,
+    dataLayer: layer,
+    lang: "kgv",
+    book: "GEN",
+    chapter: 1,
+    verse: 1,
+  });
+  const navRes = await ctrl.navigate({ lang: "kgv", book: "GEN", chapter: 1, verse: 1 }, fakeDoc);
+  assert.equal(navRes.status, STATUS.UNAVAILABLE);
+  const vp = elements.get("bibleVerseViewport");
+  assert.equal(vp.getAttribute("data-status"), "unavailable");
+  assert.match(vp.innerHTML, /mostrador-status-unavailable/);
+  assert.match(vp.innerHTML, /data-gmis-scaffold="true"/);
+  assert.match(vp.innerHTML, /data-gmis-line="1"/);
+  assert.match(vp.innerHTML, /data-gmis-line="4"/);
+});
+
+test("loads_nsm_realia_lexicon_celf250_region_shards_merkle_and_evangelios_corpus", async () => {
+  const layer = createDataLayer({ source: diskSource(), cacheLimit: 64 });
+
+  const nsmLex = await layer.loadNsmRealiaLexicon();
+  assert.ok(nsmLex, "nsm_realia_lexicon.json must load");
+  assert.equal(Array.isArray(nsmLex.metrology_units) && nsmLex.metrology_units.length, 24);
+  assert.ok(Array.isArray(nsmLex.biblical_realia) && nsmLex.biblical_realia.length >= 1800);
+
+  const ladder = await layer.loadElicitationLadder250();
+  assert.ok(ladder, "elicitation_ladder_250.json must load");
+  const items = Array.isArray(ladder) ? ladder : ladder.items || ladder.ladder || [];
+  assert.equal(items.length, 250, "CELF-250 ladder must contain 250 diagnostic items");
+
+  const reg1 = await layer.loadRegionShard(1);
+  assert.ok(reg1 && reg1.macro_region_id === 1);
+  assert.equal(await layer.loadRegionShard(99), null);
+
+  const allRegions = await layer.loadAllRegionShards();
+  assert.equal(allRegions.length, 12);
+
+  const merkle = await layer.loadMerkleRoot();
+  assert.ok(merkle && /^[0-9a-f]{64}$/.test(merkle.merkleRootHex));
+
+  const evangelios = await layer.loadEvangeliosCorpus();
+  assert.ok(evangelios && evangelios.work === "evangelios");
+  assert.equal(Array.isArray(evangelios.quarters), true);
+  assert.equal(evangelios.quarters.length, 4);
+  assert.equal(Array.isArray(evangelios.entries), true);
+  assert.equal(evangelios.entries.length, 52);
+});
+
+test("round25_loads_all_6_compiled_rust_artifacts_and_enforces_fail_closed_wasm_sha256", async () => {
+  const layer = createDataLayer({ source: diskSource(), cacheLimit: 64 });
+
+  const rosetta = await layer.loadPhilologyRosettaIndex();
+  assert.ok(rosetta, "philology_rosetta_index.json must load");
+  assert.ok(Array.isArray(rosetta.versification_eng_org) && rosetta.versification_eng_org.length >= 265);
+  assert.ok(Array.isArray(rosetta.ketiv_qere_residuals) && rosetta.ketiv_qere_residuals.length >= 4);
+
+  const pericopes = await layer.loadPericopesAndGlosses();
+  assert.ok(pericopes, "pericopes_and_glosses.json must load");
+  assert.equal(Object.keys(pericopes.evangelios_macro_threads || {}).length, 52);
+  assert.equal(Object.keys(pericopes.felices_12_dichas || {}).length, 12);
+
+  const diachronic = await layer.loadDiachronicRegisterAudit();
+  assert.ok(diachronic, "diachronic_register_es.json must load");
+  assert.ok(Array.isArray(diachronic.intergenerational_core_rules) && diachronic.intergenerational_core_rules.length >= 250);
+
+  const profiles = await layer.loadEditorialProfiles();
+  assert.ok(profiles, "editorial_profiles.json must load");
+  assert.equal(profiles.print_profiles_14.length, 14);
+  assert.equal(profiles.branch_profiles_12.length, 12);
+  assert.equal(profiles.canonical_80_blocks_catalog.length, 80);
+
+  const workshop = await layer.loadFieldWorkshopData();
+  assert.ok(workshop, "field_workshop_stp.json must load");
+  assert.equal(workshop.stp_ot_lexicon_600.length, 600);
+  assert.equal(workshop.canonical_5_ot_translation_waves.length, 5);
+  assert.equal(await layer.loadFieldWorkshopData("fr"), null, "loadFieldWorkshopData('fr') must query field_workshop_fr.json without aliasing to stp");
+
+  const navWithMatrix = await layer.navigate({ lang: "es", book: "ROM", chapter: 1 });
+  assert.equal(navWithMatrix.status, STATUS.READY);
+  assert.ok(navWithMatrix.matrix && Array.isArray(navWithMatrix.matrix.rows) && navWithMatrix.matrix.rows.length > 0, "dataLayer.navigate must attach matrix rows in O(1)");
+
+  const playerWasm = await layer.loadWasmModule("ekovoz_player_wasm");
+  assert.equal(playerWasm.status, STATUS.READY);
+  assert.equal(typeof playerWasm.exports.ekovoz_wasm_abi_version, "function");
+  assert.ok(playerWasm.exports.ekovoz_wasm_abi_version() >= 25);
+  assert.ok(playerWasm.exports.memory instanceof WebAssembly.Memory, "D1-C+: ekovoz_player_wasm must export linear memory");
+  assert.equal(playerWasm.exports.verify_audio_frame_crc16_in_place, undefined, "DEB-HIG15-04: audio legacy WASM export debe estar detrás de feature legacy-audio");
+  const missingQr = await layer.loadWasmModule("qr_stream_receiver_wasm");
+  assert.equal(missingQr.status, STATUS.UNAVAILABLE, "DEB-HIG15-01: qr_stream_receiver_wasm purgado del mostrador web");
+
+  // Tampered WASM byte must fail closed with WASM_SHA256_MISMATCH
+  const tamperedSource = {
+    ...diskSource(),
+    async getBytes(rel) {
+      const orig = await diskSource().getBytes(rel);
+      if (!orig) return null;
+      const copy = new Uint8Array(orig);
+      copy[copy.length - 1] ^= 0xff;
+      return copy;
+    },
+  };
+  const tamperedLayer = createDataLayer({ source: tamperedSource });
+  const wasmTampered = await tamperedLayer.loadWasmModule("ekovoz_player_wasm");
+  assert.equal(wasmTampered.status, STATUS.UNAVAILABLE);
+  assert.equal(wasmTampered.reason, "WASM_SHA256_MISMATCH");
+});
+
+test("d1_a_plus_artifact_projection_schema_and_localized_book_meta_nsm_subtitle", async () => {
+  const layer = createDataLayer({ source: diskSource() });
+  assert.ok(Array.isArray(ARTIFACT_PROJECTION_SCHEMA) && ARTIFACT_PROJECTION_SCHEMA.length >= 6);
+
+  const bookNamesEs = await layer.loadBookNames("es");
+  assert.ok(bookNamesEs && Array.isArray(bookNamesEs.books) && bookNamesEs.books.length === 66);
+  const exoMeta = resolveLocalizedBookMeta(bookNamesEs, "EXO");
+  assert.equal(exoMeta.code, "EXO");
+  assert.equal(exoMeta.name, "Éxodo");
+  assert.ok(exoMeta.nsmSubtitle.length > 10, "D5-A+: Éxodo debe exponer nsm_subtitle desde book_names/es.json");
+
+  const closureFail = verifyArtifactProjectionClosure({
+    htmlSource: '<div id="bibleEasyDrawer"></div>',
+    domBindings: [{ selector: "#toggleGhostA4" }],
+    controllerCorpus: "cultural_glosses",
+  });
+  assert.equal(closureFail.ok, false);
+  assert.ok(closureFail.missingDomIds.includes("#toggleGhostA4"));
+  assert.ok(closureFail.unprojectedKeys.some((k) => k.includes("stp_vso_classifier_phrase")));
+});
+
+test("R45_SLICE_177_bible_constants_and_annotation_blind_calibration_reports", async () => {
+  const mod = await import("../../web/mostrador/data_layer.js");
+  assert.ok(mod.BIBLE_CONSTANTS, "ORPHAN-R45-01: BIBLE_CONSTANTS must be re-exported from data_layer.js");
+  assert.equal(mod.BIBLE_CONSTANTS.CANONICAL_VERSES_COUNT, 31102);
+  assert.equal(mod.BIBLE_CONSTANTS.CANONICAL_BLOCKS_COUNT, 80);
+  assert.equal(mod.BIBLE_CONSTANTS.MATRIX_COLUMNS_COUNT, 15);
+
+  const layer = createDataLayer({ source: diskSource() });
+  assert.equal(layer.bibleConstants, mod.BIBLE_CONSTANTS);
+  const annReport = await layer.loadAnnotationIndexReport();
+  assert.ok(annReport && annReport.totals);
+  assert.ok(annReport.totals.ot_tokens + annReport.totals.nt_tokens >= 444363);
+  assert.equal(annReport.sources.length, 14);
+  assert.equal(Object.keys(annReport.residuals_by_kind).length, 5);
+
+  const blindRows = await layer.loadBlindCalibrationReport();
+  assert.ok(Array.isArray(blindRows) && blindRows.length === 48, "12 languages x 4 books = 48 rows");
+  assert.equal(ARTIFACT_PROJECTION_SCHEMA.length, 14);
+});
+
+
+test("SLICE_V2_15_webcrypto_ed25519_real_rfc8032_and_1bit_flip_rejection", async () => {
+  const {
+    SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
+    STORED_ECO_PACKS,
+    commitVerifiedPackToIndexedDb,
+    computeEcoPackCrc32Hex,
+    verifyEd25519ManifestSignature,
+    verifyEd25519ManifestSignatureWebCrypto,
+  } = await import("../../web/mostrador/offline_mesh.js");
+
+  // 1. Vector oficial RFC 8032 §7.1 TEST 1
+  const tv1Pk = "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a";
+  const tv1Sig =
+    "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b";
+  assert.equal(verifyEd25519ManifestSignature(new Uint8Array(0), tv1Sig, tv1Pk), true);
+  assert.equal(await verifyEd25519ManifestSignatureWebCrypto(new Uint8Array(0), tv1Sig, tv1Pk), true);
+
+  // 2. Vector legacy dev retirado rechazado contra pin público de release, validado solo contra su clave explícita (OBS-TEST-V2LE-01)
+  const legacyDevPkHex = "5f7a02cab91d9022730752855ea280e6d8a6a6e18ac3724dd65c20583a327720";
+  assert.notEqual(SOVEREIGN_ED25519_PUBLIC_KEY_HEX, legacyDevPkHex);
+  const msg = "EKOVOZ_EKPACK_V1:es:bootstrap:bootstrap";
+  const validSig =
+    "694458dbe862c543e6e7723bcf2c185ffe91675853b31bd3b7a9c373f9971a161fc5b759856b72479b8ab2f20627020d7a8c46f624dfbe01bb0a8aa9a4c62d0c";
+  assert.equal(
+    await verifyEd25519ManifestSignatureWebCrypto(msg, validSig, SOVEREIGN_ED25519_PUBLIC_KEY_HEX),
+    false,
+    "Retired dev signature must NEVER verify against pinned release key",
+  );
+  assert.equal(
+    await verifyEd25519ManifestSignatureWebCrypto(msg, validSig, legacyDevPkHex),
+    true,
+  );
+
+  // Alterar 1 solo bit del payload
+  const msgBytes = new TextEncoder().encode(msg);
+  msgBytes[0] ^= 0x01;
+  assert.equal(
+    verifyEd25519ManifestSignature(msgBytes, validSig, legacyDevPkHex),
+    false,
+    "1-bit payload flip must fail sync RFC 8032 Ed25519",
+  );
+  assert.equal(
+    await verifyEd25519ManifestSignatureWebCrypto(msgBytes, validSig, legacyDevPkHex),
+    false,
+    "1-bit payload flip must fail WebCrypto Ed25519",
+  );
+
+  // Alterar 1 solo bit de la firma de 64 B (primer nibble 6 -> 7)
+  const flippedSig = `7${validSig.slice(1)}`;
+  assert.equal(
+    verifyEd25519ManifestSignature(msg, flippedSig, SOVEREIGN_ED25519_PUBLIC_KEY_HEX),
+    false,
+    "1-bit signature flip must fail sync RFC 8032 Ed25519",
+  );
+  assert.equal(
+    await verifyEd25519ManifestSignatureWebCrypto(msg, flippedSig, SOVEREIGN_ED25519_PUBLIC_KEY_HEX),
+    false,
+    "1-bit signature flip must fail WebCrypto Ed25519",
+  );
+
+  // Rechazo de regex hex arbitrario de 64 B que antes pasaba por accidente
+  assert.equal(
+    verifyEd25519ManifestSignature(msg, "aa".repeat(64), SOVEREIGN_ED25519_PUBLIC_KEY_HEX),
+    false,
+    "Arbitrary 128-hex string must never pass as Ed25519",
+  );
+
+  // Pre-commit IndexedDB debe bloquear escritura ante firma EV3 alterada en envelope
+  const realEsBytesForTamper = new Uint8Array(
+    fs.readFileSync(resolveDiskPath("packs/es.ekpack")),
+  );
+  const f0OffTamper = new DataView(realEsBytesForTamper.buffer, 12, 4).getUint32(0, true);
+  const tamperedEsSig = realEsBytesForTamper.slice();
+  tamperedEsSig[f0OffTamper + 107] ^= 0x01;
+  STORED_ECO_PACKS.delete("es");
+  await assert.rejects(
+    () =>
+      commitVerifiedPackToIndexedDb({
+        lang: "es",
+        packBytes: tamperedEsSig,
+        expectedCrc32: computeEcoPackCrc32Hex(tamperedEsSig),
+      }),
+    /Ed25519 RFC 8032 signature invalid/,
+  );
+  assert.equal(STORED_ECO_PACKS.has("es"), false);
+});
+
+test("SLICE_V2_15_ekpack_http206_range_hydrates_single_book_without_loose_json", async () => {
+  const ekpackPath = resolveDiskPath("packs/es.ekpack");
+  assert.ok(fs.existsSync(ekpackPath), "packs/es.ekpack must exist after build-web-data");
+  const fullStat = fs.statSync(ekpackPath);
+  let totalRangeBytesRead = 0;
+
+  // Fuente que NO sirve `data/text/es/ROM.json`, forzando el carril HTTP 206 Range `.ekpack`
+  const rangeOnlySource = {
+    async getJson(rel) {
+      if (rel.startsWith("data/text/") || rel.startsWith("data/matrix/")) return null;
+      return diskSource().getJson(rel);
+    },
+    async getBytes(rel) {
+      if (rel.startsWith("wasm/")) return diskSource().getBytes(rel);
+      return null;
+    },
+    async getRangeBytes(rel, startByte, endByteInclusive) {
+      const file = resolveDiskPath(rel);
+      if (!fs.existsSync(file)) return null;
+      const fd = fs.openSync(file, "r");
+      try {
+        const clampedEnd = Math.min(fs.fstatSync(fd).size - 1, endByteInclusive);
+        if (startByte > clampedEnd) return null;
+        const len = clampedEnd - startByte + 1;
+        const buf = Buffer.allocUnsafe(len);
+        fs.readSync(fd, buf, 0, len, startByte);
+        totalRangeBytesRead += len;
+        return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+      } finally {
+        fs.closeSync(fd);
+      }
+    },
+  };
+
+  const layer = createDataLayer({ source: rangeOnlySource });
+  const ch = await layer.loadChapter({ lang: "es", book: "ROM", chapter: 1 });
+  assert.equal(ch.status, STATUS.READY);
+  assert.equal(ch.key, "ROM.1");
+  assert.match(ch.verses[0].text, /Pablo/i);
+  assert.equal(ch.provenance.source, "ekpack_http206_range");
+  assert.equal(ch.provenance.ed25519_verified, true);
+  assert.ok(
+    totalRangeBytesRead < fullStat.size / 3,
+    `HTTP 206 Range must transfer only Frame 0 + Frame <ROM> (${totalRangeBytesRead} B << ${fullStat.size} B)`,
+  );
+});
+
+test("SLICE_V2R_04_dom_projection_contracts_reexported_1_to_1_from_data_layer", async () => {
+  const contractsMod = await import("../../web/mostrador/dom_projection_contracts.js");
+  const dataLayerMod = await import("../../web/mostrador/data_layer.js");
+  assert.strictEqual(contractsMod.MOSTRADOR_DOM_SCOPE_CONTRACTS, dataLayerMod.MOSTRADOR_DOM_SCOPE_CONTRACTS);
+  assert.strictEqual(contractsMod.ARTIFACT_PROJECTION_SCHEMA, dataLayerMod.ARTIFACT_PROJECTION_SCHEMA);
+  assert.strictEqual(contractsMod.verifyVplDomScopeContainment, dataLayerMod.verifyVplDomScopeContainment);
+  assert.strictEqual(contractsMod.verifyArtifactProjectionClosure, dataLayerMod.verifyArtifactProjectionClosure);
+  const indexHtml = fs.readFileSync(path.join(webDir, "index.html"), "utf8");
+  const vpl = contractsMod.verifyVplDomScopeContainment(indexHtml);
+  assert.equal(vpl.ok, true, JSON.stringify(vpl.violations));
+});
+
+test("SLICE_V2R_10_primary_ekpack_zstd_frame67_rlz_o1_cacheline_ef_and_matrix_tier0_zero_loose_json", async () => {
+  assert.equal(fs.existsSync(path.join(webDir, "data/text")), false, "web/data/text/ must be physically absent");
+  assert.equal(fs.existsSync(path.join(webDir, "data/matrix")), false, "web/data/matrix/ must be physically absent");
+  assert.equal(fs.existsSync(path.join(webDir, "data/packs/es-1909.ekpack")), false, "es-1909.ekpack must not exist");
+
+  const layer = createDataLayer({ source: diskSource(), cacheLimit: 48 });
+
+  // 1. Frame 67 RLZ (`es-1909`) reconstruye Génesis 1 y Romanos 1 desde `es.ekpack`
+  const r1909 = await layer.loadChapter({ lang: "es-1909", book: "GEN", chapter: 1 });
+  assert.equal(r1909.status, STATUS.READY);
+  assert.equal(r1909.provenance.source, "ekpack_http206_range_frame67_rlz");
+  assert.equal(r1909.verses.length, 31);
+
+  // 2. Salto O(1) CachelineEf (`decode_ekpack_verse_in_place`) en español y hebreo sin mojibake
+  const v0Es = await layer.loadVerseFromEkpackO1("es", 0);
+  assert.equal(v0Es.status, STATUS.READY);
+  assert.equal(v0Es.osis, "GEN.1.1");
+  assert.match(v0Es.text, /principio/i);
+
+  const v0He = await layer.loadVerseFromEkpackO1("he", 0);
+  assert.equal(v0He.status, STATUS.READY);
+  assert.equal(v0He.osis, "GEN.1.1");
+  assert.ok(!v0He.text.includes("\uFFFD"), "Zero U+FFFD mojibake in MYTE-restored Hebrew");
+
+  // 3. `matrix_tier0.ekpack` HTTP 206 Range con MAT 1:1#1 Βίβλος (G0976) y proclíticos H9003+H7225
+  const mat1 = await layer.loadChapterMatrix("MAT", 1);
+  assert.equal(mat1.status, STATUS.READY);
+  assert.equal(mat1.rows[0][1], "Βίβλος");
+  assert.equal(mat1.rows[0][3], "G0976");
+  assert.ok(!String(mat1.rows[2][1]).includes("˚"), "Zero critical apparatus sigla in MAT 1:1");
+
+  const gen1 = await layer.loadChapterMatrix("GEN", 1);
+  assert.equal(gen1.status, STATUS.READY);
+  assert.match(String(gen1.rows[0][3]), /H9003\+H7225/);
+  assert.equal(gen1.rows[0].length, 15, "v4 matrix_tier0.ekpack rows must carry all 15 self-describing fields");
+  assert.equal(gen1.rows[0][13], 1, "C02 word_pos must be preserved losslessly");
+  assert.ok(String(gen1.rows[0][1]).includes("/"), "GEN 1:1#1 surface must carry two-level '/' proclitic segmentation");
+
+  // Medir bytes transferidos en arranque frío HTTP 206 Range para un capítulo de la Matriz (< 95 KB)
+  let coldRangeBytes = 0;
+  const baseSrc = diskSource();
+  const meteredLayer = createDataLayer({
+    source: {
+      ...baseSrc,
+      async getRangeBytes(rel, start, endInclusive) {
+        const chunk = await baseSrc.getRangeBytes(rel, start, endInclusive);
+        if (chunk && String(rel).includes("matrix_tier0.ekpack")) {
+          coldRangeBytes += chunk.byteLength;
+        }
+        return chunk;
+      },
+    },
+    cacheLimit: 16,
+  });
+  const coldRom1 = await meteredLayer.loadChapterMatrix("ROM", 1);
+  assert.equal(coldRom1.status, STATUS.READY);
+  assert.ok(
+    coldRom1.rows.length > 0 && coldRangeBytes > 0 && coldRangeBytes < 95_000,
+    `D3-V2F: Cold HTTP 206 Range transfer for matrix_tier0.ekpack must be < 95 KB, got ${coldRangeBytes} B`,
+  );
+});
+
+test("SLICE_V2C_02_data_layer_wasm_codecs_reexported_with_zero_callsite_drift", async () => {
+  const codecsMod = await import("../../web/mostrador/data_layer_wasm_codecs.js");
+  const dataLayerMod = await import("../../web/mostrador/data_layer.js");
+  assert.strictEqual(codecsMod.MATRIX_ROW_COLUMNS, dataLayerMod.MATRIX_ROW_COLUMNS);
+  assert.equal(codecsMod.decodeFrameInWasmLinearMemory, undefined, "DEB-HIG15-01: QR frame dead wrapper purged");
+  assert.equal(codecsMod.verifyRaptorQBlockInWasmLinearMemory, undefined, "DEB-HIG15-01: RaptorQ dead wrapper purged");
+  assert.equal(codecsMod.verifyAudioPcmCrc16InWasmLinearMemory, undefined, "DEB-HIG15-04: audio CRC dead wrapper purged");
+  assert.strictEqual(codecsMod.computeProsodyAndSyllableAlignmentInWasm, dataLayerMod.computeProsodyAndSyllableAlignmentInWasm);
+  assert.strictEqual(codecsMod.resolveLocalizedBookMeta, dataLayerMod.resolveLocalizedBookMeta);
+  assert.strictEqual(codecsMod.projectNsmRealiaLexicon3NF, dataLayerMod.projectNsmRealiaLexicon3NF);
+  assert.strictEqual(codecsMod.sha256HexFromBytes, dataLayerMod.sha256HexFromBytes);
+  assert.equal(
+    codecsMod.sha256HexFromBytes(new TextEncoder().encode("abc")),
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+  );
+  // Verifica empaquetado de entradas largas (>= 255 B, ej. diccionario Zstd compartido) y cortas
+  const longDict = new Uint8Array(512);
+  longDict.fill(0x5a);
+  const packed = codecsMod.packFsstSymbolTableBytes([new Uint8Array([1, 2, 3]), longDict]);
+  assert.equal(packed[0], 2);
+  assert.equal(packed[2], 3);
+  assert.equal(packed[6], 0xff);
+  assert.equal(packed[7] | (packed[8] << 8), 512);
+});
+
+test("SLICE_EKO_V2G_09_12_same_origin_packs_mount_and_vault_v2_virtual_http206_zero_network", async () => {
+  const offlineMod = await import("../../web/mostrador/offline_mesh.js");
+  const esPath = resolveDiskPath("packs/es.ekpack");
+  assert.equal(fs.existsSync(esPath), true);
+  const realEsBytes = new Uint8Array(fs.readFileSync(esPath));
+
+  let networkRangeHits = 0;
+  const strictZeroNetSource = {
+    isFetchNetworkSource: true,
+    async getJson(rel) {
+      if (rel.startsWith("wasm/") || rel === "downloads_manifest.json") {
+        return diskSource().getJson(rel);
+      }
+      return null;
+    },
+    async getBytes(rel) {
+      if (rel.startsWith("wasm/")) {
+        return diskSource().getBytes(rel);
+      }
+      networkRangeHits += 1;
+      return null;
+    },
+    async getRangeBytes(_rel, _s, _e) {
+      networkRangeHits += 1;
+      return null;
+    },
+  };
+
+  const idbStore = new Map();
+  const prevIdb = globalThis.indexedDB;
+  globalThis.indexedDB = {
+    open() {
+      const req = {};
+      queueMicrotask(() => {
+        req.result = {
+          objectStoreNames: { contains: () => true },
+          transaction() {
+            const tx = {
+              oncomplete: null,
+              onerror: null,
+              onabort: null,
+              objectStore() {
+                return {
+                  put(rec) {
+                    const pReq = {};
+                    idbStore.set(rec.lang || rec.fontKey, rec);
+                    queueMicrotask(() => {
+                      pReq.onsuccess && pReq.onsuccess();
+                      queueMicrotask(() => tx.oncomplete && tx.oncomplete());
+                    });
+                    return pReq;
+                  },
+                  get(k) {
+                    const gReq = { result: idbStore.get(k) || null };
+                    queueMicrotask(() => gReq.onsuccess && gReq.onsuccess());
+                    return gReq;
+                  },
+                  getAll() {
+                    const aReq = { result: Array.from(idbStore.values()) };
+                    queueMicrotask(() => aReq.onsuccess && aReq.onsuccess());
+                    return aReq;
+                  },
+                };
+              },
+            };
+            return tx;
+          },
+        };
+        if (req.onsuccess) req.onsuccess();
+      });
+      return req;
+    },
+  };
+
+  try {
+    offlineMod.STORED_ECO_PACKS.clear();
+    const committed = await offlineMod.commitVerifiedPackToIndexedDb({
+      lang: "es",
+      packBytes: realEsBytes,
+      expectedCrc32: offlineMod.computeEcoPackCrc32Hex(realEsBytes),
+    });
+    assert.equal(committed.persistedInIdb, true);
+    assert.equal(committed.isBinaryEkpack, true);
+    assert.ok(committed.byteLen > 100_000);
+
+    const vaultedLayer = createDataLayer({ source: strictZeroNetSource });
+    const romCh = await vaultedLayer.loadChapter({ lang: "es", book: "ROM", chapter: 1 });
+    assert.equal(romCh.status, STATUS.READY);
+    assert.match(romCh.verses[0].text, /Pablo/i);
+    assert.equal(
+      networkRangeHits,
+      0,
+      "D3-V2G: data_layer.js must serve vaulted .ekpack via Blob.slice virtual HTTP 206 with 0 network Range hits",
+    );
+  } finally {
+    offlineMod.STORED_ECO_PACKS.clear();
+    globalThis.indexedDB = prevIdb;
+  }
+});
+
+test("SLICE_EKO_V2LD_05_grc_96kb_single_probe_and_http200_slice_zero_heap_retention", async () => {
+  const realGrcBytes = new Uint8Array(
+    fs.readFileSync(resolveDiskPath("packs/grc.ekpack")),
+  );
+  let grcRangeCalls = 0;
+  const maxChunkSeen = [];
+  const grcSource = {
+    async getJson(rel) {
+      if (rel === "wasm/wasm_manifest.json") {
+        return diskSource().getJson(rel);
+      }
+      if (rel === "data/offline_packs_catalog.json") {
+        return {
+          available_pack_langs: ["grc"],
+          pack_mounts: [{ base_url: "packs" }],
+        };
+      }
+      return null;
+    },
+    async getBytes(rel) {
+      if (rel.startsWith("wasm/")) return diskSource().getBytes(rel);
+      return null;
+    },
+    async getRangeBytes(rel, s, e) {
+      if (rel === "packs/grc.ekpack" || rel === "data/packs/grc.ekpack") {
+        grcRangeCalls += 1;
+        const chunk = realGrcBytes.slice(s, Math.min(realGrcBytes.byteLength, e + 1));
+        maxChunkSeen.push(chunk.byteLength);
+        return chunk;
+      }
+      return null;
+    },
+    async getText() {
+      return null;
+    },
+  };
+  const layer = createDataLayer({ source: grcSource, cacheLimit: 8 });
+  const jhn1 = await layer.loadBookText("grc", "JHN");
+  assert.ok(jhn1 && jhn1.status === STATUS.READY && jhn1.data?.chapters, "grc book must load cleanly");
+  assert.equal(grcRangeCalls, 2, "Expected 1 header probe (<= 96 KiB) + 1 JHN frame read");
+  assert.ok(maxChunkSeen[0] <= 98_304, `Initial probe must be <= 98304 B, got ${maxChunkSeen[0]}`);
+
+  const { createFetchSource } = await import("../../web/mostrador/data_layer.js");
+  const fullPayload = new Uint8Array(4096);
+  fullPayload.fill(0x5a);
+  const fetchSrc = createFetchSource({
+    async fetchImpl() {
+      return {
+        ok: true,
+        status: 200,
+        headers: new Headers(),
+        async arrayBuffer() {
+          return fullPayload.buffer.slice(0);
+        },
+      };
+    },
+  });
+  const sliced = await fetchSrc.getRangeBytes("packs/es.ekpack", 16, 47);
+  assert.equal(sliced.byteLength, 32);
+  assert.equal(sliced.buffer.byteLength, 32, "HTTP 200 fallback must slice instead of retaining full buffer");
+
+  const badRangeSrc = createFetchSource({
+    async fetchImpl() {
+      return {
+        ok: true,
+        status: 206,
+        headers: new Headers({ "Content-Range": "bytes 0-3/999" }),
+        async arrayBuffer() {
+          return new Uint8Array(16).buffer;
+        },
+      };
+    },
+  });
+  assert.equal(await badRangeSrc.getRangeBytes("packs/es.ekpack", 0, 15), null);
+});
+
+function buildFakeRawZstdFrame(payloadBytes) {
+  const n = payloadBytes.byteLength;
+  const blkHdr = (n << 3) | 1;
+  const out = new Uint8Array(4 + 2 + 3 + n);
+  out[0] = 0x28;
+  out[1] = 0xb5;
+  out[2] = 0x2f;
+  out[3] = 0xfd;
+  out[4] = 0x00;
+  out[5] = 0x00;
+  out[6] = blkHdr & 0xff;
+  out[7] = (blkHdr >>> 8) & 0xff;
+  out[8] = (blkHdr >>> 16) & 0xff;
+  out.set(payloadBytes, 9);
+  return out;
+}
+
+test("SLICE_EKO_V2J_13_fail_closed_meta_zstd_matrix_pinning_tier3_bits_and_load_assets", async () => {
+  const baseSource = diskSource();
+  const layer = createDataLayer({ source: baseSource, cacheLimit: 48 });
+
+  // 1. loadBytes allows assets/* & mostrador/* while blocking path traversal; loadJson validates JSON routes
+  const ttfBytes = await layer.loadBytes("assets/fonts/CharisSIL-Regular.ttf");
+  assert.ok(ttfBytes instanceof Uint8Array && ttfBytes.byteLength > 1000, "loadBytes must load assets/fonts/CharisSIL-Regular.ttf");
+  const catalogJson = await layer.loadJson("data/catalog.json");
+  assert.ok(catalogJson && Array.isArray(catalogJson.tier3_portion_languages));
+  assert.equal(await layer.loadJson("../package.json"), null);
+
+  // 2. Tier 3 portion pack (arp LUK) exposes book_epistemic_tiers & classifies as tier_3_portion_ladder
+  const arpLuk = await layer.loadBookFromEkpackRange("arp", "LUK");
+  assert.equal(arpLuk.status, STATUS.READY);
+  assert.equal(arpLuk.provenance.sovereign_tier, "tier_3_portion_ladder");
+  assert.ok(Array.isArray(arpLuk.provenance.book_epistemic_tiers));
+  assert.equal(arpLuk.provenance.book_epistemic_tiers.length, 17);
+
+  // 3. Tampering a single byte inside meta_zstd inside es.ekpack fails closed pre-Zstd (EV3\x01)
+  const realEsBytes = new Uint8Array(fs.readFileSync(resolveDiskPath("packs/es.ekpack")));
+  const tamperedEs = new Uint8Array(realEsBytes);
+  const f0Off = new DataView(tamperedEs.buffer).getUint32(12, true);
+  const f0Base = f0Off + (tamperedEs[f0Off] === 0x45 ? 171 : 0);
+  const actualF0Len = new DataView(tamperedEs.buffer).getUint32(f0Base, true);
+  const symZstdLen = new DataView(tamperedEs.buffer).getUint32(f0Base + 4 + actualF0Len, true);
+  const metaPos = f0Base + 8 + actualF0Len + symZstdLen;
+  tamperedEs[metaPos + 6] ^= 0xff;
+  const metaTamperSource = {
+    getJson: (rel) => baseSource.getJson(rel),
+    getBytes: (rel) => (rel.endsWith("es.ekpack") ? tamperedEs : baseSource.getBytes(rel)),
+    getRangeBytes: (rel, s, e) => (rel.endsWith("es.ekpack") ? tamperedEs.subarray(s, Math.min(tamperedEs.byteLength, e + 1)) : baseSource.getRangeBytes(rel, s, e)),
+  };
+  const tamperLayer = createDataLayer({ source: metaTamperSource, cacheLimit: 16 });
+  const tamperRes = await tamperLayer.loadBookFromEkpackRange("es", "GEN");
+  assert.equal(tamperRes.status, STATUS.UNAVAILABLE);
+  assert.match(tamperRes.reason, /EKPACK_ED25519_PRE_ZSTD_REJECTED|EKPACK_META_ZSTD_INVALID/);
+
+  // 4. Unpinned Ed25519 key on matrix_tier0.ekpack fails closed
+  const fakeMatrixHdr = new TextEncoder().encode(
+    JSON.stringify({
+      content_digest_sha256_hex: "00".repeat(32),
+      merkle_root_sha256_hex: "11".repeat(32),
+      ed25519_public_key_hex: "aa".repeat(32),
+      ed25519_signature_hex: "bb".repeat(64),
+      books: [["GEN", 512, 64, 64]],
+    }),
+  );
+  const f0Frame = buildFakeRawZstdFrame(fakeMatrixHdr);
+  const fakeMatrixPack = new Uint8Array(32 + 4 + f0Frame.byteLength);
+  const mdv = new DataView(fakeMatrixPack.buffer);
+  mdv.setUint32(0, 0x8f92eab1, true); // EKPACK_SEEKABLE_MAGIC
+  mdv.setUint16(4, 1, true); // version = 1
+  fakeMatrixPack[6] = 2; // codec_id = 2 (Zstd)
+  mdv.setUint32(12, 32, true); // frame0Offset = 32
+  mdv.setUint32(16, 4 + f0Frame.byteLength, true); // frame0ByteLen
+  mdv.setBigUint64(24, BigInt(fakeMatrixPack.byteLength), true);
+  mdv.setUint32(32, f0Frame.byteLength, true);
+  fakeMatrixPack.set(f0Frame, 36);
+  const unpinnedMatrixSource = {
+    async getJson(rel) {
+      return baseSource.getJson(rel);
+    },
+    async getBytes(rel) {
+      if (rel === "data/packs/matrix_tier0.ekpack") return fakeMatrixPack;
+      return baseSource.getBytes(rel);
+    },
+    async getRangeBytes(rel, s, e) {
+      if (rel === "data/packs/matrix_tier0.ekpack") {
+        return fakeMatrixPack.subarray(s, Math.min(fakeMatrixPack.byteLength, e + 1));
+      }
+      return baseSource.getRangeBytes(rel, s, e);
+    },
+  };
+  const matrixTamperLayer = createDataLayer({ source: unpinnedMatrixSource, cacheLimit: 16 });
+  const matrixTamperRes = await matrixTamperLayer.loadChapterMatrix("GEN", 1);
+  assert.equal(matrixTamperRes.status, STATUS.UNAVAILABLE);
+  assert.equal(matrixTamperRes.reason, "MATRIX_EKPACK_ED25519_INVALID");
+});
+
+test("SLICE_EKO_V2LC_A16_bible_constants_ssot_and_pure_epistemic_book_count_arp_to_es", async () => {
+  const { BIBLE_CONSTANTS } = await import("../../web/bible_constants.js");
+  const { parseEkpackContainerJs } = await import("../../web/mostrador/offline_mesh.js");
+  const { isBookHumanVerifiedByEpistemicTier } = await import("../../web/mostrador/bridge_and_chapter.js");
+  const { resolveVerifiedBookCount } = await import("../../web/mostrador/mostrador_viewport_dose1.js");
+
+  assert.equal(BIBLE_CONSTANTS.MATRIX_COLUMNS_COUNT, 15);
+  assert.equal(BIBLE_CONSTANTS.MATRIX_TIER0_DESCRIPTORS_COUNT, 15);
+  assert.equal(BIBLE_CONSTANTS.SOVEREIGN_SCRIPTS_ISO15924, 31);
+  assert.equal(BIBLE_CONSTANTS.SOVEREIGN_FONTS_COUNT, 34);
+
+  const playerWasmBytes = new Uint8Array(
+    fs.readFileSync(path.join(webDir, "wasm", "ekovoz_player_wasm.wasm")),
+  );
+  const playerExports = new WebAssembly.Instance(new WebAssembly.Module(playerWasmBytes), {}).exports;
+  const arpHdr = parseEkpackContainerJs(new Uint8Array(fs.readFileSync(resolveDiskPath("packs/arp.ekpack"))), playerExports);
+  const esHdr = parseEkpackContainerJs(new Uint8Array(fs.readFileSync(resolveDiskPath("packs/es.ekpack"))), playerExports);
+  assert.equal(arpHdr.book_epistemic_tiers.length, 17);
+  assert.equal(esHdr.book_epistemic_tiers.length, 17);
+  assert.equal(arpHdr.books.length, 1);
+  assert.equal(esHdr.books.length, 66);
+
+  const arpNav = { lang: "arp", provenance: { book_epistemic_tiers: arpHdr.book_epistemic_tiers } };
+  const esNav = { lang: "es", provenance: { book_epistemic_tiers: esHdr.book_epistemic_tiers } };
+  assert.equal(isBookHumanVerifiedByEpistemicTier("LUK", arpNav), true);
+  assert.equal(isBookHumanVerifiedByEpistemicTier("GEN", arpNav), false);
+  assert.equal(isBookHumanVerifiedByEpistemicTier("GEN", esNav), true);
+  assert.equal(resolveVerifiedBookCount({ lastNavResult: arpNav }), 1);
+  assert.equal(resolveVerifiedBookCount({ lastNavResult: esNav }), 66);
+  const { compareUbsSixTraditions } = await import("../../web/mostrador/canonical_versification.js");
+  assert.deepEqual(compareUbsSixTraditions("JON", 1, 17, "es").traditions.ORG.ref, "JON.2.1");
+
+  const layer = createDataLayer({ source: diskSource(), cacheLimit: 8 });
+  const ukrBookNames = await layer.loadBookNames("ukr");
+  assert.ok(ukrBookNames && Array.isArray(ukrBookNames.books) && ukrBookNames.books.length === 66);
+  const { resolveCandidateBookNamesUrls } = await import("../../web/mostrador/pack_route_resolver.js");
+  assert.deepEqual(
+    resolveCandidateBookNamesUrls("es"),
+    ["data/book_names/es.json", "packs/book_names/es.json"],
+  );
+  assert.deepEqual(
+    resolveCandidateBookNamesUrls("sw", { packCatalog: { packs: [{ lang: "sw", mount_base: "packs-r08" }] } }),
+    ["packs-r08/book_names/sw.json", "packs/book_names/sw.json", "data/book_names/sw.json"],
+  );
+
+  const onomasticonLayer = createDataLayer({ source: diskSource(), cacheLimit: 8 });
+  const catalog = await onomasticonLayer.loadOnomasticonCatalog();
+  assert.equal(catalog.total_count, 3657);
+  assert.equal(catalog.entries.length, 3657);
+  assert.equal(onomasticonLayer.getHydratedOnomasticonCatalog(), catalog);
+});

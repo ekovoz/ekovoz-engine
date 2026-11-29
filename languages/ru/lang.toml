@@ -1,0 +1,11 @@
+﻿code = "ru"
+slug = "ru"
+name = "Ruso"
+autonym = "Русский"
+direction = "ltr"
+script = "cyrillic"
+font_family = "EB Garamond"
+line_height_scale = 1
+font_size_scale = 1
+locale = "ru_RU"
+approved = true

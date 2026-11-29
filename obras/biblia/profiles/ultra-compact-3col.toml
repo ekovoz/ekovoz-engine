@@ -1,0 +1,13 @@
+profile_id = "ultra-compact-3col"
+title_es = "Biblia Ultra-Compacta de Campo (3 Columnas)"
+columns = 3
+font_size_pt = 7.2
+line_spacing_em = 0.48
+duplex = true
+paper = "us-letter"
+margin_inside_mm = 14.0
+margin_outside_mm = 10.0
+poetry_caesura = true
+bilingual_ratio = "none"
+register_mode = "intergenerational_core"
+

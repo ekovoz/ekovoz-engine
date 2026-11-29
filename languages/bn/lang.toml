@@ -1,0 +1,11 @@
+﻿code = "bn"
+slug = "bn"
+name = "Bengalí"
+autonym = "বাংলা"
+direction = "ltr"
+script = "bengali"
+font_family = "Noto Sans Bengali"
+line_height_scale = 1.15
+font_size_scale = 0.95
+locale = "bn_BD"
+approved = true

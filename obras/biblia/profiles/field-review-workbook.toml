@@ -1,0 +1,11 @@
+# Perfil Tipográfico de Cuaderno de Revisión de Campo (biblias.md §6.3 · Decisión 4R9-C+)
+profile_id = "field-review-workbook"
+lang_code = "stp"
+orientation = "landscape"
+columns = 1
+font_size_pt = 10.0
+paper = "a4"
+line_spacing_multiplier = 2.0
+margin_annotations_mm = 45.0
+checkboxes = ["[ ] Aprobado", "[ ] Corregir"]
+total_verses_covered = 31102

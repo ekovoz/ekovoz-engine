@@ -1,0 +1,11 @@
+﻿code = "ja"
+slug = "ja"
+name = "Japonés"
+autonym = "日本語"
+direction = "ltr"
+script = "cjk_jp"
+font_family = "Noto Sans JP"
+line_height_scale = 1
+font_size_scale = 1
+locale = "ja_JP"
+approved = true

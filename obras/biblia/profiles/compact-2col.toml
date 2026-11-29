@@ -1,0 +1,13 @@
+profile_id = "compact-2col"
+title_es = "Biblia Compacta de Estudio (2 Columnas)"
+columns = 2
+font_size_pt = 8.8
+line_spacing_em = 0.55
+duplex = true
+paper = "us-letter"
+margin_inside_mm = 16.0
+margin_outside_mm = 12.0
+poetry_caesura = false
+bilingual_ratio = "none"
+register_mode = "intergenerational_core"
+

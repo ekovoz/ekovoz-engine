@@ -1,0 +1,13 @@
+profile_id = "large-print"
+title_es = "Edición de Letra Grande para Adultos Mayores y Luz Tenue"
+columns = 1
+font_size_pt = 13.5
+line_spacing_em = 0.72
+duplex = true
+paper = "us-letter"
+margin_inside_mm = 18.0
+margin_outside_mm = 14.0
+poetry_caesura = false
+bilingual_ratio = "none"
+register_mode = "intergenerational_core"
+

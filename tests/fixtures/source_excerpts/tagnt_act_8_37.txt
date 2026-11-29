@@ -1,0 +1,24 @@
+Word & Type	Greek	English translation	dStrongs = Grammar	Dictionary form =  Gloss	editions	Meaning variants	Spelling variants	Spanish translation	Sub-meaning	Conjoin word	sStrong+Instance	Alt Strongs				
+Act.8.37#01=K	εἶπε (eipe)	said	G2036=V-2AAI-3S	ἔπω, ἐρῶ, εἶπον=to say	TR			dijo	to say	#01	G2036_a		^ 			
+Act.8.37#02=K	δὲ (de)	now	G1161=CONJ	δέ=but/and	TR			pero	and	#02	G1161_a		^ 			
+Act.8.37#03=K	ὁ (ho)	<the>	G3588=T-NSM	ὁ=the/this/who	TR			el	the	#03»04:G5376	G3588_a		^ 			
+Act.8.37#04=K	Φίλιππος· (Philippos)	Philip:	G5376J=N-NSM-P	Φίλιππος=Philip	TR			Felipe	Philip»Philip@Act.6.5	#04	G5376		^ 			
+Act.8.37#05=K	εἰ (ei)	if	G1487G=COND	εἰ=if	TR			si	: if»if|1_if/whether	#05	G1487		^ 			
+Act.8.37#06=K	πιστεύεις (pisteueis)	believe you	G4100=V-PAI-2S	πιστεύω=to trust (in)	TR			¿estás confiando	to trust (in)	#06	G4100_a		^ 			
+Act.8.37#07=K	ἐξ (ex)	from	G1537=PREP	ἐκ=out from	TR			procedente de	from	#07	G1537		^ 			
+Act.8.37#08=K	ὅλης (holēs)	all	G3650=A-GSF	ὅλος=all	TR			entera	all	#08	G3650		^ 			
+Act.8.37#09=K	τῆς (tēs)	the	G3588=T-GSF	ὁ=the/this/who	TR			la	the	#09»10:G2588	G3588_b		^ 			
+Act.8.37#10=K	καρδίας, (kardias)	heart	G2588=N-GSF	καρδία=heart	TR			corazón	heart	#10	G2588		^ 			
+Act.8.37#11=K	ἔξεστιν. (exestin)	it is lawful.	G1832=V-PAI-3S	ἔξεστι, ἐξόν=it is permitted	TR			está siendo permitido	it is permitted	#11	G1832		^ 			
+Act.8.37#12=K	ἀποκριθεὶς (apokritheis)	answering	G0611=V-AOP-NSM	ἀποκρίνω=to answer	TR			habiendo respondido	to answer	#12	G0611		^ 			
+Act.8.37#13=K	δὲ (de)	now	G1161=CONJ	δέ=but/and	TR			pero	and	#13	G1161_b		^ 			
+Act.8.37#14=K	εἶπε· (eipe)	said:	G2036=V-2AAI-3S	ἔπω, ἐρῶ, εἶπον=to say	TR			dijo	to say	#14	G2036_b		^ 			
+Act.8.37#15=K	πιστεύω (pisteuō)	I believe	G4100=V-PAI-1S	πιστεύω=to trust (in)	TR			estoy confiando	to trust (in)	#15	G4100_b		^ 			
+Act.8.37#16=K	τὸν (ton)	the	G3588=T-ASM	ὁ=the/this/who	TR			el	the	#16»17:G5207	G3588_c		^ 			
+Act.8.37#17=K	υἱὸν (huion)	son	G5207=N-ASM	υἱός=son	TR			hijo	son	#17	G5207		^ 			
+Act.8.37#18=K	τοῦ (tou)	<the>	G3588=T-GSM	ὁ=the/this/who	TR			de el	the	#18»19:G2316	G3588_d		^ 			
+Act.8.37#19=K	θεοῦ (theou)	of God	G2316=N-GSM-T	θεός=God	TR			dios	God	#19	G2316		^ 			
+Act.8.37#20=K	εἶναι (einai)	to be	G1511=V-PAN	εἰμί=to be	TR			estar siendo	to be	#20	G1511		^ 			
+Act.8.37#21=K	τὸν (ton)	<the>	G3588=T-ASM	ὁ=the/this/who	TR			el	the	#21»22:G2424	G3588_e		^ 			
+Act.8.37#22=K	Ἰησοῦν (Iēsoun)	Jesus	G2424G=N-ASM-P	Ἰησοῦς=Jesus/Joshua	TR			Jesús	Jesus»Jesus|Jesus@Mat.1.1	#22	G2424		^ 			
+Act.8.37#23=K	Χριστόν. (Christon)	Christ.	G5547=N-ASM-T	Χριστός=Christ	TR			Ungido	Christ»Christ|Jesus@Mat.1.1	#23	G5547		^ εἶπε   δὲ    ὁ    Φίλιππος·    εἰ    πιστεύεις    ἐξ    ὅλης    τῆς    καρδίας,    ἔξεστιν.    ἀποκριθεὶς    δὲ    εἶπε·    πιστεύω    τὸν    υἱὸν    τοῦ    θεοῦ    εἶναι    τὸν    Ἰησοῦν    Χριστόν.   (<i>eipe de ho Philippos ei pisteueis ex holēs tēs kardias exestin apokritheis de eipe pisteuō ton huion tou theou einai ton Iēsoun Christon</i>) 'said now Philip: if believe you from all the heart it is lawful. answering now said: I believe the son of God to be Jesus Christ.' is only in traditional manuscripts (TR)			

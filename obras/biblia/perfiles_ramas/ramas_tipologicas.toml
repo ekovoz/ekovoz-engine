@@ -1,0 +1,80 @@
+# Perfiles de Ramas Tipológicas Grambank (GB020..GB130, Skirgård et al. 2023, Science Advances)
+# y Dirección de Núcleo DLM (Futrell, Mahowald & Gibson 2015, PNAS) para las 7,164 lenguas de Glottolog G_12.
+
+[[branches]]
+branch_id = "romance"
+macro_family = "Indo-European (Romance)"
+trunk_anchors = ["spa", "por", "fra", "ita", "ron"]
+constituent_order = "SVO"
+gb130_intransitive_order = "SV"
+gb131_transitive_order = "SVO"
+gb070_adposition_type = "Preposition"
+gb020_definite_article = true
+head_initial_ratio = 0.78
+dlm_max_clause_tokens = 18
+clause_pivot_particle = "que"
+
+[[branches]]
+branch_id = "germanic"
+macro_family = "Indo-European (Germanic)"
+trunk_anchors = ["eng", "deu", "nld", "swe", "dan"]
+constituent_order = "SVO"
+gb130_intransitive_order = "SV"
+gb131_transitive_order = "SVO"
+gb070_adposition_type = "Preposition"
+gb020_definite_article = true
+head_initial_ratio = 0.65
+dlm_max_clause_tokens = 18
+clause_pivot_particle = "that"
+
+[[branches]]
+branch_id = "uto_aztecan"
+macro_family = "Uto-Aztecan (Tepiman / Nahuan / Taracahitic)"
+trunk_anchors = ["stp", "nah", "tar", "cor", "hch", "ood"]
+constituent_order = "VSO"
+gb130_intransitive_order = "VS"
+gb131_transitive_order = "VSO"
+gb070_adposition_type = "Postposition_Bhaan"
+gb020_definite_article = true
+head_initial_ratio = 0.92
+dlm_max_clause_tokens = 14
+clause_pivot_particle = "na"
+
+[[branches]]
+branch_id = "quechuan"
+macro_family = "Quechuan / Aymaran (Andean Agglutinative)"
+trunk_anchors = ["quy", "quz", "qus", "aym", "qub"]
+constituent_order = "SOV"
+gb130_intransitive_order = "SV"
+gb131_transitive_order = "SOV"
+gb070_adposition_type = "Postposition_Suffix"
+gb020_definite_article = false
+head_initial_ratio = 0.12
+dlm_max_clause_tokens = 15
+clause_pivot_particle = "-spa"
+
+[[branches]]
+branch_id = "bantu"
+macro_family = "Niger-Congo (Bantu Noun-Class Concord)"
+trunk_anchors = ["swa", "lin", "ktu", "lua", "zul", "kin"]
+constituent_order = "SVO"
+gb130_intransitive_order = "SV"
+gb131_transitive_order = "SVO"
+gb070_adposition_type = "Preposition"
+gb020_definite_article = false
+head_initial_ratio = 0.84
+dlm_max_clause_tokens = 16
+clause_pivot_particle = "kwamba"
+
+[[branches]]
+branch_id = "sinitic"
+macro_family = "Sino-Tibetan (Sinitic Topic-Prominent)"
+trunk_anchors = ["cmn", "yue", "nan", "wuu", "hak"]
+constituent_order = "SVO"
+gb130_intransitive_order = "SV"
+gb131_transitive_order = "SVO"
+gb070_adposition_type = "Circumposition"
+gb020_definite_article = false
+head_initial_ratio = 0.45
+dlm_max_clause_tokens = 16
+clause_pivot_particle = "de"

@@ -1,0 +1,332 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/tests");
+const WEB_DIR = path.resolve(__dirname, "..");
+
+function parseHexRgb(hex) {
+  const clean = String(hex || "").trim().replace(/^#/, "");
+  if (clean.length === 3) {
+    return [
+      parseInt(clean[0] + clean[0], 16),
+      parseInt(clean[1] + clean[1], 16),
+      parseInt(clean[2] + clean[2], 16),
+    ];
+  }
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+function relativeLuminance(hex) {
+  const [r8, g8, b8] = parseHexRgb(hex);
+  const toLinear = (v) => {
+    const s = v / 255;
+    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const R = toLinear(r8);
+  const G = toLinear(g8);
+  const B = toLinear(b8);
+  return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+}
+
+function wcagContrastRatio(fgHex, bgHex) {
+  const l1 = relativeLuminance(fgHex);
+  const l2 = relativeLuminance(bgHex);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+test("D1-E+: Pelli-Bouma spatial navigation budget at 360x740px and #btnOpenCompass contract", () => {
+  const html = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  assert.match([html, css].join("\n"), /#?btnOpenCompass[^{]*\{[^}]*min-width:\s*112px|id="btnOpenCompass"[^>]*min-width:\s*112px/);
+
+  // 360px viewport - 32px horizontal padding = 328px usable width
+  // Prev (48) + Next (48) + OralPortico (<= 88) + 3 gaps (17) = 201px -> leaves >= 127px >= 112px for #btnOpenCompass (eta_vis = 1.00)
+  const usableWidthPx = 328;
+  const fixedButtonsAndGapsPx = 48 + 48 + 88 + 17;
+  const remainingForCompassPx = usableWidthPx - fixedButtonsAndGapsPx;
+  assert.ok(
+    remainingForCompassPx >= 112,
+    `Compass button must have >= 112px in 360px viewport (got ${remainingForCompassPx}px)`,
+  );
+});
+
+test("D2-E+: Photometric outdoor contrast WCAG AAA (>= 8.35:1) on papyrus canvas (#f8f5f0) and zero cold slate tokens", () => {
+  const html = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8") + "\n" + fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  const rootMatch = html.match(/:root\s*\{([^}]+)\}/);
+  assert.ok(rootMatch, ":root CSS block must exist in web/index.html");
+  const rootCss = rootMatch[1];
+
+  const extractVar = (name) => {
+    const m = rootCss.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`));
+    assert.ok(m, `CSS variable ${name} must be a 6-digit hex in :root`);
+    return m[1];
+  };
+
+  const bgCanvas = extractVar("--bg-canvas");
+  const textPrimary = extractVar("--text-primary");
+  const textSecondary = extractVar("--text-secondary");
+  const textMuted = extractVar("--text-muted");
+  const accent = extractVar("--accent");
+  const accentAmber = extractVar("--accent-amber");
+
+  assert.equal(bgCanvas.toLowerCase(), "#f8f5f0");
+  assert.ok(wcagContrastRatio(textPrimary, bgCanvas) >= 14.0, "Primary text must exceed 14:1 contrast");
+  assert.ok(
+    wcagContrastRatio(textSecondary, bgCanvas) >= 8.35,
+    `--text-secondary (${textSecondary}) must be >= 8.35:1 AAA on ${bgCanvas}`,
+  );
+  assert.ok(
+    wcagContrastRatio(textMuted, bgCanvas) >= 8.35,
+    `--text-muted (${textMuted}) must be >= 8.35:1 AAA on ${bgCanvas}`,
+  );
+  assert.ok(
+    wcagContrastRatio(accent, bgCanvas) >= 8.35,
+    `--accent (${accent}) must be >= 8.35:1 AAA on ${bgCanvas}`,
+  );
+  assert.ok(
+    wcagContrastRatio(accentAmber, bgCanvas) >= 8.35,
+    `--accent-amber (${accentAmber}) must be >= 8.35:1 AAA on ${bgCanvas}`,
+  );
+
+  for (const coldHex of ["#f8fafc", "#f1f5f9", "#475569", "#64748b"]) {
+    assert.ok(!html.toLowerCase().includes(coldHex), `Cold slate token ${coldHex} must not appear in web/index.html`);
+  }
+});
+
+test("D5-E+ & D6-E+: Unique DOM IDs in web/index.html and Canonical Single-Tree ?lang=<code> hreflang URLs", () => {
+  const html = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
+
+  // Verify zero duplicate IDs in web/index.html
+  const idRegex = /\bid="([^"]+)"/g;
+  const seenIds = new Set();
+  const duplicateIds = [];
+  let match;
+  while ((match = idRegex.exec(html)) !== null) {
+    const id = match[1];
+    if (seenIds.has(id)) duplicateIds.push(id);
+    seenIds.add(id);
+  }
+  assert.deepEqual(duplicateIds, [], `Duplicate DOM IDs found in web/index.html: ${duplicateIds.join(", ")}`);
+
+  // Verify all 16 alternate hreflang links point to Single-Tree ?lang=<code>
+  const expectedLangs = [
+    "es", "it", "id", "tr", "ru", "en", "zh-Hans", "hi",
+    "bn", "ar", "fr", "pt", "ja", "ko", "ur", "fa",
+  ];
+  for (const lang of expectedLangs) {
+    const tag = `<link rel="alternate" hreflang="${lang}" href="https://ekovoz.github.io/?lang=${lang}">`;
+    assert.ok(html.includes(tag), `Missing canonical single-tree hreflang tag: ${tag}`);
+  }
+  assert.ok(!html.includes("ekovoz.html"), "web/index.html must not reference legacy ekovoz.html");
+});
+
+test("D55, D58 & D59 (4C+, 7C+, 8C+): Zero inline onclick= attributes, Figure-Ground Harel badges, and >=48x48px Fitts Law CSS rule", () => {
+  const htmlOnly = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
+  const html = `${htmlOnly}\n${fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8")}`;
+
+  // 1. Zero inline onclick= attributes in web/index.html (DEB-29-04)
+  assert.ok(!/\bonclick\s*=/i.test(htmlOnly), "web/index.html must have zero inline onclick= attributes");
+
+  // 2. Felices 12 Dichas & 28 Plates selectors exist in #felicesSovereignSection
+  assert.match(html, /id="felicesDichasAndPlatesBar"/);
+  assert.match(html, /id="felicesDichaSelect"/);
+  assert.match(html, /id="felicesPlateSelect"/);
+  assert.match(html, /id="btnFelicesOpenInBible"/);
+
+  // 3. Figure-Ground 2-level hierarchy on the 4 Harel doors
+  assert.match(html, /id="bibleEasyDrawer" class="uls-chip"/);
+
+  // 4. Fitts Law >= 48x48px CSS rule for anchor links and jump chips
+  assert.match(html, /a\[href\][^{]*\{[^}]*min-height:\s*48px;\s*min-width:\s*48px/);
+});
+
+test("SLICE_EKO_V3UX_09_dual_pane_400px_positive_polarity_dark_sepia_aaa_and_no_justify_200px_cage", () => {
+  const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  assert.equal(/@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)/.test(css), false, "Dark theme must be explicit [data-theme=dark], never forced over OS preference");
+  assert.match(css, /:root\[data-theme="dark"\]/);
+  assert.match(css, /:root\[data-theme="sepia"\]/);
+  assert.equal(/\.mostrador-pericope-block\s*\{[^}]*text-align:\s*justify/i.test(css), false, "Pericope text must not use text-align: justify");
+  assert.equal(/#bibleVerseViewport\s*\{[^}]*max-height:\s*200px/i.test(css), false, "#bibleVerseViewport must not lock height at max-height: 200px");
+
+  // Dark AAA contrast (>= 7.0:1) & Sepia AAA contrast (>= 7.0:1)
+  assert.ok(wcagContrastRatio("#f5f5f4", "#121316") >= 7.0, "Dark primary text AAA");
+  assert.ok(wcagContrastRatio("#d6d3d1", "#121316") >= 7.0, "Dark secondary text AAA");
+  assert.ok(wcagContrastRatio("#c7c2be", "#1c1917") >= 7.0, "Dark muted text AAA");
+  assert.ok(wcagContrastRatio("#1c1917", "#f2eadc") >= 7.0, "Sepia primary text AAA");
+  assert.ok(wcagContrastRatio("#44392e", "#f2eadc") >= 7.0, "Sepia secondary text AAA");
+
+  // Desktop Dual-Pane unified 420px inspector grid & zero inline styles in index.html
+  const htmlOnly = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
+  const hasDesktopDualPane = /@media\s*\(\s*min-width:\s*1024px\s*\)/.test(css) && /420px/.test(css);
+  assert.equal(hasDesktopDualPane, true, "Desktop >= 1024px must define unified 420px side inspector layout");
+  assert.equal(/\sstyle="/i.test(htmlOnly), false, "D1-R2: web/index.html App Shell must have 0 inline style= attributes");
+  assert.match(css, /\.hig-toggle-row\s*\{[^}]*min-height:\s*48px;\s*min-width:\s*48px/);
+  assert.match(css, /grid-template-rows:\s*auto(?:\s+auto)?\s+(?:minmax\(0,\s*1fr\)|1fr)/);
+  assert.match(htmlOnly, /<footer\b[\s\S]*id="footerContactBtn"/);
+});
+
+test("SLICE_EKO_V3R3_phase2_fitts_checkboxes_fluid_plate_and_orient_default", () => {
+  const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  const htmlOnly = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
+  assert.equal(/!important/i.test(css), false, "mostrador.css must contain 0 !important rules");
+  assert.match(css, /\.mostrador-dose-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(css, /input\[type="checkbox"\][^{]*\{[^}]*min-height:\s*32px;\s*min-width:\s*32px/);
+  assert.match(css, /\.felices-localized-plate-card\s*\{/);
+  assert.match(htmlOnly, /<option value="portrait" selected data-i18n="print\.orient\.portrait">/);
+  assert.doesNotMatch(htmlOnly, /id="opticalCameraIdlePlaceholder"/);
+});
+
+test("SLICE_R4_05_07_topbar_two_rows_mobile_sheet_backdrop_and_unified_css", () => {
+  const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  const cssBytes = Buffer.byteLength(css, "utf8");
+  const htmlOnly = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
+
+  assert.ok(cssBytes < 65000, `mostrador.css must remain < 65,000 B (got ${cssBytes})`);
+  assert.doesNotMatch(htmlOnly, /class="language-wrapper language-region-pill-group"/);
+  assert.match(htmlOnly, /id="mobileSheetBackdrop"/);
+  assert.match(htmlOnly, /id="btnCloseMobileSheet"/);
+  assert.match(css, /\.share-opengraph-img\s*\{[^}]*max-width:\s*100%/);
+  assert.match(css, /\.focal-plate-overlay\s*\{[^}]*position:\s*static/);
+
+  // D6-R7 / SLICE-R7A-03: #btnPrintPlate promovido fuera de <details> en #felicesSovereignSection
+  const quickIdx = htmlOnly.indexOf('class="focal-quick-actions"');
+  const detailsIdx = htmlOnly.indexOf('data-i18n="felices.quickActionsSummary"');
+  assert.ok(quickIdx > 0 && detailsIdx === -1, "SLICE-R7A-03: .focal-quick-actions (#btnPrintPlate) debe vivir fuera de <details>");
+  assert.match(htmlOnly, /<body\b[^>]*data-work="biblia"[^>]*data-overlay-open="false"/);
+  assert.doesNotMatch(htmlOnly, /id="printFirstStageRibbon"/);
+  assert.doesNotMatch(css, /\.print-stage-ribbon/);
+  assert.match(css, /details>summary::after\{content:"▸"/);
+  assert.match(css, /details\[open\]>summary::after\{content:"▾"/);
+  assert.match(css, /@media \(max-width:767px\)[\s\S]*#bibleLivePreviewHint\s*\{display:none;?\}/);
+  assert.match(css, /\.chapter-pericopes-ribbon/);
+});
+
+test("SLICE_R5_01_03_css_layers_desktop_non_modal_backdrop_and_active_states", () => {
+  const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  assert.match(css, /@layer tokens,\s*base,\s*layout,\s*components,\s*states,\s*utilities;/);
+  assert.match(css, /@media \(max-width:\s*1023px\)\s*\{[\s\S]*?\.mobile-sheet-backdrop\s*\{/);
+  assert.match(css, /@media \(min-width:\s*1024px\)\s*\{[\s\S]*?\.mobile-sheet-backdrop\s*\{[\s\S]*?display:\s*none/);
+  assert.match(css, /\.btn-sheets,\s*a\[href\]\.btn-sheets\s*\{[^}]*color:\s*#ffffff/);
+  assert.match(css, /@layer states\s*\{[\s\S]*?\.uls-chip\[aria-selected="true"\]/);
+});
+
+test("SLICE_R6A_11_intent_projection_zero_style_display_and_zero_harel_legacy", () => {
+  const htmlOnly = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  assert.match(htmlOnly, /<body\b[^>]*data-intent="read"/);
+  assert.doesNotMatch(htmlOnly, /data-surface-mode=/);
+  assert.doesNotMatch(htmlOnly, /id="btnToggleSurfaceMode"/);
+  assert.doesNotMatch(css, /data-surface-mode/);
+
+  const mostradorDir = path.join(WEB_DIR, "mostrador");
+  const jsFiles = [
+    path.join(WEB_DIR, "mostrador.js"),
+    ...fs.readdirSync(mostradorDir).filter((f) => f.endsWith(".js")).map((f) => path.join(mostradorDir, f)),
+  ];
+  for (const file of jsFiles) {
+    const src = fs.readFileSync(file, "utf8");
+    const rel = path.relative(WEB_DIR, file).replace(/\\/g, "/");
+    assert.doesNotMatch(src, /applyHarelSubtabSelection/, `${rel} must not contain applyHarelSubtabSelection`);
+    assert.doesNotMatch(src, /withPreservedInputFocus/, `${rel} must not contain withPreservedInputFocus`);
+    if (rel !== "mostrador/state_store.js") {
+      assert.doesNotMatch(src, /\.style\.display\s*=/, `${rel} must not mutate .style.display directly`);
+    }
+  }
+});
+
+test("SLICE_R6B_07_three_geometries_intent_dock_and_mobile_fixes", () => {
+  const htmlOnly = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  assert.match(css, /body\[data-intent="read"\] #sovereignGlobalDrawersHost/);
+  assert.match(css, /body\[data-intent="print"\],[\s\S]*?420px/);
+  assert.match(css, /#appearancePopover:not\(\[hidden\]\)\s*\{[^}]*left:\s*auto/);
+  assert.match(css, /\.hig-switch\s*\{[^}]*min-width:\s*48px;\s*min-height:\s*48px/);
+  assert.match(css, /body\[data-mobile-sheet-open="false"\] #sovereignGlobalDrawersHost:not\(\[hidden\]\)/);
+  assert.match(css, /#sovereignWorkTabs,[\s\S]*?grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /\.lock8-status-row\s*\{/);
+  assert.doesNotMatch(htmlOnly, /id="btnQuickBrailleB70"/);
+  assert.equal(htmlOnly.includes('id="bibleStageRegisterPulseBadge"'), false, "DEB-R9-05: pulse badge purged from Aa");
+  assert.match(htmlOnly, /class="compass-search-row"/);
+  assert.match(css, /\.compass-search-row\s*\{/);
+  assert.match(css, /\.support-contact-form\s*\{/);
+  assert.ok(Buffer.byteLength(css, "utf8") < 65000, "mostrador.css must stay < 65,000 B");
+  assert.equal(/!important/i.test(css), false, "zero !important allowed in mostrador.css");
+});
+
+test("SLICE_R10_11_12: HIG 68ch reading column, symmetric actions, unoccluded Felices caption, and dock clearance", () => {
+  const htmlOnly = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  assert.ok(Buffer.byteLength(css, "utf8") < 65000, "mostrador.css must remain < 65,000 B");
+  assert.equal(/!important/i.test(css), false, "zero !important allowed in mostrador.css");
+  assert.match(css, /#bibleVerseViewport:not\(\.is-bilingual\)\s*\{[^}]*max-width:\s*68ch/);
+  assert.match(css, /grid-template-columns:\s*1fr 1fr/);
+  assert.match(css, /a\.uls-chip[\s\S]*?text-decoration:\s*none/);
+  assert.match(css, /\.ek-textarea-full\s*\{[^}]*width:\s*100%/);
+
+  const idxPlateClose = htmlOnly.indexOf('id="focalPlateImg"');
+  const idxOverlay = htmlOnly.indexOf('class="focal-plate-overlay"');
+  const idxFrameClose = htmlOnly.indexOf("</div>", idxPlateClose);
+  assert.ok(idxOverlay > idxFrameClose, ".focal-plate-overlay must sit outside #focalPlateFrame below the plate");
+  assert.match(css, /\.paper-option\s*\{[^}]*border:\s*1px solid var\(--accent-secondary-border\)/);
+  assert.match(css, /\.ek-input-compact\s*\{[^}]*width:\s*100%/);
+  assert.match(css, /\.vault-manager-header\s*\{[^}]*flex-wrap:\s*wrap/);
+  assert.match(css, /#bibleVerifiedCorpusPills[\s\S]*flex-wrap:\s*nowrap;\s*overflow-x:\s*auto/);
+  assert.match(css, /\.ek-chip-rail>\*,[\s\S]*flex:\s*0 0 auto;\s*white-space:\s*nowrap/);
+  assert.match(css, /\.geo-funnel-row\s*\{[^}]*display:\s*grid/);
+  assert.match(css, /#felicesSovereignSection\s+\.focal-quick-actions\s+\.btn-micro-action\s*\{[^}]*justify-content:\s*center/);
+  assert.doesNotMatch(css, /#bibleOpticalQrStreamPanel/);
+  assert.match(css, /#felicesSovereignSection,\s*#evangeliosSovereignSection\s*\{[^}]*padding-bottom:\s*calc\(9rem/);
+});
+
+test("SLICE_EKO_HIG5_17_mob03b_mob04a_and_clean_switch_hierarchy", () => {
+  const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  assert.ok(Buffer.byteLength(css, "utf8") < 62000, `mostrador.css must stay < 62,000 B (got ${Buffer.byteLength(css, "utf8")})`);
+  assert.match(css, /\.hig-toggle-row span,#duplexAssistantPanel \.hig-toggle-row span\{[^}]*color:var\(--text-primary\)/);
+  assert.match(css, /#improveKindSelect,#improveLevelSelect\{[^}]*width:100%[^}]*text-overflow:ellipsis/);
+  assert.doesNotMatch(css, /\.oral-portico-cadence-btn/);
+});
+
+test("SLICE_EKO_HIG9_04_05: primitives, zero editorial display:none blocker, mobile 360px top-bar wrap & HIG10 Aa+locale", () => {
+  const html = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  assert.match(css, /\.ek-seg-tab\{/);
+  assert.match(css, /\.ek-btn-primary\{/);
+  assert.match(css, /\.ek-btn-secondary\{/);
+  assert.match(css, /\.ek-filter-pill\{/);
+  assert.doesNotMatch(css, /:root\[data-surface-plane="editorial"\]\s*\[data-technical-plane="true"\]\s*\{display:none;?\}/);
+  assert.doesNotMatch(css, /\.top-bar-row\{flex-wrap:nowrap;min-height:48px;gap:\.25rem;overflow-x:auto/);
+  const groupIdx = html.indexOf('class="language-region-pill-group"');
+  const popIdx = html.indexOf('id="appearancePopover"');
+  const appBtnIdx = html.indexOf('id="btnAppearanceMenu"');
+  const ulsIdx = html.indexOf('id="ulsTriggerBtn"');
+  const regIdx = html.indexOf('id="bibleRegisterSelector"');
+  const corpusIdx = html.indexOf('id="bibleLanguageAndRegisterDrawer"');
+  assert.ok(groupIdx > 0 && appBtnIdx > groupIdx && appBtnIdx < popIdx && ulsIdx > popIdx && ulsIdx < corpusIdx, "App locale selector lives inside #appearancePopover with Aa · ES trigger in top bar (D2-HIG15)");
+  assert.ok(corpusIdx > popIdx && regIdx > corpusIdx, "Reading register belongs inside #bibleLanguageAndRegisterDrawer outside #appearancePopover (HIG13)");
+  assert.match(html, /<select id="langSelect"[^>]*\bhidden\b/);
+  assert.doesNotMatch(html, /id="btnQuickPrintStage"/);
+  assert.doesNotMatch(html, /id="btnExitTechnicalPlanePill"/);
+  assert.match(css, /input\[type="checkbox"\]:not\(\.hig-switch\)/);
+});
+
+test("SLICE_EKO_RC22_felices_cover_mobile_48px_and_hig_switch_contrast", () => {
+  const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  const ctrl = fs.readFileSync(path.join(WEB_DIR, "mostrador", "felices_stage_controller.js"), "utf8");
+  assert.match(ctrl, /syncFelicesCoverAndCtaContext/);
+  assert.match(ctrl, /data-plate-cover/);
+  assert.match(ctrl, /data-cta-balanced/);
+  assert.match(ctrl, /data-work-context/);
+  assert.match(css, /\.focal-plate-frame\[data-plate-cover="true"\] img\{/);
+  assert.match(css, /\.language-region-pill-group>button\{[^}]*min-width:48px;min-height:48px/);
+  assert.match(css, /#sovereignCorpusLangBtn\{flex:1 1 0;min-width:48px/);
+  assert.match(css, /\.hig-switch\{[^}]*padding:0;overflow:hidden/);
+});

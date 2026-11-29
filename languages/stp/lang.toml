@@ -1,0 +1,12 @@
+code = "stp"
+slug = "tepehuano-del-sur"
+name = "Tepehuano del Sur (O'dam)"
+autonym = "O'dam"
+direction = "ltr"
+script = "latin"
+font_family = "Noto Sans"
+line_height_scale = 1.05
+font_size_scale = 1.0
+locale = "stp_MX"
+approved = true
+

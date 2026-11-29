@@ -1,0 +1,11 @@
+﻿code = "ur"
+slug = "ur"
+name = "Urdu"
+autonym = "اردو"
+direction = "rtl"
+script = "arabic_nastaliq"
+font_family = "Noto Nastaliq Urdu"
+line_height_scale = 1.65
+font_size_scale = 0.9
+locale = "ur_PK"
+approved = true

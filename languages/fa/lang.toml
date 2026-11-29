@@ -1,0 +1,11 @@
+﻿code = "fa"
+slug = "fa"
+name = "Persa"
+autonym = "فارسی"
+direction = "rtl"
+script = "arabic_naskh"
+font_family = "Noto Naskh Arabic"
+line_height_scale = 1.25
+font_size_scale = 0.95
+locale = "fa_IR"
+approved = true

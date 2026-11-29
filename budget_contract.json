@@ -1,0 +1,33 @@
+{
+  "project_version": "1.0",
+  "manifest_sha256": "4f68553253892c351ce7207cee97ce30c84c211ea70c225843948c523835c236",
+  "budget": {
+    "max_html_tags": 1500,
+    "max_active_html_tags": null,
+    "max_css_bytes": 65000,
+    "max_total_bytes": 2500000,
+    "banned_tokens": [
+      "console.log(",
+      "eval(",
+      "dangerouslySetInnerHTML",
+      "document.write"
+    ],
+    "components": {},
+    "lint_emojis": false,
+    "max_print_pages": null,
+    "max_gzip_bytes": null,
+    "max_file_lines": null,
+    "physical_dirs": {
+      "web": 30000000
+    },
+    "wasm_binaries": {
+      "paths": [
+        "web/wasm/ekovoz_player_wasm.wasm"
+      ],
+      "max_combined_bytes": 52000
+    }
+  },
+  "required_ids": [],
+  "deferred_ids": [],
+  "components": {}
+}

@@ -1,0 +1,895 @@
+{
+  "work_id": "biblia",
+  "base_tradition": "Protestant_KJV_66",
+  "total_books": 66,
+  "total_chapters": 1189,
+  "total_verses": 31102,
+  "canonical_blocks_count": 80,
+  "audio_bytes_allowed": 0,
+  "jpg_raster_bytes_allowed": 0,
+  "books": [
+    {
+      "book_number": 1,
+      "usfm_code": "GEN",
+      "testament": "OT",
+      "wave_id": 1,
+      "title_es": "Génesis",
+      "title_en": "Genesis",
+      "chapters": 50,
+      "verses": 1533,
+      "canonical_blocks": [
+        "BLK-001",
+        "BLK-002"
+      ]
+    },
+    {
+      "book_number": 2,
+      "usfm_code": "EXO",
+      "testament": "OT",
+      "wave_id": 1,
+      "title_es": "Éxodo",
+      "title_en": "Exodus",
+      "chapters": 40,
+      "verses": 1213,
+      "canonical_blocks": [
+        "BLK-003",
+        "BLK-004"
+      ]
+    },
+    {
+      "book_number": 3,
+      "usfm_code": "LEV",
+      "testament": "OT",
+      "wave_id": 3,
+      "title_es": "Levítico",
+      "title_en": "Leviticus",
+      "chapters": 27,
+      "verses": 859,
+      "canonical_blocks": [
+        "BLK-005"
+      ]
+    },
+    {
+      "book_number": 4,
+      "usfm_code": "NUM",
+      "testament": "OT",
+      "wave_id": 3,
+      "title_es": "Números",
+      "title_en": "Numbers",
+      "chapters": 36,
+      "verses": 1288,
+      "canonical_blocks": [
+        "BLK-006",
+        "BLK-007"
+      ]
+    },
+    {
+      "book_number": 5,
+      "usfm_code": "DEU",
+      "testament": "OT",
+      "wave_id": 3,
+      "title_es": "Deuteronomio",
+      "title_en": "Deuteronomy",
+      "chapters": 34,
+      "verses": 959,
+      "canonical_blocks": [
+        "BLK-008",
+        "BLK-009"
+      ]
+    },
+    {
+      "book_number": 6,
+      "usfm_code": "JOS",
+      "testament": "OT",
+      "wave_id": 2,
+      "title_es": "Josué",
+      "title_en": "Joshua",
+      "chapters": 24,
+      "verses": 658,
+      "canonical_blocks": [
+        "BLK-010"
+      ]
+    },
+    {
+      "book_number": 7,
+      "usfm_code": "JDG",
+      "testament": "OT",
+      "wave_id": 2,
+      "title_es": "Jueces",
+      "title_en": "Judges",
+      "chapters": 21,
+      "verses": 618,
+      "canonical_blocks": [
+        "BLK-011"
+      ]
+    },
+    {
+      "book_number": 8,
+      "usfm_code": "RUT",
+      "testament": "OT",
+      "wave_id": 1,
+      "title_es": "Rut",
+      "title_en": "Ruth",
+      "chapters": 4,
+      "verses": 85,
+      "canonical_blocks": [
+        "BLK-012"
+      ]
+    },
+    {
+      "book_number": 9,
+      "usfm_code": "1SA",
+      "testament": "OT",
+      "wave_id": 2,
+      "title_es": "1 Samuel",
+      "title_en": "1 Samuel",
+      "chapters": 31,
+      "verses": 810,
+      "canonical_blocks": [
+        "BLK-013",
+        "BLK-014"
+      ]
+    },
+    {
+      "book_number": 10,
+      "usfm_code": "2SA",
+      "testament": "OT",
+      "wave_id": 2,
+      "title_es": "2 Samuel",
+      "title_en": "2 Samuel",
+      "chapters": 24,
+      "verses": 695,
+      "canonical_blocks": [
+        "BLK-015"
+      ]
+    },
+    {
+      "book_number": 11,
+      "usfm_code": "1KI",
+      "testament": "OT",
+      "wave_id": 2,
+      "title_es": "1 Reyes",
+      "title_en": "1 Kings",
+      "chapters": 22,
+      "verses": 816,
+      "canonical_blocks": [
+        "BLK-016",
+        "BLK-017"
+      ]
+    },
+    {
+      "book_number": 12,
+      "usfm_code": "2KI",
+      "testament": "OT",
+      "wave_id": 2,
+      "title_es": "2 Reyes",
+      "title_en": "2 Kings",
+      "chapters": 25,
+      "verses": 719,
+      "canonical_blocks": [
+        "BLK-018",
+        "BLK-019"
+      ]
+    },
+    {
+      "book_number": 13,
+      "usfm_code": "1CH",
+      "testament": "OT",
+      "wave_id": 3,
+      "title_es": "1 Crónicas",
+      "title_en": "1 Chronicles",
+      "chapters": 29,
+      "verses": 942,
+      "canonical_blocks": [
+        "BLK-020",
+        "BLK-021"
+      ]
+    },
+    {
+      "book_number": 14,
+      "usfm_code": "2CH",
+      "testament": "OT",
+      "wave_id": 3,
+      "title_es": "2 Crónicas",
+      "title_en": "2 Chronicles",
+      "chapters": 36,
+      "verses": 822,
+      "canonical_blocks": [
+        "BLK-022",
+        "BLK-023"
+      ]
+    },
+    {
+      "book_number": 15,
+      "usfm_code": "EZR",
+      "testament": "OT",
+      "wave_id": 2,
+      "title_es": "Esdras",
+      "title_en": "Ezra",
+      "chapters": 10,
+      "verses": 280,
+      "canonical_blocks": [
+        "BLK-024"
+      ]
+    },
+    {
+      "book_number": 16,
+      "usfm_code": "NEH",
+      "testament": "OT",
+      "wave_id": 2,
+      "title_es": "Nehemías",
+      "title_en": "Nehemiah",
+      "chapters": 13,
+      "verses": 406,
+      "canonical_blocks": [
+        "BLK-025"
+      ]
+    },
+    {
+      "book_number": 17,
+      "usfm_code": "EST",
+      "testament": "OT",
+      "wave_id": 2,
+      "title_es": "Ester",
+      "title_en": "Esther",
+      "chapters": 10,
+      "verses": 167,
+      "canonical_blocks": [
+        "BLK-026"
+      ]
+    },
+    {
+      "book_number": 18,
+      "usfm_code": "JOB",
+      "testament": "OT",
+      "wave_id": 4,
+      "title_es": "Job",
+      "title_en": "Job",
+      "chapters": 42,
+      "verses": 1070,
+      "canonical_blocks": [
+        "BLK-027",
+        "BLK-028"
+      ]
+    },
+    {
+      "book_number": 19,
+      "usfm_code": "PSA",
+      "testament": "OT",
+      "wave_id": 1,
+      "title_es": "Salmos",
+      "title_en": "Psalms",
+      "chapters": 150,
+      "verses": 2461,
+      "canonical_blocks": [
+        "BLK-029",
+        "BLK-030",
+        "BLK-031",
+        "BLK-032",
+        "BLK-033"
+      ]
+    },
+    {
+      "book_number": 20,
+      "usfm_code": "PRO",
+      "testament": "OT",
+      "wave_id": 4,
+      "title_es": "Proverbios",
+      "title_en": "Proverbs",
+      "chapters": 31,
+      "verses": 915,
+      "canonical_blocks": [
+        "BLK-034",
+        "BLK-035"
+      ]
+    },
+    {
+      "book_number": 21,
+      "usfm_code": "ECC",
+      "testament": "OT",
+      "wave_id": 4,
+      "title_es": "Eclesiastés",
+      "title_en": "Ecclesiastes",
+      "chapters": 12,
+      "verses": 222,
+      "canonical_blocks": [
+        "BLK-036"
+      ]
+    },
+    {
+      "book_number": 22,
+      "usfm_code": "SNG",
+      "testament": "OT",
+      "wave_id": 4,
+      "title_es": "Cantares",
+      "title_en": "Song of Solomon",
+      "chapters": 8,
+      "verses": 117,
+      "canonical_blocks": [
+        "BLK-037"
+      ]
+    },
+    {
+      "book_number": 23,
+      "usfm_code": "ISA",
+      "testament": "OT",
+      "wave_id": 5,
+      "title_es": "Isaías",
+      "title_en": "Isaiah",
+      "chapters": 66,
+      "verses": 1292,
+      "canonical_blocks": [
+        "BLK-038",
+        "BLK-039",
+        "BLK-040"
+      ]
+    },
+    {
+      "book_number": 24,
+      "usfm_code": "JER",
+      "testament": "OT",
+      "wave_id": 5,
+      "title_es": "Jeremías",
+      "title_en": "Jeremiah",
+      "chapters": 52,
+      "verses": 1364,
+      "canonical_blocks": [
+        "BLK-041",
+        "BLK-042",
+        "BLK-043"
+      ]
+    },
+    {
+      "book_number": 25,
+      "usfm_code": "LAM",
+      "testament": "OT",
+      "wave_id": 4,
+      "title_es": "Lamentaciones",
+      "title_en": "Lamentations",
+      "chapters": 5,
+      "verses": 154,
+      "canonical_blocks": [
+        "BLK-044"
+      ]
+    },
+    {
+      "book_number": 26,
+      "usfm_code": "EZK",
+      "testament": "OT",
+      "wave_id": 5,
+      "title_es": "Ezequiel",
+      "title_en": "Ezekiel",
+      "chapters": 48,
+      "verses": 1273,
+      "canonical_blocks": [
+        "BLK-045",
+        "BLK-046",
+        "BLK-047"
+      ]
+    },
+    {
+      "book_number": 27,
+      "usfm_code": "DAN",
+      "testament": "OT",
+      "wave_id": 2,
+      "title_es": "Daniel",
+      "title_en": "Daniel",
+      "chapters": 12,
+      "verses": 357,
+      "canonical_blocks": [
+        "BLK-048"
+      ]
+    },
+    {
+      "book_number": 28,
+      "usfm_code": "HOS",
+      "testament": "OT",
+      "wave_id": 5,
+      "title_es": "Oseas",
+      "title_en": "Hosea",
+      "chapters": 14,
+      "verses": 197,
+      "canonical_blocks": [
+        "BLK-049"
+      ]
+    },
+    {
+      "book_number": 29,
+      "usfm_code": "JOL",
+      "testament": "OT",
+      "wave_id": 5,
+      "title_es": "Joel",
+      "title_en": "Joel",
+      "chapters": 3,
+      "verses": 73,
+      "canonical_blocks": [
+        "BLK-050"
+      ]
+    },
+    {
+      "book_number": 30,
+      "usfm_code": "AMO",
+      "testament": "OT",
+      "wave_id": 5,
+      "title_es": "Amós",
+      "title_en": "Amos",
+      "chapters": 9,
+      "verses": 146,
+      "canonical_blocks": [
+        "BLK-051"
+      ]
+    },
+    {
+      "book_number": 31,
+      "usfm_code": "OBA",
+      "testament": "OT",
+      "wave_id": 5,
+      "title_es": "Abdías",
+      "title_en": "Obadiah",
+      "chapters": 1,
+      "verses": 21,
+      "canonical_blocks": [
+        "BLK-052"
+      ]
+    },
+    {
+      "book_number": 32,
+      "usfm_code": "JON",
+      "testament": "OT",
+      "wave_id": 1,
+      "title_es": "Jonás",
+      "title_en": "Jonah",
+      "chapters": 4,
+      "verses": 48,
+      "canonical_blocks": [
+        "BLK-053"
+      ]
+    },
+    {
+      "book_number": 33,
+      "usfm_code": "MIC",
+      "testament": "OT",
+      "wave_id": 5,
+      "title_es": "Miqueas",
+      "title_en": "Micah",
+      "chapters": 7,
+      "verses": 105,
+      "canonical_blocks": [
+        "BLK-054"
+      ]
+    },
+    {
+      "book_number": 34,
+      "usfm_code": "NAM",
+      "testament": "OT",
+      "wave_id": 5,
+      "title_es": "Nahúm",
+      "title_en": "Nahum",
+      "chapters": 3,
+      "verses": 47,
+      "canonical_blocks": [
+        "BLK-055"
+      ]
+    },
+    {
+      "book_number": 35,
+      "usfm_code": "HAB",
+      "testament": "OT",
+      "wave_id": 5,
+      "title_es": "Habacuc",
+      "title_en": "Habakkuk",
+      "chapters": 3,
+      "verses": 56,
+      "canonical_blocks": [
+        "BLK-056"
+      ]
+    },
+    {
+      "book_number": 36,
+      "usfm_code": "ZEP",
+      "testament": "OT",
+      "wave_id": 5,
+      "title_es": "Sofonías",
+      "title_en": "Zephaniah",
+      "chapters": 3,
+      "verses": 53,
+      "canonical_blocks": [
+        "BLK-057"
+      ]
+    },
+    {
+      "book_number": 37,
+      "usfm_code": "HAG",
+      "testament": "OT",
+      "wave_id": 5,
+      "title_es": "Hageo",
+      "title_en": "Haggai",
+      "chapters": 2,
+      "verses": 38,
+      "canonical_blocks": [
+        "BLK-058"
+      ]
+    },
+    {
+      "book_number": 38,
+      "usfm_code": "ZEC",
+      "testament": "OT",
+      "wave_id": 5,
+      "title_es": "Zacarías",
+      "title_en": "Zechariah",
+      "chapters": 14,
+      "verses": 211,
+      "canonical_blocks": [
+        "BLK-059"
+      ]
+    },
+    {
+      "book_number": 39,
+      "usfm_code": "MAL",
+      "testament": "OT",
+      "wave_id": 5,
+      "title_es": "Malaquías",
+      "title_en": "Malachi",
+      "chapters": 4,
+      "verses": 55,
+      "canonical_blocks": [
+        "BLK-060"
+      ]
+    },
+    {
+      "book_number": 40,
+      "usfm_code": "MAT",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Mateo",
+      "title_en": "Matthew",
+      "chapters": 28,
+      "verses": 1071,
+      "canonical_blocks": [
+        "BLK-061",
+        "BLK-062"
+      ]
+    },
+    {
+      "book_number": 41,
+      "usfm_code": "MRK",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Marcos",
+      "title_en": "Mark",
+      "chapters": 16,
+      "verses": 678,
+      "canonical_blocks": [
+        "BLK-063"
+      ]
+    },
+    {
+      "book_number": 42,
+      "usfm_code": "LUK",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Lucas",
+      "title_en": "Luke",
+      "chapters": 24,
+      "verses": 1151,
+      "canonical_blocks": [
+        "BLK-064",
+        "BLK-065"
+      ]
+    },
+    {
+      "book_number": 43,
+      "usfm_code": "JHN",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Juan",
+      "title_en": "John",
+      "chapters": 21,
+      "verses": 879,
+      "canonical_blocks": [
+        "BLK-066",
+        "BLK-067"
+      ]
+    },
+    {
+      "book_number": 44,
+      "usfm_code": "ACT",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Hechos",
+      "title_en": "Acts",
+      "chapters": 28,
+      "verses": 1007,
+      "canonical_blocks": [
+        "BLK-068",
+        "BLK-069"
+      ]
+    },
+    {
+      "book_number": 45,
+      "usfm_code": "ROM",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Romanos",
+      "title_en": "Romans",
+      "chapters": 16,
+      "verses": 433,
+      "canonical_blocks": [
+        "BLK-070"
+      ]
+    },
+    {
+      "book_number": 46,
+      "usfm_code": "1CO",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "1 Corintios",
+      "title_en": "1 Corinthians",
+      "chapters": 16,
+      "verses": 437,
+      "canonical_blocks": [
+        "BLK-071"
+      ]
+    },
+    {
+      "book_number": 47,
+      "usfm_code": "2CO",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "2 Corintios",
+      "title_en": "2 Corinthians",
+      "chapters": 13,
+      "verses": 257,
+      "canonical_blocks": [
+        "BLK-072"
+      ]
+    },
+    {
+      "book_number": 48,
+      "usfm_code": "GAL",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Gálatas",
+      "title_en": "Galatians",
+      "chapters": 6,
+      "verses": 149,
+      "canonical_blocks": [
+        "BLK-073"
+      ]
+    },
+    {
+      "book_number": 49,
+      "usfm_code": "EPH",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Efesios",
+      "title_en": "Ephesians",
+      "chapters": 6,
+      "verses": 155,
+      "canonical_blocks": [
+        "BLK-073"
+      ]
+    },
+    {
+      "book_number": 50,
+      "usfm_code": "PHP",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Filipenses",
+      "title_en": "Philippians",
+      "chapters": 4,
+      "verses": 104,
+      "canonical_blocks": [
+        "BLK-074"
+      ]
+    },
+    {
+      "book_number": 51,
+      "usfm_code": "COL",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Colosenses",
+      "title_en": "Colossians",
+      "chapters": 4,
+      "verses": 95,
+      "canonical_blocks": [
+        "BLK-074"
+      ]
+    },
+    {
+      "book_number": 52,
+      "usfm_code": "1TH",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "1 Tesalonicenses",
+      "title_en": "1 Thessalonians",
+      "chapters": 5,
+      "verses": 89,
+      "canonical_blocks": [
+        "BLK-075"
+      ]
+    },
+    {
+      "book_number": 53,
+      "usfm_code": "2TH",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "2 Tesalonicenses",
+      "title_en": "2 Thessalonians",
+      "chapters": 3,
+      "verses": 47,
+      "canonical_blocks": [
+        "BLK-075"
+      ]
+    },
+    {
+      "book_number": 54,
+      "usfm_code": "1TI",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "1 Timoteo",
+      "title_en": "1 Timothy",
+      "chapters": 6,
+      "verses": 113,
+      "canonical_blocks": [
+        "BLK-076"
+      ]
+    },
+    {
+      "book_number": 55,
+      "usfm_code": "2TI",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "2 Timoteo",
+      "title_en": "2 Timothy",
+      "chapters": 4,
+      "verses": 83,
+      "canonical_blocks": [
+        "BLK-076"
+      ]
+    },
+    {
+      "book_number": 56,
+      "usfm_code": "TIT",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Tito",
+      "title_en": "Titus",
+      "chapters": 3,
+      "verses": 46,
+      "canonical_blocks": [
+        "BLK-076"
+      ]
+    },
+    {
+      "book_number": 57,
+      "usfm_code": "PHM",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Filemón",
+      "title_en": "Philemon",
+      "chapters": 1,
+      "verses": 25,
+      "canonical_blocks": [
+        "BLK-076"
+      ]
+    },
+    {
+      "book_number": 58,
+      "usfm_code": "HEB",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Hebreos",
+      "title_en": "Hebrews",
+      "chapters": 13,
+      "verses": 303,
+      "canonical_blocks": [
+        "BLK-077"
+      ]
+    },
+    {
+      "book_number": 59,
+      "usfm_code": "JAS",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Santiago",
+      "title_en": "James",
+      "chapters": 5,
+      "verses": 108,
+      "canonical_blocks": [
+        "BLK-078"
+      ]
+    },
+    {
+      "book_number": 60,
+      "usfm_code": "1PE",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "1 Pedro",
+      "title_en": "1 Peter",
+      "chapters": 5,
+      "verses": 105,
+      "canonical_blocks": [
+        "BLK-078"
+      ]
+    },
+    {
+      "book_number": 61,
+      "usfm_code": "2PE",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "2 Pedro",
+      "title_en": "2 Peter",
+      "chapters": 3,
+      "verses": 61,
+      "canonical_blocks": [
+        "BLK-078"
+      ]
+    },
+    {
+      "book_number": 62,
+      "usfm_code": "1JN",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "1 Juan",
+      "title_en": "1 John",
+      "chapters": 5,
+      "verses": 105,
+      "canonical_blocks": [
+        "BLK-079"
+      ]
+    },
+    {
+      "book_number": 63,
+      "usfm_code": "2JN",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "2 Juan",
+      "title_en": "2 John",
+      "chapters": 1,
+      "verses": 13,
+      "canonical_blocks": [
+        "BLK-079"
+      ]
+    },
+    {
+      "book_number": 64,
+      "usfm_code": "3JN",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "3 Juan",
+      "title_en": "3 John",
+      "chapters": 1,
+      "verses": 14,
+      "canonical_blocks": [
+        "BLK-079"
+      ]
+    },
+    {
+      "book_number": 65,
+      "usfm_code": "JUD",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Judas",
+      "title_en": "Jude",
+      "chapters": 1,
+      "verses": 25,
+      "canonical_blocks": [
+        "BLK-079"
+      ]
+    },
+    {
+      "book_number": 66,
+      "usfm_code": "REV",
+      "testament": "NT",
+      "wave_id": 0,
+      "title_es": "Apocalipsis",
+      "title_en": "Revelation",
+      "chapters": 22,
+      "verses": 404,
+      "canonical_blocks": [
+        "BLK-080"
+      ]
+    }
+  ]
+}

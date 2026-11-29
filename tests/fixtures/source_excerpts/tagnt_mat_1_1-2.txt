@@ -1,0 +1,27 @@
+Word & Type	Greek	English translation	dStrongs = Grammar	Dictionary form =  Gloss	editions	Meaning variants	Spelling variants	Spanish translation	Sub-meaning	Conjoin word	sStrong+Instance	Alt Strongs				
+Mat.1.1#01=NKO	Βίβλος (Biblos)	[The] book	G0976=N-NSF	βίβλος=book	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Libro	book	#01	G0976					
+Mat.1.1#02=NKO	γενέσεως (geneseōs)	of [the] genealogy	G1078=N-GSF	γένεσις=origin	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de origen	origin	#02	G1078					
+Mat.1.1#03=NKO	Ἰησοῦ (Iēsou)	of Jesus	G2424G=N-GSM-P	Ἰησοῦς=Jesus/Joshua	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de Jesús	Jesus»Jesus|Jesus@Mat.1.1	#03	G2424					
+Mat.1.1#04=NKO	Χριστοῦ (Christou)	Christ	G5547=N-GSM-T	Χριστός=Christ	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Ungido	Christ»Christ|Jesus@Mat.1.1	#04	G5547					
+Mat.1.1#05=NKO	υἱοῦ (huiou)	son	G5207=N-GSM	υἱός=son	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hijo	son	#05	G5207_A					
+Mat.1.1#06=NKO	Δαυὶδ (Dauid)	of David	G1138=N-GSM-P	Δαυείδ, Δαυίδ, Δαβίδ=David	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz		Tyn+WH: Δαυεὶδ ; +TR: Δαβὶδ ; 	de David	David»David|David@Rut.4.17	#06	G1138					
+Mat.1.1#07=NKO	υἱοῦ (huiou)	son	G5207=N-GSM	υἱός=son	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hijo	son	#07	G5207_B					
+Mat.1.1#08=NKO	Ἀβραάμ. (Abraam)	of Abraham.	G0011=N-GSM-P	Ἀβραάμ=Abraham	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz		Tyn: Ἁβραάμ ; 	de Abrahán	Abraham»Abraham|Abraham@Gen.11.26	#08	G0011					
+Mat.1.2#01=NKO	Ἀβραὰμ (Abraam)	Abraham	G0011=N-NSM-P	Ἀβραάμ=Abraham	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz		Tyn: Ἁβραὰμ ; 	Abrahán	Abraham»Abraham|Abraham@Gen.11.26	#01	G0011					
+Mat.1.2#02=NKO	ἐγέννησεν (egennēsen)	begat	G1080=V-AAI-3S	γεννάω=to beget	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			generó	to beget	#02	G1080_A					
+Mat.1.2#03=NKO	τὸν (ton)	<the>	G3588=T-ASM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a el	the	#03»04:G2464	G3588_A					
+Mat.1.2#04=NKO	Ἰσαάκ· (Isaak)	Isaac;	G2464=N-ASM-P	Ἰσαάκ=Isaac	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Isaac	Isaac»Isaac|Isaac@Gen.17.19	#04	G2464_A					
+Mat.1.2#05=NKO	Ἰσαὰκ (Isaak)	Isaac	G2464=N-NSM-P	Ἰσαάκ=Isaac	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Isaac	Isaac»Isaac|Isaac@Gen.17.19	#05	G2464_B					
+Mat.1.2#06=NKO	δὲ (de)	then	G1161=CONJ	δέ=but/and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			pero	and	#06	G1161_A					
+Mat.1.2#07=NKO	ἐγέννησεν (egennēsen)	begat	G1080=V-AAI-3S	γεννάω=to beget	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			generó	to beget	#07	G1080_B					
+Mat.1.2#08=NKO	τὸν (ton)	<the>	G3588=T-ASM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a el	the	#08»09:G2384	G3588_B					
+Mat.1.2#09=NKO	Ἰακώβ· (Iakōb)	Jacob;	G2384H=N-ASM-P	Ἰακώβ=Jacob	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Jacob	Israel»Israel|Israel@Gen.25.26	#09	G2384_A					
+Mat.1.2#10=NKO	Ἰακὼβ (Iakōb)	Jacob	G2384H=N-NSM-P	Ἰακώβ=Jacob	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Jacob	Israel»Israel|Israel@Gen.25.26	#10	G2384_B					
+Mat.1.2#11=NKO	δὲ (de)	then	G1161=CONJ	δέ=but/and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			pero	and	#11	G1161_B					
+Mat.1.2#12=NKO	ἐγέννησεν (egennēsen)	begat	G1080=V-AAI-3S	γεννάω=to beget	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			generó	to beget	#12	G1080_C					
+Mat.1.2#13=NKO	τὸν (ton)	<the>	G3588=T-ASM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a el	the	#13»14:G2455	G3588_C					
+Mat.1.2#14=NKO	Ἰούδαν (Ioudan)	Judah	G2455N=N-ASM-P	Ἰούδας=Judah/Judas/Jude	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Judá	Judah»Judah|Judah@Gen.29.35	#14	G2455					
+Mat.1.2#15=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#15	G2532					
+Mat.1.2#16=NKO	τοὺς (tous)	the	G3588=T-APM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a los	the	#16»17:G0080	G3588_D					
+Mat.1.2#17=NKO	ἀδελφοὺς (adelphous)	brothers	G0080=N-APM	ἀδελφός=brother	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hermanos	brother	#17	G0080					
+Mat.1.2#18=NKO	αὐτοῦ· (autou)	of him;	G0846=P-GSM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de él	his	#18«17:G0080	G0846	G3778				

@@ -1,0 +1,68 @@
+ordinal	usfm_id	chapters	is_eponymous	es_name	es_abbr	es_aliases	en_name	en_abbr	he_name	he_abbr	ar_name	ar_abbr	ja_name	ja_abbr	hi_name	hi_abbr	stp_nsm_gloss
+01	GEN	50	false	Génesis	Gén	Gen|Génesis|Genesis	Genesis	Gen	בראשית	בר׳	التكوين	تك	創世記	創	उत्पत्ति	उत्प	Na pai' dhuuk
+02	EXO	40	false	Éxodo	Éx	Ex|Éxo|Exo|Exodo	Exodus	Exo	שמות	שמ׳	الخروج	خر	出エジプト記	出	निर्गमन	निर्ग	Jiimim
+03	LEV	27	false	Levítico	Lv	Lev|Levitico	Leviticus	Lev	ויקרא	ויק׳	اللاويين	لا	レビ記	レビ	लैव्यव्यवस्था	लैव	Voopi'ñdhak
+04	NUM	36	false	Números	Nm	Núm|Num|Numeros	Numbers	Num	במדבר	במד׳	العدد	عد	民数記	民	गिनती	गिन	Ja'tkam a'gi'ñ
+05	DEU	34	false	Deuteronomio	Dt	Deut|Deu	Deuteronomy	Deu	דברים	דב׳	التثنية	تث	申命記	申	व्यवस्थाविवरण	व्यव	Gook ñi'ook
+06	JOS	24	true	Josué	Jos	Josue	Joshua	Jos	יהושע	יהו׳	يشوع	يش	ヨシュア記	ヨシュ	यहोशू	यहो	Josue
+07	JDG	21	false	Jueces	Jue	Juec|Jc	Judges	Jdg	שופטים	שופ׳	القضاة	قض	士師記	士	न्यायियों	न्याय	Jix gɨ'kora'm
+08	RUT	4	true	Rut	Rt	Rut	Ruth	Rut	רות	רות	راعوث	را	ルツ記	ルツ	रूत	रूत	Rut
+09	1SA	31	true	1 Samuel	1 S	1 Sam|1Sa|1Samuel	1 Samuel	1Sa	שמואל א	שמ״א	صموئيل الأول	١صم	サムエル記上	サム上	1 शमूएल	1शमू	1 Samuel
+10	2SA	24	true	2 Samuel	2 S	2 Sam|2Sa|2Samuel	2 Samuel	2Sa	שמואל ב	שמ״ב	صموئيل الثاني	٢صم	サムエル記下	サム下	2 शमूएल	2शमू	2 Samuel
+11	1KI	22	false	1 Reyes	1 R	1 Rey|1Re|1Reyes	1 Kings	1Ki	מלכים א	מל״א	الملوك الأول	١مل	列王記上	列上	1 राजाओं	1राजा	1 Gɨ'kora'm
+12	2KI	25	false	2 Reyes	2 R	2 Rey|2Re|2Reyes	2 Kings	2Ki	מלכים ב	מל״ב	الملوك الثاني	٢مل	列王記下	列下	2 राजाओं	2राजा	2 Gɨ'kora'm
+13	1CH	29	false	1 Crónicas	1 Cr	1 Cro|1Cr|1Cronicas	1 Chronicles	1Ch	דברי הימים א	דה״א	أخبار الأيام الأول	١أخ	歴代誌上	歴上	1 इतिहास	1इति	1 Tas ñi'ook
+14	2CH	36	false	2 Crónicas	2 Cr	2 Cro|2Cr|2Cronicas	2 Chronicles	2Ch	דברי הימים ב	דה״ב	أخبار الأيام الثاني	٢أخ	歴代誌下	歴下	2 इतिहास	2इति	2 Tas ñi'ook
+15	EZR	10	true	Esdras	Esd	Esdr	Ezra	Ezr	עזרא	עז׳	عزرا	عز	エズラ記	エズ	एज्रा	एज्रा	Esdras
+16	NEH	13	true	Nehemías	Neh	Nehemias	Nehemiah	Neh	נחמיה	נחמ׳	نحميا	نح	ネヘミヤ記	ネヘ	नहेम्याह	नहे	Nehemias
+17	EST	10	true	Ester	Est	Esther	Esther	Est	אסתר	אס׳	أستير	أس	エステル記	エス	एस्तेर	एस्ते	Ester
+18	JOB	42	true	Job	Job	Jb	Job	Job	איוב	איוב	أيوب	أي	ヨブ記	ヨブ	अय्यूब	अय्यू	Job
+19	PSA	150	false	Salmos	Sal	Salm|Sl	Psalms	Psa	תהילים	תה׳	المزامير	مز	詩篇	詩	भजन संहिता	भजन	Bhai' ñi'ook
+20	PRO	31	false	Proverbios	Pr	Prov|Prv	Proverbs	Pro	משלי	מש׳	الأمثال	أم	箴言	箴	नीतिवचन	नीति	Jix maat ñi'ook
+21	ECC	12	false	Eclesiastés	Ec	Ecl|Qo|Eclesiastes	Ecclesiastes	Ecc	קהלת	קה׳	الجامعة	جا	伝道の書	伝	सभोपदेशक	सभो	A'gi'ñdhak
+22	SNG	8	false	Cantares	Cnt	Cant|Cantar de los Cantares|Cares	Song of Solomon	Sng	שיר השירים	שה״ש	نشيد الأنشاد	نش	雅歌	雅	श्रेष्ठगीत	श्रेष्ठ	Jix bhai' kuika'
+23	ISA	66	true	Isaías	Is	Isa|Isaias	Isaiah	Isa	ישעיהו	יש׳	إشعياء	إش	イザヤ書	イザ	यशायाह	यशा	Isaias
+24	JER	52	true	Jeremías	Jer	Jr|Jeremias	Jeremiah	Jer	ירמיהו	יר׳	إرميا	إر	エレミヤ書	エレ	यिर्मयाह	यिर्म	Jeremias
+25	LAM	5	false	Lamentaciones	Lm	Lam	Lamentations	Lam	איכה	איכה	مراثي إرميا	مر	哀歌	哀	विलापगीत	विलाप	Suak ñi'ook
+26	EZK	48	true	Ezequiel	Ez	Eze|Ezeq	Ezekiel	Ezk	יחזקאל	יח׳	حزقيال	حز	エゼキエル書	エゼ	यहेजकेल	यहे	Ezequiel
+27	DAN	12	true	Daniel	Dn	Dan	Daniel	Dan	דניאל	דנ׳	دانيال	دا	ダニエル書	ダニ	दानिय्येल	दानि	Daniel
+28	HOS	14	true	Oseas	Os	Ose	Hosea	Hos	הושע	הו׳	هوشع	هو	ホセア書	ホセ	होशे	होशे	Oseas
+29	JOL	3	true	Joel	Jl	Joe	Joel	Jol	יואל	יוא׳	يوئيل	يوء	ヨエル書	ヨエ	योएल	योएल	Joel
+30	AMO	9	true	Amós	Am	Amo|Amos	Amos	Amo	עמוס	עמ׳	عاموس	عا	アモス書	アモ	आमोस	आमो	Amos
+31	OBA	1	true	Abdías	Abd	Ab|Abdias	Obadiah	Oba	עובדיה	עו׳	عوبديا	عو	オバデヤ書	オバ	ओबद्याह	ओबद्	Abdias
+32	JON	4	true	Jonás	Jon	Jna|Jonas	Jonah	Jon	יונה	יונה	يونان	يون	ヨナ書	ヨナ	योना	योना	Jonas
+33	MIC	7	true	Miqueas	Mi	Miq	Micah	Mic	מיכה	מי׳	ميخا	مي	ミカ書	ミカ	मीका	मीका	Miqueas
+34	NAM	3	true	Nahúm	Nah	Na|Nahum	Nahum	Nam	נחום	נח׳	ناحوم	نا	ナホム書	ナホ	नहूम	नहूम	Nahum
+35	HAB	3	true	Habacuc	Hab	Hb	Habakkuk	Hab	חבקוק	חב׳	حبقوق	حب	ハバクク書	ハバ	हबक्कूक	हब	Habacuc
+36	ZEP	3	true	Sofonías	Sof	So|Sofonias	Zephaniah	Zep	צפניה	צפ׳	صفنيا	صف	ゼパニヤ書	ゼパ	सपन्याह	सप	Sofonias
+37	HAG	2	true	Hageo	Hag	Hg|Ageo	Haggai	Hag	חגי	חגי	حجي	حج	ハガイ書	ハガ	हाग्गै	हाग्गै	Hageo
+38	ZEC	14	true	Zacarías	Zac	Zc|Zacarias	Zechariah	Zec	זכריה	זכ׳	زكريا	زك	ゼカリヤ書	ゼカ	जकर्याह	जक	Zacarias
+39	MAL	4	true	Malaquías	Mal	Ml|Malaquias	Malachi	Mal	מלאכי	מל׳	ملاخي	مل	マラキ書	マラ	मलाकी	मला	Malaquias
+40	MAT	28	true	Mateo	Mt	Mat	Matthew	Mat	מתי	מתי	متى	مت	マタイによる福音書	マタ	मत्ती	मत्ती	Mateo
+41	MRK	16	true	Marcos	Mr	Mc|Mar|Marc	Mark	Mrk	מרקוס	מרק׳	مرقس	مر	マルコによる福音書	マル	मरकुस	मर	Marcos
+42	LUK	24	true	Lucas	Lc	Luc|Luk	Luke	Luk	לוקס	לוק׳	لوقا	لو	ルカによる福音書	ルカ	लूका	लूका	Lucas
+43	JHN	21	true	Juan	Jn	Jua|Jhn	John	Jhn	יוחנן	יוח׳	يوحنا	يو	ヨハネによる福音書	ヨハ	यूहन्ना	यूह	Juan
+44	ACT	28	false	Hechos	Hch	Hech|Hc|Act	Acts	Act	מעשי השליחים	מה״ש	أعمال الرسل	أع	使徒言行録	使徒	प्रेरितों के काम	प्रेरि	Tu' na mɨt jichoo
+45	ROM	16	true	Romanos	Ro	Rom|Rm	Romans	Rom	אל הרומים	רומ׳	رومية	رو	ローマの信徒への手紙	ロマ	रोमियों	रोमि	Romanos
+46	1CO	16	true	1 Corintios	1 Co	1 Cor|1Co|1Corintios	1 Corinthians	1Co	הראשונה אל הקורינתים	קור״א	كورنثوس الأولى	١كو	コリントの信徒への手紙一	一コリ	1 कुरिन्थियों	1कुरि	1 Corintios
+47	2CO	13	true	2 Corintios	2 Co	2 Cor|2Co|2Corintios	2 Corinthians	2Co	השנייה אל הקורינתים	קור״ב	كورنثوس الثانية	٢كو	コリントの信徒への手紙二	二コリ	2 कुरिन्थियों	2कुरि	2 Corintios
+48	GAL	6	true	Gálatas	Gá	Gál|Gal|Galatas	Galatians	Gal	אל הגלטים	גלט׳	غلاطية	غل	ガラテヤの信徒への手紙	ガラ	गलातियों	गला	Galatas
+49	EPH	6	true	Efesios	Ef	Efe	Ephesians	Eph	אל האפסים	אפס׳	أفسس	أف	エフェソの信徒への手紙	エフェ	इफिसियों	इफि	Efesios
+50	PHP	4	true	Filipenses	Fil	Flp|Php	Philippians	Php	אל הפיליפים	פיל׳	فيليبي	في	フィリピの信徒への手紙	フィリ	फिलिप्पियों	फिलि	Filipenses
+51	COL	4	true	Colosenses	Col	Cl	Colossians	Col	אל הקולוסים	קול׳	كولوسي	كو	コロサイの信徒への手紙	コロ	कुलुस्सियों	कुलु	Colosenses
+52	1TH	5	true	1 Tesalonicenses	1 Ts	1 Tes|1Th|1Tesalonicenses	1 Thessalonians	1Th	הראשונה אל התסלוניקים	תסל״א	تسالونيكي الأولى	١تس	テサロニケの信徒への手紙一	一テサ	1 थिस्सलुनीकियों	1थिस्स	1 Tesalonicenses
+53	2TH	3	true	2 Tesalonicenses	2 Ts	2 Tes|2Th|2Tesalonicenses	2 Thessalonians	2Th	השנייה אל התסלוניקים	תסל״ב	تسالونيكي الثانية	٢تس	テサロニケの信徒への手紙二	二テサ	2 थिस्सलुनीकियों	2थिस्स	2 Tesalonicenses
+54	1TI	6	true	1 Timoteo	1 Ti	1 Tim|1Ti|1Timoteo	1 Timothy	1Ti	הראשונה אל טימותיוס	טימ״א	تيموثاوس الأولى	١تي	テモテへの手紙一	一テモ	1 तीमुथियुस	1तीमु	1 Timoteo
+55	2TI	4	true	2 Timoteo	2 Ti	2 Tim|2Ti|2Timoteo	2 Timothy	2Ti	השנייה אל טימותיוס	טימ״ב	تيموثاوس الثانية	٢تي	テモテへの手紙二	二テモ	2 तीमुथियुस	2तीमु	2 Timoteo
+56	TIT	3	true	Tito	Tit	Ti	Titus	Tit	אל טיטוס	טיט׳	تيطس	تي	テトスへの手紙	テト	तीतुस	तीतु	Tito
+57	PHM	1	true	Filemón	Flm	Fil|Flm|Filemon	Philemon	Phm	אל פילימון	פילמ׳	فليمون	فل	フィレモンへの手紙	フィレ	फिलेमोन	फिले	Filemon
+58	HEB	13	false	Hebreos	Heb	He	Hebrews	Heb	אל העברים	עבר׳	العبرانيين	عب	ヘブライ人への手紙	ヘブ	इब्रानियों	इब्रा	Hebreo ja'tkam
+59	JAS	5	true	Santiago	Stg	Sant|Jac|Jacobo|Jas	James	Jas	יעקב	יעק׳	يعقوب	يع	ヤコブの手紙	ヤコ	याकूब	याकू	Santiago
+60	1PE	5	true	1 Pedro	1 P	1 Pe|1Ped|1Pedro	1 Peter	1Pe	פטרוס א	פטר״א	بطرس الأولى	١بط	ペトロの手紙一	一ペト	1 पतरस	1पत	1 Pedro
+61	2PE	3	true	2 Pedro	2 P	2 Pe|2Ped|2Pedro	2 Peter	2Pe	פטרוס ב	פטר״ב	بطرس الثانية	٢بط	ペトロの手紙二	二ペト	2 पतरस	2पत	2 Pedro
+62	1JN	5	true	1 Juan	1 Jn	1 Jua|1Jn|1Juan	1 John	1Jn	יוחנן א	יוח״א	يوحنا الأولى	١يو	ヨハネの手紙一	一ヨハ	1 यूहन्ना	1यूह	1 Juan
+63	2JN	1	true	2 Juan	2 Jn	2 Jua|2Jn|2Juan	2 John	2Jn	יוחנן ב	יוח״ב	يوحنا الثانية	٢يو	ヨハネの手紙二	二ヨハ	2 यूहन्ना	2यूह	2 Juan
+64	3JN	1	true	3 Juan	3 Jn	3 Jua|3Jn|3Juan	3 John	3Jn	יוחנן ג	יוח״ג	يوحنا الثالثة	٣يو	ヨハネの手紙三	三ヨハ	3 यूहन्ना	3यूह	3 Juan
+65	JUD	1	true	Judas	Jud	Jd	Jude	Jud	יהודה	יהו׳	يهوذا	يه	ユダの手紙	ユダ	यहूदा	यहू	Judas
+66	REV	22	false	Apocalipsis	Ap	Rev|Revelación|Revelaciones|Apoc	Revelation	Rev	התגלות	התג׳	الرؤيا	رؤ	ヨハネの黙示録	黙	प्रकाशितवाक्य	प्रका	Ñi'ook na jix kupi'ook
+

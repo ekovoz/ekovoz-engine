@@ -1,0 +1,1006 @@
+# web/ui_capabilities.toml — Matriz Formal de Capacidades UI <-> Motor Rust / JS (Ronda 20 D7, D8, S26)
+# Reemplaza las etiquetas cosméticas data-inv / data-fn / UNMOUNTED_CLIENT_FN (DEB-R20-07)
+# por verificación cruzada real: selector en web/index.html -> handler exportado -> test automatizado.
+# REGLA PERMANENTE DE GOBERNANZA (R11): Las entradas con `release_stage = "draft"` (ej. `evangelios`) están
+# deshabilitadas intencionalmente (`?preview=1`). NO promoverlas a `"public"` en auditorías de exposición backend->UI.
+
+[meta]
+schema_version    = "ronda20-v1"
+default_ui_locale = "en"
+
+[capability.ui_locale_switcher]
+surface   = "public-ui"
+selector  = "#ulsTriggerBtn"
+module    = "mostrador/i18n.js"
+handler   = "createI18n"
+test_file = "mostrador/i18n.test.mjs"
+test_name = "negotiate_es_mx_to_es"
+
+exposure_tier = "primary-stage"
+[capability.reading_language_selector]
+surface   = "public-ui"
+selector  = "#bibleSelectLang"
+module    = "mostrador/lang_funnel.js"
+handler   = "indexRegionShards"
+test_file = "mostrador/lang_funnel.test.mjs"
+test_name = "region_shards_total_7164_unique_iso"
+
+exposure_tier = "primary-stage"
+[capability.geo_funnel_7164]
+surface   = "public-ui"
+selector  = "#bibleGeoFunnel"
+module    = "mostrador/lang_funnel.js"
+handler   = "searchLanguages"
+test_file = "mostrador/lang_funnel.test.mjs"
+test_name = "search_finds_stp_by_autonym_exonym_and_iso"
+
+exposure_tier = "drawer-secondary"
+[capability.reference_resolver]
+surface   = "public-ui"
+selector  = "#mostradorRefInput"
+module    = "mostrador/reference.js"
+handler   = "createReferenceResolver"
+test_file = "mostrador/reference.test.mjs"
+test_name = "resolves_spanish_names_abbreviations_and_aliases"
+
+exposure_tier = "primary-stage"
+[capability.async_chapter_viewport]
+surface   = "public-ui"
+intent    = "read"
+selector  = "#bibleVerseViewport"
+module    = "mostrador/data_layer.js"
+handler   = "createDataLayer"
+test_file = "mostrador/data_layer.test.mjs"
+test_name = "rom_1_es_contains_pablo"
+
+exposure_tier = "primary-stage"
+[capability.epistemic_seal_badge]
+surface   = "public-ui"
+selector  = "#epistemicStatusSeal"
+module    = "mostrador.js"
+handler   = "deriveEpistemicSeal"
+test_file = "mostrador/tribunal.test.mjs"
+test_name = "seal_derived_from_loaded_data_not_hardcoded"
+
+exposure_tier = "primary-stage"
+[capability.dose1_sheets_around_verse]
+surface   = "public-ui"
+intent    = "print"
+selector  = "#btnDose1Sheets"
+module    = "mostrador.js"
+handler   = "createMostradorController"
+test_file = "mostrador/tribunal.test.mjs"
+test_name = "dose1_button_extracts_real_typst_pdf_pages"
+
+exposure_tier = "primary-stage"
+[capability.dose1_pdf_page_extractor]
+surface   = "public-ui"
+selector  = "#btnDose1Sheets"
+module    = "mostrador/pdf_pages.js"
+handler   = "extractPdfPages"
+test_file = "mostrador/pdf_pages.test.mjs"
+test_name = "extract_returns_requested_page_count"
+
+exposure_tier = "primary-stage"
+[capability.dose2_signature_block]
+surface   = "public-ui"
+selector  = "#linkDose2BlockPdf"
+module    = "mostrador/dosis.js"
+handler   = "planDose2"
+test_file = "mostrador/dosis.test.mjs"
+test_name = "dose2_and_dose3_from_real_index_and_manifest"
+
+exposure_tier = "primary-stage"
+[capability.dose3_full_bible_pdf]
+surface   = "public-ui"
+selector  = "#linkDose3FullBiblePdf"
+module    = "mostrador/dosis.js"
+handler   = "planDose3"
+test_file = "mostrador/dosis.test.mjs"
+test_name = "dose2_and_dose3_from_real_index_and_manifest"
+
+# Contrato de capacidades UI (`study_14col_drawer` conserva ID estable mientras proyecta 15 cols `col01..col15_translit`)
+exposure_tier = "primary-stage"
+[capability.study_14col_drawer]
+surface   = "public-ui"
+intent    = "study"
+selector  = "#bibleEasyDrawer"
+module    = "mostrador/estudio.js"
+handler   = "renderStudy14ColDrawerHtml"
+test_file = "mostrador/estudio.test.mjs"
+test_name = "renders_all_14_columns_for_genesis_1"
+
+exposure_tier = "drawer-secondary"
+[capability.community_patch_drawer]
+surface   = "public-ui"
+intent    = "workshop"
+selector  = "#btnOpenFieldWorkshopSheet"
+module    = "mostrador/mejorar.js"
+handler   = "buildPatchPayload"
+test_file = "mostrador/mejorar.test.mjs"
+test_name = "patch_fields_match_patch_template_toml"
+
+exposure_tier = "drawer-secondary"
+[capability.extract_rosetta]
+surface        = "editor-cli"
+cli_subcommand = "extract-rosetta"
+reason         = "Herramienta pesada de alineación léxica corpus-a-corpus; exclusiva de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.complete_bible]
+surface        = "editor-cli"
+cli_subcommand = "complete-bible"
+reason         = "Motor de síntesis de lotes completos en disco; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cldf_mirror]
+surface        = "editor-cli"
+cli_subcommand = "cldf-mirror"
+reason         = "Sincronizador de catálogos Glottolog/CLDF en repositorio local; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.census]
+surface        = "editor-cli"
+cli_subcommand = "census"
+reason         = "Generador de MASTER_CENSUS.json y RELACION_MAESTRA.md; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.modernize_register]
+surface        = "editor-cli"
+cli_subcommand = "modernize-register"
+reason         = "Reescritura FST por lote sobre archivos USFM; la UI pública solo selecciona edición precompilada."
+
+exposure_tier = "editor-cli"
+[capability.pericope_inline_verse_selection]
+surface   = "public-ui"
+selector  = "#bibleVerseViewport"
+module    = "mostrador.js"
+handler   = "renderChapterPreviewHtml"
+test_file = "mostrador/tribunal.test.mjs"
+test_name = "pericope_blocks_and_inline_verse_selection_update_state_and_study"
+
+exposure_tier = "drawer-secondary"
+[capability.register_switcher_es1909_bilingue]
+surface   = "public-ui"
+selector  = "#btnRegClasica"
+module    = "mostrador.js"
+handler   = "createMostradorController"
+test_file = "mostrador/tribunal.test.mjs"
+test_name = "register_switching_loads_es1909_and_bilingual_58_42_diptych"
+
+exposure_tier = "drawer-secondary"
+[capability.dose1_secondary_drawer_button]
+surface   = "public-ui"
+selector  = "#btnDose1Sheets"
+module    = "mostrador.js"
+handler   = "createMostradorController"
+test_file = "mostrador/tribunal.test.mjs"
+test_name = "both_dose1_buttons_receive_listeners_and_print_config_updates_edition"
+
+exposure_tier = "drawer-secondary"
+[capability.study_3_semantic_strata]
+surface   = "public-ui"
+selector  = "#nsm65StratumCard"
+module    = "mostrador/estudio.js"
+handler   = "renderStudyStrataCards"
+test_file = "mostrador/estudio.test.mjs"
+test_name = "renders_three_semantic_strata_cards_nsm65_realia_and_tsk"
+
+exposure_tier = "drawer-secondary"
+[capability.field_celf250_and_taller_cc0]
+surface   = "public-ui"
+selector  = "#cascadeImpactPreviewList"
+module    = "mostrador/mejorar.js"
+handler   = "renderCascadeAndLadderHtml"
+test_file = "mostrador/mejorar.test.mjs"
+test_name = "renders_cascade_preview_and_6_taller_cc0_artifacts_without_raw_i18n_keys"
+
+exposure_tier = "drawer-secondary"
+[capability.conditional_orthography_wfst]
+surface   = "public-ui"
+selector  = "#bibleOrthographyPills"
+module    = "mostrador.js"
+handler   = "applyOrthographyProfile"
+test_file = "mostrador/tribunal.test.mjs"
+test_name = "compass_modal_and_8_life_trails_navigate_to_anchor_passages"
+
+exposure_tier = "drawer-secondary"
+[capability.foliation_20mm_punch_and_rtl_inversion]
+surface   = "public-ui"
+selector  = "#bibleFoliationModeSelect"
+module    = "mostrador/dosis.js"
+handler   = "computeFoliationLayout"
+test_file = "mostrador/dosis.test.mjs"
+test_name = "foliation_layout_20mm_punch_marks_rtl_inversion_and_sauvola_3rd_gen_photocopy"
+
+exposure_tier = "drawer-secondary"
+[capability.sauvola_3rd_gen_photocopy_simulator]
+surface         = "public-ui"
+selector        = "#btnSimulatePhotocopy3Gen"
+template_module = "mostrador/social_and_photocopy_cards.js"
+module          = "mostrador/dosis.js"
+handler         = "simulateThirdGenPhotocopySauvola"
+test_file       = "mostrador/dosis.test.mjs"
+test_name       = "foliation_layout_20mm_punch_marks_rtl_inversion_and_sauvola_3rd_gen_photocopy"
+
+exposure_tier = "drawer-secondary"
+[capability.bicanonical_wlc_occidental_alignment]
+surface   = "public-ui"
+selector  = "#bibleEasyDrawer"
+module    = "mostrador/estudio.js"
+handler   = "resolveBicanonicalDivergence"
+test_file = "mostrador/estudio.test.mjs"
+test_name = "resolves_bicanonical_wlc_occidental_divergence_and_enforces_48px_tap_targets"
+
+exposure_tier = "drawer-secondary"
+[capability.lock8_jespersen_macula_and_entropy_queue]
+surface   = "public-ui"
+selector  = "#btnOpenFieldWorkshopSheet"
+module    = "mostrador/mejorar.js"
+handler   = "verifyLock8PredicativeAndNegation"
+test_file = "mostrador/mejorar.test.mjs"
+test_name = "d5_b_plus_pda_quote_balance_llm_metatext_leak_all_8_locks_sister_cascade_and_5_ot_waves"
+
+exposure_tier = "drawer-secondary"
+[capability.wfst_reverse_orthography_and_scriptio_continua]
+surface   = "public-ui"
+selector  = "#bibleOrthographyPills"
+module    = "mostrador/orthography_wfst.js"
+handler   = "transduceOrthographyWeb"
+test_file = "mostrador/orthography_wfst.test.mjs"
+test_name = "D1-B+: Reglas contextuales WFST en stp (INALI_2018 <-> ILV_1950) preservan préstamos y contexto vocálico"
+
+exposure_tier = "drawer-secondary"
+[capability.diachronic_register_enclitics_and_aoa_metrics]
+surface   = "public-ui"
+selector  = "#btnRegIntergeneracional"
+module    = "mostrador/diachronic_register.js"
+handler   = "applySpanish21DiachronicRegister"
+test_file = "mostrador/diachronic_register.test.mjs"
+test_name = "D2-B+: Modernizador diacrónico ejecuta las 3 capas (Tier 1 léxico, Tier 2 morfología, Tier 3 inversión de enclíticos)"
+
+exposure_tier = "drawer-secondary"
+[capability.philology_rosetta_root_lxx_ketiv_qere]
+surface   = "public-ui"
+selector  = "#bibleEasyDrawer"
+module    = "mostrador/estudio.js"
+handler   = "resolveConsonantalRootFamily"
+test_file = "mostrador/estudio.test.mjs"
+test_name = "d3_b_plus_philology_rosetta_index_consonantal_root_lxx_mt_bridge_and_ketiv_qere"
+
+exposure_tier = "drawer-secondary"
+[capability.multi_signature_4n_imposition_and_80_blocks]
+surface   = "public-ui"
+selector  = "#btnOpenPrintEditionsSheet"
+module    = "mostrador/dosis.js"
+handler   = "computeMultiSignatureImposition"
+test_file = "mostrador/dosis.test.mjs"
+test_name = "d4_b_plus_multi_signature_4n_imposition_creep_bound_9_toml_profiles_and_80_blocks"
+
+exposure_tier = "drawer-secondary"
+[capability.eight_locks_pda_sister_cascade_and_5_ot_waves]
+surface   = "public-ui"
+selector  = "#btnOpenFieldWorkshopSheet"
+module    = "mostrador/mejorar.js"
+handler   = "validateAllEightLocksPda"
+test_file = "mostrador/mejorar.test.mjs"
+test_name = "d5_b_plus_pda_quote_balance_llm_metatext_leak_all_8_locks_sister_cascade_and_5_ot_waves"
+
+exposure_tier = "drawer-secondary"
+[capability.masoretic_pericopes_and_global_harel_drawers]
+surface   = "public-ui"
+selector  = "#sovereignGlobalDrawersHost"
+module    = "mostrador/evangelios.js"
+handler   = "resolveMasoreticPericopeBreaks"
+test_file = "mostrador/tribunal.test.mjs"
+test_name = "d1_to_d9_b_plus_sovereign_parity_wfst_diachronic_rosetta_imposition_pda_eco1_and_global_drawers"
+
+exposure_tier = "drawer-secondary"
+[capability.wfst_5_families_and_reverse_lemma_map]
+surface   = "public-ui"
+selector  = "#bibleOrthographyPills"
+module    = "mostrador/orthography_wfst.js"
+handler   = "listOrthographyProfilesForLang"
+test_file = "mostrador/tribunal.test.mjs"
+test_name = "D1_to_D9_S21_plus_ARB_EKOVOZ_63_complete_section_2_1_backend_surface_projection"
+
+exposure_tier = "drawer-secondary"
+[capability.catalog_all_14_print_profiles]
+surface   = "public-ui"
+selector  = "#bibleEditionsCatalogGrid"
+module    = "mostrador/dosis.js"
+handler   = "listAll14PrintEditionsForLang"
+test_file = "mostrador/tribunal.test.mjs"
+test_name = "D1_to_D9_S21_plus_ARB_EKOVOZ_63_complete_section_2_1_backend_surface_projection"
+
+exposure_tier = "drawer-secondary"
+[capability.canonical_80_blocks_selector]
+surface   = "public-ui"
+selector  = "#duplexAssistantPanel"
+module    = "mostrador/dosis.js"
+handler   = "resolveCanonicalBlockForPassage"
+test_file = "mostrador/tribunal.test.mjs"
+test_name = "D1_to_D9_S21_plus_ARB_EKOVOZ_63_complete_section_2_1_backend_surface_projection"
+
+exposure_tier = "drawer-secondary"
+[capability.grambank_12_branches_and_16_typology_sheets]
+surface   = "public-ui"
+selector  = "#printTypologyBridgeHost"
+module    = "mostrador/print_work_and_photocopy.js"
+handler   = "renderCompactTypologySelectorHtml"
+test_file = "mostrador/hig9_outside_in_parity.test.mjs"
+test_name = "SLICE_EKO_HIG9_PARITY_01_to_13_outside_in_complete"
+
+exposure_tier = "drawer-secondary"
+[capability.workshop_anonymous_inbox_v1]
+surface         = "public-ui"
+intent          = "workshop"
+selector        = "#btnSubmitWorkshopBatch"
+template_module = "mostrador/mejorar_renderers.js"
+module          = "mostrador/workshop_inbox_client.js"
+handler         = "submitWorkshopBatch"
+test_file       = "tests/web/workshop_inbox_client.test.mjs"
+test_name       = "SLICE-EKO-WSH1-01 ephemeral sessionStorage tray accumulates items and auto-clears on 201 relay success"
+
+exposure_tier = "drawer-secondary"
+[capability.diachronic_3_tiers_and_66_book_vectors_thermometer]
+surface   = "public-ui"
+selector  = "#bibleAnalyticalThermometerPanel"
+module    = "mostrador/diachronic_register.js"
+handler   = "renderAnalyticalThermometerHtml"
+test_file = "mostrador/tribunal.test.mjs"
+test_name = "D1_to_D9_S21_plus_ARB_EKOVOZ_63_complete_section_2_1_backend_surface_projection"
+
+exposure_tier = "drawer-secondary"
+[capability.philology_rosetta_explorer_u7]
+surface   = "public-ui"
+selector  = "#bibleEasyDrawer"
+module    = "mostrador/estudio.js"
+handler   = "renderPhilologyRosettaExplorerHtml"
+test_file = "mostrador/tribunal.test.mjs"
+test_name = "D52_to_D59_ARB_EKOVOZ_64_stage3_apple_hig_and_rosetta_explorer_u7"
+
+exposure_tier = "drawer-secondary"
+[capability.felices_dichas_and_plates_bar]
+surface   = "public-ui"
+selector  = "#felicesDichasAndPlatesBar"
+module    = "mostrador.js"
+handler   = "projectCrossWorkCoordinate"
+test_file = "mostrador/tribunal.test.mjs"
+test_name = "D52_to_D59_ARB_EKOVOZ_64_stage3_apple_hig_and_rosetta_explorer_u7"
+
+exposure_tier = "drawer-secondary"
+[capability.isomorphic_url_route_codec]
+surface   = "public-ui"
+selector  = "#sovereignTopBar"
+module    = "i18n_ui.js"
+handler   = "parseInitialRouteAndLocale"
+test_file = "mostrador/tribunal.test.mjs"
+test_name = "D52_to_D59_ARB_EKOVOZ_64_stage3_apple_hig_and_rosetta_explorer_u7"
+
+exposure_tier = "drawer-secondary"
+[capability.felices_preview_carousel_modal]
+surface   = "public-ui"
+selector  = "#btnOpenPreviewCarousel"
+module    = "i18n_ui.js"
+handler   = "openModal"
+test_file = "mostrador/tribunal_packs_crypto.test.mjs"
+test_name = "D62_to_D69_ARB_EKOVOZ_65_reactive_router_quotient_lens_focus_preservation_and_zero_404"
+
+exposure_tier = "drawer-secondary"
+[capability.paper_format_toggle_carta_a4]
+surface   = "public-ui"
+selector  = "#toggleA4"
+module    = "i18n_ui.js"
+handler   = "setPaper"
+test_file = "mostrador/tribunal_packs_crypto.test.mjs"
+test_name = "D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_ui_parity"
+
+exposure_tier = "drawer-secondary"
+[capability.evangelios_polyglot_7_lang_selector]
+surface       = "public-ui"
+release_stage = "draft"
+selector      = "#evangeliosLangSelect"
+module        = "mostrador.js"
+handler       = "hydrateEvangeliosSection"
+test_file     = "mostrador/tribunal_packs_crypto.test.mjs"
+test_name     = "D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_ui_parity"
+
+exposure_tier = "draft-maintainer-gated"
+[capability.bible_chapter_pericopes_ribbon]
+surface   = "public-ui"
+selector  = "#bibleChapterPericopesRibbon"
+module    = "mostrador/evangelios.js"
+handler   = "renderChapterPericopesRibbonHtml"
+test_file = "mostrador/tribunal_packs_crypto.test.mjs"
+test_name = "D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_ui_parity"
+
+exposure_tier = "drawer-secondary"
+[capability.felices_socratic_wonder_card]
+surface   = "public-ui"
+selector  = "#felicesSocraticWonderCard"
+module    = "mostrador/evangelios.js"
+handler   = "renderFelicesSocraticWonderCardHtml"
+test_file = "mostrador/tribunal_packs_crypto.test.mjs"
+test_name = "D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_ui_parity"
+
+exposure_tier = "drawer-secondary"
+[capability.intent_workshop_first_class]
+surface   = "public-ui"
+intent    = "workshop"
+selector  = "#btnOpenFieldWorkshopSheet"
+module    = "mostrador/projection_contract.js"
+handler   = "projectStoreAttributesToDom"
+test_file = "mostrador/state_store_v3ux.test.mjs"
+test_name = "SLICE_EKO_V3UX_06_07_sovereign_corpus_lang_tabs_and_store_dom_projection"
+
+exposure_tier = "drawer-secondary"
+[capability.appearance_popover_typography_theme]
+surface   = "public-ui"
+selector  = "#btnAppearanceMenu"
+module    = "mostrador/stage_dom_bindings.js"
+handler   = "bindStageDomEvents"
+test_file = "mostrador/state_store_v3ux.test.mjs"
+test_name = "SLICE_EKO_V3UX_06_07_sovereign_corpus_lang_tabs_and_store_dom_projection"
+
+exposure_tier = "drawer-secondary"
+[capability.appearance_theme_sepia_dark_control]
+surface   = "public-ui"
+selector  = "#btnThemeSepia"
+module    = "mostrador/state_store.js"
+handler   = "createEkovozStore"
+test_file = "mostrador/state_store_v3ux.test.mjs"
+test_name = "SLICE_EKO_V3UX_05_store_ownership_registry_and_glitch_free_batch"
+
+exposure_tier = "drawer-secondary"
+[capability.spotlight_corpus_24_packs_search]
+surface   = "public-ui"
+selector  = "#bibleVerifiedCorpusPills"
+module    = "mostrador/reference.js"
+handler   = "hydratePackLanguagesFromManifest"
+test_file = "mostrador/reference.test.mjs"
+test_name = "SLICE_EKO_V3UX_13_hydrates_24_ekpacks_and_searches_spotlight_corpus"
+
+exposure_tier = "drawer-secondary"
+[capability.offline_fonts_vault_ekfonts_34]
+surface   = "public-ui"
+selector  = "#editorialFontPackVaultPanel"
+module    = "mostrador/offline_font_bundle.js"
+handler   = "summarizeOfflineFontsVaultCatalog"
+test_file = "mostrador/typeset_multiscript_v2ld.test.mjs"
+test_name = "SLICE_EKO_V3UX_14_fonts_vault_catalog_34_and_opengraph_1200x630_in_share"
+
+exposure_tier = "drawer-secondary"
+[capability.opengraph_social_svg_in_share]
+surface   = "public-ui"
+selector  = "#shareOpenGraphCardPanel"
+module    = "mostrador/social_and_photocopy_cards.js"
+handler   = "buildOpenGraphSocialCardSvg1200x630"
+test_file = "mostrador/typeset_multiscript_v2ld.test.mjs"
+test_name = "SLICE_EKO_V3UX_14_fonts_vault_catalog_34_and_opengraph_1200x630_in_share"
+
+exposure_tier = "drawer-secondary"
+[capability.stealth_pack_neutral_filenames]
+surface   = "public-ui"
+selector  = "#chkStealthPackMode"
+module    = "mostrador/bimodal_tanda_print.js"
+handler   = "resolveLocalPrintArtifactFallback"
+test_file = "mostrador/dosis_editions_v2i.test.mjs"
+test_name = "SLICE_EKO_V3UX_15_stealth_mode_css_paged_media_and_local_dist_fallback"
+
+exposure_tier = "drawer-secondary"
+[capability.css_paged_media_direct_print]
+surface   = "public-ui"
+selector  = "#btnPrintCssPagedMedia"
+module    = "mostrador/bimodal_tanda_print.js"
+handler   = "buildCssPagedMediaPrintHtml"
+test_file = "mostrador/dosis_editions_v2i.test.mjs"
+test_name = "SLICE_EKO_V3UX_15_stealth_mode_css_paged_media_and_local_dist_fallback"
+
+exposure_tier = "drawer-secondary"
+[capability.felices_multilingual_svg_plates]
+surface   = "public-ui"
+selector  = "#focalPlateFrame"
+module    = "mostrador/felices_stage_controller.js"
+handler   = "renderLocalizedFelicesPlateCardHtml"
+test_file = "mostrador/felices_i18n.test.mjs"
+test_name = "SLICE_R3_03_04_bn_bd_localized_svg_plate_spanish_label_and_dicha_consistency"
+
+exposure_tier = "drawer-secondary"
+[capability.evangelios_unified_header_and_print]
+surface       = "public-ui"
+release_stage = "draft"
+selector      = "#sovereignCorpusLangBtn"
+module        = "mostrador/sister_works_controller.js"
+handler       = "renderEvangeliosStageCardHtml"
+test_file     = "mostrador/evangelios.test.mjs"
+test_name     = "R45_SLICE_178_all_52_evangelios_plates_bijective_and_zero_raw_slugs"
+
+exposure_tier = "draft-maintainer-gated"
+[capability.onomasticon_explorer]
+surface   = "public-ui"
+selector  = "#studyOnomasticonExplorerHost"
+module    = "mostrador/study_onomasticon_and_ubs.js"
+handler   = "hydrateOnomasticonAndUbsPanels"
+test_file = "mostrador/estudio.test.mjs"
+test_name = "SLICE_R2_B02_B03_B04_ubs_6_traditions_and_onomasticon_explorer_zero_inline_styles"
+
+exposure_tier = "drawer-secondary"
+[capability.ubs_six_traditions_comparator]
+surface   = "public-ui"
+selector  = "#studyUbsComparatorHost"
+module    = "mostrador/study_onomasticon_and_ubs.js"
+handler   = "renderUbsSixTraditionsComparatorHtml"
+test_file = "mostrador/estudio.test.mjs"
+test_name = "SLICE_R2_B02_B03_B04_ubs_6_traditions_and_onomasticon_explorer_zero_inline_styles"
+
+exposure_tier = "drawer-secondary"
+[capability.vault_storage_manager]
+surface   = "public-ui"
+selector  = "#vaultStorageManagerHost"
+module    = "mostrador/vault_manager_panel.js"
+handler   = "hydrateVaultStorageManagerPanel"
+test_file = "mostrador/vault_idb_v2ld.test.mjs"
+test_name = "SLICE_R2_B05_B06_B08_vault_delete_quota_chunk_progress_and_24_pack_manager"
+
+exposure_tier = "drawer-secondary"
+[capability.editorial_provenance_card]
+surface   = "public-ui"
+selector  = "#editorialProvenanceCardHost"
+module    = "mostrador/provenance_and_support_panel.js"
+handler   = "renderEditorialProvenanceCardHtml"
+test_file = "mostrador/tribunal_packs_crypto.test.mjs"
+test_name = "SLICE_R2_B07_B08_provenance_integrity_card_and_support_contact_honeypot_dialog"
+
+exposure_tier = "drawer-secondary"
+[capability.support_contact_dialog]
+surface   = "public-ui"
+selector  = "#footerContactBtn"
+module    = "mostrador/provenance_and_support_panel.js"
+handler   = "bindSupportContactDialog"
+test_file = "mostrador/tribunal_packs_crypto.test.mjs"
+test_name = "SLICE_R2_B07_B08_provenance_integrity_card_and_support_contact_honeypot_dialog"
+
+exposure_tier = "drawer-secondary"
+[capability.surface_slot_compositor]
+surface   = "public-ui"
+selector  = "#sovereignGlobalDrawersHost"
+module    = "mostrador/surface_compositor.js"
+handler   = "enforceSubtractiveSlotOwnership"
+test_file = "web/surface_compositor_r9.test.mjs"
+test_name = "SLICE_R9_01: SURFACE_SLOT_MANIFEST and resolveActiveWorkDrawerContext cover all 12 subtabs and 3 works"
+
+exposure_tier = "drawer-secondary"
+[capability.multi_work_drawer_context]
+surface   = "public-ui"
+selector  = "#sovereignWorkTabs"
+module    = "mostrador/projection_contract.js"
+handler   = "resolveActiveWorkDrawerContext"
+test_file = "web/surface_compositor_r9.test.mjs"
+test_name = "SLICE_R9_01: SURFACE_SLOT_MANIFEST and resolveActiveWorkDrawerContext cover all 12 subtabs and 3 works"
+
+exposure_tier = "drawer-secondary"
+[capability.unified_sauvola_photocopy]
+surface   = "public-ui"
+selector  = "#photocopyResilienceUnifiedSection"
+module    = "mostrador/print_work_and_photocopy.js"
+handler   = "resolveUnifiedSauvolaState"
+test_file = "web/subtractive_parity_r9.test.mjs"
+test_name = "SLICE_R9_06_07: drawer_print < 1000 LOC, SSOT A4/Letter, Sauvola unified, B70 excluded"
+
+exposure_tier = "drawer-secondary"
+[capability.unified_ed25519_authenticity]
+surface   = "public-ui"
+selector  = "#shareAuthenticityUnifiedCard"
+module    = "mostrador/drawer_share.js"
+handler   = "hydrateShareAndAuditDrawerPanel"
+test_file = "web/subtractive_parity_r9.test.mjs"
+test_name = "SLICE_R9_08_09: Share Vault promoted above accordions, Workshop audit moved to Revisión, Formulaic parallels exposed"
+
+exposure_tier = "drawer-secondary"
+[capability.formulaic_parallels_study]
+surface   = "public-ui"
+selector  = "#studyFormulaicParallelsHost"
+module    = "mostrador/study_onomasticon_and_ubs.js"
+handler   = "renderFormulaicParallelsCardHtml"
+test_file = "web/subtractive_parity_r9.test.mjs"
+test_name = "SLICE_R9_08_09: Share Vault promoted above accordions, Workshop audit moved to Revisión, Formulaic parallels exposed"
+
+exposure_tier = "drawer-secondary"
+[capability.creator_commitment_merkle_verifier]
+surface   = "public-ui"
+intent    = "share"
+selector  = "#editorialProvenanceCardHost"
+module    = "mostrador/provenance_and_support_panel.js"
+handler   = "verifyBerneCommitmentSha256"
+test_file = "web/apple_hig_parity_r10.test.mjs"
+test_name = "SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots, Onomasticon and llms link"
+
+exposure_tier = "drawer-secondary"
+[capability.open_research_data_portal]
+surface   = "public-ui"
+intent    = "workshop"
+selector  = "#linkOpenDataPortal"
+module    = "datos/datos.js"
+handler   = "renderCensusCard"
+test_file = "web/workshop_multilang_v2ld.test.mjs"
+test_name = "SLICE_WSH1_dedicated_datos_portal_renders_census_7164_and_cc0_downloads"
+
+exposure_tier = "drawer-secondary"
+[capability.typology_print_integrated_picker]
+surface   = "public-ui"
+intent    = "print"
+selector  = "#printTypologyBridgeHost"
+module    = "mostrador/print_work_and_photocopy.js"
+handler   = "renderCompactTypologySelectorHtml"
+test_file = "web/subtractive_parity_r9.test.mjs"
+test_name = "SLICE_R9_06_07: drawer_print < 1000 LOC, SSOT A4/Letter, Sauvola unified, B70 excluded"
+
+exposure_tier = "drawer-secondary"
+[capability.field_pdfs_and_worker_progress]
+surface   = "public-ui"
+intent    = "print"
+selector  = "#printFieldPdfsHost"
+module    = "mostrador/print_work_and_photocopy.js"
+handler   = "renderFieldRefugeAndChecklistHtml"
+test_file = "web/subtractive_parity_r9.test.mjs"
+test_name = "SLICE_R9_06_07: drawer_print < 1000 LOC, SSOT A4/Letter, Sauvola unified, B70 excluded"
+
+exposure_tier = "drawer-secondary"
+[capability.zstd_fonts_and_matrix_tier0_vault]
+surface   = "public-ui"
+intent    = "share"
+selector  = "#vaultStorageManagerHost"
+module    = "mostrador/vault_manager_panel.js"
+handler   = "renderVaultStorageManagerHtml"
+test_file = "web/vault_idb_v2ld.test.mjs"
+test_name = "SLICE_R2_B05_B06_B08_vault_delete_quota_chunk_progress_and_24_pack_manager"
+
+exposure_tier = "drawer-secondary"
+[capability.llms_dual_head_explorer]
+surface   = "public-ui"
+intent    = "share"
+selector  = "#offlinePacksCatalogPanel"
+module    = "mostrador/drawer_share.js"
+handler   = "hydrateShareAndAuditDrawerPanel"
+test_file = "web/apple_hig_parity_r10.test.mjs"
+test_name = "SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots, Onomasticon and llms link"
+
+exposure_tier = "drawer-secondary"
+[capability.cli_compile]
+surface        = "editor-cli"
+cli_subcommand = "compile"
+reason         = "Compilador completo de PDFs/imposición Typst en disco; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_verify_canon]
+surface        = "editor-cli"
+cli_subcommand = "verify-canon"
+reason         = "Auditoría estructural del canon y artefactos en disco; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_pack]
+surface        = "editor-cli"
+cli_subcommand = "pack"
+reason         = "Empaquetador batch de archivos .eco/.ekpack; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_new_lang]
+surface        = "editor-cli"
+cli_subcommand = "new-lang"
+reason         = "Generador de andamiaje de idioma en filesystem local; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_new_work]
+surface        = "editor-cli"
+cli_subcommand = "new-work"
+reason         = "Generador de nueva obra en obras/<work_id>; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_audit_external]
+surface        = "editor-cli"
+cli_subcommand = "audit-external"
+reason         = "Auditoría forense USFM externo con 8 candados y Versification Sniffing; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_apply_patch]
+surface        = "editor-cli"
+cli_subcommand = "apply-patch"
+reason         = "Escritura directa al ledger CRDT .wal.jsonl en disco; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_export_taller]
+surface        = "editor-cli"
+cli_subcommand = "export-taller"
+reason         = "Materialización por lotes CC0-1.0 en dist/taller; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_fetch_sources]
+surface        = "editor-cli"
+cli_subcommand = "fetch-sources"
+reason         = "Sincronización de tablas e índices en polyglot_matrix/; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_build_matrix]
+surface        = "editor-cli"
+cli_subcommand = "build-matrix"
+reason         = "Constructor de Matriz Original 15-col sobre 66 libros; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_stealth_pack]
+surface        = "editor-cli"
+cli_subcommand = "stealth-pack"
+reason         = "Empaquetador Clase C con nombres neutros de los 80 bloques; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_verify_pack]
+surface        = "editor-cli"
+cli_subcommand = "verify-pack"
+reason         = "Verificador criptográfico/preimage Ed25519 en disco; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_modernize_audit]
+surface        = "editor-cli"
+cli_subcommand = "modernize-audit"
+reason         = "Triaje de legibilidad intergeneracional por lotes USFM; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_elicit_session]
+surface        = "editor-cli"
+cli_subcommand = "elicit-session"
+reason         = "Generador offline de sesiones socráticas de 15 escenas; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_apply_cascade]
+surface        = "editor-cli"
+cli_subcommand = "apply-cascade"
+reason         = "Mutación transaccional L1-L5 con rollback SHA-256 sobre .usfm; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.cli_sync_js_constants]
+surface        = "editor-cli"
+cli_subcommand = "sync-js-constants"
+reason         = "Generador de constantes compartidas Rust->JS ESM en build time; exclusivo de ekovoz-cli."
+
+exposure_tier = "editor-cli"
+[capability.compass_concordance_tab]
+surface       = "public-ui"
+release_stage = "public"
+selector      = "#btnCompassTabConcordance"
+module        = "mostrador/concordance_search.js"
+handler       = "searchMultiBookConcordance"
+test_file     = "mostrador/concordance_and_audit_r8.test.mjs"
+test_name     = "SLICE_R12_08: Compass exposes btnCompassTabConcordance, 66 Libros label, and multi-book vault search finds PSA 23:1 from GEN"
+
+exposure_tier = "drawer-secondary"
+[capability.hig_switch_toggles]
+surface       = "public-ui"
+release_stage = "public"
+selector      = "#chkStealthPackMode"
+module        = "mostrador/drawer_print.js"
+handler       = "renderPrintDrawerPanelsSyncInDrawer"
+test_file     = "mostrador/dosis_editions_v2i.test.mjs"
+test_name     = "SLICE_EKO_V3UX_15_stealth_mode_css_paged_media_and_local_dist_fallback"
+
+exposure_tier = "drawer-secondary"
+
+[capability.print_first_stage_ribbon]
+surface       = "public-ui"
+exposure_tier = "primary-stage"
+release_stage = "public"
+intent        = "print"
+selector      = "#btnOpenPrintEditionsSheet"
+module        = "mostrador/print_stage_ribbon.js"
+handler       = "resolvePrintStageDescriptorsForTier"
+test_file     = "tests/web/print_first_stage_r13.test.mjs"
+test_name     = "SLICE_R13_04_05"
+
+[capability.tanda_progress_cancel]
+surface       = "public-ui"
+exposure_tier = "drawer-secondary"
+release_stage = "public"
+intent        = "print"
+selector      = "#tandaWorkerProgressWrap"
+module        = "mostrador/print_guide_and_progress.js"
+handler       = "renderTandaProgressCardHtml"
+test_file     = "tests/web/print_first_stage_r13.test.mjs"
+test_name     = "SLICE_R13_03: print_guide_and_progress renders k/66 progress, cancel button, natural stages, and 3-step guide"
+
+[capability.url_route_lens_v3]
+surface       = "public-ui"
+exposure_tier = "primary-stage"
+release_stage = "public"
+intent        = "read"
+selector      = "#sovereignWorkTabs"
+module        = "mostrador/url_route_lens.js"
+handler       = "parseInitialRouteAndLocale"
+test_file     = "tests/web/url_route_lens_v3.test.mjs"
+test_name     = "SLICE_V3HIG_01_02: R11 draft gate remains enforced and WORK_REGISTRY drives setActiveWork"
+
+[capability.polyglot_picker_window_36]
+surface       = "public-ui"
+exposure_tier = "primary-stage"
+release_stage = "public"
+intent        = "read"
+selector      = "#polyglotRecycledListHost"
+module        = "mostrador/polyglot_picker_view.js"
+handler       = "renderPolyglotRecycledWindow"
+test_file     = "tests/web/polyglot_7k_and_workshop_v3.test.mjs"
+test_name     = "SLICE_V3HIG_10: stage_dom_bindings < 840 LOC, uiLocale en top bar y ventana reciclada <= 36 filas"
+
+[capability.study_verse_viewmodel]
+surface         = "public-ui"
+exposure_tier   = "drawer-secondary"
+release_stage   = "public"
+intent          = "study"
+canonical_owner = "#bibleEasyDrawer"
+selector        = "#bibleEasyDrawer"
+module          = "mostrador/study_verse_viewmodel.js"
+handler         = "resolveTestamentRegime"
+test_file       = "tests/web/concordance_and_audit_r8.test.mjs"
+test_name       = "SLICE_EKO_HIG3_07: testament regime rejects MT on ROM.8.28 and picks primary lexical token on MAT.1.23"
+
+[capability.local_ekpack_wasm_verifier]
+surface         = "public-ui"
+exposure_tier   = "drawer-secondary"
+release_stage   = "public"
+intent          = "share"
+canonical_owner = "#shareAuthenticityUnifiedCard"
+selector        = "#inputVerifyLocalEkpack"
+template_module = "mostrador/provenance_and_support_panel.js"
+module          = "mostrador/provenance_and_support_panel.js"
+handler         = "verifyLocalEkpackFileBuffer"
+test_file       = "tests/web/hig4_reactive_parity.test.mjs"
+test_name       = "SLICE_EKO_HIG4_11_12: study omits matrix download banner clutter, vault tier0/fonts metadata, local ekpack verifier, and single G3 Sauvola pill"
+
+[capability.open_data_eight_locks_validator]
+surface         = "public-ui"
+exposure_tier   = "drawer-secondary"
+release_stage   = "public"
+intent          = "workshop"
+canonical_owner = "#datosExternalValidatorHost"
+selector        = "#btnRunDatosAudit"
+template_module = "datos/index.html"
+module          = "mostrador/mejorar_locks_pda.js"
+handler         = "validateAllEightLocksPda"
+test_file       = "tests/web/workshop_multilang_v2ld.test.mjs"
+test_name       = "SLICE_WSH1_dedicated_datos_portal_renders_census_7164_and_cc0_downloads"
+
+[capability.docx_client_reader]
+surface         = "public-ui"
+exposure_tier   = "drawer-secondary"
+release_stage   = "public"
+intent          = "workshop"
+canonical_owner = "#datosExternalValidatorHost"
+selector        = "#datosDraftFileInput"
+template_module = "datos/index.html"
+module          = "mostrador/docx_client_reader.js"
+handler         = "extractDocxDocumentXmlText"
+test_file       = "tests/web/concordance_and_audit_r8.test.mjs"
+test_name       = "SLICE_EKO_HIG5_11: docx_client_reader extracts word/document.xml via EOCD + deflate-raw and enforces 8 MiB cap"
+
+[capability.pro_boveda_lazy_drawer]
+surface         = "public-ui"
+exposure_tier   = "drawer-secondary"
+release_stage   = "public"
+intent          = "study"
+canonical_owner = "#bibleEasyDrawer"
+selector        = "#proBovedaCalibrationDetails"
+template_module = "mostrador/drawer_study.js"
+module          = "mostrador/drawer_pro_boveda.js"
+handler         = "hydrateProBovedaStudyCalibration"
+test_file       = "tests/web/estudio.test.mjs"
+test_name       = "R45_SLICE_177_drawer_study_hydrates_annotation_and_blind_calibration_with_zero_duplicate_ids"
+
+[capability.study_modernize_register_diff]
+surface         = "public-ui"
+exposure_tier   = "drawer-secondary"
+release_stage   = "public"
+intent          = "study"
+canonical_owner = "#bibleEasyDrawer"
+selector        = "#diachronicRegisterAuditPanel"
+module          = "mostrador/workshop_elicit_and_cldf.js"
+handler         = "renderModernizeRegisterDiffHtml"
+test_file       = "tests/web/hig6_deep_parity_and_states.test.mjs"
+test_name       = "SLICE_EKO_HIG6_09_10_11_13: workshop_elicit_and_cldf exports, NT ROM.1.16 G-prefix guard, and deep study totals"
+
+[capability.editorial_print_previews_and_standalone_readers]
+surface         = "public-ui"
+exposure_tier   = "drawer-secondary"
+release_stage   = "public"
+intent          = "print"
+canonical_owner = "#printFieldPdfsHost"
+selector        = "#printEditorialPreviewsDetails"
+template_module = "mostrador/print_work_and_photocopy.js"
+module          = "mostrador/print_work_and_photocopy.js"
+handler         = "renderEditorialPreviewsAndEngineTelemetryHtml"
+test_file       = "tests/web/hig6_deep_parity_and_states.test.mjs"
+test_name       = "SLICE_EKO_HIG6_07_08_12: 32 hydrated life_trails anchors, 5 standalone offline readers, 6 preview PNGs and no raw Grambank"
+
+[capability.intent_layer_contract]
+surface         = "public-ui"
+exposure_tier   = "primary-stage"
+release_stage   = "public"
+intent          = "read"
+canonical_owner = "#bibleVerseViewport"
+selector        = "#bibleVerseViewport"
+module          = "mostrador/projection_contract.js"
+handler         = "INTENT_LAYER_CONTRACT"
+test_file       = "tests/web/hig7_intent_parity_and_ergonomics.test.mjs"
+test_name       = "HIG7_SLICE_01_15: Two-layer contract <= 18 details, zero forbidden jargon, and interactive parity"
+
+[capability.print_catalog_actions_c5]
+surface         = "public-ui"
+exposure_tier   = "drawer-secondary"
+release_stage   = "public"
+intent          = "print"
+canonical_owner = "#biblePrintEditionsSheet"
+template_module = "mostrador/drawer_print.js"
+selector        = "#mostradorDoseCards"
+module          = "mostrador/print_catalog_actions.js"
+handler         = "handleCatalogEditionCardClick"
+test_file       = "tests/web/hig12_containment_rtl_and_modals.test.mjs"
+test_name       = "SLICE_EKO_HIG12_01_04: C5 print click stealth safety, orthogonal RTL, CSS <60KB & previewModal, vault visible, single Brujula & Felices Carta/A4 proximity"
+
+[intent_contracts]
+primary_intents          = ["read", "print", "study-workshop-vault"]
+max_hops                 = 2
+max_prod_details         = 18
+require_interactive_flow = true
+exit_print               = ["dose1_sheets_around_verse", "print_unified_options_v3"]
+exit_offline             = ["offline_quine_usb"]
+
+[cli_bridge]
+web_live = [
+  "Compile",
+  "Pack",
+  "ApplyPatch",
+  "AuditExternal",
+  "VerifyPack",
+  "ModernizeAudit",
+  "StealthPack",
+  "ApplyCascade",
+  "Census",
+  "ElicitSession",
+  "ExtractRosetta",
+  "ExportTaller",
+  "CldfMirror",
+  "ModernizeRegister",
+]
+cli_ci_only = [
+  "FetchSources",
+  "BuildMatrix",
+  "NewLang",
+  "NewWork",
+  "VerifyCanon",
+  "CompleteBible",
+  "SyncJsConstants",
+  "TriageInbox",
+]
+language_picker = ["reading_language_selector", "polyglot_picker_window_36"]
+study_context = ["study_14col_drawer"]
+workshop_collaborator = [
+  "workshop_anonymous_inbox_v1",
+  "open_research_data_portal",
+]
+draft_work_gate = "evangelios"
+
+[hig_rc_parity]
+editorial_audit_unblocked = "#editorialAuditStatusPanel"
+felices_compiled_languages = 18
+workshop_scope_toggle = "#btnWorkshopSubtabLadder"
+sw_cache_version = "ekovoz-mostrador-v63"
+pro_boveda_study_accordion_slot = "#proBovedaStudyAccordionSlot"
+master_census_board_helper = "renderCensusCard"
+declarative_visibility_slots = "EXCLUSIVE_VISIBILITY_SLOTS"
+r11_draft_works = ["evangelios"]
+wave_b_root_remediation = [
+  "SLICE-EKO-RC17_pdf_outlines_and_knuth_plass",
+  "SLICE-EKO-RC18_print_page_contour_preview",
+  "SLICE-EKO-RC19_study_bicanonical_and_diachronic",
+  "SLICE-EKO-RC20_oral_audio_crc_and_qrbeam_progress",
+  "SLICE-EKO-RC21_social_framing_and_cli_ci_reference",
+  "SLICE-EKO-RC22_felices_cover_and_48px_ergos_fixes",
+  "SLICE-EKO-RC23_quine_progressive_idb_vault",
+  "SLICE-EKO-RC24_sw_parnas_seams_v58",
+]

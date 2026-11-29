@@ -1,0 +1,7 @@
+[package]
+name = "qr-stream-transmitter"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+qr-stream-core = { path = "../qr-stream-core" }

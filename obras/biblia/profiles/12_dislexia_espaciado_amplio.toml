@@ -1,0 +1,15 @@
+profile_id = "12_dislexia_espaciado_amplio"
+work_id = "biblia"
+description = "Edición de Accesibilidad para Dislexia con Espaciado Amplio, 1 columna, interlineado 1.55x y sin justificación forzada."
+columns = 1
+font_size_pt = 12.5
+leading_ratio = 1.55
+paper_size = "Letter"
+imposition_mode = "single_sheet_20mm"
+gutter_mm = 20.0
+cpl_target = 52
+duplex = true
+bilingual_ratio = "none"
+register_mode = "intergenerational_core"
+audio_bytes_allowed = 0
+jpg_raster_bytes_allowed = 0

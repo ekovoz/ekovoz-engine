@@ -1,0 +1,27 @@
+branch_id = 11
+slug = "11_austronesian_malayo_polynesian"
+name_es = "Rama 11: Austronesia (Filipina, Indonesia y Oceánica)"
+word_order = "VSO"
+alignment = "SYM_VOICE"
+morphology = "AGGLUTINATIVE_AFFIXING"
+anchor_languages = [
+    "ind",
+    "jav",
+    "tgl",
+    "smo",
+    "mlg",
+    "ceb",
+    "ilo",
+]
+morphosyntactic_transfer_rule = "SYMMETRICAL_VOICE_ANG_NG_FOCUS_KITA_KAMI_CLUSIVITY"
+
+[grambank_features]
+GB020 = "1_case_pivot_markers_ang_ng_sa_si"
+GB070 = "1_reduplication_and_mga_plural"
+GB130 = "1_VSO_philippine_polynesian_SVO_malay"
+GB131 = "1_VO"
+GB132 = "0_OV"
+GB133 = "0_verb_final"
+GB193 = "1_linker_na_ng_ligature"
+GB309 = "1_universal_austronesian_kita_kami_clusivity"
+GB409 = "1_symmetrical_4_voice_focus_system"
