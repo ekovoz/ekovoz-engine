@@ -993,10 +993,16 @@ pub fn audit_all_published_ekpacks_soa(
                 let mut ln_ratios = Vec::new();
                 for (vref, txt) in &verses {
                     if let Some(&idx) = soa.index_by_ref.get(vref) {
-                        let ref_src = if !soa.gloss_en[idx].is_empty() {
-                            soa.gloss_en[idx].as_str()
-                        } else {
+                        let ref_src = if lang_stem.starts_with("en") {
+                            if !soa.gloss_en[idx].is_empty() {
+                                soa.gloss_en[idx].as_str()
+                            } else {
+                                soa.gloss_es[idx].as_str()
+                            }
+                        } else if !soa.gloss_es[idx].is_empty() {
                             soa.gloss_es[idx].as_str()
+                        } else {
+                            soa.gloss_en[idx].as_str()
                         };
                         let src_chars = ref_src.chars().count();
                         let dst_chars = txt.chars().count();
@@ -1049,10 +1055,16 @@ pub fn audit_all_published_ekpacks_soa(
                         .map_err(|e| format!("[{}.ekpack {}] {}", lang_stem, vref, e))?;
                     if let Some(&idx) = soa.index_by_ref.get(&vref) {
                         soa_hits += 1;
-                        let ref_src = if !soa.gloss_en[idx].is_empty() {
-                            soa.gloss_en[idx].as_str()
-                        } else {
+                        let ref_src = if lang_stem.starts_with("en") {
+                            if !soa.gloss_en[idx].is_empty() {
+                                soa.gloss_en[idx].as_str()
+                            } else {
+                                soa.gloss_es[idx].as_str()
+                            }
+                        } else if !soa.gloss_es[idx].is_empty() {
                             soa.gloss_es[idx].as_str()
+                        } else {
+                            soa.gloss_en[idx].as_str()
                         };
                         let src_chars = ref_src.chars().count();
                         if src_chars >= 20 {
