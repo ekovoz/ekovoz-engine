@@ -257,7 +257,8 @@ test("corpusWorkLanguagesBar_in_index_html_has_exact_1_to_1_bijection_with_18_la
   assert.ok(regionIdx.totalUniqueIso > 100 && listLanguagesInCountry(regionIdx, 1).length > 50, "SLICE-EKO-RC-06: region_01.json shard loads and indexes live languages");
   for (const l of ["es", "en", "he", "grc", "stp"]) {
     const readerHtml = fs.readFileSync(path.join(WEB_DIR, "obras", "biblia", "packs", l, `lector_offline_${l}.html`), "utf8");
-    assert.match(readerHtml, /Paquete Offline \+ Generador Portátil/);
+    const expectedHeading = l === "en" ? /Offline Bible Pack & Portable Copy/ : /Paquete Offline y Lector Portátil/;
+    assert.match(readerHtml, expectedHeading);
     assert.match(readerHtml, new RegExp(`\\?work=biblia&ui=${l}&lang=${l}&intent=vault`));
   }
 });

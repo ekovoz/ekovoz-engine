@@ -49,7 +49,7 @@ wait_selector = "#biblePrintEditionsSheet"
 [[acts]]
 id            = "03b_gaveta_impresion_imposition"
 name          = "Gaveta 2 · Paso 2 Formato Físico + Auto-tipología Grambank"
-path_or_hash  = "/index.html?work=biblia&lang=stp&ui=es&ref=GEN.1.1"
+path_or_hash  = "/index.html?work=biblia&lang=stp&ui=es&ref=ROM.1.16"
 action_click  = "#btnOpenPrintEditionsSheet"
 action_js     = "(() => { const s = document.getElementById('biblePrintEditionsSheet'); const o = document.getElementById('btnOpenPrintEditionsSheet'); if (s && s.hidden && o) o.click(); const b = document.getElementById('btnPrintSubtabImposition'); if (b) b.click(); return Boolean(s && !s.hidden); })()"
 wait_selector = "#biblePrintEditionsSheet"
@@ -76,7 +76,7 @@ id            = "04b_gaveta_taller_ladder"
 name          = "Gaveta 3 · Sub-pestaña 2: Pasajes por revisar"
 path_or_hash  = "/index.html?work=biblia&lang=stp&ui=es&ref=ROM.1.16"
 action_click  = "#btnOpenFieldWorkshopSheet"
-action_js     = "(() => { const b = document.getElementById('btnWorkshopSubtabLadder'); if (b) b.click(); return Boolean(document.getElementById('cascadeImpactPreviewList')); })()"
+action_js     = "(() => { const s = document.getElementById('bibleFieldWorkshopSheet'); const o = document.getElementById('btnOpenFieldWorkshopSheet'); if (s && s.hidden && o) o.click(); const b = document.getElementById('btnWorkshopSubtabLadder'); if (b) b.click(); return Boolean(document.getElementById('cascadeImpactPreviewList')); })()"
 wait_selector = "#cascadeImpactPreviewList"
 
 [[acts]]
@@ -84,7 +84,7 @@ id            = "04c_gaveta_taller_audit"
 name          = "Gaveta 3 · Sub-pestaña 3: Enviar revisiones al buzón anónimo"
 path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=ROM.1.16"
 action_click  = "#btnOpenFieldWorkshopSheet"
-action_js     = "(() => { const b = document.getElementById('btnWorkshopSubtabAudit'); if (b) b.click(); return Boolean(document.getElementById('workshopSubmitPanel')); })()"
+action_js     = "(() => { const s = document.getElementById('bibleFieldWorkshopSheet'); const o = document.getElementById('btnOpenFieldWorkshopSheet'); if (s && s.hidden && o) o.click(); const b = document.getElementById('btnWorkshopSubtabAudit'); if (b) b.click(); return Boolean(document.getElementById('workshopSubmitPanel')); })()"
 wait_selector = "#workshopSubmitPanel"
 
 # ── Gaveta 4 · Compartir sin Internet ─────────────────────────────────────────
@@ -148,7 +148,7 @@ wait_selector = "#appearancePopover"
 
 [[acts]]
 id                      = "10_corpus_multi_obra"
-name                    = "Corpus Unificado Multi-Obra (Los Felices 18 idiomas + 38 Biblias)"
+name                    = "Corpus Unificado Multi-Obra (Los Felices 18 idiomas + Biblias verificadas)"
 path_or_hash            = "/index.html?work=felices&lang=es&ui=es&plate=24"
 action_click            = "#sovereignCorpusLangBtn"
 action_js               = "(() => { const d = document.getElementById('bibleLanguageAndRegisterDrawer'); if (d && !d.open) d.open = true; const b1 = document.getElementById('btnCorpusTabExplorer'); if (b1) b1.click(); const b0 = document.getElementById('btnCorpusTabBibles'); if (b0) b0.click(); const visibleFelices = Array.from(document.querySelectorAll('#corpusWorkLanguagesBar [data-work-scope=\"felices\"]')).filter((el) => !el.hidden).length; const faBtn = document.querySelector('#corpusWorkLanguagesBar [data-work-scope=\"felices\"][data-corpus-lang=\"fa\"]'); if (faBtn) faBtn.click(); if (d && !d.open) d.open = true; return visibleFelices === 18; })()"
@@ -168,7 +168,7 @@ id            = "12_pericopas_y_lookup_estudio"
 name          = "Perícopas Colapsables y Look Up Directo a Estudio"
 path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=PSA.23.1"
 action_click  = "#bibleVerseViewport .bible-word-token"
-action_js     = "(() => Boolean(document.getElementById('bibleEasyDrawerPanel')))()"
+action_js     = "(() => { const s = document.getElementById('bibleEasyDrawerPanel'); const o = document.getElementById('bibleEasyDrawer'); if (s && s.hidden && o) o.click(); return Boolean(s && !s.hidden); })()"
 wait_selector = "#bibleEasyDrawerPanel"
 
 [[acts]]

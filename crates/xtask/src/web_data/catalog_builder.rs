@@ -534,14 +534,14 @@ mod tests {
             .iter()
             .filter_map(|v| v["code"].as_str())
             .collect();
-        for expected in ["es", "en", "vie", "yor", "srp", "stp"] {
+        for expected in ["es", "en", "vie", "yor", "srp", "stp", "ces"] {
             assert!(
                 codes.contains(&expected),
                 "Dynamic catalog must contain {expected}, got {:?}",
                 codes
             );
         }
-        for forbidden in ["epo", "ces", "ron"] {
+        for forbidden in ["epo", "ces1613", "ron"] {
             assert!(
                 !codes.contains(&forbidden),
                 "Dynamic catalog must exclude artificial or archaic-hold '{forbidden}'"

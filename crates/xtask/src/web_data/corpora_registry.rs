@@ -309,7 +309,7 @@ pub fn parse_and_validate_corpora_registry_str(raw: &str) -> Result<CorporaRegis
         } else {
             String::new()
         };
-        if !seen_iso_keys.insert((iso3.clone(), cjk_variant)) {
+        if !seen_iso_keys.insert((entry.tier == 0, iso3.clone(), cjk_variant)) {
             return Err(format!(
                 "Duplicate canonical iso639_3 '{}' in corpora_registry.toml (entry '{}')",
                 iso3, entry.lang_code
@@ -317,10 +317,10 @@ pub fn parse_and_validate_corpora_registry_str(raw: &str) -> Result<CorporaRegis
         }
         if !matches!(
             entry.source_provider.as_str(),
-            "local" | "ebible" | "door43" | "openbible"
+            "local" | "ebible" | "door43" | "openbible" | "fetch_bible"
         ) {
             return Err(format!(
-                "Invalid source_provider '{}' for '{}' (expected local|ebible|door43|openbible)",
+                "Invalid source_provider '{}' for '{}' (expected local|ebible|door43|openbible|fetch_bible)",
                 entry.source_provider, entry.lang_code
             ));
         }
@@ -554,5 +554,20 @@ mod tests {
             "{base}\n[[corpus]]\nlang_code = \"pol\"\niso639_3 = \"pol\"\nebible_id = \"pol65\"\nsource_provider = \"ebible\"\ntier = 1\not_books = 38\nnt_books = 27\nexpected_books = 65\nscript = \"Latn\"\nspdx_license = \"PD\"\nmacro_region_id = 4\nentropy_class = \"IndoEuropeanAlphabetic\"\nversification_hint = \"eng\"\nstatus = \"queued\"\n"
         );
         assert!(parse_and_validate_corpora_registry_str(&bad_hrv_tier).is_err());
+    }
+
+    #[test]
+    fn test_tier0_he_coexists_with_living_heb() {
+        let root = workspace_root();
+        let base = fs::read_to_string(root.join("obras/biblia/corpora_registry.toml")).unwrap();
+        let parsed = parse_and_validate_corpora_registry_str(&base)
+            .expect("corpora_registry.toml debe permitir he Tier 0 y heb vivo coexistiendo");
+        assert!(parsed.corpus.iter().any(|e| e.lang_code == "he" && e.tier == 0 && e.iso639_3 == "heb"));
+        assert!(parsed.corpus.iter().any(|e| e.lang_code == "heb" && e.tier >= 1 && e.iso639_3 == "heb"));
+
+        let dup_living_heb = format!(
+            "{base}\n[[corpus]]\nlang_code = \"heb2\"\niso639_3 = \"heb\"\nebible_id = \"hebsg\"\nsource_provider = \"ebible\"\ntier = 2\not_books = 0\nnt_books = 27\nexpected_books = 27\nscript = \"Hebr\"\nspdx_license = \"PD\"\nmacro_region_id = 6\nentropy_class = \"SemiticAbjad\"\nversification_hint = \"eng\"\nstatus = \"active\"\n"
+        );
+        assert!(parse_and_validate_corpora_registry_str(&dup_living_heb).is_err());
     }
 }

@@ -4,17 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ekovoz — Datos Abiertos CC0, Censo 7,164 y Validador Editorial</title>
-  <meta name="description" content="Relación Maestra de 7,164 lenguas, artefactos abiertos CC0-1.0, lenguas cercanas y validador local .usfm/.txt/.docx para investigadores y traductores.">
+  <meta name="description" content="Relación Maestra de 7,164 lenguas, artefactos abiertos CC0-1.0, 32 paquetes de taller y validador local .usfm/.txt/.docx para investigadores y traductores.">
   <link rel="stylesheet" href="../mostrador.css">
 </head>
 <body>
   <main class="ek-stack" style="max-width:920px;margin:1.25rem auto;padding:0 1rem 3rem">
     <header class="ek-row-between">
       <div>
-        <h1 style="margin:0;font-size:1.35rem">🌍 Datos Abiertos e Investigación Lingüística (CC0)</h1>
-        <p class="ek-subtitle">Recursos de campo libres para lingüistas, traductores e investigadores.</p>
+        <h1 id="datosTitle" style="margin:0;font-size:1.35rem">🌍 Datos Abiertos e Investigación Lingüística (CC0)</h1>
+        <p id="datosSubtitle" class="ek-subtitle">Recursos de campo libres para lingüistas, traductores e investigadores.</p>
       </div>
-      <a class="uls-chip workshop-chip-btn" href="../">← Volver al lector</a>
+      <div class="ek-row-wrap">
+        <button type="button" id="datosUiToggleBtn" class="uls-chip workshop-chip-btn" data-datos-lang-toggle="true">English</button>
+        <a id="datosBackLink" class="uls-chip workshop-chip-btn" href="../">← Volver al lector</a>
+      </div>
     </header>
 
     <section id="datosCensusHost" class="ek-card ek-stack-sm" aria-live="polite">
@@ -22,10 +25,12 @@
     </section>
 
     <section id="datosCc0DownloadsHost" class="ek-card ek-stack-sm">
-      <strong class="ek-title-sm">📦 Artefactos abiertos de traducción (CC0-1.0)</strong>
+      <strong id="datosCc0Title" class="ek-title-sm">📦 Artefactos abiertos de traducción (CC0-1.0) · 32 paquetes comunitarios</strong>
       <div class="ek-row-wrap">
-        <label class="ek-meta" for="datosLangInput">Idioma ISO 639:</label>
-        <input id="datosLangInput" class="ek-input-compact" type="text" value="es" style="max-width:120px" aria-label="Código ISO de idioma">
+        <label id="datosLangInputLabel" class="ek-meta" for="datosLangInput">Idioma ISO 639:</label>
+        <input id="datosLangInput" class="ek-input-compact" type="text" value="es" style="max-width:100px" aria-label="Código ISO de idioma">
+        <label id="datosTallerSelectLabel" class="ek-meta" for="datosTallerLangSelect">Paquetes de taller (32):</label>
+        <select id="datosTallerLangSelect" class="ek-select-compact" aria-label="Idiomas del taller (32)"></select>
       </div>
       <div id="datosCc0LinksList" class="ek-row-wrap"></div>
     </section>
@@ -33,20 +38,31 @@
     <section id="datosRelatedLangsHost" class="ek-card ek-stack-sm"></section>
 
     <section id="datosExternalValidatorHost" class="ek-card ek-stack-sm">
-      <strong class="ek-title-sm">🛡️ Validador local de borradores (.usfm / .txt / .docx · 8 candados)</strong>
-      <p class="ek-meta ek-m-0">Ejecuta los 8 controles editoriales sin subir tu archivo a internet. Para ingesta oficial usa <code>ekovoz-cli audit-external --lang &lt;iso&gt; --input &lt;archivo&gt;</code>.</p>
+      <strong id="datosValidatorTitle" class="ek-title-sm">🛡️ Validador local de borradores (.usfm / .txt / .docx · 8 controles)</strong>
+      <p id="datosValidatorDesc" class="ek-meta ek-m-0">Ejecuta los 8 controles editoriales localmente en tu navegador sin subir archivos a internet.</p>
       <textarea id="datosDraftInput" class="ek-input" rows="4" placeholder="Pega un borrador o versículo USFM (\id GEN \c 1 \v 1 ...)"></textarea>
       <div class="ek-row-wrap">
         <input id="datosDraftFileInput" class="ek-input-compact" type="file" accept=".usfm,.sfm,.txt,.docx" style="max-width:300px" aria-label="Cargar borrador">
-        <button type="button" id="btnRunDatosAudit" class="btn-modal-action">🔍 Verificar 8 candados</button>
+        <button type="button" id="btnRunDatosAudit" class="btn-modal-action">🔍 Verificar 8 controles</button>
       </div>
       <div id="datosAuditResult" class="ek-card-muted" role="status" hidden></div>
     </section>
 
     <section id="datosProBovedaCalibrationHost" class="ek-card ek-stack-sm">
-      <strong class="ek-title-sm">🔬 Bóveda Pro · Calibración Lingüística y Matriz de Anotación</strong>
-      <p class="ek-meta ek-m-0">Métra de referencia (chrF++, AoA, MDD, conservación de masa) para investigadores.</p>
+      <strong id="datosProBovedaTitle" class="ek-title-sm">🔬 Bóveda Pro · Calibración Lingüística y Matriz de Anotación</strong>
+      <p id="datosProBovedaDesc" class="ek-meta ek-m-0">Métrica de referencia (chrF++, AoA, MDD, conservación de masa) para investigadores.</p>
       <div id="datosProBovedaCalibSlot" class="ek-mt-xs">Cargando métricas de calibración…</div>
+    </section>
+
+    <section id="berneVerifyHost" class="ek-card ek-stack-sm">
+      <strong id="datosBerneTitle" class="ek-title-sm">🔐 Verificación de Autenticidad y Autoría (Berna Art. 15.3)</strong>
+      <div id="datosBerneCardSlot" class="ek-mt-xs"></div>
+    </section>
+
+    <section id="datosOpenLicensingRadarHost" class="ek-card ek-stack-sm" aria-live="polite">
+      <strong id="datosOpenLicensingRadarTitle" class="ek-title-sm">📡 Radar HRV de Licenciamiento Abierto (Top 10 -ND por L1)</strong>
+      <p id="datosOpenLicensingRadarDesc" class="ek-meta ek-m-0">Lenguas con mayor población materna L1 sin texto abierto 0-ND (distinguiendo puente vehicular Tier 1 activo).</p>
+      <div id="datosOpenLicensingRadarSlot" class="ek-mt-xs">Cargando objetivos de licenciamiento abierto…</div>
     </section>
   </main>
   <script type="module" src="./datos.js"></script>

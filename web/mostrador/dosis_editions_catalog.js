@@ -234,7 +234,7 @@ export function renderBranchAndTypologyInspectorHtml({
   activeTypologyId = "",
   uiLocale = "es",
 } = {}) {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
   const cleanLang = String(lang || "es").toLowerCase().split("-")[0];
   const branches = CANONICAL_12_BRANCH_PROFILES;
   const typologies = CANONICAL_16_TYPOLOGY_PROFILES;
@@ -302,7 +302,7 @@ export function renderMultiSignatureAndPocketRefugeHtml({
   dir = "ltr",
   uiLocale = "es",
 } = {}) {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
   const multiSig = computeMultiSignatureImposition({ totalPages, dir });
   const blkIndex = Math.max(1, Math.min(80, Number(activeBlockNumber) || 1)) - 1;
   const blk = CANONICAL_80_BLOCKS_CATALOG[blkIndex] || CANONICAL_80_BLOCKS_CATALOG[0];
@@ -465,7 +465,7 @@ export function computeKindlePrintBudget({
   const reqCols = Math.max(1, Math.min(3, Number(columns) || 2));
   const isLandscape = String(orientation || "portrait").toLowerCase() === "landscape";
   const cleanOrientation = isLandscape ? "Landscape" : "Portrait";
-  const isEs = !String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const isEs = String(uiLocale || "es").trim().toLowerCase().startsWith("es");
   const orientLabel = isEs ? (isLandscape ? "Horizontal" : "Vertical") : cleanOrientation;
   const rawPaperUpper = String(paper || "A4").toUpperCase();
   const cleanPaper = rawPaperUpper.includes("A3")
@@ -588,7 +588,7 @@ export function renderImpositionAndLayoutPreviewHtml({
   dir = "ltr",
   uiLocale = "es",
 } = {}) {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
   const normPaper = String(paper || "A4").toLowerCase().includes("letter") ? "Letter" : "A4";
   const foliation = computeFoliationLayout({
     mode: mode === "layout" ? "single_sheet_20mm" : "saddle_stitch",
@@ -644,7 +644,7 @@ export function renderImpositionAndLayoutPreviewHtml({
 
 
 export function formatCanonical80BlocksChecklistEntries(lang = "es") {
-  const isEn = String(lang || "es").toLowerCase().startsWith("en");
+  const isEn = !String(lang || "es").trim().toLowerCase().startsWith("es");
   return CANONICAL_80_BLOCKS_CATALOG.map((blk) => ({
     ref: blk.blockId,
     text: isEn

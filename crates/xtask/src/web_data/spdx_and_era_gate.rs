@@ -177,31 +177,55 @@ pub fn infer_publication_year_from_copr(
         {
             continue;
         }
+        let is_lineage_only = (trimmed.contains("based on")
+            || trimmed.contains("derived from")
+            || trimmed.contains("originally published")
+            || trimmed.contains("first published")
+            || trimmed.contains("first edition"))
+            && !(trimmed.contains("revised")
+                || trimmed.contains("updated")
+                || trimmed.contains("copyright")
+                || trimmed.contains('©'));
+        if is_lineage_only {
+            continue;
+        }
         let is_meta_line = trimmed.contains("copyright")
             || trimmed.contains('©')
             || trimmed.contains("public domain")
             || trimmed.contains("published")
+            || trimmed.contains("revised")
+            || trimmed.contains("updated")
             || trimmed.contains("translation")
             || trimmed.contains("edition")
             || trimmed.contains("bible");
         for tok in trimmed.split(|c: char| !c.is_ascii_alphanumeric()) {
             if let Some(yr) = extract_year_from_token(tok) {
                 if is_meta_line {
-                    best_priority_year = Some(best_priority_year.map_or(yr, |prev| prev.min(yr)));
+                    best_priority_year = Some(best_priority_year.map_or(yr, |prev| prev.max(yr)));
                 } else {
                     fallback_years.push(yr);
                 }
             }
         }
     }
-    best_priority_year.or_else(|| fallback_years.into_iter().min())
+    best_priority_year.or_else(|| fallback_years.into_iter().max())
 }
 
 pub fn classify_readability_band(lang: &str, translation_id: &str, year: Option<u16>) -> ReadabilityBand {
     let tid = translation_id.trim().to_ascii_lowercase();
     if matches!(
         tid.as_str(),
-        "ces1613" | "ron1924" | "ukr1871" | "russyn" | "deu1912" | "eng-kjv" | "engkjv" | "arb-vd" | "pesopv" | "fralsg"
+        "ces1613"
+            | "ron1924"
+            | "ukr1871"
+            | "russyn"
+            | "deu1912"
+            | "dan1931"
+            | "eng-kjv"
+            | "engkjv"
+            | "arb-vd"
+            | "pesopv"
+            | "fralsg"
     ) {
         return ReadabilityBand::RedArchaicHold;
     }
@@ -500,5 +524,18 @@ mod tests {
         save_copr_index(tmp.path(), &idx).unwrap();
         let reloaded = load_copr_index(tmp.path());
         assert_eq!(reloaded.get("biblicatest").map(|e| e.spdx.as_str()), Some("CC-BY-SA-4.0"));
+    }
+
+    #[test]
+    fn test_d6_rc_max_revision_year_recovers_biblica_and_preserves_archaic_blacklist() {
+        let biblica = "<html><body>Copyright © 1866, 1982, 2020 Biblica, Inc. CC-BY-SA-4.0</body></html>";
+        let res = inspect_copr_html_spdx_clause(biblica, "hil", "hil");
+        assert_eq!(res.inferred_year, Some(2020));
+        assert_eq!(res.readability_band, ReadabilityBand::GreenModern);
+
+        let lineage = "<html><body>Based on the 1611 KJV.<br>Copyright © 1907 Danish Bible Society</body></html>";
+        let res_dan = inspect_copr_html_spdx_clause(lineage, "dan1931", "dan");
+        assert_eq!(res_dan.inferred_year, Some(1907));
+        assert_eq!(res_dan.readability_band, ReadabilityBand::RedArchaicHold);
     }
 }

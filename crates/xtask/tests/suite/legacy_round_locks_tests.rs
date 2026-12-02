@@ -662,24 +662,22 @@ fn test_round26_lock_p30_arb_ekovoz_62_wasm_linear_memory_and_zero_dto_drop() {
     );
     xtask::ui_capabilities::verify_r34_foveal_fold_and_dosis_harel_button_partition(&root)
             .expect("R34/R36/R37 (ARB-EKOVOZ-71..74): Apple HIG v3 non-destructive foveal canvas, word-level study tokens, static Rosetta host, unified stage diachronic context, field PDFs, and sister_works_controller seam must pass");
-    let qr_bytes = std::fs::metadata(root.join("web/wasm/qr_stream_receiver_wasm.wasm"))
-        .expect("qr_stream_receiver_wasm.wasm")
-        .len() as usize;
+    assert!(
+        !root.join("web/wasm/qr_stream_receiver_wasm.wasm").exists(),
+        "D4-HIG15: legacy qr_stream_receiver_wasm.wasm must remain purged"
+    );
     let player_bytes = std::fs::metadata(root.join("web/wasm/ekovoz_player_wasm.wasm"))
         .expect("ekovoz_player_wasm.wasm")
         .len() as usize;
     assert!(
-        qr_bytes >= 1024 && player_bytes >= 1024,
-        "D10-A+: WASM modules must be compiled Rust binaries (>= 1 KB), got qr={} B, player={} B",
-        qr_bytes,
+        player_bytes >= 1024,
+        "D10-A+: WASM module must be compiled Rust binary (>= 1 KB), got player={} B",
         player_bytes
     );
     assert!(
-        qr_bytes + player_bytes < xtask::web_data::MAX_COMBINED_COLD_WASM_BYTES,
-        "D10-A+ (@req[BIB-V2-14]): combined cold WASM budget exceeded: {} + {} = {} >= {}",
-        qr_bytes,
+        player_bytes < xtask::web_data::MAX_COMBINED_COLD_WASM_BYTES,
+        "D10-A+ (@req[BIB-V2-14]): combined cold WASM budget exceeded: {} >= {}",
         player_bytes,
-        qr_bytes + player_bytes,
         xtask::web_data::MAX_COMBINED_COLD_WASM_BYTES
     );
     assert!(

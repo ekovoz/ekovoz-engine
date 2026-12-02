@@ -217,7 +217,10 @@ test("D62_to_D69_ARB_EKOVOZ_65_reactive_router_quotient_lens_focus_preservation_
   await bootedCtrl.transitionSheet("share", mockDoc);
   const packsHtml = mockDoc.getElementById("offlinePacksCatalogPanel").innerHTML;
   assert.doesNotMatch(packsHtml, /href="\/obras\/biblia\/packs\//, "Quine offline link must never point to dead /obras/biblia/packs/");
-  assert.match(packsHtml, /href="data:text\/html;charset=utf-8,/, "Kleene Quine link must be self-contained data:text/html URI (DEBRIS-V2G-06)");
+  assert.match(packsHtml, /data-quine-filename=/, "Share drawer must expose honest on-demand Quine filename metadata");
+  const quineBtn = mockDoc.getElementById("btnShareQuine");
+  const quineReady = quineBtn?.getAttribute?.("data-quine-ready") ?? quineBtn?.attrs?.["data-quine-ready"];
+  assert.equal(quineReady, "on-demand", "Quine synthesis button must be armed on-demand without DOM bloat");
   const indexHtml = readIndexHtmlAndCss();
   assert.doesNotMatch(indexHtml, /href="\/(dist|llms\.txt|sitemap\.xml)/);
   assert.match(indexHtml, /id="btnOpenPreviewCarousel"/);
@@ -842,7 +845,8 @@ test("SLICE_R2_B07_B08_provenance_integrity_card_and_support_contact_honeypot_di
   const cardHtml = renderEditorialProvenanceCardHtml(provJson, "es");
   assert.match(cardHtml, /id="editorialProvenanceIntegrityCard"/);
   assert.match(cardHtml, /Berna Art\. 15\.3/);
-  assert.match(cardHtml, /10\.5281\/zenodo\.ekovoz/);
+  assert.doesNotMatch(cardHtml, /10\.5281\/zenodo\.ekovoz/);
+  assert.match(cardHtml, /Local Cryptographic Verification \(Ed25519 \+ SHA-256 Merkle\)/);
   assert.match(cardHtml, /OpenTimestamps/);
   assert.doesNotMatch(cardHtml, /\bstyle="/i);
 

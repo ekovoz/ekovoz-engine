@@ -414,6 +414,9 @@ pub fn emit_field_workshop_stp_artifact(workspace_root: &Path) -> Result<Value, 
                         "families_covered": t.get("families_covered").cloned().unwrap_or_else(|| json!(0)),
                         "pct_families": t.get("pct_families").cloned().unwrap_or_else(|| json!(0.0)),
                         "pct_intracanon_human_verses": t.get("pct_intracanon_human_verses").cloned().unwrap_or_else(|| json!(0.0)),
+                        "l1_speakers": t.get("l1_speakers").cloned().unwrap_or_else(|| json!(0)),
+                        "pct_world_l1": t.get("pct_world_l1").cloned().unwrap_or_else(|| json!(0.0)),
+                        "canon_weighted_l1_speakers": t.get("canon_weighted_l1_speakers").cloned().unwrap_or_else(|| json!(0)),
                         "label": t.get("label").cloned().unwrap_or_else(|| json!("")),
                     })
                 })
@@ -787,8 +790,8 @@ pub fn emit_onomasticon_and_provenance_artifacts(workspace_root: &Path) -> Resul
         "title": zenodo_val.get("title").and_then(Value::as_str).unwrap_or("Ekovoz: Open Polyglot Biblical Resources"),
         "license_primary": "CC0-1.0",
         "license_media": zenodo_val.get("license").and_then(Value::as_str).unwrap_or("cc-by-sa-4.0"),
-        "zenodo_doi_concept": "10.5281/zenodo.ekovoz",
-        "zenodo_version": zenodo_val.get("version").and_then(Value::as_str).unwrap_or("1.0.0"),
+        "archive_scheme": "Local Cryptographic Verification (Ed25519 + SHA-256 Merkle)",
+        "manifest_version": zenodo_val.get("version").and_then(Value::as_str).unwrap_or("1.0.0"),
         "berne_article_15_3": {
             "standard": "Berne Convention Art. 15.3 (Pseudonymous / Anonymous Authorship Protection)",
             "commitment_sha256_algorithm": "SHA-256(private_affidavit_preimage)",

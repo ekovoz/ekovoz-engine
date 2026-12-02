@@ -110,3 +110,37 @@ test("SLICE_EKO_EXIT_23: 5 real-mission exit drills (persecution stealth, long-t
   assert.equal(selectBimodalAirgapChannel(2048).mode, "file-or-quine-html");
   assert.equal(selectBimodalAirgapChannel(1024 * 1024).mode, "file-or-quine-html");
 });
+
+test("S_C77_09_11_survival_locales_and_bridge_profile_route_roundtrip", () => {
+  for (const loc of ["vie", "mya", "npi", "lao", "sw", "hau"]) {
+    assert.equal(resolveDefaultCorpusLangForUi(loc), loc, `${loc} UI must resolve native corpus lang`);
+  }
+  const parsed = parseInitialRouteAndLocale({
+    search: "?work=biblia&ui=es&lang=stp&bridge=es&intent=print&dose=1&profile=01_1col_lectura",
+  });
+  assert.equal(parsed.lang, "stp");
+  assert.equal(parsed.bridge, "es");
+  assert.equal(parsed.edition, "01_1col_lectura");
+  assert.equal(parsed.profile, "01_1col_lectura");
+});
+
+test("S_C77B_03_edition_vs_ortho_profile_disambiguation", () => {
+  const parsed = parseInitialRouteAndLocale({
+    search: "?work=biblia&ui=ar&lang=ar&intent=print&dose=1&edition=01_1col_lectura&profile=TASHKEEL_STRIPPED&bridge=en",
+  });
+  assert.equal(parsed.edition, "01_1col_lectura");
+  assert.equal(parsed.ortho, "TASHKEEL_STRIPPED");
+  assert.equal(parsed.bridge, "en");
+  const outQuery = serializeMostradorRouteQuery({
+    work: "biblia",
+    ui: "ar",
+    lang: "ar",
+    intent: "print",
+    dose: 1,
+    edition: "01_1col_lectura",
+    ortho: "TASHKEEL_STRIPPED",
+    bridge: "en",
+  });
+  assert.match(outQuery, /edition=01_1col_lectura/);
+  assert.match(outQuery, /ortho=TASHKEEL_STRIPPED/);
+});

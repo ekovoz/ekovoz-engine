@@ -97,16 +97,19 @@ pub const MAX_WAL_FOLD_MS: u64 = 100; // Decisión 35C: < 100 ms pliegue CRDT
 pub const MAX_MINI_PDF_ASSEMBLY_MS: u64 = 3; // Decisión 30C: < 3 ms ensamblaje Mini-PDF
 pub const MAX_VERSE_RANDOM_ACCESS_US: u64 = 2; // Decisión 22C: < 2 us acceso aleatorio FSST
 pub const MAX_PAGE_INDEX_JSON_BYTES: usize = 2450; // Decisión 17C: < 2.4 KB CachelineEf / Elias-Fano
-/// Cotas estratificadas por familia tipológica (`D7-V2LAP`, `ARB-EKOVOZ-87`, `SLICE-EKO-V2LB-08`) en bytes (`KiB = 1024 B`).
+/// Cotas físicas de referencia EV3 (`D7-V2LAP`, `ARB-EKOVOZ-87`) + techo RAM anti-DoS (`D5-HRV2`: `1,800 KiB`).
 pub const TYPOLOGICAL_MAX_EKPACK_TIER3_BYTES: usize = 320 * 1024;
 pub const TYPOLOGICAL_MAX_EKPACK_LATN_EN_ZH_STP_BYTES: usize = 980 * 1024;
 pub const TYPOLOGICAL_MAX_EKPACK_DEFAULT_BYTES: usize = 1_100 * 1024;
 pub const TYPOLOGICAL_MAX_EKPACK_ES_RLZ_BYTES: usize = 1_175 * 1024;
 pub const TYPOLOGICAL_MAX_EKPACK_HE_GRC_BYTES: usize = 1_220 * 1024;
 pub const TYPOLOGICAL_MAX_EKPACK_ABUGIDA_3BYTE_BYTES: usize = 1_280 * 1024;
-/// Techo máximo en RAM igual al estrato más alto (`3B` abugidas = `1,280 KiB`).
-/// preferir `typological_max_ekpack_bytes(lang, has_frame67, is_tier3)` para validación estratificada.
-pub const MAX_ECO_ZST_PACK_BYTES: usize = TYPOLOGICAL_MAX_EKPACK_ABUGIDA_3BYTE_BYTES;
+/// Techo máximo en RAM (`1,800 KiB`, `D5-HRV2`): permite Biblias completas en *scriptio continua* (`mya`)
+/// conservando defensa estricta contra DoS y manteniendo `MAX_EV3_CONTROL_FRAME_DECOMPRESSED_BYTES = 1 MiB`.
+pub const MAX_ECO_ZST_PACK_BYTES: usize = 1_800 * 1024;
+/// Cota soberana única para descompresión de frames de control EV3 (`FRAME0`/`META`/`SYMTAB`),
+/// unificada a `1 MiB` (`1,048,576 B`, `D4-RC`, Coupé et al. Sci. Adv. 2019 + RFC 3629 UTF-8 3B) conservando defensa anti-Zip-Bomb.
+pub const MAX_EV3_CONTROL_FRAME_DECOMPRESSED_BYTES: usize = 1024 * 1024;
 pub const MAX_MASTER_BIBLE_PDF_BYTES: usize = 4_500_000; // Decisión 16C y 30C: < 4.5 MB PDF Maestro
 pub const MYTE_REBASE_HIGH_BIT: u8 = 0x80; // Decisión 32C: bit alto 0x80 para rebasing MYTE
 pub const RAPTORQ_MAX_SOURCE_SYMBOLS_K: usize = 50; // Decisión 46C: K <= 50 símbolos por sub-bloque
@@ -124,21 +127,102 @@ pub const MAX_INDEXNOW_BATCH_URLS: usize = 10_000; // Decisión 47C: <= 10,000 U
 pub const TOTAL_CANONICAL_DECISIONS: usize = 59; // Decisiones 1C a 59C
 pub const TOTAL_REQ_BIB_SECTIONS: usize = 19; // REQ-BIB-001 a REQ-BIB-019
 
-/// Calcula la cota física tipológica exacta para `.ekpack`/`.eco.zst` según escritura y rango canónico (`SLICE-EKO-V2LB-08`).
+/// Tasa informacional extensiva `rho_max` (B/verso) según banda UTF-8 RFC 3629 y *scriptio continua*
+/// (`Coupé et al. Sci. Adv. 2019`, `D5-HRV2`), derivable directamente desde `ISO 15924`.
+pub fn utf8_band_bytes_per_verse_bound(iso15924_script: &str) -> usize {
+    let sc = iso15924_script.trim();
+    if matches!(
+        sc,
+        "Mymr" | "Thai" | "Khmr" | "Laoo" | "Tibt" | "Hani" | "Hans" | "Hant" | "Jpan"
+    ) {
+        56
+    } else if matches!(
+        sc,
+        "Deva"
+            | "Beng"
+            | "Guru"
+            | "Gujr"
+            | "Orya"
+            | "Taml"
+            | "Telu"
+            | "Knda"
+            | "Mlym"
+            | "Sinh"
+            | "Ethi"
+            | "Geor"
+            | "Armn"
+            | "Hang"
+            | "Cans"
+            | "Cher"
+    ) {
+        44
+    } else if matches!(sc, "Arab" | "Aran") {
+        48
+    } else if matches!(
+        sc,
+        "Cyrl" | "Hebr" | "Grek" | "Syrc" | "Thaa" | "Tfng" | "Nkoo"
+    ) {
+        40
+    } else {
+        36
+    }
+}
+
+/// Fórmula extensiva universal para cota de tamaño `.ekpack` (`D5-HRV2`, `D15-RC`):
+/// `Cap_EV3(V, script, entropy_class, has_frame67) = min(1800 KiB, 64 KiB + ceil(V * rho_max) + Delta_RLZ)`.
+/// Aplica `40 B/verso` para familias no indoeuropeas en escritura `Latn` (aglutinantes/tonales/polisintéticas),
+/// conservando el piso estricto `36 B/verso` sobre `IndoEuropeanAlphabetic` en `Latn`.
+pub fn extensive_max_ekpack_bytes_for_profile(
+    verse_count: usize,
+    iso15924_script: &str,
+    entropy_class: &str,
+    has_frame67: bool,
+) -> usize {
+    let sc = iso15924_script.trim();
+    let ec = entropy_class.trim();
+    let base_rho = utf8_band_bytes_per_verse_bound(sc);
+    let rho_max = if (sc.eq_ignore_ascii_case("Latn") || sc.eq_ignore_ascii_case("Latin"))
+        && matches!(
+            ec,
+            "AgglutinativeBantuTurkic"
+                | "AlgonquianPolysynthetic"
+                | "UtoAztecanPolysyntheticVso"
+                | "TonalIsolating"
+        ) {
+        base_rho.max(40)
+    } else {
+        base_rho
+    };
+    let frame0_cap = 64 * 1024usize;
+    let rlz_allowance = if has_frame67 { 128 * 1024usize } else { 0usize };
+    frame0_cap
+        .saturating_add(verse_count.saturating_mul(rho_max))
+        .saturating_add(rlz_allowance)
+        .min(MAX_ECO_ZST_PACK_BYTES)
+}
+
+/// Fórmula extensiva base por escritura ISO 15924 (`D5-HRV2`, `SLICE-EKO-HRV2-06`).
+pub fn extensive_max_ekpack_bytes(
+    verse_count: usize,
+    iso15924_script: &str,
+    has_frame67: bool,
+) -> usize {
+    extensive_max_ekpack_bytes_for_profile(
+        verse_count,
+        iso15924_script,
+        "IndoEuropeanAlphabetic",
+        has_frame67,
+    )
+}
+
+/// Wrapper de compatibilidad sin *whitelist* de 18 códigos (`DEB-HRV2-03`): delega en `extensive_max_ekpack_bytes`.
 pub fn typological_max_ekpack_bytes(lang_code: &str, has_frame67: bool, is_tier3: bool) -> usize {
-    if is_tier3 || matches!(lang_code, "arp" | "bre" | "cha") {
-        return TYPOLOGICAL_MAX_EKPACK_TIER3_BYTES;
-    }
-    if has_frame67 {
-        return TYPOLOGICAL_MAX_EKPACK_ES_RLZ_BYTES;
-    }
-    match lang_code {
-        "he" | "grc" | "ar" => TYPOLOGICAL_MAX_EKPACK_HE_GRC_BYTES,
-        "tha" | "mya" | "khm" | "lao" | "npi" | "sin" | "tam" | "tel" | "mal" | "kan" | "guj"
-        | "ori" | "bod" => TYPOLOGICAL_MAX_EKPACK_ABUGIDA_3BYTE_BYTES,
-        "en" | "id" | "zh-Hans" | "stp" => TYPOLOGICAL_MAX_EKPACK_LATN_EN_ZH_STP_BYTES,
-        _ => TYPOLOGICAL_MAX_EKPACK_DEFAULT_BYTES,
-    }
+    let approx_verses = if is_tier3 { 7_168 } else { CANONICAL_VERSES_COUNT };
+    let script_hint = match lang_code {
+        "he" | "grc" | "ar" => "Hebr",
+        _ => "Latn",
+    };
+    extensive_max_ekpack_bytes(approx_verses, script_hint, has_frame67)
 }
 
 // ============================================================================
@@ -241,6 +325,7 @@ pub fn render_js_constants() -> String {
          \x20 TYPOLOGICAL_MAX_EKPACK_ES_RLZ_BYTES: {TYPOLOGICAL_MAX_EKPACK_ES_RLZ_BYTES},\n\
          \x20 TYPOLOGICAL_MAX_EKPACK_HE_GRC_BYTES: {TYPOLOGICAL_MAX_EKPACK_HE_GRC_BYTES},\n\
          \x20 MAX_ECO_ZST_PACK_BYTES: {MAX_ECO_ZST_PACK_BYTES},\n\
+         \x20 MAX_EV3_CONTROL_FRAME_DECOMPRESSED_BYTES: {MAX_EV3_CONTROL_FRAME_DECOMPRESSED_BYTES},\n\
          \x20 RAPTORQ_MAX_SOURCE_SYMBOLS_K: {RAPTORQ_MAX_SOURCE_SYMBOLS_K},\n\
          \x20 OCC_NYQUIST_MIN_FPS: {OCC_NYQUIST_MIN_FPS:.1},\n\
          \x20 OCC_NYQUIST_MAX_FPS: {OCC_NYQUIST_MAX_FPS:.1},\n\
@@ -280,15 +365,26 @@ mod tests {
         assert_eq!(CANONICAL_BLOCKS_COUNT, 80);
         assert_eq!(SOVEREIGN_SCRIPTS_ISO15924, 31);
         assert_eq!(SOVEREIGN_FONTS_COUNT, 34);
-        assert_eq!(typological_max_ekpack_bytes("arp", false, true), 320 * 1024);
+        assert_eq!(extensive_max_ekpack_bytes(500, "Latn", false), 64 * 1024 + 500 * 36);
         assert_eq!(
-            typological_max_ekpack_bytes("es", true, false),
-            1_175 * 1024
+            extensive_max_ekpack_bytes_for_profile(31_102, "Latn", "IndoEuropeanAlphabetic", false),
+            64 * 1024 + 31_102 * 36
         );
         assert_eq!(
-            typological_max_ekpack_bytes("he", false, false),
-            1_220 * 1024
+            extensive_max_ekpack_bytes_for_profile(31_102, "Latn", "AgglutinativeBantuTurkic", false),
+            64 * 1024 + 31_102 * 40
         );
+        assert_eq!(
+            extensive_max_ekpack_bytes_for_profile(31_102, "Latn", "TonalIsolating", false),
+            64 * 1024 + 31_102 * 40
+        );
+        assert_eq!(extensive_max_ekpack_bytes(31_102, "Mymr", false), 64 * 1024 + 31_102 * 56);
+        assert!(extensive_max_ekpack_bytes(31_102, "Mymr", false) >= 1_615_349);
+        assert_eq!(extensive_max_ekpack_bytes(31_102, "Mymr", true), MAX_ECO_ZST_PACK_BYTES);
+        assert_eq!(typological_max_ekpack_bytes("arp", false, true), 64 * 1024 + 7_168 * 36);
+        assert!(typological_max_ekpack_bytes("es", true, false) >= 1_175 * 1024);
+        assert!(typological_max_ekpack_bytes("he", false, false) >= 1_220 * 1024);
+        assert!(extensive_max_ekpack_bytes(15_882, "Arab", false) >= 815_161);
     }
 
     /// @ekovoz-spec[REQ-BIB-009 | Decisión 49C | biblias.md:L417-L488]
@@ -316,6 +412,7 @@ mod tests {
         assert!(js.contains("SOVEREIGN_SCRIPTS_ISO15924: 31"));
         assert!(js.contains("SOVEREIGN_FONTS_COUNT: 34"));
         assert!(js.contains("MATRIX_TIER0_DESCRIPTORS_COUNT: 15"));
+        assert!(js.contains("MAX_EV3_CONTROL_FRAME_DECOMPRESSED_BYTES: 1048576"));
         assert!(js.contains("TOTAL_CANONICAL_DECISIONS: 59"));
     }
 }

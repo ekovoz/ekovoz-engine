@@ -1,6 +1,7 @@
 /* styles/workshop_drawer.src.css — Módulo CSS del Taller Comunitario WSH1, Chips vs Badges y Modales */
 @layer components {
   .workshop-chip-btn {
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;

@@ -240,20 +240,23 @@ export function hydrateEcoPacksManifest(manifestArtifact) {
       ? manifestArtifact.packs
       : [];
   if (packsList.length === 0) return CANONICAL_ECO_PACKS_MANIFEST;
-  const prevByLang = new Map(CANONICAL_ECO_PACKS_MANIFEST.map((p) => [p.lang, p]));
+  const prevByLang = new Map(
+    CANONICAL_ECO_PACKS_MANIFEST.map((p) => [String(p.lang || "").trim().toLowerCase(), p]),
+  );
   CANONICAL_ECO_PACKS_MANIFEST.length = 0;
   for (const item of packsList) {
-    const cleanLang = String(item.lang || "es").toLowerCase();
+    const canonicalLang = String(item.lang || "es").trim() || "es";
+    const cleanLang = canonicalLang.toLowerCase();
     if (cleanLang === "es-1909") continue;
     const prev = prevByLang.get(cleanLang) || {};
     const hydratedSig = String(item.ed25519SignatureHex || prev.ed25519SignatureHex || "");
     const hydratedMsg = String(item.signingMessage || prev.signingMessage || "");
-    const resolvedRoute = resolvePackRoute(cleanLang, item);
+    const resolvedRoute = resolvePackRoute(canonicalLang, item);
     CANONICAL_ECO_PACKS_MANIFEST.push({
       ...prev,
       ...item,
-      lang: cleanLang,
-      file: item.ekpackFile || item.file || `${cleanLang}.ekpack`,
+      lang: canonicalLang,
+      file: item.ekpackFile || item.file || `${canonicalLang}.ekpack`,
       url: resolvedRoute,
       ekpackUrl: resolvedRoute,
       bytes: Number(item.ekpackBytes ?? item.bytes ?? prev.bytes ?? 0),

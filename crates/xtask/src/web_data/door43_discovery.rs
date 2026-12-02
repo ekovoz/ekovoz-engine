@@ -7,20 +7,42 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::invariants::typology_catalog::{
+    infer_entropy_class_for_iso3_and_script, normalize_declared_iso15924_script,
+};
 use crate::web_data::corpora_registry::{
     canonical_iso639_3, is_living_iso639_3, is_open_redistributable_spdx,
     load_and_validate_corpora_registry, parse_and_validate_corpora_registry_str,
 };
 use crate::web_data::ebible_discovery::{
     DiscoveredCorpusCandidate, OpenUniverseSnapshot, classify_tier_by_ot_nt,
-    format_queued_toml_block, infer_entropy_class_for_script, infer_region_id_from_csv_hint,
-    normalize_ebible_spdx_label, script_has_bundled_font, write_open_universe_snapshot,
+    format_queued_toml_block, infer_region_id_from_csv_hint, normalize_ebible_spdx_label,
+    script_has_bundled_font, write_open_universe_snapshot,
 };
 
-pub const DOOR43_CATALOG_SEARCH_URL: &str =
+pub const DOOR43_CATALOG_SEARCH_URL_PROD: &str =
     "https://git.door43.org/api/v1/catalog/search?subject=Bible,Aligned%20Bible&stage=prod&includeMetadata=true&limit=100";
-pub const DOOR43_CATALOG_SEARCH_URL_PROD_PREPROD: &str =
-    "https://git.door43.org/api/v1/catalog/search?subject=Bible,Aligned%20Bible&stage=prod,preprod&includeMetadata=true&limit=100";
+pub const DOOR43_CATALOG_SEARCH_URL_PREPROD: &str =
+    "https://git.door43.org/api/v1/catalog/search?subject=Bible,Aligned%20Bible&stage=preprod&includeMetadata=true&limit=100";
+pub const PRIORITY_OPEN_OWNERS: &[&str] = &["BridgeConn", "unfoldingWord", "Door43-Catalog"];
+
+pub fn build_door43_search_endpoints(include_preprod: bool) -> Vec<(String, u8)> {
+    let mut endpoints = Vec::with_capacity(5);
+    endpoints.push((DOOR43_CATALOG_SEARCH_URL_PROD.to_string(), 0));
+    for owner in PRIORITY_OPEN_OWNERS {
+        endpoints.push((
+            format!(
+                "https://git.door43.org/api/v1/catalog/search?owner={}&subject=Bible,Aligned%20Bible&stage=prod&includeMetadata=true&limit=100",
+                owner
+            ),
+            0,
+        ));
+    }
+    if include_preprod {
+        endpoints.push((DOOR43_CATALOG_SEARCH_URL_PREPROD.to_string(), 1));
+    }
+    endpoints
+}
 
 const OT_CODES_39: &[&str] = &[
     "GEN", "EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT", "1SA", "2SA", "1KI", "2KI", "1CH",
@@ -139,7 +161,8 @@ pub fn discover_door43_from_json_str(
 
     let fonts_dir = workspace_root.join("packs/fonts");
     let mut report = Door43DiscoveryReport::default();
-    let mut best_by_iso: BTreeMap<(String, String), DiscoveredCorpusCandidate> = BTreeMap::new();
+    let mut best_by_iso: BTreeMap<(String, String), (u8, DiscoveredCorpusCandidate)> =
+        BTreeMap::new();
 
     for item in data_arr {
         report.total_items += 1;
@@ -164,19 +187,35 @@ pub fn discover_door43_from_json_str(
             continue;
         }
 
-        let script = item
+        let raw_script = item
+            .get("script")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("Zzzz");
+        let rtl_fallback = item
             .get("language_direction")
             .and_then(|v| v.as_str())
-            .map(|d| if d.eq_ignore_ascii_case("rtl") && iso639_3 == "heb" { "Hebr" } else { "Latn" })
-            .and_then(|fallback| {
-                item.get("script")
-                    .and_then(|v| v.as_str())
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .or(Some(fallback))
-            })
-            .unwrap_or("Latn")
+            .is_some_and(|d| d.eq_ignore_ascii_case("rtl"))
+            && iso639_3 == "heb";
+        let script = normalize_declared_iso15924_script(raw_script)
+            .unwrap_or(if rtl_fallback { "Hebr" } else { "Zzzz" })
             .to_string();
+        let stage_rank: u8 = item
+            .get("_ekovoz_stage_rank")
+            .and_then(|v| v.as_u64())
+            .map(|r| r as u8)
+            .unwrap_or_else(|| {
+                let st = item.get("stage").and_then(|v| v.as_str()).unwrap_or("prod");
+                if st.eq_ignore_ascii_case("preprod") {
+                    1
+                } else {
+                    0
+                }
+            });
+        if !opts.include_preprod && stage_rank > 0 {
+            continue;
+        }
         let cand_lang_code = if iso639_3 == "cmn" {
             if script.eq_ignore_ascii_case("hant") {
                 "zh-Hant".to_string()
@@ -249,7 +288,7 @@ pub fn discover_door43_from_json_str(
             .unwrap_or("");
         let cand = DiscoveredCorpusCandidate {
             lang_code: cand_lang_code,
-            iso639_3,
+            iso639_3: iso639_3.clone(),
             ebible_id: full_name.to_string(),
             source_provider: "door43".to_string(),
             tier,
@@ -258,7 +297,7 @@ pub fn discover_door43_from_json_str(
             expected_books: ot_books.saturating_add(nt_books),
             spdx_license: spdx_label.to_string(),
             macro_region_id: infer_region_id_from_csv_hint(country_hint),
-            entropy_class: infer_entropy_class_for_script(&script).to_string(),
+            entropy_class: infer_entropy_class_for_iso3_and_script(&iso639_3, &script).to_string(),
             versification_hint: "eng".to_string(),
             script,
             ..Default::default()
@@ -266,22 +305,36 @@ pub fn discover_door43_from_json_str(
         best_by_iso
             .entry(dedup_key)
             .and_modify(|prev| {
-                if (cand.tier, std::cmp::Reverse(cand.expected_books))
-                    < (prev.tier, std::cmp::Reverse(prev.expected_books))
+                if (cand.tier, stage_rank, std::cmp::Reverse(cand.expected_books))
+                    < (
+                        prev.1.tier,
+                        prev.0,
+                        std::cmp::Reverse(prev.1.expected_books),
+                    )
                 {
-                    *prev = cand.clone();
+                    *prev = (stage_rank, cand.clone());
                 }
             })
-            .or_insert(cand);
+            .or_insert((stage_rank, cand));
     }
 
     let mut sorted: Vec<DiscoveredCorpusCandidate> = best_by_iso
         .into_values()
+        .map(|(_, c)| c)
         .filter(|c| opts.tier_filter.is_none_or(|tf| c.tier == tf))
         .collect();
     sorted.sort_by(|a, b| {
+        let l1_a = editorial_core::polyglot::population_hrv::l1_speakers_for_lang(
+            &a.lang_code,
+            &a.iso639_3,
+        );
+        let l1_b = editorial_core::polyglot::population_hrv::l1_speakers_for_lang(
+            &b.lang_code,
+            &b.iso639_3,
+        );
         a.tier
             .cmp(&b.tier)
+            .then_with(|| l1_b.cmp(&l1_a))
             .then_with(|| b.expected_books.cmp(&a.expected_books))
             .then_with(|| a.lang_code.cmp(&b.lang_code))
     });
@@ -301,39 +354,73 @@ pub fn run_discover_door43(
     } else {
         let client = reqwest::blocking::Client::builder()
             .timeout(std::time::Duration::from_secs(45))
+            .user_agent("Ekovoz-Sovereign-Discovery/2.0 (+https://ekovoz.github.io)")
             .build()
             .map_err(|e| e.to_string())?;
         let mut all_items: Vec<Value> = Vec::new();
-        let base_url = if opts.include_preprod {
-            DOOR43_CATALOG_SEARCH_URL_PROD_PREPROD
-        } else {
-            DOOR43_CATALOG_SEARCH_URL
-        };
-        for page in 1..=20u32 {
-            let paged_url = format!("{}&page={}", base_url, page);
-            let resp = client
-                .get(&paged_url)
-                .send()
-                .map_err(|e| format!("Error consultando Door43 DCS (p.{}): {e}", page))?;
-            if !resp.status().is_success() {
-                if page == 1 {
-                    return Err(format!("HTTP {} consultando Door43 DCS", resp.status()));
+        let mut seen_repo_ids: BTreeSet<String> = BTreeSet::new();
+        let endpoints = build_door43_search_endpoints(opts.include_preprod);
+        for (idx, (base_url, default_stage_rank)) in endpoints.into_iter().enumerate() {
+            for page in 1..=20u32 {
+                let paged_url = format!("{}&page={}", base_url, page);
+                let resp = match client
+                    .get(&paged_url)
+                    .header("Accept", "application/json")
+                    .send()
+                {
+                    Ok(r) => r,
+                    Err(e) => {
+                        if idx == 0 && page == 1 && all_items.is_empty() {
+                            return Err(format!("Error consultando Door43 DCS (p.{}): {e}", page));
+                        }
+                        eprintln!("  [WARN door43] {} omitido sin abortar: {}", base_url, e);
+                        break;
+                    }
+                };
+                if !resp.status().is_success() {
+                    if idx == 0 && page == 1 && all_items.is_empty() {
+                        return Err(format!("HTTP {} consultando Door43 DCS", resp.status()));
+                    }
+                    eprintln!(
+                        "  [WARN door43] HTTP {} en {} (p.{}): continuando",
+                        resp.status(),
+                        base_url,
+                        page
+                    );
+                    break;
                 }
-                break;
-            }
-            let page_val: Value = resp.json().map_err(|e| e.to_string())?;
-            let batch = page_val
-                .get("data")
-                .and_then(|v| v.as_array())
-                .cloned()
-                .unwrap_or_default();
-            let batch_len = batch.len();
-            if batch_len == 0 {
-                break;
-            }
-            all_items.extend(batch);
-            if batch_len < 100 {
-                break;
+                let page_val: Value = resp.json().map_err(|e| e.to_string())?;
+                let batch = page_val
+                    .get("data")
+                    .and_then(|v| v.as_array())
+                    .cloned()
+                    .unwrap_or_default();
+                let batch_len = batch.len();
+                if batch_len == 0 {
+                    break;
+                }
+                let mut added_on_page = 0usize;
+                for mut item in batch {
+                    let repo_key = item
+                        .get("full_name")
+                        .or_else(|| item.pointer("/repo/full_name"))
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .trim()
+                        .to_ascii_lowercase();
+                    if !repo_key.is_empty() && !seen_repo_ids.insert(repo_key) {
+                        continue;
+                    }
+                    if let Some(obj) = item.as_object_mut() {
+                        obj.entry("_ekovoz_stage_rank".to_string())
+                            .or_insert_with(|| Value::from(default_stage_rank));
+                    }
+                    all_items.push(item);
+                    added_on_page += 1;
+                }
+                if batch_len < 100 || added_on_page == 0 {
+                    break;
+                }
             }
         }
         serde_json::json!({ "data": all_items }).to_string()
@@ -396,7 +483,19 @@ mod tests {
 
     #[test]
     fn test_discover_door43_accepts_cc_by_sa_rejects_nd_and_dedupes_ebible() {
-        let root = editorial_core::language::resolve_workspace_root();
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("obras/biblia")).unwrap();
+        fs::write(
+            root.join("obras/biblia/corpora_registry.toml"),
+            concat!(
+                "schema_version = \"2.0.0\"\n\n",
+                "[[corpus]]\nlang_code=\"es\"\niso639_3=\"spa\"\nebible_id=\"es-rv1909-sxxi\"\n",
+                "source_provider=\"local\"\ntier=1\not_books=39\nnt_books=27\nexpected_books=66\n",
+                "script=\"Latn\"\nspdx_license=\"PD\"\nmacro_region_id=1\nentropy_class=\"IndoEuropeanAlphabetic\"\nversification_hint=\"eng\"\nstatus=\"active\"\n",
+            ),
+        )
+        .unwrap();
         let fixture = serde_json::json!({
             "data": [
                 {
@@ -430,7 +529,7 @@ mod tests {
             ]
         });
         let raw = serde_json::to_string(&fixture).unwrap();
-        let rep = discover_door43_from_json_str(&root, &raw, &DiscoverDoor43Options::default())
+        let rep = discover_door43_from_json_str(root, &raw, &DiscoverDoor43Options::default())
             .expect("door43 discovery fixture must parse");
         assert_eq!(rep.total_items, 4);
         assert_eq!(rep.skipped_existing, 1); // es already in registry
@@ -455,7 +554,19 @@ mod tests {
 
     #[test]
     fn test_discover_door43_reads_repo_licenses_and_rejects_empty_licenses() {
-        let root = editorial_core::language::resolve_workspace_root();
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("obras/biblia")).unwrap();
+        fs::write(
+            root.join("obras/biblia/corpora_registry.toml"),
+            concat!(
+                "schema_version = \"2.0.0\"\n\n",
+                "[[corpus]]\nlang_code=\"es\"\niso639_3=\"spa\"\nebible_id=\"es-rv1909-sxxi\"\n",
+                "source_provider=\"local\"\ntier=1\not_books=39\nnt_books=27\nexpected_books=66\n",
+                "script=\"Latn\"\nspdx_license=\"PD\"\nmacro_region_id=1\nentropy_class=\"IndoEuropeanAlphabetic\"\nversification_hint=\"eng\"\nstatus=\"active\"\n",
+            ),
+        )
+        .unwrap();
         let fixture = serde_json::json!({
             "data": [
                 {
@@ -477,11 +588,104 @@ mod tests {
             ]
         });
         let raw = serde_json::to_string(&fixture).unwrap();
-        let rep = discover_door43_from_json_str(&root, &raw, &DiscoverDoor43Options::default())
+        let rep = discover_door43_from_json_str(root, &raw, &DiscoverDoor43Options::default())
             .expect("door43 repo.licenses fixture must parse");
         assert_eq!(rep.rejected_license_or_nd, 1);
         assert_eq!(rep.accepted.len(), 1);
         assert_eq!(rep.accepted[0].lang_code, "zul");
         assert_eq!(rep.accepted[0].spdx_license, "CC-BY-SA-4.0");
+    }
+
+    #[test]
+    fn test_hrv2_11_door43_separates_prod_preprod_and_prioritizes_l1_and_owners() {
+        let endpoints = build_door43_search_endpoints(true);
+        assert!(endpoints.iter().any(|(u, r)| *r == 0 && u.contains("stage=prod")));
+        assert!(endpoints.iter().any(|(u, r)| *r == 1 && u.contains("stage=preprod")));
+        assert!(endpoints.iter().any(|(u, _)| u.contains("owner=BridgeConn")));
+        assert!(
+            endpoints.iter().all(|(u, _)| !u.contains("stage=prod,preprod")),
+            "Broken combined stage=prod,preprod URL must never be generated"
+        );
+
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("obras/biblia")).unwrap();
+        fs::write(
+            root.join("obras/biblia/corpora_registry.toml"),
+            concat!(
+                "schema_version = \"2.0.0\"\n\n",
+                "[[corpus]]\nlang_code=\"es\"\niso639_3=\"spa\"\nebible_id=\"es-rv1909-sxxi\"\n",
+                "source_provider=\"local\"\ntier=1\not_books=39\nnt_books=27\nexpected_books=66\n",
+                "script=\"Latn\"\nspdx_license=\"PD\"\nmacro_region_id=1\nentropy_class=\"IndoEuropeanAlphabetic\"\nversification_hint=\"eng\"\nstatus=\"active\"\n",
+            ),
+        )
+        .unwrap();
+
+        let fixture = serde_json::json!({
+            "data": [
+                {
+                    "language": "hin",
+                    "full_name": "Org/hin_preprod",
+                    "rights": "CC-BY-SA-4.0",
+                    "script": "Latin",
+                    "_ekovoz_stage_rank": 1,
+                    "ingredients": mk_ingredients(39, 27)
+                },
+                {
+                    "language": "hin",
+                    "full_name": "BridgeConn/hin_irv_prod",
+                    "rights": "CC-BY-SA-4.0",
+                    "script": "Code for uncoded script",
+                    "_ekovoz_stage_rank": 0,
+                    "ingredients": mk_ingredients(39, 27)
+                },
+                {
+                    "language": "zul",
+                    "full_name": "unfoldingWord/zul_t1",
+                    "rights": "CC-BY-SA-4.0",
+                    "script": "Latn",
+                    "_ekovoz_stage_rank": 0,
+                    "ingredients": mk_ingredients(39, 27)
+                }
+            ]
+        });
+        let rep = discover_door43_from_json_str(
+            root,
+            &serde_json::to_string(&fixture).unwrap(),
+            &DiscoverDoor43Options {
+                include_preprod: true,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(rep.accepted.len(), 2);
+        // hin tiene ~345M L1 > zul (~13M L1), y entre hin preprod vs prod gana BridgeConn prod con script normalizado a Zzzz.
+        assert_eq!(rep.accepted[0].lang_code, "hin");
+        assert_eq!(rep.accepted[0].ebible_id, "BridgeConn/hin_irv_prod");
+        assert_eq!(rep.accepted[0].script, "Zzzz");
+
+        // `prod`-only por defecto excluye preprod (`Org/hin_preprod`) aunque no exista prod para ese iso
+        let prod_only_fixture = serde_json::json!({
+            "data": [
+                {
+                    "language": "pol",
+                    "full_name": "Org/pol_preprod",
+                    "rights": "CC-BY-SA-4.0",
+                    "script": "Latn",
+                    "_ekovoz_stage_rank": 1,
+                    "ingredients": mk_ingredients(39, 27)
+                }
+            ]
+        });
+        let rep_prod_only = discover_door43_from_json_str(
+            root,
+            &prod_only_fixture.to_string(),
+            &DiscoverDoor43Options::default(),
+        )
+        .unwrap();
+        assert!(
+            rep_prod_only.accepted.is_empty(),
+            "DiscoverDoor43Options::default debe excluir stage=preprod"
+        );
     }
 }

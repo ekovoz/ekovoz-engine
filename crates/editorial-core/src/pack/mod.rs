@@ -532,9 +532,9 @@ impl FsstMytePacker {
 }
 
 /// Garantiza que `web/shards/region_01..12.json`, `web/shards/nsm_realia_lexicon.json`,
-/// los contenedores buscables autónomos `web/data/packs/<lang>.ekpack` (`codec_id = 2`, Zstd-19, con `Frame 67` en `es.ekpack`)
-/// y `web/data/packs/matrix_tier0.ekpack` estén materializados y firmados (`D3-A+`, `D4-A+`, `D5-A+`),
-/// sin emitir jamás shards JSON crudos inflados en `web/data/text` ni `web/data/matrix`.
+/// los contenedores buscables autónomos `packs/<lang>.ekpack` (`codec_id = 2`, Zstd-19, con `Frame 67` en `es.ekpack`)
+/// y `web/data/packs/matrix_tier0.ekpack` estén materializados y firmados (`D3-A+`, `D4-A+`, `D5-A+`, `D1-SEO`),
+/// sin emitir duplicados en `web/data/packs/` ni shards JSON crudos inflados en `web/data/text` ni `web/data/matrix`.
 pub fn ensure_web_chapter_index_and_shards(workspace_root: &Path) -> Result<usize, String> {
     let shards_dir = workspace_root.join("web/shards");
     fs::create_dir_all(&shards_dir).map_err(|e| format!("Failed creating web/shards: {}", e))?;

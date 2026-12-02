@@ -3,7 +3,9 @@ mod inbox_triage;
 mod plate_markup;
 mod quine_builder;
 
-use cascade_cli::{compile_sovereign_bible_flow_work, execute_apply_cascade_cli_with_maintainer_override};
+use cascade_cli::{
+    compile_sovereign_bible_flow_work, execute_apply_cascade_cli_with_maintainer_override,
+};
 use clap::{Parser, Subcommand};
 use plate_markup::{
     Corpus, MaskData, NATIVE_HEIGHT, NATIVE_WIDTH, UNIVERSAL_FONT_CHAIN, build_plate_box_markup,
@@ -786,8 +788,13 @@ fn main() {
             } else {
                 manifest.verify_creator_commitment(commitment_preimage)
             };
-            let ek_bytes =
-                fs::read(root.join("web/data/packs").join(format!("{}.ekpack", lang))).unwrap();
+            let primary_pack = root.join("packs").join(format!("{}.ekpack", lang));
+            let pack_path = if primary_pack.is_file() {
+                primary_pack
+            } else {
+                root.join("web/data/packs").join(format!("{}.ekpack", lang))
+            };
+            let ek_bytes = fs::read(&pack_path).unwrap();
             let (pre, hdr) =
                 editorial_core::pack::EkpackSeekableContainer::parse_header_and_verify_ed25519(
                     &ek_bytes,

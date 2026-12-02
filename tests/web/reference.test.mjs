@@ -68,12 +68,12 @@ test("SLICE_EKO_V3UX_13_hydrates_24_ekpacks_and_searches_spotlight_corpus", asyn
   const { hydratePackLanguagesFromManifest, searchSpotlightCorpus } = await import(
     "../../web/mostrador/reference.js"
   );
-  const manifest = readJson("data/packs/packs_manifest.json");
+  const manifest = readJson("data/offline_packs_catalog.json");
   const canonLexicon = readJson("canon_lexicon.json");
   const hydrated = hydratePackLanguagesFromManifest(manifest);
-  assert.ok(hydrated.totalPacks >= 24, "Must hydrate all >=24 .ekpack entries from packs_manifest.json");
+  assert.ok(hydrated.totalPacks >= 24, "Must hydrate all >=24 .ekpack entries from offline_packs_catalog.json");
   assert.ok(hydrated.langs.includes("cha") && hydrated.langs.includes("zh-Hans"));
-  assert.ok(!hydrated.langs.includes("epo") && !hydrated.langs.includes("ces") && !hydrated.langs.includes("ron"));
+  assert.ok(!hydrated.langs.includes("epo") && hydrated.langs.includes("ces") && !hydrated.langs.includes("ces1613") && !hydrated.langs.includes("ron"));
   for (const p of hydrated.packs) {
     assert.equal(p.sameOriginPackUrl, `/packs/${p.lang}.ekpack`);
     assert.ok(!p.url.startsWith("http"), `Same-origin pack URL expected, got ${p.url}`);

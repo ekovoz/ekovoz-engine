@@ -322,7 +322,9 @@ test("SLICE_WSH1_dedicated_datos_portal_renders_census_7164_and_cc0_downloads", 
   const datosHtml = fs.readFileSync(new URL("../../web/datos/index.html", import.meta.url), "utf8");
   assert.match(datosHtml, /id="datosDraftFileInput"/);
   assert.match(datosHtml, /id="btnRunDatosAudit"/);
-  assert.match(datosHtml, /ekovoz-cli audit-external/);
+  assert.doesNotMatch(datosHtml, /ekovoz-cli audit-external/);
+  assert.match(datosHtml, /id="berneVerifyHost"/);
+  assert.match(datosHtml, /id="datosTallerLangSelect"/);
 
   const lockCheck = validateAllEightLocksPda({
     oldSurface: "En el principio creó Dios los cielos.",

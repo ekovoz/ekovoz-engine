@@ -260,6 +260,11 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
     drawersHost.setAttribute?.("data-chrome-audience", "orthogonal");
   }
 
+  const doorsBar = resolveEl("bibleProgressiveSheetDoors");
+  if (doorsBar) {
+    doorsBar.hidden = activeWork === "felices";
+  }
+
   for (const [sheetKey, cfg] of Object.entries(HAREL_SHEET_MAP)) {
     const isOpen = hasOpenSheet && sheetKey === normalizedSheet;
     const panel = resolveEl(cfg.panelId);

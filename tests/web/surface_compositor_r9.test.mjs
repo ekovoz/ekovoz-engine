@@ -206,8 +206,11 @@ test("SLICE_EKO_EXIT_10_authenticity_sheet_isolated_and_honest_protonmail_status
     "../../web/mostrador/provenance_and_support_panel.js"
   );
   const provHtml = renderEditorialProvenanceCardHtml(null, "es");
-  assert.match(provHtml, /placeholder="Frase de autoría"/);
-  assert.doesNotMatch(provHtml.split("<details")[0], /Berna 15\.3/);
+  assert.match(provHtml, /href="datos\/#berneVerifyHost"/);
+  assert.doesNotMatch(provHtml, /placeholder="Frase de autoría"/);
+  const provFormHtml = renderEditorialProvenanceCardHtml(null, "es", { includeBerneForm: true });
+  assert.match(provFormHtml, /placeholder="Frase de autoría"/);
+  assert.doesNotMatch(provFormHtml.split("<details")[0], /Berna 15\.3/);
   const sListeners = new Map();
   const mkNode = (id) => ({
     id, value: "", href: "", open: false, innerHTML: "", textContent: "", attrs: {},

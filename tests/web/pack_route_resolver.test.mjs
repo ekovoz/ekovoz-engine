@@ -58,3 +58,28 @@ test("computeRegionalPackMount distributes cleanly inside packs-r01..r12", () =>
   assert.match(shard, /^packs-r(?:0[1-9]|1[0-2])$/);
   assert.equal(computeRegionalPackMount("ron"), shard);
 });
+
+test("D13-SEO: resolvePackRoute and resolveCandidatePackUrls preserve canonical BCP-47 case (zh-Hans, zh-Hant)", () => {
+  assert.equal(
+    resolvePackRoute("zh-Hans", { lang: "zh-Hans", mount_base: "packs" }),
+    "packs/zh-Hans.ekpack",
+  );
+  assert.equal(
+    resolvePackRoute("zh-Hant", { lang: "zh-Hant", mount_base: "packs" }),
+    "packs/zh-Hant.ekpack",
+  );
+  const zhHansUrls = resolveCandidatePackUrls("zh-Hans", {
+    packCatalog: {
+      pack_mounts: [{ base_url: "packs" }],
+      packs: [{ lang: "zh-Hans", mount_base: "packs" }],
+    },
+  });
+  assert.equal(zhHansUrls[0], "packs/zh-Hans.ekpack");
+  const zhHantFromLower = resolveCandidatePackUrls("zh-hant", {
+    packCatalog: {
+      pack_mounts: [{ base_url: "packs" }],
+      packs: [{ lang: "zh-Hant", mount_base: "packs" }],
+    },
+  });
+  assert.equal(zhHantFromLower[0], "packs/zh-Hant.ekpack");
+});

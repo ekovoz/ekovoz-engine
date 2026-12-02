@@ -37,10 +37,6 @@
     margin-inline: auto;
   }
 
-  .desktop-context-bar {
-    display: none;
-  }
-
   .top-bar-brand {
     font-weight: 700;
     font-size: .9rem;
@@ -527,7 +523,7 @@
   }
 
   .bible-chapter-dropcap {
-    float: left;
+    float: inline-start;
     font-size: 2.15em;
     line-height: .88;
     font-weight: 700;
@@ -952,16 +948,23 @@
     }
   }
 
-  @media (min-width:1024px) {
-    .desktop-context-bar {
+  @media (max-width:640px) {
+    [data-mobile-layout="stacked-verse-pair"],
+    .diglossic-bridge-card[data-mobile-layout="stacked-verse-pair"] {
       display: flex;
-      flex-wrap: nowrap;
-      justify-content: center;
-      gap: .4rem;
-      max-width: 700px;
-      margin: 0 auto .3rem;
+      flex-direction: column;
+      gap: .45rem;
+      width: 100%;
     }
 
+    [data-mobile-stack="full-width"] {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+    }
+  }
+
+  @media (min-width:1024px) {
     #bibleVerseViewport:not(.is-bilingual) {
       max-width: 68ch;
       margin-inline: auto;

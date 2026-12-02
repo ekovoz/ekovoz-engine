@@ -282,7 +282,7 @@ test("SLICE_EKO_HIG4_13_15: 100% web/data/*.json parity, CSS < 62KB, and R11 dra
   const annJson = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "data/annotation_index_report.json"), "utf8"));
   assert.ok(Object.hasOwn(annJson, "index_rel_path") && proBovedaJs.includes("index_rel_path"), "SLICE-EKO-HIG5-06: index_rel_path lives in lazy drawer_pro_boveda.js");
   assert.ok(drawerStudyJs.includes('./drawer_pro_boveda.js'), "drawer_study.js lazy-imports drawer_pro_boveda.js");
-  assert.match(drawerStudyJs, /btnOpenProBovedaFromStudy/, "HIG7-11: Study 02a routes Matrix export cleanly to Share -> Pro Vault without duplicate size link");
+  assert.doesNotMatch(drawerStudyJs, /btnOpenProBovedaFromStudy/, "HIG16 A-07: orphaned btnOpenProBovedaFromStudy removed from drawer_study");
 
   const mejJs = fs.readFileSync(path.join(WEB_DIR, "mostrador/mejorar_renderers.js"), "utf8");
   assert.match(mejJs, /workshopSubmitPanel/);

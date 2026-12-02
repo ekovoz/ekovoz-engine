@@ -1,4 +1,4 @@
-# tests/verify_multilingual_matrix.ps1 — Suite Automatizada de Verificación de Integridad Multilingüe
+﻿# tests/verify_multilingual_matrix.ps1 — Suite Automatizada de Verificación de Integridad Multilingüe
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -28,11 +28,14 @@ foreach ($l in $Langs) {
         $pdfPath = Join-Path $distDir "$l\v1\mostrador\felices-$l-v1-$fmt.pdf"
         if (-not (Test-Path $pdfPath)) {
             $pdfErrors += "FALTA: $pdfPath"
-        } else {
+        }
+        else {
             $item = Get-Item $pdfPath
-            if ($item.Length -lt 500000) { # 500 KB
+            if ($item.Length -lt 500000) {
+                # 500 KB
                 $pdfErrors += "TRUNCADO ($($item.Length) bytes): $pdfPath"
-            } else {
+            }
+            else {
                 # Validar magic bytes %PDF-
                 $bytes = [System.IO.File]::ReadAllBytes($pdfPath)
                 $magic = [System.Text.Encoding]::ASCII.GetString($bytes[0..4])
@@ -110,8 +113,14 @@ if ($urlCount -lt 16) {
 }
 
 # Comprobar que todas las páginas de idiomas y x-default están en el sitemap
+$cnamePath = Join-Path $repoRoot "web\CNAME"
+$canonicalOrigin = if (Test-Path $cnamePath) {
+    $hostLine = (Get-Content $cnamePath | Where-Object { $_.Trim() -and -not $_.Trim().StartsWith("#") } | Select-Object -First 1).Trim() -replace '^https?://', '' -replace '/+$', ''
+    if ($hostLine) { "https://$hostLine" } else { "https://ekovoz.github.io" }
+}
+else { "https://ekovoz.github.io" }
 foreach ($l in $Langs) {
-    $expectedUrl = if ($l -eq "es") { "https://ekovoz.org/" } else { "https://ekovoz.org/$l/" }
+    $expectedUrl = if ($l -eq "es") { "$canonicalOrigin/pdf/es/" } else { "$canonicalOrigin/pdf/$l/" }
     $match = $sitemap.urlset.url | Where-Object { $_.loc -eq $expectedUrl }
     if (-not $match) {
         throw "Página no registrada en sitemap.xml: $expectedUrl"
@@ -156,7 +165,8 @@ Write-Host "   => llms.txt, llms-full.txt y las 16 particiones Markdown en web/l
 # 6. Verificación de imagen Open Graph para WhatsApp
 Write-Host "`n6. Verificando imagen Open Graph (og.png)..." -ForegroundColor Yellow
 $og = Get-Item $ogImgPath
-if ($og.Length -gt 307200) { # 300 KB
+if ($og.Length -gt 307200) {
+    # 300 KB
     throw "og.png supera los 300 KB permitidos por WhatsApp ($($og.Length) bytes)"
 }
 Write-Host "   => og.png pesa $([math]::Round($og.Length / 1KB, 1)) KB (óptimo para WhatsApp < 300KB)." -ForegroundColor Green

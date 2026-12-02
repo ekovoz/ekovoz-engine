@@ -14,7 +14,9 @@ pub mod round_locks_a;
 pub mod round_locks_b;
 pub mod round_locks_d;
 pub mod script_and_entropy_gates;
+pub mod soa_receipt_audit;
 pub mod tribunal_66;
+pub mod typology_catalog;
 
 pub use eight_locks::{
     AuditScope, BibleEightLocksReport, CorporaAuditSummary, CorporaQuarantineEntry,

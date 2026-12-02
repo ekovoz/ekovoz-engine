@@ -9,6 +9,13 @@ use std::fs;
 use std::io::Read;
 use std::path::Path;
 
+use super::country_noahs_ark::{CountryNoahsArkReport, compute_country_noahs_ark_report};
+use super::population_hrv::{
+    HrvPopulationWaterfall, HrvRegCandidate, OpenProbeMoveInput, WORLD_L1_POPULATION,
+    build_hrv_population_waterfall_with_audit, canonical_demographics_iso3,
+    compute_next_best_actions, l1_speakers_for_lang, round2_pct,
+};
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct LanguageGraduationRecord {
     pub lang_code: String,
@@ -41,6 +48,12 @@ pub struct TierAxisMetrics {
     pub graduation_ready_count: usize,
     #[serde(default)]
     pub archaic_hold_count: usize,
+    #[serde(default)]
+    pub l1_speakers: u64,
+    #[serde(default)]
+    pub pct_world_l1: f64,
+    #[serde(default)]
+    pub canon_weighted_l1_speakers: u64,
     pub active_langs: Vec<String>,
 }
 
@@ -56,6 +69,20 @@ pub struct TierCompletenessReport {
     pub graduation_candidates: Vec<LanguageGraduationRecord>,
     #[serde(default)]
     pub copr_audit_coverage_pct: f64,
+    #[serde(default)]
+    pub world_l1_total: u64,
+    #[serde(default)]
+    pub canon_equivalent_l1_total: u64,
+    #[serde(default)]
+    pub pct_world_canon_equivalent_l1: f64,
+    #[serde(default)]
+    pub hrv_waterfall: Option<HrvPopulationWaterfall>,
+    #[serde(default)]
+    pub country_noahs_ark: Option<CountryNoahsArkReport>,
+    #[serde(default)]
+    pub intra_country_t1_l1_gap: u64,
+    #[serde(default)]
+    pub open_supply_probe_delta_by_tier: [usize; 3],
 }
 
 #[derive(Debug, Default)]
@@ -66,6 +93,7 @@ struct RawRegItem {
     ot_books: u16,
     nt_books: u16,
     expected_books: u16,
+    partial_books: usize,
     status: String,
 }
 
@@ -111,6 +139,7 @@ fn parse_registry_items(raw: &str) -> Vec<RawRegItem> {
                 "ot_books" => cur.ot_books = val.parse().unwrap_or(0),
                 "nt_books" => cur.nt_books = val.parse().unwrap_or(0),
                 "expected_books" => cur.expected_books = val.parse().unwrap_or(0),
+                "partial_books" => cur.partial_books = val.parse().unwrap_or(0),
                 "status" => cur.status = val.to_string(),
                 _ => {}
             }
@@ -207,14 +236,38 @@ fn read_pack_human_verified_verses(
     (ot_slice + nt_slice).min(31_102)
 }
 
-fn count_wal_human_verified_verses(workspace_root: &Path, lang_code: &str) -> usize {
+#[derive(Debug, Default, Clone, Copy)]
+struct WalVerifiedStats {
+    total_verses: usize,
+    ot_distinct_books: usize,
+    nt_distinct_books: usize,
+    nt_verses: usize,
+}
+
+fn canonical_book_index_1based(book_usfm: &str) -> Option<usize> {
+    static INDEX: std::sync::OnceLock<HashMap<&'static str, usize>> = std::sync::OnceLock::new();
+    let map = INDEX.get_or_init(|| {
+        let mut m = HashMap::with_capacity(66);
+        for (n, code, _) in crate::original_matrix::canonical_66_books_chapter_verse_counts() {
+            m.insert(code, n as usize);
+        }
+        m
+    });
+    map.get(book_usfm.trim().to_ascii_uppercase().as_str())
+        .copied()
+}
+
+fn count_wal_human_verified_stats(workspace_root: &Path, lang_code: &str) -> WalVerifiedStats {
     let wal_path = workspace_root
         .join(CANONICAL_WAL_REL_DIR)
         .join(format!("{}.wal.jsonl", lang_code));
     let Ok(raw) = fs::read_to_string(&wal_path) else {
-        return 0;
+        return WalVerifiedStats::default();
     };
     let mut verified_refs = BTreeSet::new();
+    let mut ot_books = HashSet::new();
+    let mut nt_books = HashSet::new();
+    let mut nt_verses = 0usize;
     for line in raw.lines() {
         let trimmed = line.trim();
         if trimmed.is_empty() {
@@ -231,11 +284,135 @@ fn count_wal_human_verified_verses(workspace_root: &Path, lang_code: &str) -> us
         if matches!(lvl.as_str(), "L1" | "L2" | "HUMAN_VERIFIED")
             && let Some(target) = v["target_ref_or_lemma"].as_str().map(str::trim)
             && target.contains('.')
+            && verified_refs.insert(target.to_string())
+            && let Some(book) = target.split('.').next()
+            && let Some(bnum) = canonical_book_index_1based(book)
         {
-            verified_refs.insert(target.to_string());
+            if bnum <= 39 {
+                ot_books.insert(bnum);
+            } else {
+                nt_books.insert(bnum);
+                nt_verses += 1;
+            }
         }
     }
-    verified_refs.len()
+    WalVerifiedStats {
+        total_verses: verified_refs.len(),
+        ot_distinct_books: ot_books.len(),
+        nt_distinct_books: nt_books.len(),
+        nt_verses,
+    }
+}
+
+fn classify_recommended_tier_biconditional(
+    current_tier: u8,
+    ot_books_complete: usize,
+    nt_books_complete: usize,
+    total_verses: usize,
+    nt_verses: usize,
+    celf_done: bool,
+) -> u8 {
+    if current_tier == 0 {
+        return 0;
+    }
+    if ot_books_complete >= 39 && nt_books_complete >= 27 && total_verses >= 31_102 {
+        1
+    } else if nt_books_complete >= 27 && nt_verses >= 7_957 {
+        2
+    } else if total_verses >= 50 || celf_done {
+        3
+    } else {
+        current_tier
+    }
+}
+
+pub fn is_strict_0_nc_0_nd_license(spdx: &str) -> bool {
+    let up = spdx.trim().to_ascii_uppercase();
+    if up.is_empty()
+        || up.contains("NC")
+        || up.contains("ND")
+        || up.contains("ARR")
+        || up.contains("COPYRIGHT")
+    {
+        return false;
+    }
+    up == "PD"
+        || up.contains("PUBLIC")
+        || up.contains("CC0")
+        || up.contains("CC-BY")
+        || up.contains("CC BY")
+}
+
+fn compute_open_supply_probe_delta(
+    workspace_root: &Path,
+    active_best_tier_by_iso: &HashMap<String, u8>,
+) -> ([usize; 3], Vec<OpenProbeMoveInput>) {
+    let probe_path = workspace_root.join("obras/biblia/build/open_supply_probe_report.json");
+    let Some(probe) = fs::read_to_string(&probe_path)
+        .ok()
+        .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
+    else {
+        return ([0, 0, 0], Vec::new());
+    };
+
+    let mut open_moves = Vec::new();
+    let mut seen_moves = HashSet::new();
+    if let Some(cands) = probe["top_candidates"].as_array() {
+        for c in cands {
+            let tier = c["tier"].as_u64().unwrap_or(0) as u8;
+            if !(1..=3).contains(&tier) {
+                continue;
+            }
+            let lic = c["spdx_license"].as_str().unwrap_or("");
+            if !is_strict_0_nc_0_nd_license(lic) {
+                continue;
+            }
+            let raw_iso = c["iso639_3"].as_str().unwrap_or("");
+            let raw_lc = c["lang_code"].as_str().unwrap_or(raw_iso);
+            let canon = canonical_demographics_iso3(raw_lc, raw_iso);
+            if canon.is_empty() || !seen_moves.insert(canon.clone()) {
+                continue;
+            }
+            if active_best_tier_by_iso
+                .get(&canon)
+                .is_some_and(|&cur| cur <= tier)
+            {
+                continue;
+            }
+            open_moves.push(OpenProbeMoveInput {
+                iso639_3: canon,
+                lang_code: raw_lc.to_string(),
+                tier,
+                source_id: c["source_id"].as_str().unwrap_or("probe").to_string(),
+                spdx_license: lic.to_string(),
+                l1_speakers: c["l1_speakers"].as_u64().unwrap_or(0),
+            });
+        }
+    }
+
+    let active_iso_cnt = active_best_tier_by_iso.len();
+    let probe_active_cnt = probe["active_canonical_isos"].as_u64().unwrap_or(0) as usize;
+    let has_exact_counts = probe.get("strict_0_nc_0_nd_new_tier1").is_some()
+        && probe.get("strict_0_nc_0_nd_new_tier2").is_some()
+        && probe.get("strict_0_nc_0_nd_new_tier3").is_some()
+        && probe_active_cnt == active_iso_cnt;
+
+    if has_exact_counts {
+        return (
+            [
+                probe["strict_0_nc_0_nd_new_tier1"].as_u64().unwrap_or(0) as usize,
+                probe["strict_0_nc_0_nd_new_tier2"].as_u64().unwrap_or(0) as usize,
+                probe["strict_0_nc_0_nd_new_tier3"].as_u64().unwrap_or(0) as usize,
+            ],
+            open_moves,
+        );
+    }
+
+    let mut delta = [0usize; 3];
+    for m in &open_moves {
+        delta[(m.tier - 1) as usize] += 1;
+    }
+    (delta, open_moves)
 }
 
 pub fn compute_tier_completeness_report(
@@ -261,9 +438,34 @@ pub fn compute_tier_completeness_report(
         .ok()
         .and_then(|s| serde_json::from_str(&s).ok());
 
+    let qreport_path = workspace_root.join("obras/biblia/build/quarantine_report.json");
+    let mut quarantine_meta: HashMap<String, (String, String)> = HashMap::new();
+    if let Ok(q_raw) = fs::read_to_string(&qreport_path)
+        && let Ok(q_json) = serde_json::from_str::<serde_json::Value>(&q_raw)
+        && let Some(arr) = q_json["quarantined"].as_array()
+    {
+        for entry in arr {
+            if let Some(lc) = entry["lang_code"].as_str() {
+                let reason = entry["reason"].as_str().unwrap_or("").to_string();
+                let lane = entry["lane"]
+                    .as_str()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or_else(|| super::population_hrv::classify_quarantine_lane(&reason))
+                    .to_string();
+                quarantine_meta.insert(lc.to_string(), (lane, reason));
+            }
+        }
+    }
+
     let mut tiers = Vec::with_capacity(5);
     let mut registered_tier1_3_isos = HashSet::new();
-    let mut active_t1_3_total = 0usize;
+    let mut global_active_l1_seen = HashSet::new();
+    let mut active_t1_3_canon_isos = HashSet::new();
+    let mut active_best_tier_by_iso: HashMap<String, u8> = HashMap::new();
+    let mut active_t1_3_l1_sum: u64 = 0;
+    let mut hrv_inputs: Vec<(String, String, u8, String, usize, Option<String>, Option<String>)> =
+        Vec::new();
 
     let mut graduation_candidates: Vec<LanguageGraduationRecord> = Vec::new();
     let mut celf250_counts: HashMap<String, usize> = HashMap::new();
@@ -313,6 +515,24 @@ pub fn compute_tier_completeness_report(
         let mut verified_verses = 0usize;
         let mut active_langs = Vec::with_capacity(active_items.len());
         let mut grad_ready_tier = 0usize;
+        let mut tier_l1_seen = HashSet::new();
+        let mut tier_l1_speakers: u64 = 0;
+        let mut tier_canon_eq_l1: f64 = 0.0;
+
+        for ti in &tier_items {
+            if ti.status != "active" {
+                let q_meta = quarantine_meta.get(&ti.lang_code);
+                hrv_inputs.push((
+                    ti.lang_code.clone(),
+                    ti.iso639_3.clone(),
+                    tier_num,
+                    ti.status.clone(),
+                    0,
+                    q_meta.map(|m| m.0.clone()),
+                    q_meta.map(|m| m.1.clone()),
+                ));
+            }
+        }
 
         for item in &active_items {
             active_langs.push(item.lang_code.clone());
@@ -330,22 +550,59 @@ pub fn compute_tier_completeness_report(
                 fams.insert(fam);
             }
             let base_v = read_pack_human_verified_verses(workspace_root, item, &book_verse_totals);
-            let wal_v = count_wal_human_verified_verses(workspace_root, &item.lang_code);
-            let total_lang_v = (base_v + wal_v).min(31_102);
+            let wal_stats = count_wal_human_verified_stats(workspace_root, &item.lang_code);
+            let total_lang_v = (base_v + wal_stats.total_verses).min(31_102);
             verified_verses += total_lang_v;
+            if tier_num > 0 {
+                let canon_iso = canonical_demographics_iso3(&item.lang_code, &iso);
+                active_t1_3_canon_isos.insert(canon_iso.clone());
+                active_best_tier_by_iso
+                    .entry(canon_iso.clone())
+                    .and_modify(|e| {
+                        if tier_num < *e {
+                            *e = tier_num;
+                        }
+                    })
+                    .or_insert(tier_num);
+                if global_active_l1_seen.insert(canon_iso.clone()) && tier_l1_seen.insert(canon_iso.clone()) {
+                    let lang_l1 = l1_speakers_for_lang(&item.lang_code, &canon_iso);
+                    tier_l1_speakers = tier_l1_speakers.saturating_add(lang_l1);
+                    active_t1_3_l1_sum = active_t1_3_l1_sum.saturating_add(lang_l1);
+                    let frac = (total_lang_v.min(31_102) as f64) / 31_102.0;
+                    tier_canon_eq_l1 += (lang_l1 as f64) * frac;
+                }
+                hrv_inputs.push((
+                    item.lang_code.clone(),
+                    iso.clone(),
+                    tier_num,
+                    item.status.clone(),
+                    total_lang_v,
+                    None,
+                    None,
+                ));
+            }
 
             let celf_done = celf250_counts.get(&item.lang_code).copied().unwrap_or(0) >= 250;
-            let rec_tier = if tier_num == 0 {
-                0
-            } else if total_lang_v >= 31_102 {
-                1
-            } else if total_lang_v >= 7_957 {
-                2
-            } else if total_lang_v >= 50 || celf_done {
-                3
-            } else {
-                tier_num
-            };
+            let effective_total_books = (item.ot_books + item.nt_books) as usize;
+            let partial_penalty = item.partial_books.min(effective_total_books);
+            let complete_ot = (item.ot_books as usize)
+                .max(wal_stats.ot_distinct_books)
+                .saturating_sub(partial_penalty.min(item.ot_books as usize))
+                .min(39);
+            let complete_nt = (item.nt_books as usize)
+                .max(wal_stats.nt_distinct_books)
+                .saturating_sub(partial_penalty.min(item.nt_books as usize))
+                .min(27);
+            let base_nt_verses = if item.nt_books >= 27 { 7_957 } else { 0 };
+            let total_nt_v = base_nt_verses.max(wal_stats.nt_verses);
+            let rec_tier = classify_recommended_tier_biconditional(
+                tier_num,
+                complete_ot,
+                complete_nt,
+                total_lang_v,
+                total_nt_v,
+                celf_done,
+            );
             let grad_ready = tier_num > 1 && rec_tier < tier_num;
             if grad_ready {
                 grad_ready_tier += 1;
@@ -363,9 +620,6 @@ pub fn compute_tier_completeness_report(
         }
 
         let active_count = active_items.len();
-        if tier_num > 0 {
-            active_t1_3_total += active_count;
-        }
         let open_key = match tier_num {
             1 => "open_0_nd_tier1",
             2 => "open_0_nd_tier2",
@@ -403,11 +657,26 @@ pub fn compute_tier_completeness_report(
             pct_intracanon_human_verses: pct(verified_verses, canonical_target),
             graduation_ready_count: grad_ready_tier,
             archaic_hold_count,
+            l1_speakers: tier_l1_speakers,
+            pct_world_l1: round2_pct(tier_l1_speakers, WORLD_L1_POPULATION),
+            canon_weighted_l1_speakers: tier_canon_eq_l1.round() as u64,
             active_langs,
         });
     }
 
-    let t4_langs = living_total.saturating_sub(active_t1_3_total);
+    let (open_supply_probe_delta_by_tier, open_probe_moves) =
+        compute_open_supply_probe_delta(workspace_root, &active_best_tier_by_iso);
+    for t in &mut tiers {
+        if (1..=3).contains(&t.tier_num) {
+            let delta = open_supply_probe_delta_by_tier[(t.tier_num - 1) as usize];
+            if delta > 0 {
+                t.open_0_nd_eligible = t.open_0_nd_eligible.saturating_add(delta);
+                t.pct_open_capture = pct(t.active_count, t.open_0_nd_eligible);
+            }
+        }
+    }
+
+    let t4_langs = living_total.saturating_sub(active_t1_3_canon_isos.len());
     let mut t4_wal_verses = 0usize;
     let mut t4_grad_ready = 0usize;
     if let Ok(rd) = fs::read_dir(workspace_root.join(CANONICAL_WAL_REL_DIR)) {
@@ -419,18 +688,18 @@ pub fn compute_tier_completeness_report(
                 && lang != "he"
                 && lang != "grc"
             {
-                let v = count_wal_human_verified_verses(workspace_root, lang);
+                let wal_stats = count_wal_human_verified_stats(workspace_root, lang);
+                let v = wal_stats.total_verses;
                 let celf_done = celf250_counts.get(lang).copied().unwrap_or(0) >= 250;
                 t4_wal_verses += v;
-                let rec_tier = if v >= 31_102 {
-                    1
-                } else if v >= 7_957 {
-                    2
-                } else if v >= 50 || celf_done {
-                    3
-                } else {
-                    4
-                };
+                let rec_tier = classify_recommended_tier_biconditional(
+                    4,
+                    wal_stats.ot_distinct_books,
+                    wal_stats.nt_distinct_books,
+                    v,
+                    wal_stats.nt_verses,
+                    celf_done,
+                );
                 let grad_ready = rec_tier < 4 || celf_done;
                 if grad_ready {
                     t4_grad_ready += 1;
@@ -446,11 +715,34 @@ pub fn compute_tier_completeness_report(
             }
         }
     }
+    let hrv_refs: Vec<HrvRegCandidate<'_>> = hrv_inputs
+        .iter()
+        .map(
+            |(lc, iso, t, st, vv, lane, reason)| HrvRegCandidate {
+                lang_code: lc.as_str(),
+                iso639_3: iso.as_str(),
+                tier: *t,
+                status: st.as_str(),
+                verified_verses: *vv,
+                quarantine_lane: lane.as_deref(),
+                quarantine_reason: reason.as_deref(),
+            },
+        )
+        .collect();
+    let copr_audit_coverage_pct = snapshot_json
+        .as_ref()
+        .and_then(|j| j.get("copr_audit_coverage_pct"))
+        .and_then(|v| v.as_f64())
+        .unwrap_or(0.0);
+    let mut hrv_waterfall =
+        build_hrv_population_waterfall_with_audit(&hrv_refs, living_total, copr_audit_coverage_pct, None);
+    let t4_l1_speakers = WORLD_L1_POPULATION.saturating_sub(active_t1_3_l1_sum);
+
     let t4_canon_target = t4_langs.saturating_mul(31_102);
     tiers.push(TierAxisMetrics {
         tier: "T4".to_string(),
         tier_num: 4,
-        label: "Tier 4 · Puentes O(1) GMIS + Escalera CELF-250 Oral".to_string(),
+        label: "Tier 4 · Sin pack activo (Muro -ND + Cuarentena + Frontera Oral / Taller CELF-250)".to_string(),
         active_count: t4_langs,
         queued_count: 0,
         quarantined_count: 0,
@@ -466,14 +758,49 @@ pub fn compute_tier_completeness_report(
         pct_intracanon_human_verses: pct(t4_wal_verses, t4_canon_target),
         graduation_ready_count: t4_grad_ready,
         archaic_hold_count: 0,
+        l1_speakers: t4_l1_speakers,
+        pct_world_l1: round2_pct(t4_l1_speakers, WORLD_L1_POPULATION),
+        canon_weighted_l1_speakers: 0,
         active_langs: Vec::new(),
     });
 
-    let copr_audit_coverage_pct = snapshot_json
-        .as_ref()
-        .and_then(|j| j.get("copr_audit_coverage_pct"))
-        .and_then(|v| v.as_f64())
-        .unwrap_or(0.0);
+    let mut active_t1_isos: HashSet<String> = HashSet::new();
+    let mut active_t2_t3_isos: HashSet<String> = HashSet::new();
+    let mut quarantine_hygiene_moves: Vec<(String, String, u8, u64, String)> = Vec::new();
+    for r in &hrv_refs {
+        if r.status == "active" {
+            let c = canonical_demographics_iso3(r.lang_code, r.iso639_3);
+            if r.tier == 1 {
+                active_t1_isos.insert(c);
+            } else if r.tier == 2 || r.tier == 3 {
+                active_t2_t3_isos.insert(c);
+            }
+        } else if r.status == "quarantined"
+            && let Some(lane) = r.quarantine_lane
+            && (lane == "hygiene" || lane == "script_fallback")
+        {
+            let c = canonical_demographics_iso3(r.lang_code, r.iso639_3);
+            let l1 = l1_speakers_for_lang(r.lang_code, &c);
+            quarantine_hygiene_moves.push((
+                r.lang_code.to_string(),
+                c,
+                r.tier,
+                l1,
+                lane.to_string(),
+            ));
+        }
+    }
+    hrv_waterfall.next_best_actions = compute_next_best_actions(
+        &active_t1_isos,
+        &active_t2_t3_isos,
+        &open_probe_moves,
+        &quarantine_hygiene_moves,
+    );
+    let country_noahs_ark = compute_country_noahs_ark_report(&active_t1_isos, &active_t2_t3_isos);
+    let t1_l1_speakers = tiers.get(1).map(|t| t.l1_speakers).unwrap_or(0);
+    let intra_country_t1_l1_gap = country_noahs_ark
+        .t1_majority_population
+        .saturating_sub(t1_l1_speakers);
 
     Ok(TierCompletenessReport {
         schema_version: "1.0.0".to_string(),
@@ -482,6 +809,13 @@ pub fn compute_tier_completeness_report(
         tiers,
         graduation_candidates,
         copr_audit_coverage_pct,
+        world_l1_total: hrv_waterfall.world_l1_total,
+        canon_equivalent_l1_total: hrv_waterfall.canon_equivalent_l1_total,
+        pct_world_canon_equivalent_l1: hrv_waterfall.pct_world_canon_equivalent_l1,
+        hrv_waterfall: Some(hrv_waterfall),
+        country_noahs_ark: Some(country_noahs_ark),
+        intra_country_t1_l1_gap,
+        open_supply_probe_delta_by_tier,
     })
 }
 
@@ -634,6 +968,112 @@ status = "archaic_hold"
             assert!((0.0..=100.0).contains(&t.pct_planetary_langs));
             assert!((0.0..=100.0).contains(&t.pct_families));
             assert!((0.0..=100.0).contains(&t.pct_intracanon_human_verses));
+            assert!((0.0..=100.0).contains(&t.pct_world_l1));
         }
+
+        let wf = rep
+            .hrv_waterfall
+            .as_ref()
+            .expect("hrv_waterfall must be populated");
+        assert_eq!(wf.world_l1_total, WORLD_L1_POPULATION);
+        let sum_buckets: u64 = wf.buckets.iter().map(|b| b.l1_speakers).sum();
+        assert_eq!(sum_buckets, WORLD_L1_POPULATION);
+        assert!(wf.canon_equivalent_l1_total > 0);
+    }
+
+    #[test]
+    fn test_d7_rc_asg_ot_only_does_not_trigger_t2_grad_ready() {
+        // Simula corpus tipo asg: 31 libros del AT y > 7,957 versículos pero 0 libros del NT
+        assert_eq!(
+            super::classify_recommended_tier_biconditional(3, 31, 0, 18_500, 0, false),
+            3,
+            "D7-RC: corpus solo AT (>7,957 vv. con 0 NT) no debe promoverse a Tier 2"
+        );
+        assert_eq!(
+            super::classify_recommended_tier_biconditional(3, 0, 27, 7_957, 7_957, false),
+            2,
+            "D7-RC: corpus con 27 libros NT y >=7,957 vv. sí gradúa a Tier 2"
+        );
+        assert_eq!(
+            super::classify_recommended_tier_biconditional(2, 39, 27, 31_102, 7_957, false),
+            1,
+            "D7-RC: corpus con 39 AT + 27 NT y 31,102 vv. sí gradúa a Tier 1"
+        );
+    }
+
+    #[test]
+    fn test_tier_completeness_mass_conservation_and_multi_provider_open_denominator() {
+        let root = crate::language::resolve_workspace_root();
+        let rep = compute_tier_completeness_report(&root)
+            .expect("compute_tier_completeness_report must succeed");
+        let tier_l1_sum: u64 = rep.tiers.iter().map(|t| t.l1_speakers).sum();
+        assert_eq!(
+            tier_l1_sum, WORLD_L1_POPULATION,
+            "Suma de tiers[].l1_speakers debe conservar exactamente WORLD_L1_POPULATION"
+        );
+        let wf = rep.hrv_waterfall.as_ref().unwrap();
+        let wf_non_active_sum: u64 = wf
+            .buckets
+            .iter()
+            .filter(|b| b.id != "t1_full_l1" && b.id != "t2_t3_partial_l1")
+            .map(|b| b.l1_speakers)
+            .sum();
+        assert_eq!(rep.tiers[4].l1_speakers, wf_non_active_sum);
+        let geo = rep.country_noahs_ark.as_ref().unwrap();
+        assert_eq!(
+            rep.intra_country_t1_l1_gap,
+            geo.t1_majority_population.saturating_sub(rep.tiers[1].l1_speakers)
+        );
+
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let tmp_buf = std::env::temp_dir().join(format!(
+            "ekovoz_probe_den_{}_{}",
+            std::process::id(),
+            nanos
+        ));
+        let _guard = TempDirGuard(tmp_buf.clone());
+        let tmp = tmp_buf.as_path();
+        fs::create_dir_all(tmp.join("obras/biblia/build")).unwrap();
+        fs::write(
+            tmp.join("obras/biblia/build/open_universe_snapshot.json"),
+            r#"{"open_0_nd_tier1":1,"open_0_nd_tier2":0,"open_0_nd_tier3":0}"#,
+        )
+        .unwrap();
+        fs::write(
+            tmp.join("obras/biblia/build/open_supply_probe_report.json"),
+            r#"{
+                "active_canonical_isos": 1,
+                "top_candidates": [
+                    {"iso639_3":"bis","lang_code":"bis","tier":1,"spdx_license":"CC-BY-SA-4.0"},
+                    {"iso639_3":"swe","lang_code":"swe","tier":1,"spdx_license":"CC-BY-NC-4.0"},
+                    {"iso639_3":"toi","lang_code":"toi","tier":2,"spdx_license":"PD"}
+                ]
+            }"#,
+        )
+        .unwrap();
+        fs::write(
+            tmp.join("obras/biblia/corpora_registry.toml"),
+            r#"schema_version = "2.0.0"
+
+[[corpus]]
+lang_code = "es"
+iso639_3 = "spa"
+ebible_id = "es-1909"
+tier = 1
+ot_books = 39
+nt_books = 27
+expected_books = 66
+status = "active"
+"#,
+        )
+        .unwrap();
+        let syn_rep = compute_tier_completeness_report(tmp).unwrap();
+        assert_eq!(syn_rep.open_supply_probe_delta_by_tier, [1, 1, 0]);
+        assert_eq!(syn_rep.tiers[1].open_0_nd_eligible, 2);
+        assert!(syn_rep.tiers[1].pct_open_capture < 100.0);
+        assert_eq!(syn_rep.tiers[2].open_0_nd_eligible, 1);
     }
 }

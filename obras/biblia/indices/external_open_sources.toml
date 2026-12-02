@@ -1,0 +1,20 @@
+# Registro declarativo de fuentes abiertas verificables (`D11-RC`, `SLICE-EKO-RC3-17`).
+# Prohibido evadir controles anti-bot / WAF: Open.Bible opera únicamente vía snapshot offline firmado opcional.
+schema_version = "1.0"
+
+[providers.fetch_bible]
+enabled = true
+manifest_url = "https://v1.fetch.bible/bibles/manifest.json"
+distribution = "static_http_no_waf"
+license_policy = "MetaRestrictions_0_ND"
+
+[providers.door43]
+enabled = true
+catalog_api = "https://git.door43.org/api/v1/catalog/search"
+stages = ["prod", "preprod"]
+
+[providers.open_bible_offline_snapshot]
+enabled = true
+snapshot_path = "obras/biblia/indices/openbible_snapshot.json"
+sha256_optional = ""
+allow_waf_bypass = false

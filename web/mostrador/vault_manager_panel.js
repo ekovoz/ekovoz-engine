@@ -24,7 +24,7 @@ import {
   writeRecordToIndexedDb,
 } from "./vault_indexeddb.js";
 
-const CANONICAL_38_PACK_LANGS = Object.freeze([
+const SEED_VAULT_FALLBACK_LANGS = Object.freeze([
   "he", "grc", "es", "en", "ar", "zh-Hans", "fr", "pt", "ru", "hi",
   "bn", "ur", "fa", "id", "tr", "it", "ja", "ko", "sw", "de",
   "stp", "arp", "bre", "cha", "vie", "yor", "hlt", "srp", "ton", "ukr",
@@ -136,7 +136,7 @@ export function renderVaultStorageManagerHtml({
     .filter(Boolean);
   const mergedLangs = Array.from(
     new Set([
-      ...(hydratedLangs.length >= 24 ? hydratedLangs : CANONICAL_38_PACK_LANGS),
+      ...(hydratedLangs.length >= 24 ? hydratedLangs : SEED_VAULT_FALLBACK_LANGS),
       ...hydratedLangs,
       ...(Array.isArray(availableLangs) ? availableLangs.filter(Boolean) : []),
     ]),
@@ -198,8 +198,9 @@ export function renderVaultStorageManagerHtml({
         : rawTrad;
     const resolvedBooksCount = meta?.canonicalBooksPresent ?? CANONICAL_PACK_BOOK_COUNTS[langCode] ?? meta?.booksCount ?? 66;
     const humanMetaLine = meta ? formatVaultEditionMetadata({ ...meta, lang: langCode, booksCount: resolvedBooksCount }, isEn ? "en" : "es") : "";
+    const merkleDisplay = String(meta?.merkleRootSha256 || meta?.sha256 || "").trim();
     const techPackMeta = meta
-      ? (meta.merkleRootSha256 ? ` <span><strong>Merkle:</strong> <code>${escapeHtml(String(meta.merkleRootSha256).slice(0, 16))}…</code></span>` : "") +
+      ? (merkleDisplay ? ` <span><strong>Merkle:</strong> <code>${escapeHtml(merkleDisplay.slice(0, 16))}…</code></span>` : "") +
       (meta.contentDigestSha256 ? ` <span><strong>Digest:</strong> <code>${escapeHtml(String(meta.contentDigestSha256).slice(0, 16))}…</code></span>` : "") +
       (meta.origin_url ? ` <span><strong>origin_url:</strong> <code>${escapeHtml(String(meta.origin_url))}</code></span>` : "") +
       (meta.metaZstdSha256 ? ` <span><strong>metaZstdSha256:</strong> <code>${escapeHtml(String(meta.metaZstdSha256).slice(0, 16))}…</code></span>` : "")
@@ -293,7 +294,7 @@ export function renderVaultStorageManagerHtml({
       ? `<section id="vaultMorePacksDetails" class="ek-mt-xs">` +
       `<strong class="ek-title-sm">📚 ${isEn ? `All offline languages (${remainingCodes.length})` : `Todos los idiomas sin conexión (${remainingCodes.length})`}</strong>` +
       `<div class="ek-mt-xs">` +
-      `<input type="search" id="vaultPacksFilterInput" class="ek-input-compact ek-mb-xs" value="${escapeHtml(filterQuery)}" aria-label="${isEn ? "Filter language (pt, fr, ar, stp...)" : "Filtrar idioma (pt, fr, ar, stp...)"}">` +
+      `<input type="search" id="vaultPacksFilterInput" class="ek-input-compact ek-mb-xs" value="${escapeHtml(filterQuery)}" placeholder="${escapeHtml(isEn ? "Filter language (pt, fr, ar, stp…)" : "Filtrar idioma (pt, fr, ar, stp…)")}" aria-label="${isEn ? "Filter language (pt, fr, ar, stp...)" : "Filtrar idioma (pt, fr, ar, stp...)"}">` +
       `<ul class="vault-pack-list vault-pack-list-compact">${remainingRowsHtml}</ul>` +
       `</div>` +
       `</section>`

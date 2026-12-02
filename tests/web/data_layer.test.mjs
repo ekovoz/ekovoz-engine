@@ -895,6 +895,7 @@ test("SLICE_EKO_V2LC_A16_bible_constants_ssot_and_pure_epistemic_book_count_arp_
   assert.equal(BIBLE_CONSTANTS.MATRIX_TIER0_DESCRIPTORS_COUNT, 15);
   assert.equal(BIBLE_CONSTANTS.SOVEREIGN_SCRIPTS_ISO15924, 31);
   assert.equal(BIBLE_CONSTANTS.SOVEREIGN_FONTS_COUNT, 34);
+  assert.equal(BIBLE_CONSTANTS.MAX_EV3_CONTROL_FRAME_DECOMPRESSED_BYTES, 1024 * 1024);
 
   const playerWasmBytes = new Uint8Array(
     fs.readFileSync(path.join(webDir, "wasm", "ekovoz_player_wasm.wasm")),
@@ -935,4 +936,13 @@ test("SLICE_EKO_V2LC_A16_bible_constants_ssot_and_pure_epistemic_book_count_arp_
   assert.equal(catalog.total_count, 3657);
   assert.equal(catalog.entries.length, 3657);
   assert.equal(onomasticonLayer.getHydratedOnomasticonCatalog(), catalog);
+
+  // D13-SEO: findFirstAvailableChapter handles mixed-case BCP-47 + T2/T3 partial ladders
+  const zhRes = await layer.loadChapter({ lang: "zh-Hans", book: "JHN", chapter: 1 });
+  assert.equal(zhRes.status, STATUS.READY);
+  assert.ok(zhRes.verses.length > 0);
+  const kkyFirst = await layer.findFirstAvailableChapter("kky", "JHN");
+  assert.deepEqual({ book: kkyFirst?.book, chapter: kkyFirst?.chapter }, { book: "MAT", chapter: 21 });
+  const arpFirst = await layer.findFirstAvailableChapter("arp", "GEN");
+  assert.deepEqual({ book: arpFirst?.book, chapter: arpFirst?.chapter }, { book: "LUK", chapter: 1 });
 });

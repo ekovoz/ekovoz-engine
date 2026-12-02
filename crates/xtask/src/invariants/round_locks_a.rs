@@ -806,7 +806,7 @@ pub fn verify_lock_p10_round5_rosetta_book_names_parafoveal_pdf_and_hebrew_rtl_a
             || lower.contains("free")
             || lower.contains("escucha")
             || lower.contains("listen")
-            || !footer.contains("ekovoz.org/")
+            || (!footer.contains("ekovoz.org/") && !footer.contains("ekovoz.github.io/"))
         {
             return Err(format!(
                 "Lock P10-R5 (DEB-R5-02): invalid loose-leaf footer for '{}': {}",

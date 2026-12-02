@@ -244,10 +244,6 @@ export function bindFelicesStageEvents(ctx = {}) {
       }
     });
   }
-  const felOptShare = getEl("btnFelicesOpticalShare", targetDoc);
-  if (felOptShare && typeof felOptShare.addEventListener === "function") {
-    felOptShare.addEventListener("click", () => transitionSheet("share", targetDoc));
-  }
   const felPlateSel = getEl("felicesPlateSelect", targetDoc);
   const felDichaSel = getEl("felicesDichaSelect", targetDoc);
   felPlateSel?.setAttribute?.("data-selector-unified", "true");

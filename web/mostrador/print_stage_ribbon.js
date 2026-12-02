@@ -53,7 +53,7 @@ export function resolvePrintStageDescriptorsForTier({
   bookEpistemicTiers = null,
   uiLocale = "en",
 } = {}) {
-  const isEn = String(uiLocale || "en").trim().toLowerCase().startsWith("en");
+  const isEn = !String(uiLocale || "en").trim().toLowerCase().startsWith("es");
   const tier = resolveCorpusPrintTier(lang, bookEpistemicTiers);
   const cleanBook = String(book || "JHN").trim().toUpperCase();
   const cleanChap = Math.max(1, Number(chapter) || 1);
@@ -229,7 +229,7 @@ export function resolvePrintStageDescriptorsForTier({
  */
 export function renderPrintStageRibbonHtml(descriptor = null, uiLocale = "es") {
   const desc = descriptor || resolvePrintStageDescriptorsForTier({ uiLocale });
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
   const stages = Array.isArray(desc?.stages) ? desc.stages : [];
   if (!stages.length) return "";
   const tabs = stages

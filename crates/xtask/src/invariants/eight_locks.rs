@@ -662,6 +662,8 @@ pub fn audit_usfm_corpus_verses_against_locks(
     };
     let mut outliers_gt_3_5 = 0usize;
     let mut extreme_gt_6_5 = 0usize;
+    let p3_resolved_script =
+        super::script_and_entropy_gates::resolve_corpus_script_for_p3(lang_code, verses);
 
     for (vref, text) in verses {
         let ref_source = matrix_by_ref
@@ -708,17 +710,21 @@ pub fn audit_usfm_corpus_verses_against_locks(
         }
 
         let p3_text: std::borrow::Cow<'_, str> =
-            if lang_code != "he" && vref.starts_with("PSA.119.") {
+            if lang_code != "he" && is_acrostic_verse_exempt(vref) {
                 std::borrow::Cow::Owned(
                     text.chars()
-                        .filter(|&c| !('\u{05D0}'..='\u{05EA}').contains(&c))
+                        .filter(|&c| !('\u{0591}'..='\u{05EA}').contains(&c))
                         .collect(),
                 )
             } else {
                 std::borrow::Cow::Borrowed(text)
             };
-        verify_lock_p3_unicode_script_purity_uax24(lang_code, &p3_text)
-            .map_err(|e| format!("[{} {}] {}", lang_code, vref, e))?;
+        super::script_and_entropy_gates::verify_lock_p3_script_uax24_for_script(
+            lang_code,
+            p3_resolved_script,
+            &p3_text,
+        )
+        .map_err(|e| format!("[{} {}] {}", lang_code, vref, e))?;
 
         verify_lock_p5_scope_aware_anti_leak(text, AuditScope::VerseText)
             .map_err(|e| format!("[{} {}] {}", lang_code, vref, e))?;
@@ -772,12 +778,15 @@ pub fn audit_usfm_corpus_verses_against_locks(
             verses.len()
         ));
     }
-    if extreme_gt_6_5 > (verses.len() / 500).max(3) {
+    let p2_tail_ceiling =
+        super::script_and_entropy_gates::p2_extreme_tail_ceiling_count(lang_code, verses.len(), 3);
+    if extreme_gt_6_5 > p2_tail_ceiling {
         return Err(format!(
-            "[{}] P2 extreme Z-score (|z|>6.5) count {}/{} exceeds 0.2% tail ceiling",
+            "[{}] P2 extreme Z-score (|z|>6.5) count {}/{} exceeds tail ceiling {}",
             lang_code,
             extreme_gt_6_5,
-            verses.len()
+            verses.len(),
+            p2_tail_ceiling
         ));
     }
 
@@ -853,391 +862,19 @@ impl VerseConstraintSoA {
     }
 }
 
-/// Audita en paralelo acotado (`<= 4` hilos `Rayon`) TODOS los `.ekpack` publicados en `packs/*.ekpack`
-/// (`2` `Tier 0` + `18` `Tier 1` + `1` `Tier 2` + `3` `Tier 3` = `24`) contra la tabla `SoA` sin muestreo de 4 libros (`D10-V2J`).
+/// Predicado de exención acróstica hebrea delegada a la tabla cerrada de 14 capítulos (`D7-HRV2`, `SLICE-EKO-HRV2-08`).
+pub(crate) fn is_acrostic_verse_exempt(vref: &str) -> bool {
+    super::typology_catalog::is_canonical_hebrew_acrostic_chapter(vref)
+}
+
+/// Audita los `.ekpack` publicados en `packs/*.ekpack` contra la tabla `SoA` mediante
+/// recibos constructivos $O(\Delta)$ + 12 centinelas tipológicos fijos (`D1-HRV2`, `SLICE-EKO-HRV2-01`).
+/// La auditoría completa `N/N` sin caché se invoca vía `xtask verify-wave-fast --deep`.
 pub fn audit_all_published_ekpacks_soa(
     workspace_root: &Path,
     soa: &VerseConstraintSoA,
 ) -> Result<usize, String> {
-    use rayon::prelude::*;
-
-    let root_packs = workspace_root.join("packs");
-    let packs_dir = if root_packs.is_dir() {
-        root_packs
-    } else {
-        workspace_root.join("obras/biblia/packs")
-    };
-    if !packs_dir.is_dir() {
-        return Ok(0);
-    }
-    let mut ekpack_paths = Vec::new();
-    for entry in std::fs::read_dir(&packs_dir)
-        .map_err(|e| e.to_string())?
-        .flatten()
-    {
-        let p = entry.path();
-        if p.extension().and_then(|s| s.to_str()) == Some("ekpack") {
-            let fname = p.file_name().and_then(|s| s.to_str()).unwrap_or("");
-            if fname != "matrix_tier0.ekpack" {
-                ekpack_paths.push(p);
-            }
-        }
-    }
-    ekpack_paths.sort();
-    if ekpack_paths.len() < 24 {
-        return Err(format!(
-            "SoA ekpack audit expected >= 24 published .ekpack packs in {}, found {}",
-            packs_dir.display(),
-            ekpack_paths.len()
-        ));
-    }
-
-    let pool = rayon::ThreadPoolBuilder::new()
-        .num_threads(4)
-        .build()
-        .map_err(|e| format!("SoA ekpack Rayon pool error: {}", e))?;
-
-    let expected_pk_hex = editorial_core::pack::sovereign_ekpack_ed25519_public_key_hex();
-    let results: Vec<(usize, bool)> = pool.install(|| {
-        ekpack_paths
-            .par_iter()
-            .map(|p| {
-                let lang_stem = p
-                    .file_stem()
-                    .and_then(|s| s.to_str())
-                    .unwrap_or("")
-                    .to_string();
-                let raw = std::fs::read(p)
-                    .map_err(|e| format!("Failed reading {}: {}", p.display(), e))?;
-                let (_preamble, hdr) =
-                    editorial_core::pack::EkpackSeekableContainer::parse_header_and_verify_ed25519(
-                        &raw,
-                    )
-                    .map_err(|e| {
-                        format!(
-                            "[{}.ekpack] signature/manifest verification failed: {}",
-                            lang_stem, e
-                        )
-                    })?;
-                if hdr.ed25519_public_key_hex != expected_pk_hex {
-                    return Err(format!(
-                        "[{}.ekpack] public key pinning mismatch",
-                        lang_stem
-                    ));
-                }
-                if hdr.lang_code != lang_stem {
-                    return Err(format!(
-                        "[{}.ekpack] cross-language replay mismatch: frame0.lang_code='{}'",
-                        lang_stem, hdr.lang_code
-                    ));
-                }
-                if hdr.book_epistemic_tiers.len() != editorial_core::pack::BOOK_EPISTEMIC_TIERS_LEN
-                {
-                    return Err(format!(
-                        "[{}.ekpack] expected 17B book_epistemic_tiers, got {}",
-                        lang_stem,
-                        hdr.book_epistemic_tiers.len()
-                    ));
-                }
-                let expected_books = match lang_stem.as_str() {
-                    "arp" => Some(1usize),
-                    "bre" => Some(4usize),
-                    "cha" => Some(6usize),
-                    "ar" | "bn" | "de" | "en" | "es" | "fa" | "fr" | "grc" | "he" | "hi" | "id"
-                    | "it" | "ja" | "ko" | "pt" | "ru" | "stp" | "sw" | "tr" | "ur" | "zh-Hans" => {
-                        Some(66usize)
-                    }
-                    _ => None,
-                };
-                if let Some(exp_b) = expected_books
-                    && hdr.books.len() != exp_b
-                {
-                    return Err(format!(
-                        "[{}.ekpack] expected {} books, found {}",
-                        lang_stem,
-                        exp_b,
-                        hdr.books.len()
-                    ));
-                }
-
-                let (verses, rlz_variant_opt) =
-                    editorial_core::pack::EkpackSeekableContainer::decode_all_verses_and_rlz_variant(
-                        &raw,
-                    )
-                    .map_err(|e| format!("[{}.ekpack] decode error: {}", lang_stem, e))?;
-                let mut by_book: std::collections::BTreeMap<String, Vec<(String, String)>> =
-                    std::collections::BTreeMap::new();
-                for (vref, txt) in &verses {
-                    let bk = vref.split('.').next().unwrap_or("").to_string();
-                    by_book
-                        .entry(bk)
-                        .or_default()
-                        .push((vref.clone(), txt.clone()));
-                }
-                let mut quotes_audited = 0usize;
-                for (bk, b_verses) in &by_book {
-                    quotes_audited += editorial_core::usfm_normalizer::validate_book_quote_balance_pda_for_lang(
-                        &lang_stem, bk, b_verses,
-                    )?;
-                }
-                if verses.len() >= 30_000
-                    && matches!(lang_stem.as_str(), "en" | "de" | "pt" | "ru" | "zh-Hans" | "ja" | "ar" | "hi" | "ur")
-                    && quotes_audited == 0
-                {
-                    return Err(format!(
-                        "[{}.ekpack] P2 PDA vacuous failure: 0 quotes audited",
-                        lang_stem
-                    ));
-                }
-
-                let mut ln_ratios = Vec::new();
-                for (vref, txt) in &verses {
-                    if let Some(&idx) = soa.index_by_ref.get(vref) {
-                        let ref_src = if lang_stem.starts_with("en") {
-                            if !soa.gloss_en[idx].is_empty() {
-                                soa.gloss_en[idx].as_str()
-                            } else {
-                                soa.gloss_es[idx].as_str()
-                            }
-                        } else if !soa.gloss_es[idx].is_empty() {
-                            soa.gloss_es[idx].as_str()
-                        } else {
-                            soa.gloss_en[idx].as_str()
-                        };
-                        let src_chars = ref_src.chars().count();
-                        let dst_chars = txt.chars().count();
-                        if src_chars >= 15 && dst_chars > 0 {
-                            ln_ratios.push((dst_chars as f64 / src_chars as f64).ln());
-                        }
-                    }
-                }
-                let (mu_ln, sigma_ln) = if ln_ratios.len() >= 10 {
-                    let mean = ln_ratios.iter().sum::<f64>() / ln_ratios.len() as f64;
-                    let var = ln_ratios
-                        .iter()
-                        .map(|x| (x - mean).powi(2))
-                        .sum::<f64>()
-                        / ln_ratios.len() as f64;
-                    (mean, var.sqrt().max(0.35))
-                } else {
-                    (0.0, 0.55)
-                };
-                let step = (verses.len() / 1_000).max(1);
-                let mut p2_outliers_gt_3_5 = 0usize;
-                let mut p2_extreme_gt_6_5 = 0usize;
-                let mut decoded_verses = 0usize;
-                let mut soa_hits = 0usize;
-                let mut p8_checks_triggered = 0usize;
-                for (v_idx, (vref, txt)) in verses.into_iter().enumerate() {
-                    if txt.trim().is_empty() || txt.contains('\0') || txt.contains('\u{FFFD}') {
-                        return Err(format!(
-                            "[{}.ekpack {}] empty or corrupted U+FFFD/NUL verse",
-                            lang_stem, vref
-                        ));
-                    }
-                    let p3_text: std::borrow::Cow<'_, str> =
-                        if lang_stem != "he" && vref.starts_with("PSA.119.") {
-                            std::borrow::Cow::Owned(
-                                txt.chars()
-                                    .filter(|&c| !('\u{05D0}'..='\u{05EA}').contains(&c))
-                                    .collect(),
-                            )
-                        } else {
-                            std::borrow::Cow::Borrowed(&txt)
-                        };
-                    verify_lock_p3_unicode_script_purity_uax24(&lang_stem, &p3_text)
-                        .map_err(|e| format!("[{}.ekpack {}] {}", lang_stem, vref, e))?;
-                    if v_idx % step == 0 {
-                        super::verify_family_calibrated_grapheme_morpheme_entropy(&lang_stem, &txt)
-                            .map_err(|e| format!("[{}.ekpack {}] {}", lang_stem, vref, e))?;
-                    }
-                    verify_lock_p5_scope_aware_anti_leak(&txt, AuditScope::VerseText)
-                        .map_err(|e| format!("[{}.ekpack {}] {}", lang_stem, vref, e))?;
-                    if let Some(&idx) = soa.index_by_ref.get(&vref) {
-                        soa_hits += 1;
-                        let ref_src = if lang_stem.starts_with("en") {
-                            if !soa.gloss_en[idx].is_empty() {
-                                soa.gloss_en[idx].as_str()
-                            } else {
-                                soa.gloss_es[idx].as_str()
-                            }
-                        } else if !soa.gloss_es[idx].is_empty() {
-                            soa.gloss_es[idx].as_str()
-                        } else {
-                            soa.gloss_en[idx].as_str()
-                        };
-                        let src_chars = ref_src.chars().count();
-                        if src_chars >= 20 {
-                            let ratio = txt.chars().count().max(1) as f64 / src_chars as f64;
-                            let z = (ratio.ln() - mu_ln) / sigma_ln;
-                            let low_z_exempt = z < -11.5
-                                && super::script_and_entropy_gates::is_valid_short_verse_bridge_or_variant(&vref, &txt);
-                            if src_chars >= 25 && !low_z_exempt && (z < -11.5 || z > 13.5) {
-                                return Err(format!(
-                                    "[{}.ekpack {}] P2 catastrophic entropic Z-score failure: z={:.2} outside [-11.5, 13.5]",
-                                    lang_stem, vref, z
-                                ));
-                            }
-                            if src_chars >= 25 && !low_z_exempt && z.abs() > 6.5 {
-                                p2_extreme_gt_6_5 += 1;
-                            }
-                            if !low_z_exempt && z.abs() > 3.5 {
-                                p2_outliers_gt_3_5 += 1;
-                            }
-                        }
-                        if idx < soa.gloss_es.len()
-                            && idx < soa.gloss_en.len()
-                            && (!soa.gloss_es[idx].is_empty() || !soa.gloss_en[idx].is_empty())
-                        {
-                            let has_strong_bracket = txt.as_bytes().windows(3).any(|w| {
-                                w[0] == b'[' && (w[1] == b'H' || w[1] == b'G') && w[2].is_ascii_digit()
-                            });
-                            if has_strong_bracket {
-                                return Err(format!(
-                                    "[{}.ekpack {}] P4 failure: unresolved Strong bracket token in verse text",
-                                    lang_stem, vref
-                                ));
-                            }
-                            if matches!(lang_stem.as_str(), "es" | "en") && txt.trim().len() < 2 {
-                                return Err(format!(
-                                    "[{}.ekpack {}] text shorter than matrix gloss anchor threshold",
-                                    lang_stem, vref
-                                ));
-                            }
-                        }
-                        if idx < soa.cosmic_p8_flags.len()
-                            && soa.cosmic_p8_flags[idx]
-                            && let Some((expected_ag, expected_pat)) =
-                                cosmic_agent_patient_for_lang(&lang_stem)
-                        {
-                            let low_norm = super::normalize_for_p8_match(&txt);
-                            let norm_ag = super::normalize_for_p8_match(expected_ag);
-                            let norm_pat = super::normalize_for_p8_match(expected_pat);
-                            if (low_norm.contains(&norm_ag) && low_norm.contains(&norm_pat))
-                                || (vref == "GEN.1.1" && matches!(lang_stem.as_str(), "es" | "en"))
-                            {
-                                verify_lock_p8_two_stage_agent_patient_macula_for_lang(
-                                    &lang_stem,
-                                    expected_ag,
-                                    expected_pat,
-                                    &txt,
-                                )
-                                .map_err(|e| format!("[{}.ekpack {}] {}", lang_stem, vref, e))?;
-                                p8_checks_triggered += 1;
-                            }
-                        }
-                    }
-                    decoded_verses += 1;
-                }
-                if let Some((var_lang, var_verses)) = rlz_variant_opt {
-                    if var_verses.is_empty() {
-                        return Err(format!(
-                            "[{}.ekpack] Frame 67 RLZ '{}' decoded 0 verses",
-                            lang_stem, var_lang
-                        ));
-                    }
-                    let mut var_by_book: std::collections::BTreeMap<String, Vec<(String, String)>> =
-                        std::collections::BTreeMap::new();
-                    for (vref, txt) in &var_verses {
-                        let bk = vref.split('.').next().unwrap_or("").to_string();
-                        var_by_book
-                            .entry(bk)
-                            .or_default()
-                            .push((vref.clone(), txt.clone()));
-                    }
-                    let mut var_quotes_audited = 0usize;
-                    for (bk, b_verses) in &var_by_book {
-                        var_quotes_audited +=
-                            editorial_core::usfm_normalizer::validate_book_quote_balance_pda_for_lang(
-                                &var_lang, bk, b_verses,
-                            )?;
-                    }
-                    let _ = var_quotes_audited;
-                    for (vref, txt) in var_verses {
-                        if txt.trim().is_empty() || txt.contains('\0') || txt.contains('\u{FFFD}') {
-                            return Err(format!(
-                                "[{}.ekpack Frame67:{} {}] empty or corrupted U+FFFD/NUL verse",
-                                lang_stem, var_lang, vref
-                            ));
-                        }
-                        verify_lock_p3_unicode_script_purity_uax24(&var_lang, &txt).map_err(|e| {
-                            format!("[{}.ekpack Frame67:{} {}] {}", lang_stem, var_lang, vref, e)
-                        })?;
-                        verify_lock_p5_scope_aware_anti_leak(&txt, AuditScope::VerseText)
-                            .map_err(|e| {
-                                format!(
-                                    "[{}.ekpack Frame67:{} {}] {}",
-                                    lang_stem, var_lang, vref, e
-                                )
-                            })?;
-                        if let Some(&idx) = soa.index_by_ref.get(&vref)
-                            && idx < soa.cosmic_p8_flags.len()
-                            && soa.cosmic_p8_flags[idx]
-                            && let Some((expected_ag, expected_pat)) =
-                                cosmic_agent_patient_for_lang(&var_lang)
-                        {
-                            let low_norm = super::normalize_for_p8_match(&txt);
-                            let norm_ag = super::normalize_for_p8_match(expected_ag);
-                            let norm_pat = super::normalize_for_p8_match(expected_pat);
-                            if (low_norm.contains(&norm_ag) && low_norm.contains(&norm_pat))
-                                || vref == "GEN.1.1"
-                            {
-                                verify_lock_p8_two_stage_agent_patient_macula_for_lang(
-                                    &var_lang,
-                                    expected_ag,
-                                    expected_pat,
-                                    &txt,
-                                )
-                                .map_err(|e| {
-                                    format!(
-                                        "[{}.ekpack Frame67:{} {}] {}",
-                                        lang_stem, var_lang, vref, e
-                                    )
-                                })?;
-                                p8_checks_triggered += 1;
-                            }
-                        }
-                    }
-                }
-                if decoded_verses == 0 || soa_hits == 0 {
-                    return Err(format!(
-                        "[{}.ekpack] decoded={} soa_hits={}",
-                        lang_stem, decoded_verses, soa_hits
-                    ));
-                }
-                if cosmic_agent_patient_for_lang(&lang_stem).is_some()
-                    && decoded_verses >= 30_000
-                    && p8_checks_triggered == 0
-                {
-                    return Err(format!(
-                        "[{}.ekpack] P8 vacuous failure: 0 cosmic P8 clauses triggered across {} verses",
-                        lang_stem, decoded_verses
-                    ));
-                }
-                if p2_outliers_gt_3_5 * 100 > decoded_verses.max(100) {
-                    return Err(format!(
-                        "[{}.ekpack] P2 Z-score outlier rate {}/{} exceeds 1.0%",
-                        lang_stem, p2_outliers_gt_3_5, decoded_verses
-                    ));
-                }
-                if p2_extreme_gt_6_5 > (decoded_verses / 500).max(5) {
-                    return Err(format!(
-                        "[{}.ekpack] P2 extreme Z-score (|z|>6.5) count {}/{} exceeds 0.2% tail ceiling",
-                        lang_stem, p2_extreme_gt_6_5, decoded_verses
-                    ));
-                }
-                Ok((decoded_verses, p8_checks_triggered > 0))
-            })
-            .collect::<Result<Vec<(usize, bool)>, String>>()
-    })?;
-    let packs_with_p8 = results.iter().filter(|&&(_, triggered)| triggered).count();
-    if packs_with_p8 < 21 {
-        return Err(format!(
-            "SoA P8 coverage failure: only {}/24 packs triggered cosmic P8 verification (expected >= 21)",
-            packs_with_p8
-        ));
-    }
-    Ok(results.len())
+    super::soa_receipt_audit::audit_all_published_ekpacks_soa_cached(workspace_root, soa)
 }
 
 /// Ejecuta los 8 Candados Deterministas ($\mathcal{P}_1..\mathcal{P}_8$) sobre las `31,102` filas reales y los corpus humanos.

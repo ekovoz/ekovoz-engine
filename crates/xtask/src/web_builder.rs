@@ -171,215 +171,15 @@ pub fn verify_single_tree_i18n_catalogs(web_dir: &Path) -> Result<(usize, String
     Ok((count, es_rendered, ar_rendered))
 }
 
-pub const CORE_STATIC_PDF_LANDINGS_CAP: usize = 50;
+pub const CORE_STATIC_PDF_LANDINGS_CAP: usize = 300;
 
-/// Emite la ruta unificada `web/pdf/index.html` (`?lang=<id>`) más páginas estáticas ligeras `< 4 KB`
-/// en `web/pdf/<lang>/index.html` hasta `CORE_STATIC_PDF_LANDINGS_CAP` para mantener `web/` acotado en O(1) (`D5-ESC`).
+/// Delega a `crate::seo_landings::emit_verified_pdf_landing_pages` (`D3-SEO..D9-SEO`)
+/// conservando `web_builder.rs` acotado por LCOM4.
 pub fn emit_verified_pdf_landing_pages(
     workspace_root: &Path,
     web_dir: &Path,
 ) -> Result<Vec<String>, String> {
-    fn pdf_landing_copy(
-        lang: &str,
-    ) -> (
-        &'static str,
-        &'static str,
-        &'static str,
-        &'static str,
-        &'static str,
-        &'static str,
-        &'static str,
-    ) {
-        match lang {
-            "es" | "es-1909" => (
-                "Biblia PDF para imprimir",
-                "Edición verificada lista para imprimir doble cara por etapas sin internet.",
-                "1. PDF de este capítulo (<= 12 págs.)",
-                "2. Cuadernillo de estudio (doble cara)",
-                "3. Biblia completa por bloques",
-                "Abrir vista previa de impresión",
-                "Paquete completo sin conexión",
-            ),
-            "fr" => (
-                "Bible PDF à imprimer",
-                "Édition vérifiée prête pour l'impression recto-verso hors ligne par étapes.",
-                "1. PDF du chapitre (<= 12 p.)",
-                "2. Livret d'étude (recto-verso)",
-                "3. Bible complète par livrets",
-                "Ouvrir l'aperçu d'impression",
-                "Pack complet hors ligne",
-            ),
-            "pt" => (
-                "Bíblia PDF para imprimir",
-                "Edição verificada pronta para impressão frente e verso offline por etapas.",
-                "1. PDF deste capítulo (<= 12 p.)",
-                "2. Livreto de estudo (frente e verso)",
-                "3. Bíblia completa em etapas",
-                "Abrir visualização de impressão",
-                "Pacote completo offline",
-            ),
-            "ar" => (
-                "الكتاب المقدس PDF للطباعة",
-                "نسخة موثقة جاهزة للطباعة على الوجهين دون إنترنت على مراحل.",
-                "1. ملف PDF لهذا الأصحاح",
-                "2. كتيب دراسة قابل للطباعة",
-                "3. الكتاب المقدس الكامل للطباعة",
-                "فتح معاينة الطباعة الحية",
-                "حزمة الكتاب المقدس للعمل دون إنترنت",
-            ),
-            "stp" => (
-                "Biblia O'dam (27 libros NT) PDF",
-                "Nuevo Testamento O'dam (27 libros verificados + borrador comunitario AT) listo para imprimir doble cara.",
-                "1. PDF de este capítulo (<= 12 págs.)",
-                "2. Cuadernillo de estudio (doble cara)",
-                "3. Nuevo Testamento (27 libros · etapas)",
-                "Abrir vista previa de impresión",
-                "Paquete O'dam sin conexión (27 NT)",
-            ),
-            _ => (
-                "Printable Bible PDF",
-                "Verified offline scripture edition ready for staged two-sided home printing.",
-                "1. This Chapter PDF (<= 12 pp.)",
-                "2. Printable Study Booklet PDF",
-                "3. Full Bible PDF Stages & Formats",
-                "Open Live Print Preview",
-                "Verified Offline Bible Pack",
-            ),
-        }
-    }
-
-    let manifest_path = workspace_root.join("packs/packs_manifest.json");
-    let raw = fs::read_to_string(&manifest_path)
-        .map_err(|e| format!("Failed reading {}: {e}", manifest_path.display()))?;
-    let mut active_registry_langs: Option<std::collections::BTreeSet<String>> = None;
-    if workspace_root
-        .join("obras/biblia/corpora_registry.toml")
-        .is_file()
-    {
-        let reg =
-            crate::web_data::corpora_registry::load_and_validate_corpora_registry(workspace_root)?;
-        if reg
-            .corpus
-            .iter()
-            .any(|e| e.tier > 3 && e.status == "active")
-        {
-            return Err("Tier 4 entries must never be active in corpora_registry.toml".to_string());
-        }
-        active_registry_langs = Some(
-            reg.corpus
-                .iter()
-                .filter(|e| e.status == "active" && e.lang_code != "epo")
-                .map(|e| e.lang_code.clone())
-                .collect(),
-        );
-    }
-    let val: serde_json::Value = serde_json::from_str(&raw)
-        .map_err(|e| format!("Invalid JSON in {}: {e}", manifest_path.display()))?;
-    let packs = val["packs"]
-        .as_array()
-        .ok_or_else(|| "packs_manifest.json missing 'packs' array".to_string())?;
-
-    let pdf_root = web_dir.join("pdf");
-    fs::create_dir_all(&pdf_root).map_err(|e| e.to_string())?;
-    let unified_src = workspace_root.join("web/pdf/index.html");
-    if unified_src.is_file() && pdf_root != workspace_root.join("web/pdf")
-        && let Ok(unified_html) = fs::read_to_string(&unified_src)
-    {
-        fs::write(pdf_root.join("index.html"), unified_html).map_err(|e| e.to_string())?;
-    }
-
-    let mut verified_langs: Vec<String> = packs
-        .iter()
-        .filter_map(|p| p["lang"].as_str().map(|s| s.trim().to_string()))
-        .filter(|s| {
-            !s.is_empty()
-                && s != "epo"
-                && active_registry_langs
-                    .as_ref()
-                    .is_none_or(|set| set.contains(s))
-        })
-        .collect();
-    if verified_langs.len() > CORE_STATIC_PDF_LANDINGS_CAP {
-        verified_langs.sort_by_key(|lang| {
-            let is_core = crate::web_data::is_core_web_book_names_lang(lang);
-            (!is_core, lang.clone())
-        });
-        verified_langs.truncate(CORE_STATIC_PDF_LANDINGS_CAP);
-    }
-    let verified_set: std::collections::BTreeSet<&str> =
-        verified_langs.iter().map(|s| s.as_str()).collect();
-
-    if let Ok(existing) = fs::read_dir(&pdf_root) {
-        for entry in existing.flatten() {
-            let p = entry.path();
-            if p.is_dir()
-                && let Some(name) = p.file_name().and_then(|n| n.to_str())
-                && !verified_set.contains(name)
-            {
-                let _ = fs::remove_dir_all(&p);
-            }
-        }
-    }
-
-    let css = "body{margin:0;background:#f8f5f0;color:#1c1917;font-family:system-ui,-apple-system,sans-serif;line-height:1.5}main{max-width:42rem;margin:0 auto;padding:1.25rem}.hd{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.75rem}.bdg{font-size:.82rem;color:#1c1917;font-weight:600;padding:.2rem .55rem;border:1px solid #d6cec2;border-radius:999px;background:#fff}h1{font-size:1.45rem;margin:0 0 .5rem}ul{list-style:none;padding:0;display:grid;gap:.65rem;margin:1rem 0}a{min-height:48px;display:flex;align-items:center;padding:.55rem .9rem;border-radius:10px;border:1px solid #d6cec2;background:#fff;color:#1c1917;font-weight:600;text-decoration:none}a.p{background:#1c1917;color:#fff;border-color:#1c1917}.ft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin-top:1rem}@media(max-width:520px){.ft{grid-template-columns:1fr}}";
-
-    for lang in &verified_langs {
-        let dir = pdf_root.join(lang);
-        fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        let dir_attr = if matches!(lang.as_str(), "ar" | "fa" | "ur" | "he") {
-            "rtl"
-        } else {
-            "ltr"
-        };
-        let (title, intro, s1, s2, s3, open_app, pack_lbl) = pdf_landing_copy(lang);
-        let app_href = format!("../../?work=biblia&ui={}&lang={}", lang, lang);
-        let stage1_href = format!(
-            "../../?work=biblia&ui={}&lang={}&intent=print&dose=1",
-            lang, lang
-        );
-        let stage2_href = format!(
-            "../../?work=biblia&ui={}&lang={}&intent=print&dose=2",
-            lang, lang
-        );
-        let stage3_href = format!(
-            "../../?work=biblia&ui={}&lang={}&intent=print&dose=3",
-            lang, lang
-        );
-        let pack_href = format!("../../?work=biblia&ui={}&lang={}&intent=vault", lang, lang);
-        let ld_json = format!(
-            "{{\"@context\":\"https://schema.org\",\"@type\":\"DigitalDocument\",\"name\":\"Holy Bible PDF ({lang})\",\"inLanguage\":\"{lang}\",\"isAccessibleForFree\":true,\"url\":\"https://ekovoz.github.io/pdf/{lang}/\"}}",
-            lang = lang
-        );
-        let html = format!(
-            "<!DOCTYPE html>\n<html lang=\"{lang}\" dir=\"{dir_attr}\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{title} ({lang}) — Ekovoz</title>\n<link rel=\"canonical\" href=\"https://ekovoz.github.io/pdf/{lang}/\">\n<script type=\"application/ld+json\">{ld_json}</script>\n<style>{css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a href=\"{app}\">← Ekovoz</a><span class=\"bdg\">{lang} · PDF</span></header>\n<h1>{title} ({lang})</h1>\n<p>{intro}</p>\n<ul>\n<li><a class=\"p\" href=\"{stage1}\">{s1}</a></li>\n<li><a href=\"{stage2}\">{s2}</a></li>\n<li><a href=\"{stage3}\">{s3}</a></li>\n</ul>\n<div class=\"ft\"><a href=\"{app}\">{open_app}</a><a href=\"{pack}\">{pack_lbl}</a></div>\n</main>\n</body>\n</html>\n",
-            lang = lang,
-            dir_attr = dir_attr,
-            title = title,
-            intro = intro,
-            s1 = s1,
-            s2 = s2,
-            s3 = s3,
-            open_app = open_app,
-            pack_lbl = pack_lbl,
-            css = css,
-            ld_json = ld_json,
-            stage1 = stage1_href,
-            stage2 = stage2_href,
-            stage3 = stage3_href,
-            app = app_href,
-            pack = pack_href,
-        );
-        if html.len() >= 4096 {
-            return Err(format!(
-                "Generated SEO page web/pdf/{}/index.html ({} B) exceeds 4096 B budget",
-                lang,
-                html.len()
-            ));
-        }
-        fs::write(dir.join("index.html"), html).map_err(|e| e.to_string())?;
-    }
-
-    Ok(verified_langs)
+    crate::seo_landings::emit_verified_pdf_landing_pages(workspace_root, web_dir)
 }
 
 #[cfg(test)]
@@ -442,8 +242,8 @@ mod tests {
 
         let langs = emit_verified_pdf_landing_pages(&root, &tmp_web)
             .expect("emit_verified_pdf_landing_pages must succeed");
-        assert!(langs.len() >= 27 && langs.len() <= CORE_STATIC_PDF_LANDINGS_CAP, "Expected bounded active living PDF landing pages, got {}", langs.len());
-        assert!(root.join("web/pdf/index.html").is_file(), "Unified web/pdf/index.html route must exist");
+        assert!(langs.len() >= 242 && langs.len() <= CORE_STATIC_PDF_LANDINGS_CAP, "Expected all active living PDF landing pages, got {}", langs.len());
+        assert!(tmp_web.join("pdf/index.html").is_file(), "Static zero-JS web/pdf/index.html hub must exist");
         assert!(!langs.iter().any(|l| l == "epo"));
         assert!(
             !tmp_web.join("pdf/tlh").exists() && !tmp_web.join("pdf/epo").exists(),
@@ -453,7 +253,7 @@ mod tests {
             let page = tmp_web.join("pdf").join(lang).join("index.html");
             assert!(page.is_file());
             let bytes = fs::read(&page).unwrap();
-            assert!(bytes.len() < 4096);
+            assert!(bytes.len() <= crate::seo_landings::MAX_SINGLE_LANDING_BYTES);
             let txt = String::from_utf8_lossy(&bytes);
             assert!(txt.contains("DigitalDocument"));
         }

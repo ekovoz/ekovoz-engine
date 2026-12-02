@@ -28,6 +28,14 @@ test("classify_request_routes", () => {
     "network-first",
   );
   assert.equal(
+    swMod.classifyRequestRoute("/wasm/wasm_manifest.json", { offlineOptIn: true }),
+    "network-first",
+  );
+  assert.equal(
+    swMod.classifyRequestRoute("/data/offline_packs_catalog.json", { offlineOptIn: true }),
+    "network-first",
+  );
+  assert.equal(
     swMod.classifyRequestRoute("/data/text/es/ROM.json", { offlineOptIn: true }),
     "cache-first",
   );
@@ -82,7 +90,8 @@ test("zero_legacy_eco_zst_slicing", () => {
 });
 
 test("R45_SLICE_187_shell_core_assets_includes_bible_constants_and_r45_seams", () => {
-  assert.equal(CACHE_NAME, "ekovoz-mostrador-v63");
+  assert.equal(CACHE_NAME, "ekovoz-mostrador-v65");
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/workshop_live_overlay.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/chrome_and_plane_bindings.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/docx_client_reader.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/drawer_pro_boveda.js"));
@@ -129,7 +138,7 @@ test("R45_SLICE_187_shell_core_assets_includes_bible_constants_and_r45_seams", (
     "/canon_lexicon.json",
     "/downloads_manifest.json",
     "/wasm/wasm_manifest.json",
-    "/data/packs/packs_manifest.json",
+    "/data/offline_packs_catalog.json",
     "/data/book_names/es.json",
     "/data/book_names/ar.json",
     "/data/book_names/zh-Hans.json",

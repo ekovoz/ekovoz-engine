@@ -4,113 +4,39 @@
 // Pure browser runtime: zero Node filesystem APIs, zero synthetic fallbacks, zero Type3 fake PDFs.
 // ============================================================================
 
-import {
-    FELICES_PLATE_TO_BIBLE_COORDINATE, applyAriaLabelsToDom, resolvePlateForBibleCoordinate,
-    serializeMostradorRouteQuery, setActivePlateIndex, setPaperFormat, syncFelicesWithCorpusLang, syncI18nUiFromState, updateUI,
-} from "./i18n_ui.js";
-import {
-    CROSS_WORK_BRIDGE_TABLE, HAREL_SHEET_MAP, LIFE_TRAILS_ANCHORS, MOSTRADOR_DOM_BINDINGS, MULTI_ORTHO_LANGS, POETIC_BOOKS,
-    REGIONAL_BRIDGE_LANGUAGES_10, applyOrthographyProfile, deriveEpistemicSeal, escapeHtml, formatActiveCorpusBadgeText,
-    lookupWordTokenStrongEntry, projectCrossWorkCoordinate, renderChapterPreviewHtml, renderDiglossicParallelBridge,
-    renderInteractiveVerseTokensHtml, resolveRegionalBridgeLanguage21, syncOrthographyPillsVisibilityInDom, toUnicodeSuperscript,
-} from "./mostrador/bridge_and_chapter.js";
-import {
-    ARTIFACT_PROJECTION_SCHEMA, MOSTRADOR_DOM_SCOPE_CONTRACTS, STATUS, computeProsodyAndSyllableAlignmentInWasm, createDataLayer,
-    createFetchSource, loadNsmRealiaLexicon, projectNsmRealiaLexicon3NF, resolveLocalizedBookMeta, verifyArtifactProjectionClosure, verifyVplDomScopeContainment,
-} from "./mostrador/data_layer.js";
-import {
-    applySpanish21DiachronicRegister, computeAnalyticalRegisterMetrics, hasDiachronicVariants, hydrateDiachronicRegister,
-    renderAnalyticalThermometerHtml, renderChapterDiachronicAuditCardHtml, renderUnifiedDiachronicContextHtml, resolveEffectiveCorpusTarget,
-    summarizeChapterDiachronicTransformations, syncDiachronicRegisterOrthogonality,
-} from "./mostrador/diachronic_register.js";
+import { FELICES_PLATE_TO_BIBLE_COORDINATE, applyAriaLabelsToDom, resolvePlateForBibleCoordinate, serializeMostradorRouteQuery, setActivePlateIndex, setPaperFormat, syncFelicesWithCorpusLang, syncI18nUiFromState, updateUI } from "./i18n_ui.js";
+import { CROSS_WORK_BRIDGE_TABLE, HAREL_SHEET_MAP, LIFE_TRAILS_ANCHORS, MOSTRADOR_DOM_BINDINGS, MULTI_ORTHO_LANGS, POETIC_BOOKS, REGIONAL_BRIDGE_LANGUAGES_10, applyOrthographyProfile, deriveEpistemicSeal, escapeHtml, formatActiveCorpusBadgeText, lookupWordTokenStrongEntry, projectCrossWorkCoordinate, renderChapterPreviewHtml, renderDiglossicParallelBridge, renderInteractiveVerseTokensHtml, resolveRegionalBridgeLanguage21, syncOrthographyPillsVisibilityInDom, toUnicodeSuperscript } from "./mostrador/bridge_and_chapter.js";
+import { SEED_PACKS_FALLBACK_COUNT, summarizeCensusPackTiers } from "./mostrador/catalog_counts_ssot.js";
+import { ARTIFACT_PROJECTION_SCHEMA, MOSTRADOR_DOM_SCOPE_CONTRACTS, STATUS, computeProsodyAndSyllableAlignmentInWasm, createDataLayer, createFetchSource, loadNsmRealiaLexicon, projectNsmRealiaLexicon3NF, resolveLocalizedBookMeta, verifyArtifactProjectionClosure, verifyVplDomScopeContainment } from "./mostrador/data_layer.js";
+import { applySpanish21DiachronicRegister, computeAnalyticalRegisterMetrics, hasDiachronicVariants, hydrateDiachronicRegister, renderAnalyticalThermometerHtml, renderChapterDiachronicAuditCardHtml, renderUnifiedDiachronicContextHtml, resolveEffectiveCorpusTarget, summarizeChapterDiachronicTransformations, syncDiachronicRegisterOrthogonality } from "./mostrador/diachronic_register.js";
 import { isVerifiedCanonicalTier0Or1, mapFullChapterGmisRows, renderProgressiveTwoStrataDiglossicBridge, resolveHonestSovereignTier, resolveSelectableBridgeLang } from "./mostrador/diglossic_chapter_renderer.js";
 import { patchStoreState } from "./mostrador/dom_patch.js";
 import { auditSingleOwnerContract, resolveCapabilityIntentLayer } from "./mostrador/dom_projection_contracts.js";
-import {
-    CANONICAL_12_BRANCH_PROFILES, CANONICAL_14_PLUS_2_EDITIONS_CATALOG, CANONICAL_14_PRINT_PROFILES, CANONICAL_16_TYPOLOGY_PROFILES,
-    CANONICAL_80_BLOCKS_CATALOG, CANONICAL_9_TOML_PROFILES, POCKET_REFUGE_4_SHEETS_SPEC, PRECOMPILED_PDF_LANGS, VERIFIED_TEXT_BIBLE_LANGS,
-    buildCssPagedMediaPrintHtml, computeFoliationLayout, computeKindlePrintBudget, computeMultiSignatureImposition, doseFilename,
-    effectiveThreatClassWeb, listAll14PrintEditionsForLang, listCatalogEditionsForLang, locateVersePage, normalizeEditionSlug, ordinalOf,
-    planBimodalClientPrint, planDose1, planDose2, planDose3, refOfOrdinal, renderBranchAndTypologyInspectorHtml, renderImpositionAndLayoutPreviewHtml,
-    renderMultiSignatureAndPocketRefugeHtml, resolveCanonicalBlockForPassage, resolvePrintEditionPdfAssetUrl,
-    simulateFifthGenPhotocopySauvolaBilateral, simulateThirdGenPhotocopySauvola, stealthNeutralFilenameWeb,
-    syncPrintDrawerControlsFromEditionProfile, typesetTandaPdfBytes,
-} from "./mostrador/dosis.js";
-import {
-    HAREL_DOSIS_SUBTABS, HAREL_PRINT_SUBTABS, HAREL_STUDY_SUBTABS, HAREL_WORKSHOP_SUBTABS,
-    applyStaticChromeTranslations, formatPhotocopySimBadgeText, hydrateBookNamesSourceBadge, hydrateImproveDrawerPanel,
-    hydrateLifeTrailsFromPericopesArtifact, hydratePrintDrawerPanelsInDrawer, hydrateShareAndAuditDrawerPanel, hydrateStudyDrawerPanel,
-    hydrateWasmManifestStatus,
-    renderPhotocopyResilienceAndSocialCardHtml, renderPrintDrawerPanelsSyncInDrawer, syncActiveStrongInStudyDrawer,
-} from "./mostrador/drawer_hydrators.js";
+import { CANONICAL_12_BRANCH_PROFILES, CANONICAL_14_PLUS_2_EDITIONS_CATALOG, CANONICAL_14_PRINT_PROFILES, CANONICAL_16_TYPOLOGY_PROFILES, CANONICAL_80_BLOCKS_CATALOG, CANONICAL_9_TOML_PROFILES, POCKET_REFUGE_4_SHEETS_SPEC, PRECOMPILED_PDF_LANGS, VERIFIED_TEXT_BIBLE_LANGS, buildCssPagedMediaPrintHtml, computeFoliationLayout, computeKindlePrintBudget, computeMultiSignatureImposition, doseFilename, effectiveThreatClassWeb, listAll14PrintEditionsForLang, listCatalogEditionsForLang, locateVersePage, normalizeEditionSlug, ordinalOf, planBimodalClientPrint, planDose1, planDose2, planDose3, refOfOrdinal, renderBranchAndTypologyInspectorHtml, renderImpositionAndLayoutPreviewHtml, renderMultiSignatureAndPocketRefugeHtml, resolveCanonicalBlockForPassage, resolvePrintEditionPdfAssetUrl, simulateFifthGenPhotocopySauvolaBilateral, simulateThirdGenPhotocopySauvola, stealthNeutralFilenameWeb, syncPrintDrawerControlsFromEditionProfile, typesetTandaPdfBytes } from "./mostrador/dosis.js";
+import { HAREL_DOSIS_SUBTABS, HAREL_PRINT_SUBTABS, HAREL_STUDY_SUBTABS, HAREL_WORKSHOP_SUBTABS, applyStaticChromeTranslations, formatPhotocopySimBadgeText, hydrateBookNamesSourceBadge, hydrateImproveDrawerPanel, hydrateLifeTrailsFromPericopesArtifact, hydratePrintDrawerPanelsInDrawer, hydrateShareAndAuditDrawerPanel, hydrateStudyDrawerPanel, hydrateWasmManifestStatus, renderPhotocopyResilienceAndSocialCardHtml, renderPrintDrawerPanelsSyncInDrawer, syncActiveStrongInStudyDrawer } from "./mostrador/drawer_hydrators.js";
 import { revokePrintObjectUrls } from "./mostrador/drawer_print.js";
 import { bindShareDrawerActionEvents } from "./mostrador/drawer_share.js";
 import { resolveOverlayEntryForOsis, resolveVerseWithOverlay } from "./mostrador/drawer_workshop.js";
-import {
-    classifyMaculaArgumentRole, highlightStudyCardByStrongId, hydrateCulturalGlossesLexicon, renderLeipzig4LineGmisHtml,
-    renderPhilologyRosettaExplorerHtml, renderPhilologyRosettaInspectorHtml, renderPhilologyRosettaResultsRowsHtml,
-    renderStudy14ColDrawerHtml, renderStudyStrataCards, resolveBicanonicalDivergence, searchPhilologyRosettaIndex,
-} from "./mostrador/estudio.js";
-import {
-    EVANGELIOS_MACRO_THREADS_AND_ECHOES, FELICES_12_DICHAS_COORDINATE_MAP, FELICES_28_PLATES_MAP, hydratePericopesAndGlosses,
-    parseCanonicalOtEchoRef, renderChapterPericopesRibbonHtml, renderEvangeliosPlateActionsHtml, renderFelicesSocraticWonderCardHtml,
-    resolveEvangeliosMacroThreadAndEcho, resolveFelicesDichaCoordinate, resolveFelicesPlate,
-    resolveMasoreticPericopeBreaks,
-} from "./mostrador/evangelios.js";
+import { classifyMaculaArgumentRole, highlightStudyCardByStrongId, hydrateCulturalGlossesLexicon, renderLeipzig4LineGmisHtml, renderPhilologyRosettaExplorerHtml, renderPhilologyRosettaInspectorHtml, renderPhilologyRosettaResultsRowsHtml, renderStudy14ColDrawerHtml, renderStudyStrataCards, resolveBicanonicalDivergence, searchPhilologyRosettaIndex } from "./mostrador/estudio.js";
+import { EVANGELIOS_MACRO_THREADS_AND_ECHOES, FELICES_12_DICHAS_COORDINATE_MAP, FELICES_28_PLATES_MAP, hydratePericopesAndGlosses, parseCanonicalOtEchoRef, renderChapterPericopesRibbonHtml, renderEvangeliosPlateActionsHtml, renderFelicesSocraticWonderCardHtml, resolveEvangeliosMacroThreadAndEcho, resolveFelicesDichaCoordinate, resolveFelicesPlate, resolveMasoreticPericopeBreaks } from "./mostrador/evangelios.js";
 import { bindFelicesStageEvents } from "./mostrador/felices_stage_controller.js";
-import {
-    applyToDom, createI18n, formatLocalizedNumeralWeb, isRtlLocale, localizeWorkChromeLabels, negotiate, requestedUiLocales,
-} from "./mostrador/i18n.js";
+import { applyToDom, createI18n, formatLocalizedNumeralWeb, isRtlLocale, localizeWorkChromeLabels, negotiate, requestedUiLocales } from "./mostrador/i18n.js";
 import { GEOGRAPHIC_MACRO_REGIONS, indexRegionShards, listCountriesInRegion, listLanguagesInCountry, listMacroRegions, lookupIso639MacroRegionO1, searchLanguages, suggestLayer0Languages } from "./mostrador/lang_funnel.js";
-import {
-    COMMUNITY_REVIEW_BATCH_VERSION, IMPROVE_I18N_FALLBACKS, IMPROVE_I18N_FALLBACKS_ES, MASTER_CENSUS_SUMMARY,
-    STP_LEDGER_SUMMARY, TIER3A_CONTINUUMS, buildCommunityReviewBatch, buildDirectGithubBatchIssueUrl,
-    buildElicitationSeedPayload, buildGithubPatchIssueUrl, buildPatchPayload, clearWorkshopTray,
-    enqueueWorkshopApproval, enqueueWorkshopSuggestion, formatHumanReviewSummaryText, formatWorkshopBatchHumanText,
-    loadWorkshopTray, renderBeforeAfterDiffHtml, renderCascadeAndLadderHtml, renderImproveDrawerHtml,
-    renderWorkshopReviewContextCardHtml, renderWorkshopSubmitTrayHtml, selectTopEntropyVerseQueue,
-    submitWorkshopBatch, validateAllEightLocksPda, validateWorkshopProposalInput, verifyLock8PredicativeAndNegation,
-} from "./mostrador/mejorar.js";
+import { COMMUNITY_REVIEW_BATCH_VERSION, IMPROVE_I18N_FALLBACKS, IMPROVE_I18N_FALLBACKS_ES, MASTER_CENSUS_SUMMARY, STP_LEDGER_SUMMARY, TIER3A_CONTINUUMS, buildCommunityReviewBatch, buildDirectGithubBatchIssueUrl, buildElicitationSeedPayload, buildGithubPatchIssueUrl, buildPatchPayload, clearWorkshopTray, enqueueWorkshopApproval, enqueueWorkshopSuggestion, formatHumanReviewSummaryText, formatWorkshopBatchHumanText, loadWorkshopTray, renderBeforeAfterDiffHtml, renderCascadeAndLadderHtml, renderImproveDrawerHtml, renderWorkshopReviewContextCardHtml, renderWorkshopSubmitTrayHtml, selectTopEntropyVerseQueue, submitWorkshopBatch, validateAllEightLocksPda, validateWorkshopProposalInput, verifyLock8PredicativeAndNegation } from "./mostrador/mejorar.js";
 import { dispenseMostradorDose1, renderMostradorViewportFromState, updateMostradorDoseLinks, updateMostradorSealDom } from "./mostrador/mostrador_viewport_dose1.js";
-import {
-    CANONICAL_ECO_PACKS_MANIFEST, STORED_ECO_PACKS, computeEcoPackCrc32Hex,
-    ensureVaultHydrated,
-    exportSneakernetBundleJson, hydrateEcoPacksManifest,
-    importSneakernetBundleJson, probeEcoPackRandomAccessBounds, renderOfflineMeshEcoCardHtml, triggerOptInOfflinePackDownload,
-    verifyAndStoreEcoPack,
-} from "./mostrador/offline_mesh.js";
-import {
-    ReverseOrthographyMap, listOrthographyProfilesForLang, resolveCanonicalOrthoProfileId, resolveOrthoFamilyKey,
-    resolveScriptioContinuaCodeForLang, segmentScriptioContinuaSyllables, transduceOrthographyWeb, transduceVerseWithReverseMap,
-} from "./mostrador/orthography_wfst.js";
+import { CANONICAL_ECO_PACKS_MANIFEST, STORED_ECO_PACKS, computeEcoPackCrc32Hex, ensureVaultHydrated, exportSneakernetBundleJson, hydrateEcoPacksManifest, importSneakernetBundleJson, probeEcoPackRandomAccessBounds, renderOfflineMeshEcoCardHtml, triggerOptInOfflinePackDownload, verifyAndStoreEcoPack } from "./mostrador/offline_mesh.js";
+import { ReverseOrthographyMap, listOrthographyProfilesForLang, resolveCanonicalOrthoProfileId, resolveOrthoFamilyKey, resolveScriptioContinuaCodeForLang, segmentScriptioContinuaSyllables, transduceOrthographyWeb, transduceVerseWithReverseMap } from "./mostrador/orthography_wfst.js";
 import { countPdfPages, extractPdfPages } from "./mostrador/pdf_pages.js";
 import { syncDraftCorpusOptionsDom } from "./mostrador/polyglot_picker_view.js";
 import { SINGLE_OWNER_CAPABILITY_MAP, projectStoreAttributesToDom, syncStickyDrawerContextHeader } from "./mostrador/projection_contract.js";
-import {
-    ROSETTA_66_BOOKS, createReferenceResolver, normalizeBookAliasToken, parseBiblicalCoordinateReference, resolveBookCodeByAliasOrName,
-} from "./mostrador/reference.js";
-import {
-    bindSisterWorksStageEvents, buildEvangeliosWeekOptionsHtml, renderEvangeliosStageCardHtml,
-    resolveEvangeliosActiveSelection, syncSisterWorksTabsDom,
-} from "./mostrador/sister_works_controller.js";
+import { ROSETTA_66_BOOKS, createReferenceResolver, normalizeBookAliasToken, parseBiblicalCoordinateReference, resolveBookCodeByAliasOrName } from "./mostrador/reference.js";
+import { bindSisterWorksStageEvents, buildEvangeliosWeekOptionsHtml, renderEvangeliosStageCardHtml, resolveEvangeliosActiveSelection, syncSisterWorksTabsDom } from "./mostrador/sister_works_controller.js";
 import { bindStageDomEvents, renderCompassBooksOrChaptersGridHtml } from "./mostrador/stage_dom_bindings.js";
-import {
-    closeSheet, createEkovozStore, createGuardedStateProxy, openSheet, setActiveIntent, toggleSheet,
-} from "./mostrador/state_store.js";
+import { closeSheet, createEkovozStore, createGuardedStateProxy, openSheet, setActiveIntent, toggleSheet } from "./mostrador/state_store.js";
 import { applyInitialSurfaceModeFromUrl, createSurfaceCompositor, projectSubtabGroupToDom, projectSurfaceLayoutFromState } from "./mostrador/surface_compositor.js";
-import {
-    parseInitialRouteAndLocale, resolveDefaultCorpusLangForUi,
-} from "./mostrador/url_route_lens.js";
+import { parseInitialRouteAndLocale, resolveDefaultCorpusLangForUi } from "./mostrador/url_route_lens.js";
 
-export {
-    ARTIFACT_PROJECTION_SCHEMA, CANONICAL_12_BRANCH_PROFILES, CANONICAL_14_PLUS_2_EDITIONS_CATALOG, CANONICAL_14_PRINT_PROFILES, CANONICAL_16_TYPOLOGY_PROFILES, CANONICAL_80_BLOCKS_CATALOG, CANONICAL_9_TOML_PROFILES, CANONICAL_ECO_PACKS_MANIFEST, COMMUNITY_REVIEW_BATCH_VERSION, CROSS_WORK_BRIDGE_TABLE, EVANGELIOS_MACRO_THREADS_AND_ECHOES, FELICES_12_DICHAS_COORDINATE_MAP, FELICES_28_PLATES_MAP, FELICES_PLATE_TO_BIBLE_COORDINATE, GEOGRAPHIC_MACRO_REGIONS,
-    HAREL_DOSIS_SUBTABS, HAREL_PRINT_SUBTABS, HAREL_SHEET_MAP, HAREL_STUDY_SUBTABS, HAREL_WORKSHOP_SUBTABS, IMPROVE_I18N_FALLBACKS, IMPROVE_I18N_FALLBACKS_ES, LIFE_TRAILS_ANCHORS, MASTER_CENSUS_SUMMARY, MOSTRADOR_DOM_BINDINGS, MOSTRADOR_DOM_SCOPE_CONTRACTS, MULTI_ORTHO_LANGS, POCKET_REFUGE_4_SHEETS_SPEC, POETIC_BOOKS, PRECOMPILED_PDF_LANGS, ROSETTA_66_BOOKS, ReverseOrthographyMap, STATUS, STORED_ECO_PACKS, STP_LEDGER_SUMMARY, TIER3A_CONTINUUMS, VERIFIED_TEXT_BIBLE_LANGS, applyOrthographyProfile, applySpanish21DiachronicRegister, applyStaticChromeTranslations, applyToDom, buildCommunityReviewBatch, buildCssPagedMediaPrintHtml, buildDirectGithubBatchIssueUrl, buildElicitationSeedPayload, buildEvangeliosWeekOptionsHtml, buildGithubPatchIssueUrl, buildPatchPayload, classifyMaculaArgumentRole, clearWorkshopTray, computeAnalyticalRegisterMetrics, computeEcoPackCrc32Hex, computeFoliationLayout, computeKindlePrintBudget, computeMultiSignatureImposition, computeProsodyAndSyllableAlignmentInWasm, countPdfPages, createDataLayer, createFetchSource, createI18n, createReferenceResolver, deriveEpistemicSeal, doseFilename, effectiveThreatClassWeb, enqueueWorkshopApproval, enqueueWorkshopSuggestion, escapeHtml, exportSneakernetBundleJson, extractPdfPages, formatHumanReviewSummaryText, formatLocalizedNumeralWeb, formatPhotocopySimBadgeText, formatWorkshopBatchHumanText, hasDiachronicVariants, highlightStudyCardByStrongId, hydrateBookNamesSourceBadge, hydrateCulturalGlossesLexicon, hydrateEcoPacksManifest, hydrateLifeTrailsFromPericopesArtifact, hydrateWasmManifestStatus, importSneakernetBundleJson, indexRegionShards, isRtlLocale, listAll14PrintEditionsForLang, listCatalogEditionsForLang, listCountriesInRegion,
-    listLanguagesInCountry, listMacroRegions, listOrthographyProfilesForLang, loadWorkshopTray, locateVersePage, lookupWordTokenStrongEntry, negotiate, normalizeBookAliasToken, normalizeEditionSlug, ordinalOf, parseBiblicalCoordinateReference, parseCanonicalOtEchoRef, parseInitialRouteAndLocale, patchStoreState, planBimodalClientPrint, planDose1,
-    planDose2,
-    planDose3, probeEcoPackRandomAccessBounds, projectCrossWorkCoordinate, projectSubtabGroupToDom, refOfOrdinal, renderAnalyticalThermometerHtml, renderBeforeAfterDiffHtml, renderBranchAndTypologyInspectorHtml, renderCascadeAndLadderHtml, renderChapterDiachronicAuditCardHtml, renderChapterPericopesRibbonHtml, renderChapterPreviewHtml, renderDiglossicParallelBridge, renderEvangeliosPlateActionsHtml, renderEvangeliosStageCardHtml, renderFelicesSocraticWonderCardHtml, renderImpositionAndLayoutPreviewHtml, renderImproveDrawerHtml, renderInteractiveVerseTokensHtml, renderLeipzig4LineGmisHtml, renderMultiSignatureAndPocketRefugeHtml, renderOfflineMeshEcoCardHtml, renderPhilologyRosettaExplorerHtml, renderPhilologyRosettaInspectorHtml, renderPhilologyRosettaResultsRowsHtml, renderPhotocopyResilienceAndSocialCardHtml, renderStudy14ColDrawerHtml,
-    renderStudyStrataCards, renderUnifiedDiachronicContextHtml, renderWorkshopReviewContextCardHtml, renderWorkshopSubmitTrayHtml, resolveBicanonicalDivergence, resolveBookCodeByAliasOrName, resolveCanonicalBlockForPassage, resolveCanonicalOrthoProfileId, resolveEffectiveCorpusTarget, resolveEvangeliosActiveSelection, resolveEvangeliosMacroThreadAndEcho, resolveFelicesDichaCoordinate, resolveFelicesPlate, resolveLocalizedBookMeta, resolveMasoreticPericopeBreaks, resolveOrthoFamilyKey, resolveOverlayEntryForOsis, resolvePlateForBibleCoordinate, resolvePrintEditionPdfAssetUrl, resolveRegionalBridgeLanguage21, resolveScriptioContinuaCodeForLang, resolveVerseWithOverlay, searchLanguages, searchPhilologyRosettaIndex, segmentScriptioContinuaSyllables, selectTopEntropyVerseQueue, serializeMostradorRouteQuery, setActiveIntent, setPaperFormat, simulateFifthGenPhotocopySauvolaBilateral, simulateThirdGenPhotocopySauvola,
-    stealthNeutralFilenameWeb, submitWorkshopBatch, suggestLayer0Languages, summarizeChapterDiachronicTransformations, syncActiveStrongInStudyDrawer, syncDiachronicRegisterOrthogonality, syncFelicesWithCorpusLang, syncI18nUiFromState, syncPrintDrawerControlsFromEditionProfile, syncSisterWorksTabsDom, toUnicodeSuperscript, transduceOrthographyWeb, transduceVerseWithReverseMap, triggerOptInOfflinePackDownload, typesetTandaPdfBytes, updateUI, validateAllEightLocksPda, validateWorkshopProposalInput, verifyAndStoreEcoPack, verifyArtifactProjectionClosure, verifyLock8PredicativeAndNegation, verifyVplDomScopeContainment
-};
+export { ARTIFACT_PROJECTION_SCHEMA, CANONICAL_12_BRANCH_PROFILES, CANONICAL_14_PLUS_2_EDITIONS_CATALOG, CANONICAL_14_PRINT_PROFILES, CANONICAL_16_TYPOLOGY_PROFILES, CANONICAL_80_BLOCKS_CATALOG, CANONICAL_9_TOML_PROFILES, CANONICAL_ECO_PACKS_MANIFEST, COMMUNITY_REVIEW_BATCH_VERSION, CROSS_WORK_BRIDGE_TABLE, EVANGELIOS_MACRO_THREADS_AND_ECHOES, FELICES_12_DICHAS_COORDINATE_MAP, FELICES_28_PLATES_MAP, FELICES_PLATE_TO_BIBLE_COORDINATE, GEOGRAPHIC_MACRO_REGIONS, HAREL_DOSIS_SUBTABS, HAREL_PRINT_SUBTABS, HAREL_SHEET_MAP, HAREL_STUDY_SUBTABS, HAREL_WORKSHOP_SUBTABS, IMPROVE_I18N_FALLBACKS, IMPROVE_I18N_FALLBACKS_ES, LIFE_TRAILS_ANCHORS, MASTER_CENSUS_SUMMARY, MOSTRADOR_DOM_BINDINGS, MOSTRADOR_DOM_SCOPE_CONTRACTS, MULTI_ORTHO_LANGS, POCKET_REFUGE_4_SHEETS_SPEC, POETIC_BOOKS, PRECOMPILED_PDF_LANGS, ROSETTA_66_BOOKS, ReverseOrthographyMap, STATUS, STORED_ECO_PACKS, STP_LEDGER_SUMMARY, TIER3A_CONTINUUMS, VERIFIED_TEXT_BIBLE_LANGS, applyOrthographyProfile, applySpanish21DiachronicRegister, applyStaticChromeTranslations, applyToDom, buildCommunityReviewBatch, buildCssPagedMediaPrintHtml, buildDirectGithubBatchIssueUrl, buildElicitationSeedPayload, buildEvangeliosWeekOptionsHtml, buildGithubPatchIssueUrl, buildPatchPayload, classifyMaculaArgumentRole, clearWorkshopTray, computeAnalyticalRegisterMetrics, computeEcoPackCrc32Hex, computeFoliationLayout, computeKindlePrintBudget, computeMultiSignatureImposition, computeProsodyAndSyllableAlignmentInWasm, countPdfPages, createDataLayer, createFetchSource, createI18n, createReferenceResolver, deriveEpistemicSeal, doseFilename, effectiveThreatClassWeb, enqueueWorkshopApproval, enqueueWorkshopSuggestion, escapeHtml, exportSneakernetBundleJson, extractPdfPages, formatHumanReviewSummaryText, formatLocalizedNumeralWeb, formatPhotocopySimBadgeText, formatWorkshopBatchHumanText, hasDiachronicVariants, highlightStudyCardByStrongId, hydrateBookNamesSourceBadge, hydrateCulturalGlossesLexicon, hydrateEcoPacksManifest, hydrateLifeTrailsFromPericopesArtifact, hydrateWasmManifestStatus, importSneakernetBundleJson, indexRegionShards, isRtlLocale, listAll14PrintEditionsForLang, listCatalogEditionsForLang, listCountriesInRegion, listLanguagesInCountry, listMacroRegions, listOrthographyProfilesForLang, loadWorkshopTray, locateVersePage, lookupWordTokenStrongEntry, negotiate, normalizeBookAliasToken, normalizeEditionSlug, ordinalOf, parseBiblicalCoordinateReference, parseCanonicalOtEchoRef, parseInitialRouteAndLocale, patchStoreState, planBimodalClientPrint, planDose1, planDose2, planDose3, probeEcoPackRandomAccessBounds, projectCrossWorkCoordinate, projectSubtabGroupToDom, refOfOrdinal, renderAnalyticalThermometerHtml, renderBeforeAfterDiffHtml, renderBranchAndTypologyInspectorHtml, renderCascadeAndLadderHtml, renderChapterDiachronicAuditCardHtml, renderChapterPericopesRibbonHtml, renderChapterPreviewHtml, renderDiglossicParallelBridge, renderEvangeliosPlateActionsHtml, renderEvangeliosStageCardHtml, renderFelicesSocraticWonderCardHtml, renderImpositionAndLayoutPreviewHtml, renderImproveDrawerHtml, renderInteractiveVerseTokensHtml, renderLeipzig4LineGmisHtml, renderMultiSignatureAndPocketRefugeHtml, renderOfflineMeshEcoCardHtml, renderPhilologyRosettaExplorerHtml, renderPhilologyRosettaInspectorHtml, renderPhilologyRosettaResultsRowsHtml, renderPhotocopyResilienceAndSocialCardHtml, renderStudy14ColDrawerHtml, renderStudyStrataCards, renderUnifiedDiachronicContextHtml, renderWorkshopReviewContextCardHtml, renderWorkshopSubmitTrayHtml, resolveBicanonicalDivergence, resolveBookCodeByAliasOrName, resolveCanonicalBlockForPassage, resolveCanonicalOrthoProfileId, resolveEffectiveCorpusTarget, resolveEvangeliosActiveSelection, resolveEvangeliosMacroThreadAndEcho, resolveFelicesDichaCoordinate, resolveFelicesPlate, resolveLocalizedBookMeta, resolveMasoreticPericopeBreaks, resolveOrthoFamilyKey, resolveOverlayEntryForOsis, resolvePlateForBibleCoordinate, resolvePrintEditionPdfAssetUrl, resolveRegionalBridgeLanguage21, resolveScriptioContinuaCodeForLang, resolveVerseWithOverlay, searchLanguages, searchPhilologyRosettaIndex, segmentScriptioContinuaSyllables, selectTopEntropyVerseQueue, serializeMostradorRouteQuery, setActiveIntent, setPaperFormat, simulateFifthGenPhotocopySauvolaBilateral, simulateThirdGenPhotocopySauvola, stealthNeutralFilenameWeb, submitWorkshopBatch, suggestLayer0Languages, summarizeChapterDiachronicTransformations, syncActiveStrongInStudyDrawer, syncDiachronicRegisterOrthogonality, syncFelicesWithCorpusLang, syncI18nUiFromState, syncPrintDrawerControlsFromEditionProfile, syncSisterWorksTabsDom, toUnicodeSuperscript, transduceOrthographyWeb, transduceVerseWithReverseMap, triggerOptInOfflinePackDownload, typesetTandaPdfBytes, updateUI, validateAllEightLocksPda, validateWorkshopProposalInput, verifyAndStoreEcoPack, verifyArtifactProjectionClosure, verifyLock8PredicativeAndNegation, verifyVplDomScopeContainment };
 
 /**
  * Creates the sovereign Mostrador controller with Harel XOR sheet statechart,
@@ -322,27 +248,28 @@ export function createMostradorController(options = {}) {
             state.activeSheet && hasMountedSheetPanels && visibleCount === 0
                 ? { ...state, activeSheet: null }
                 : state;
-        const desktopBar = getEl("desktopContextActionsBar", targetDoc);
-        if (desktopBar && typeof desktopBar.querySelectorAll === "function") {
-            for (const ctxBtn of Array.from(desktopBar.querySelectorAll("[data-context-sheet]") || [])) {
-                const isOpen = ctxBtn.getAttribute?.("data-context-sheet") === effectiveState.activeSheet;
-                ctxBtn.setAttribute?.("data-open", isOpen ? "true" : "false");
-                ctxBtn.setAttribute?.("aria-pressed", isOpen ? "true" : "false");
-            }
-        }
         return syncStickyDrawerContextHeader(effectiveState, getEl, targetDoc);
     }
 
     function syncActiveCorpusLabelDom(targetDoc = doc) {
         const corpusLbl = getEl("sovereignActiveCorpusLabel", targetDoc);
         if (corpusLbl) {
+            const censusTiers = summarizeCensusPackTiers(state.masterCensus, state.hydratedPacks24 ? { packs: state.hydratedPacks24 } : null);
             const packsCount =
                 Array.isArray(state.availablePackLangs24) && state.availablePackLangs24.length > 0
                     ? state.availablePackLangs24.length
-                    : 38;
+                    : censusTiers.totalSealedEkpackBibles || SEED_PACKS_FALLBACK_COUNT;
+            const normStateLang = String(state.lang || "es").trim().toLowerCase();
+            const packPool =
+                Array.isArray(state.hydratedPacks24) && state.hydratedPacks24.length > 0
+                    ? state.hydratedPacks24
+                    : CANONICAL_ECO_PACKS_MANIFEST;
+            const activePackMeta =
+                packPool.find((p) => String(p?.lang || "").trim().toLowerCase() === normStateLang) || null;
             const rawBadge = formatActiveCorpusBadgeText(state.lang, packsCount, state.uiLocale, {
                 activeWork: state.activeWork,
                 register: state.register,
+                langLabel: activePackMeta?.autonym || activePackMeta?.name || "",
             });
             const sepIdx = rawBadge.indexOf(" · ");
             if (sepIdx > 0 && "innerHTML" in corpusLbl) {
@@ -519,12 +446,41 @@ export function createMostradorController(options = {}) {
             if (sec) sec.setAttribute("dir", appDir);
         }
 
-        const res = await dataLayer.navigate({
+        const langSwitched = Boolean(partial.lang);
+        const explicitBookOrChapter = Boolean(partial.book || partial.chapter !== undefined);
+        let res = await dataLayer.navigate({
             lang: effectiveCorpusLang,
             book: state.book,
             chapter: state.chapter,
             verse: state.verse,
         });
+
+        if (
+            !res.stale &&
+            res.status === STATUS.UNAVAILABLE &&
+            (res.reason === "book_missing_in_ekpack" || res.reason === "empty_chapter") &&
+            langSwitched &&
+            !explicitBookOrChapter &&
+            typeof dataLayer.findFirstAvailableChapter === "function"
+        ) {
+            const firstAvail = await dataLayer.findFirstAvailableChapter(effectiveCorpusLang, state.book);
+            if (firstAvail && firstAvail.book && firstAvail.chapter) {
+                state.book = firstAvail.book;
+                state.chapter = firstAvail.chapter;
+                state.verse = 1;
+                hydrateBookAndChapterSelectors(targetDoc);
+                syncUrlFromState(targetDoc, { push: false });
+                if (viewport) {
+                    viewport.setAttribute("data-current-ref", `${state.book}.${state.chapter}`);
+                }
+                res = await dataLayer.navigate({
+                    lang: effectiveCorpusLang,
+                    book: state.book,
+                    chapter: state.chapter,
+                    verse: state.verse,
+                });
+            }
+        }
 
         if (res.stale) {
             return res;
@@ -596,7 +552,17 @@ export function createMostradorController(options = {}) {
                 provenance: res.provenance || res.chapter?.provenance || null,
                 catalogEntry,
             });
-            if (sovereignTier === "TIER_1_PACK_UNREACHABLE") {
+            if (res.reason === "book_missing_in_ekpack" || res.reason === "empty_chapter") {
+                const availBooks =
+                    typeof dataLayer.getPackBooks === "function"
+                        ? await dataLayer.getPackBooks(effectiveCorpusLang)
+                        : [];
+                const listed = availBooks.slice(0, 12).join(", ");
+                state.lastDiglossicBridgeHtml =
+                    `<section class="tier1-offline-notice" data-sovereign-tier="TIER_3_PORTION_BOOK_UNAVAILABLE">` +
+                    `Este contenedor (<code>${escapeHtml(state.lang)}.ekpack</code>) contiene ${availBooks.length} libro(s) verificados${listed ? `: <strong>${escapeHtml(listed)}</strong>${availBooks.length > 12 ? "…" : ""}` : ""}. Selecciona uno de los libros disponibles.` +
+                    `</section>`;
+            } else if (sovereignTier === "TIER_1_PACK_UNREACHABLE") {
                 state.lastDiglossicBridgeHtml =
                     `<section class="tier1-offline-notice" data-sovereign-tier="TIER_1_PACK_UNREACHABLE" data-epistemic-seal="TIER1_OPEN_PACK_OFFLINE_NOTICE">` +
                     `El contenedor canónico <code>${escapeHtml(state.lang)}.ekpack</code> no está accesible sin red aún; impórtelo vía Sneakernet o conéctese una vez (0% Falsa Biblia GMIS).` +

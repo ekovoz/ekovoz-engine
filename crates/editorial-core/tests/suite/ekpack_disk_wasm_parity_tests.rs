@@ -1,5 +1,5 @@
 //! @req[BIB-V2-12] @req[BIB-V2-14] Prueba E2E *Disk-to-WASM* (`SLICE-V2R-09`):
-//! Abre los archivos reales en disco `web/data/packs/*.ekpack` + `matrix_tier0.ekpack`,
+//! Abre los archivos reales en disco `packs/*.ekpack` + `web/data/packs/matrix_tier0.ekpack`,
 //! verifica ausencia física de `es-1909.ekpack`, `codec_id == 2` (`Zstd`), cotas de Shannon honestas
 //! (`<= 980 KB` autónomo y `Frame 67 <= 195 KB`), y paridad `SHA-256` del `100%` de versículos
 //! decodificados tanto en Rust como por el decodificador `ruzstd` de `ekovoz-player-wasm` (`0%` mojibake en `he` y `grc`).

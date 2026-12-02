@@ -125,13 +125,13 @@ test("cdp_real_browser_sw_idb_reload_arp_to_es_l1_wasm_pdf_and_mobile_360", asyn
         trayCount: trayAfterAdd.length,
         baseOccOfToken: (txt.match(new RegExp(oldToken.replace(/[.*+?^\${}()|[\\]\\\\]/g, "\\\\$&"), "g")) || []).length,
         hasNewTextInTray: trayAfterAdd.some((it) => it.ref === "ROM.1.16" && String(it.new_text || "").includes("Jawatan")),
-        preservesPureBase: cleanOverlayPass === oldText,
+        liveOverlayActive: cleanOverlayPass === newText,
       };
     })()`);
     assert.equal(l1BeforeReload.sisterWorksCount, 3, "computeSisterWorksCascade must report all 3 sister works");
     assert.equal(l1BeforeReload.trayCount, 1, "WSH1 session tray must retain the anonymous suggestion");
     assert.equal(l1BeforeReload.hasNewTextInTray, true, "Workshop suggestion must persist in tray");
-    assert.equal(l1BeforeReload.preservesPureBase, true, "WSH1 base reader must remain free of private overlays");
+    assert.equal(l1BeforeReload.liveOverlayActive, true, "B-02 live workshop overlay must project active session draft");
 
     const reloaded = cdp.waitForEvent("Page.loadEventFired", () => true, 20000);
     await cdp.send("Page.reload", { ignoreCache: false });

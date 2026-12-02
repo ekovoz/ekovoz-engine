@@ -119,10 +119,11 @@ Cada identificador `@req[BIB-V2-XX]` exige verificación estructural automatizad
 ### 4.1. Fronteras Físicas y Humanas Explícitas (`D2-V2`, `D7-V2`, `V2L-B`)
 
 Quedan fuera del cierre automatizable en software las `4` fronteras físicas y humanas del proyecto:
-1. **Traducción humana comunitaria (`Tier 2` AT `stp` y `Tiers 3/4` en `7,164` lenguas):** Prohibido sintetizar Escritura por LLM o plantillas comodín; depende de revisores nativos y parches `L1–L5` firmados.
-2. **Prensa física y lectura táctil Braille:** Fotocopia real de 3ª generación y relieve táctil Marburg Medium (`2.5 mm`) sobre papel físico.
-3. **Canal óptico pantalla-cámara en campo:** Sujeto al límite físico de Nyquist/iluminación (`<= 4 KB` `ECO-GRID 29×29` con flujo `splitmix64 + ECOM`; transferencia masiva `.ekpack` vía Quine/archivo).
-4. **Custodia humana de llaves e infraestructura:** Llave privada raíz `Ed25519` en resguardo offline, DNS y despliegue final en GitHub Pages.
-- *V3 R2–R13:* `surface_compositor.js`, `human_labels.js` L0, Onomasticon `3,657`, UBS `6`, `%PDF-1.4`, `@layer states`, AAA, `14+2`, `SW v50` (`0 style=`, `0 !important`), `evangelios=draft` (`?preview=1`), Brújula/Concordancia, `#printFirstStageRibbon`, `k/66`, `corpora_registry.toml` (SPDX `0 -ND`), `/pdf/<lang>/`.
-- *V3 Exit (`D1..D12-V3EXIT`, Olas A+B):* Embudo `<30s` hacia papel/archivo: `language_selector_view.js` (Obra/Lengua Tier 1+Long-Tail), `authenticity_sheet.js` (Ed25519/CC0 aislado), QR `<=4-16 KB` vs HTML/USB `~1 MB`, CSS `<58 KB`, `DEB-EXIT-01..10`, `?expert=1`, `R11` intacto.
-- *V4 Scale + MOD + ESC (`D1..D12-ESC`):* `usfm_provider_fetch`, índice `copr.htm`, `Door43`/`OpenBible`, higiene `⟦—⟧`/abúgida, `packs/book_names/`, `web/pdf/index.html`, shards `r01..r12`, `scale-wave`, `graduate-tiers` (`Ed25519`+`SPRT`), `verify-wave-fast` (`0 -ND`).
+1. **Traducción humana comunitaria (`Tier 2` AT `stp`, `Tiers 3/4`):** Prohibido sintetizar Escritura por LLM o comodines; depende de revisores nativos y parches `L1–L5`.
+2. **Prensa física y Braille:** Fotocopia real de 3ª gen y relieve Marburg Medium (`2.5 mm`).
+3. **Canal óptico:** Límite Nyquist (`<= 4 KB` `ECO-GRID 29×29`, `splitmix64 + ECOM`; masivo `.ekpack` vía Quine/archivo).
+4. **Custodia de llaves/infraestructura:** Llave raíz `Ed25519` offline, DNS y deploy en GitHub Pages.
+- *Rondas (`V3–SEO-RT`):* `V3` (`D1..12-V3EXIT`: SW v50, `<=58 KB` CSS, `evangelios=draft`, `corpora_registry` `0 -ND`), `V4 Scale+HRV` (`sum L1=8.1B`, `512 KiB`, `Noah's Ark >=20%`, `sweep-open-supply`), `SEO-RT` (`242/242` BCP-47 runtime, `ekovoz-mostrador-v65`, `web/pdf/` cápsulas + hub `<=4 MiB`, `sitemap.xml` `0-404`, `verify-seo-parity`).
+- *Ola DESB (`D1..14-DESB`):* `probe-open-supply`, `vehicular_bridges.tsv/json` (NO-T1 `0` doble conteo), Fetch.Bible `0-NC/0-ND` (`run`, `lao`, `ces`, `kin`, `ibb`), rescates lossless (`tdx`, `beo`, `hoy`, `sav`, `hin2017 LEV.19.18`), `pua_transcoding_required` (`6` Ethiopic PUA), `251/251` (`Equiv. Canon 55.39%`), `web/<=29.5 MiB` (`26.50 MB`) y rotación IndexNow `32-hex`.
+- *Ola GEO (`D1..8-GEO`):* 4º eje `Arca de Noé` por país (`iso3166_countries.tsv` `200` estados ONU+7 `~8.16B`), semáforo anti-Goodhart `T1_NATIVE / T2_T3_NATIVE / VEHICULAR_ONLY / UNCOVERED_ZERO`, `+1.25×` desbloqueo de país en `promote_queued.rs`, `web/data/country_noahs_ark.json` (`<96 KB`) + `/datos/` (`200/200`).
+- *Olas ACCT-1 + HRV4-HARVEST2 & Horizonte V3:* `263` `.ekpack` (`T1=82/82` `100%` `0-ND`, `101/200` países `T1Majority`, `8,157.2M` `100%` L1) y doctrina Pareto/Moat/Track-2 en [`ESTRATEGIA_V3_HORIZONTE.md`](./ESTRATEGIA_V3_HORIZONTE.md).

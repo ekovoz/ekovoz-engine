@@ -68,8 +68,11 @@ pub(crate) fn write_bytes_idempotent_atomic(path: &Path, bytes: &[u8]) -> Result
 pub mod canon_and_pericopes;
 pub mod census_and_nibble_routing;
 pub mod cldf_and_typology;
+pub mod country_noahs_ark;
 pub mod lexical_and_matrix14;
+pub mod population_hrv;
 pub mod tier_completeness;
+pub mod vehicular_bridges;
 pub mod waves_and_census;
 
 pub use canon_and_pericopes::{
@@ -81,6 +84,14 @@ pub use census_and_nibble_routing::{
     CrdtWalPatchEntry, MasterCensusJson, RegionCensusSummary, append_crdt_wal_patch,
     build_iso639_3_region_nibble_table_8788, fold_crdt_wal_and_build_master_census,
     lookup_iso639_3_region_nibble_o1, verify_iso639_3_region_nibble_invariants,
+};
+pub use country_noahs_ark::{
+    CountryCoverageEntry, CountryCoverageStatus, CountryNoahsArkReport, CountryStatusSummary,
+    compute_country_noahs_ark_report, language_unlocks_uncovered_country,
+};
+pub use population_hrv::{
+    HrvBottleneckItem, HrvPopulationWaterfall, HrvWaterfallBucket, WORLD_L1_POPULATION,
+    canonical_demographics_iso3, l1_speakers_for_lang,
 };
 pub use tier_completeness::{
     TierAxisMetrics, TierCompletenessReport, compute_tier_completeness_report,

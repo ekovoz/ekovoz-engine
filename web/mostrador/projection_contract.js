@@ -450,11 +450,12 @@ export const DEEP_PROJECTION_SUBKEYS = Object.freeze({
     "stp_ledger_progress.total_batches_planned",
   ]),
   "offline_packs_catalog.json": Object.freeze([
-    "packs[].versificationTradition",
-    "packs[].diachronicVariants",
-    "packs[].bookEpistemicTiersLen",
-    "packs[].merkleRootSha256",
-    "packs[].contentDigestSha256",
+    "packs[].lang",
+    "packs[].tier",
+    "packs[].script",
+    "packs[].bytes",
+    "packs[].sha256",
+    "packs[].mount_base",
   ]),
   "pericopes_and_glosses.json": Object.freeze([
     "life_trails[].anchor_refs",
@@ -530,6 +531,20 @@ export function validateTwoLayerContract(detailsCount = 0, contract = INTENT_LAY
   const count = Number(detailsCount) || 0;
   return { valid: count <= maxAllowed, detailsCount: count, maxProdDetails: maxAllowed };
 }
+
+/**
+ * Contrato declarativo de audiencia y superficie (`A-01 / SLICE-EKO-HIG16A-01`).
+ * Garantiza una única barra editorial (`#bibleProgressiveSheetDoors`), jerarquía `<main>` para La Biblia
+ * y aislamiento estricto de herramientas técnicas y obras en borrador (`?preview=1`).
+ */
+export const SURFACE_AUDIENCE_CONTRACT = Object.freeze({
+  primaryStage: Object.freeze({ selector: "#bibleSovereignSection", tag: "MAIN", audience: "all" }),
+  progressiveDoors: Object.freeze({ selector: "#bibleProgressiveSheetDoors", singleToolbar: true, audience: "all" }),
+  drawersHost: Object.freeze({ selector: "#sovereignGlobalDrawersHost", audience: "all" }),
+  appearancePopover: Object.freeze({ selector: "#appearancePopover", audience: "all" }),
+  evangeliosTab: Object.freeze({ selector: "#tabWorkEvangelios", audience: "draft-preview", previewParam: "preview=1" }),
+  datosPortal: Object.freeze({ selector: "#linkOpenDataPortal", route: "datos/", audience: "technical" }),
+});
 
 /**
  * Contrato de Dueño Único por Concepto (`Plan HIG9 · D1-HIG9`):

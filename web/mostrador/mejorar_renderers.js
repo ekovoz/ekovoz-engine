@@ -406,8 +406,8 @@ export function renderWorkshopSubmitTrayHtml({
 
   const offlineHint = !endpointConfigured
     ? `<p class="ek-meta ek-m-0">${isEn
-      ? "Direct relay offline or unconfigured: you can still copy the summary, download the JSON file, or send via GitHub."
-      : "Buzón directo sin configurar aquí: puedes copiar el resumen, guardar el archivo o enviarlo por GitHub."}</p>`
+      ? "Anonymous local-first mode: copy your summary or save the .json review file to share via any trusted channel."
+      : "Envío anónimo sin cuenta: copia el resumen o guarda el archivo .json para compartirlo por tu canal de confianza."}</p>`
     : "";
 
   const submitBtnCls = endpointConfigured ? "btn-modal-action" : "uls-chip workshop-chip-btn";
@@ -433,7 +433,6 @@ export function renderWorkshopSubmitTrayHtml({
     `<button type="button" id="btnClearWorkshopTray" class="uls-chip workshop-chip-btn"${langItems.length === 0 ? " disabled" : ""}>${isEn ? "🗑️ Clear drafts" : "🗑️ Borrar mis borradores"}</button>` +
     `</div>` +
     `<div class="ek-row-wrap ek-divider-top">` +
-    `<a id="linkWorkshopDirectGithub" class="ek-meta" href="${esc(directGithubUrl)}" target="_blank" rel="noopener noreferrer">${isEn ? "Have a GitHub account? Open Issue directly" : "¿Usas GitHub? Abrir Issue directo"}</a>` +
     `<a id="linkWorkshopOpenDataPortal" class="ek-meta" href="datos/">${isEn ? "Open research data & validator (CC0) →" : "Datos abiertos y validador (CC0) →"}</a>` +
     `</div>` +
     `</section>`

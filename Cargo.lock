@@ -4809,6 +4809,7 @@ dependencies = [
  "editorial-core",
  "editorial-graphics",
  "editorial-typeset",
+ "ekovoz-player-wasm",
  "image 0.24.9",
  "imageproc",
  "lopdf",

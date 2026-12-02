@@ -224,8 +224,10 @@ mod tests {
 
     #[test]
     fn test_health_report_evaluation_logic() {
+        let default_host = crate::seo_origin::DEFAULT_CANONICAL_HOST;
+        let default_origin = crate::seo_origin::DEFAULT_CANONICAL_ORIGIN;
         let report = HealthReport {
-            domain: "ekovoz.org".to_string(),
+            domain: default_host.to_string(),
             dns_resolvers: vec![
                 ResolverCheck {
                     name: "Cloudflare".to_string(),
@@ -244,7 +246,7 @@ mod tests {
             ],
             http_checks: vec![
                 HttpCheck {
-                    url: "https://ekovoz.org/".to_string(),
+                    url: format!("{}/", default_origin),
                     status: 200,
                     latency_ms: 80,
                     passed: true,

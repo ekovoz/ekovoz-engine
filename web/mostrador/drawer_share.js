@@ -174,16 +174,7 @@ export function hydrateShareAndAuditDrawerPanel(ctx = {}) {
     const isEn = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
     const activeLang = String(state.lang || "es").trim() || "es";
     const packLang = activeLang;
-    const chapterVersesForQuine = state.lastNavResult?.chapter?.verses || {};
-    const synthesizedQuineHtml = buildQuineHtml(activeLang, "Ekovoz Offline Quine", {
-        book: state.book || "GEN",
-        chapter: state.chapter || 1,
-        verses: chapterVersesForQuine,
-        stealthMode: Boolean(state.stealthMode),
-        countryIso2: state.countryIso2 || "MX",
-    });
-    const quineRelUrl = `data:text/html;charset=utf-8,${encodeURIComponent(synthesizedQuineHtml)}`;
-    const packMode = "kleene-quine-zero-fetch";
+    const packMode = "kleene-quine-on-demand";
     const quineFilename = resolveSafeDownloadFilename(state, { kind: "quine_html", lang: activeLang });
 
     if (
@@ -273,7 +264,7 @@ export function hydrateShareAndAuditDrawerPanel(ctx = {}) {
         const quineBtnEl = getEl("btnShareQuine", targetDoc);
         if (quineBtnEl && typeof quineBtnEl.setAttribute === "function") {
             quineBtnEl.setAttribute("data-quine-download", "true");
-            quineBtnEl.setAttribute("data-quine-url", quineRelUrl);
+            quineBtnEl.setAttribute("data-quine-ready", "on-demand");
             quineBtnEl.textContent = isEn
                 ? "📦 Export portable HTML copy (USB / Bluetooth)"
                 : "📦 Exportar copia HTML portable (USB / Bluetooth)";
@@ -329,13 +320,13 @@ export function hydrateShareAndAuditDrawerPanel(ctx = {}) {
         const proDossiersHtml = isStudioShare
             ? `<section id="shareProBovedaDossiersDetails" class="ek-card ek-mt-xs" data-pro-boveda="true" data-technical-plane="true"><strong class="ek-title-sm">${isEn ? "Authenticity Center: Guides (llms) & Manifest (110 assets)" : "Centro de Autenticidad: Guías (llms) y Manifiesto (110 activos)"}</strong><div id="shareProBovedaDossiersBody" class="ek-stack-sm ek-mt-xs"><a id="linkActiveLlmsManifest" class="uls-chip ek-btn-link" href="${escapeHtml(llmsHref)}" data-work="${escapeHtml(workCtx.activeWork)}">🤖 ${isEn ? "Open Text Guide (llms)" : "Índice textual limpio (llms)"}</a>${portabilityCardHtml}</div></section>`
             : "";
-        if (authCardForDossiers && typeof targetDoc?.createElement === "function") {
+        if (authCardForDossiers && isStudioShare && typeof targetDoc?.createElement === "function") {
             const dHost = getEl("shareProBovedaDossiersHost", targetDoc) || Object.assign(targetDoc.createElement("div"), { id: "shareProBovedaDossiersHost" });
             if (!dHost.parentNode) authCardForDossiers.appendChild?.(dHost);
             dHost.innerHTML = proDossiersHtml;
-            dHost.toggleAttribute?.("hidden", !isStudioShare);
+            dHost.removeAttribute?.("hidden");
         }
-        packsPanel.innerHTML = `${workBannerHtml}<div class="mostrador-offline-packs" data-lang="${escapeHtml(activeLang)}" data-active-work="${escapeHtml(workCtx.activeWork)}" data-pack-mode="${packMode}" data-quine-url="${escapeHtml(quineRelUrl)}"><a href="${escapeHtml(quineRelUrl)}" download="${escapeHtml(quineFilename)}" data-quine-download="true" data-pack-mode="${packMode}" hidden></a>${ecoMeshCardHtml}</div>${authCardForDossiers ? "" : proDossiersHtml}`;
+        packsPanel.innerHTML = `${workBannerHtml}<div class="mostrador-offline-packs" data-lang="${escapeHtml(activeLang)}" data-active-work="${escapeHtml(workCtx.activeWork)}" data-pack-mode="${packMode}" data-quine-filename="${escapeHtml(quineFilename)}">${ecoMeshCardHtml}</div>${authCardForDossiers ? "" : proDossiersHtml}`;
 
         const ensureShareChildHost = (hostId, subtabName = "mesh") => {
             const existing = getEl(hostId, targetDoc);

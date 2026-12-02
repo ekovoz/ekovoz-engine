@@ -279,13 +279,26 @@ export function hydratePackLanguagesFromManifest(packsManifest = null) {
     const fallbackUrl = rawRel
       ? `/${rawRel.replace(/^\/+/, "")}`
       : `/packs/${cleanLang}.ekpack`;
+    const resolvedVerses = Number(p?.canonicalVersesPresent || p?.versesCount || p?.verses) || 0;
     packs.push({
       lang: cleanLang,
       file: String(p?.ekpackFile || p?.file || `${cleanLang}.ekpack`).trim(),
       url: sameOriginUrl || fallbackUrl,
       sameOriginPackUrl: `/packs/${cleanLang}.ekpack`,
+      mount_base: String(p?.mount_base || p?.mountId || "packs").trim(),
       bytes: Number(p?.bytes || p?.ekpackBytes) || 0,
-      verses: Number(p?.canonicalVersesPresent || p?.verses) || 0,
+      verses: resolvedVerses,
+      versesCount: resolvedVerses,
+      booksCount: Number(p?.booksCount || p?.canonicalBooksPresent) || 0,
+      tier: p?.tier !== undefined && p?.tier !== null ? Number(p.tier) : undefined,
+      autonym: String(p?.autonym || "").trim(),
+      name: String(p?.name || "").trim(),
+      translationName: String(p?.translationName || "").trim(),
+      publicationYear: Number(p?.publicationYear) || 0,
+      spdxLicense: String(p?.spdxLicense || "").trim(),
+      readingRegister: String(p?.readingRegister || "").trim(),
+      script: String(p?.script || "").trim(),
+      sourceProvider: String(p?.sourceProvider || "").trim(),
       sha256: String(p?.ekpackSha256 || p?.sha256 || "").trim(),
       ebibleId: String(p?.ebibleId || "").trim(),
       sovereignTier: String(p?.sovereignTier || "").trim(),

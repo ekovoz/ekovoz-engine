@@ -3,12 +3,180 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-/// Genera el archivo `web/sitemap.xml` con la matriz bidireccional estricta de hreflang
-/// cumpliendo al 100% las especificaciones conjuntas de Google, Yandex y Naver.
+fn format_utc_yyyy_mm_dd(workspace_root: &Path) -> String {
+    let ts = fs::metadata(workspace_root.join("packs/packs_manifest.json"))
+        .and_then(|m| m.modified())
+        .or_else(|_| std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| std::time::UNIX_EPOCH + d))
+        .unwrap_or_else(|_| std::time::SystemTime::now());
+    let secs = ts
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(1_796_000_000);
+    // Howard Hinnant civil-from-days algorithm in pure std integers
+    let z = secs.div_euclid(86_400) + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = mp + if mp < 10 { 3 } else { -9 };
+    let yr = y + if m <= 2 { 1 } else { 0 };
+    format!("{:04}-{:02}-{:02}", yr, m, d)
+}
+
+const HREFLANG_CORE_24: &[(&str, &str)] = &[
+    ("en", "en"),
+    ("es", "es"),
+    ("fr", "fr"),
+    ("pt", "pt"),
+    ("it", "it"),
+    ("id", "id"),
+    ("tr", "tr"),
+    ("ru", "ru"),
+    ("zh-Hans", "zh-Hans"),
+    ("zh-Hant", "zh-Hant"),
+    ("ja", "ja"),
+    ("ko", "ko"),
+    ("hi", "hi"),
+    ("bn", "bn"),
+    ("ar", "ar"),
+    ("ur", "ur"),
+    ("fa", "fa"),
+    ("vie", "vi"),
+    ("mya", "my"),
+    ("npi", "ne"),
+    ("lao", "lo"),
+    ("sw", "sw"),
+    ("hau", "ha"),
+    ("de", "de"),
+];
+
+/// Emite `web/sitemap.xml` (`0-404`, únicamente URLs físicamente respaldadas en `web/`) y `web/sitemap_index.xml`,
+/// con cluster `hreflang` recíproco acotado a los `24` locales núcleo (`GOLD-127`, O(1)).
+pub fn generate_canonical_sitemap_from_disk(
+    workspace_root: &Path,
+    web_dir: &Path,
+) -> Result<usize, String> {
+    fs::create_dir_all(web_dir).map_err(|e| format!("Error al crear {}: {}", web_dir.display(), e))?;
+    let origin = crate::seo_origin::resolve_canonical_origin(workspace_root);
+    let lastmod = format_utc_yyyy_mm_dd(workspace_root);
+
+    let mut urls: Vec<(String, &'static str, &'static str)> = Vec::new();
+    if web_dir.join("index.html").is_file() {
+        urls.push((format!("{}/", origin), "weekly", "1.0"));
+    }
+    if web_dir.join("pdf/index.html").is_file() {
+        urls.push((format!("{}/pdf/", origin), "weekly", "0.9"));
+    }
+    if web_dir.join("datos/index.html").is_file() {
+        urls.push((format!("{}/datos/", origin), "weekly", "0.8"));
+    }
+    if web_dir.join("llms.txt").is_file() {
+        urls.push((format!("{}/llms.txt", origin), "weekly", "0.7"));
+    }
+    if web_dir.join("llms/biblia.md").is_file() {
+        urls.push((format!("{}/llms/biblia.md", origin), "weekly", "0.7"));
+    }
+
+    let mut pdf_langs: Vec<String> = Vec::new();
+    let pdf_root = web_dir.join("pdf");
+    if let Ok(entries) = fs::read_dir(&pdf_root) {
+        for entry in entries.flatten() {
+            let p = entry.path();
+            if p.is_dir()
+                && p.join("index.html").is_file()
+                && let Some(lang) = p.file_name().and_then(|s| s.to_str())
+                && lang != "epo"
+            {
+                pdf_langs.push(lang.to_string());
+            }
+        }
+    }
+    pdf_langs.sort();
+    for lang in &pdf_langs {
+        urls.push((format!("{}/pdf/{}/", origin, lang), "monthly", "0.8"));
+    }
+
+    let active_hreflang: Vec<(&str, &str)> = HREFLANG_CORE_24
+        .iter()
+        .copied()
+        .filter(|(slug, _)| pdf_langs.iter().any(|l| l == slug))
+        .collect();
+    let pdf_hub_loc = format!("{}/pdf/", origin);
+
+    let mut xml = String::with_capacity(urls.len() * 140 + 4096);
+    xml.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+    xml.push_str("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"\n");
+    xml.push_str("        xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n");
+    for (loc, freq, prio) in &urls {
+        xml.push_str("  <url>\n");
+        xml.push_str(&format!("    <loc>{}</loc>\n", loc));
+        xml.push_str(&format!("    <lastmod>{}</lastmod>\n", lastmod));
+        xml.push_str(&format!("    <changefreq>{}</changefreq>\n", freq));
+        xml.push_str(&format!("    <priority>{}</priority>\n", prio));
+        if loc == &format!("{}/", origin) {
+            xml.push_str(&format!(
+                "    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{}/\" />\n",
+                origin
+            ));
+        } else if loc == &pdf_hub_loc
+            || active_hreflang
+                .iter()
+                .any(|(slug, _)| loc == &format!("{}/pdf/{}/", origin, slug))
+        {
+            xml.push_str(&format!(
+                "    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{}\" />\n",
+                pdf_hub_loc
+            ));
+            for (slug, hreflang) in &active_hreflang {
+                xml.push_str(&format!(
+                    "    <xhtml:link rel=\"alternate\" hreflang=\"{}\" href=\"{}/pdf/{}/\" />\n",
+                    hreflang, origin, slug
+                ));
+            }
+        }
+        xml.push_str("  </url>\n");
+    }
+    xml.push_str("</urlset>\n");
+
+    let sitemap_path = web_dir.join("sitemap.xml");
+    fs::write(&sitemap_path, xml)
+        .map_err(|e| format!("Error al escribir {}: {}", sitemap_path.display(), e))?;
+
+    let phantom_biblia = web_dir.join("sitemap_biblia.xml");
+    if phantom_biblia.exists() {
+        let _ = fs::remove_file(&phantom_biblia);
+    }
+
+    let index_xml = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<sitemap><loc>{}/sitemap.xml</loc><lastmod>{}</lastmod></sitemap>\n</sitemapindex>\n",
+        origin, lastmod
+    );
+    fs::write(web_dir.join("sitemap_index.xml"), index_xml)
+        .map_err(|e| format!("Error al escribir sitemap_index.xml: {}", e))?;
+
+    Ok(urls.len())
+}
+
+/// Genera `web/sitemap.xml` con hreflang recíproco y delega al motor `0-404` cuando hay árbol real en disco.
 pub fn generate_sitemap(
     langs: &BTreeMap<String, LanguagePack>,
     web_dir: &Path,
 ) -> Result<usize, String> {
+    let root_guess = web_dir.parent().unwrap_or(web_dir);
+    let origin = crate::seo_origin::resolve_canonical_origin(root_guess);
+    let lastmod = if root_guess.join("packs/packs_manifest.json").is_file() {
+        format_utc_yyyy_mm_dd(root_guess)
+    } else {
+        "2026-11-30".to_string()
+    };
+
+    if web_dir.join("pdf/index.html").is_file() {
+        return generate_canonical_sitemap_from_disk(root_guess, web_dir);
+    }
+
     let mut xml = String::new();
     xml.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
     xml.push_str("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"\n");
@@ -21,23 +189,24 @@ pub fn generate_sitemap(
 
     for code in &sorted_codes {
         let is_root = *code == "es";
-        let page_url = format!("https://ekovoz.github.io/?lang={}", code);
+        let page_url = format!("{}/?lang={}", origin, code);
 
         xml.push_str("  <url>\n");
         xml.push_str(&format!("    <loc>{}</loc>\n", page_url));
-        xml.push_str("    <lastmod>2026-09-23</lastmod>\n");
+        xml.push_str(&format!("    <lastmod>{}</lastmod>\n", lastmod));
         xml.push_str("    <changefreq>weekly</changefreq>\n");
         xml.push_str(&format!(
             "    <priority>{}</priority>\n",
             if is_root { "1.0" } else { "0.9" }
         ));
 
-        // Enlace por defecto x-default
-        xml.push_str("    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"https://ekovoz.github.io/\" />\n");
+        xml.push_str(&format!(
+            "    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{}/\" />\n",
+            origin
+        ));
 
-        // Enlaces recíprocos a todos los idiomas
         for alt_code in &sorted_codes {
-            let alt_url = format!("https://ekovoz.github.io/?lang={}", alt_code);
+            let alt_url = format!("{}/?lang={}", origin, alt_code);
             let hreflang_attr = if *alt_code == "zh-Hans" {
                 "zh"
             } else {
@@ -53,96 +222,23 @@ pub fn generate_sitemap(
         url_count += 1;
     }
 
-    if let Some(root) = web_dir
-        .parent()
-        .filter(|r| r.join("packs/packs_manifest.json").is_file())
-        && let Ok(raw_manifest) = fs::read_to_string(root.join("packs/packs_manifest.json"))
-        && let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&raw_manifest)
-        && let Some(packs) = parsed["packs"].as_array()
-    {
-        let mut pdf_langs: Vec<String> = packs
-            .iter()
-            .filter_map(|p| p["lang"].as_str().map(str::trim).filter(|s| !s.is_empty()))
-            .filter(|&lang| lang != "epo")
-            .map(String::from)
-            .collect();
-        pdf_langs.sort();
-        pdf_langs.dedup();
-        for lang in &pdf_langs {
-            xml.push_str("  <url>\n");
-            xml.push_str(&format!(
-                "    <loc>https://ekovoz.github.io/pdf/{}/</loc>\n",
-                lang
-            ));
-            xml.push_str("    <changefreq>weekly</changefreq>\n");
-            xml.push_str("    <priority>0.8</priority>\n");
-            xml.push_str("  </url>\n");
-            url_count += 1;
-        }
-    }
-
     xml.push_str("</urlset>\n");
 
     let sitemap_path = web_dir.join("sitemap.xml");
     fs::write(&sitemap_path, xml)
         .map_err(|e| format!("Error al escribir {}: {}", sitemap_path.display(), e))?;
 
-    if let Some(root) = web_dir.parent().filter(|r| r.join("obras/biblia").exists()) {
-        let _ = ensure_star_bridge_sitemap_7164_on_disk(root, web_dir);
+    let phantom_biblia = web_dir.join("sitemap_biblia.xml");
+    if phantom_biblia.exists() {
+        let _ = fs::remove_file(&phantom_biblia);
     }
 
     println!(
-        "  [SITEMAP] {} generado con {} URLs y matriz bidireccional cerrada",
+        "  [SITEMAP] {} generado con {} URLs sin 404",
         sitemap_path.display(),
         url_count
     );
     Ok(url_count)
-}
-
-/// Genera un Sitemap Topológico Star-Bridge de 2 Saltos (`Decisión 37C` + `D10B+` `SLICE-V2C-07`)
-/// para las 7,164 lenguas en formato canónico minificado sin repetición redundante de `<xhtml:link>`
-/// por hoja (`~375 KB` vs `1.92 MB`, ahorrando `> 1.45 MiB` físicos dentro de `web/`).
-pub fn generate_star_bridge_sitemap_7164(lang_codes: &[&str]) -> String {
-    let mut xml = String::with_capacity(lang_codes.len() * 56 + 512);
-    xml.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-    xml.push_str("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n");
-    xml.push_str("<url><loc>https://ekovoz.github.io/</loc><xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"https://ekovoz.github.io/\"/><xhtml:link rel=\"alternate\" hreflang=\"es\" href=\"https://ekovoz.org/biblia/es/\"/></url>\n");
-    for code in lang_codes {
-        xml.push_str(&format!(
-            "<url><loc>https://ekovoz.org/biblia/{code}/</loc></url>\n"
-        ));
-    }
-    xml.push_str("</urlset>\n");
-    xml
-}
-
-/// Materializa `web/sitemap_biblia.xml` (`~375 KB`) y `web/sitemap_index.xml` en disco empleando
-/// los `7,164` códigos ISO 639-3 reales de los 12 shards regionales (`Decisión 7R2`, `37C`, `D10B+`).
-fn ensure_star_bridge_sitemap_7164_on_disk(
-    workspace_root: &Path,
-    web_dir: &Path,
-) -> Result<std::path::PathBuf, String> {
-    if !workspace_root.join("web/shards/region_01.json").exists() {
-        let _ = editorial_core::pack::ensure_web_chapter_index_and_shards(workspace_root)?;
-    }
-    let mut codes: Vec<String> = Vec::with_capacity(7164);
-    for r in 1..=12 {
-        let shard_path = workspace_root.join(format!("web/shards/region_{:02}.json", r));
-        let raw = fs::read_to_string(&shard_path).map_err(|e| e.to_string())?;
-        let summary: editorial_core::polyglot::RegionCensusSummary =
-            serde_json::from_str(&raw).map_err(|e| e.to_string())?;
-        for lang_entry in summary.featured_languages {
-            codes.push(lang_entry.0);
-        }
-    }
-    let code_refs: Vec<&str> = codes.iter().map(|s| s.as_str()).collect();
-    let xml = generate_star_bridge_sitemap_7164(&code_refs);
-    fs::create_dir_all(web_dir).map_err(|e| e.to_string())?;
-    let out_path = web_dir.join("sitemap_biblia.xml");
-    fs::write(&out_path, &xml).map_err(|e| e.to_string())?;
-    let index_xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<sitemap><loc>https://ekovoz.github.io/sitemap.xml</loc></sitemap>\n<sitemap><loc>https://ekovoz.github.io/sitemap_biblia.xml</loc></sitemap>\n</sitemapindex>\n";
-    let _ = fs::write(web_dir.join("sitemap_index.xml"), index_xml);
-    Ok(out_path)
 }
 
 #[cfg(test)]
@@ -196,91 +292,44 @@ mod tests {
         );
 
         // Prioridad de es debe ser 1.0, otros 0.9
-        assert!(content.contains("<loc>https://ekovoz.github.io/?lang=es</loc>\n    <lastmod>2026-09-23</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>"));
+        assert!(content.contains("<loc>https://ekovoz.github.io/?lang=es</loc>"));
+        assert!(content.contains("<priority>1.0</priority>"));
 
         let _ = fs::remove_dir_all(&temp_dir);
     }
 
-    /// @ekovoz-spec[REQ-BIB-019 | Decisiones 37C, 38C, 41C, 47C | biblias.md:L1136]
     #[test]
-    fn test_star_bridge_sitemap_under_2mb_and_36_subregional_releases() {
-        let codes: Vec<String> = (0..7164).map(|i| format!("l{:04}", i)).collect();
-        let code_refs: Vec<&str> = codes.iter().map(|s| s.as_str()).collect();
-        let xml = generate_star_bridge_sitemap_7164(&code_refs);
-        assert!(
-            xml.len() <= editorial_core::bible_constants::MAX_SITEMAP_TOTAL_BYTES,
-            "Sitemap Star-Bridge excede 2.2 MB: {} bytes",
-            xml.len()
-        );
-        assert!(xml.contains("hreflang=\"x-default\""));
+    fn test_canonical_sitemap_zero_404_and_no_phantom_biblia_urls() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let web_dir = root.join("web");
+        fs::create_dir_all(web_dir.join("pdf/es")).unwrap();
+        fs::create_dir_all(web_dir.join("pdf/zh-Hans")).unwrap();
+        fs::create_dir_all(web_dir.join("llms")).unwrap();
+        fs::write(web_dir.join("index.html"), "<html></html>").unwrap();
+        fs::write(web_dir.join("pdf/index.html"), "<html></html>").unwrap();
+        fs::write(web_dir.join("pdf/es/index.html"), "<html>es</html>").unwrap();
+        fs::write(web_dir.join("pdf/zh-Hans/index.html"), "<html>zh</html>").unwrap();
+        fs::write(web_dir.join("llms.txt"), "# llms").unwrap();
+        fs::write(web_dir.join("llms/biblia.md"), "# biblia").unwrap();
+        fs::write(web_dir.join("sitemap_biblia.xml"), "stale").unwrap();
 
-        let llms_idx = crate::llms::generate_hierarchical_bible_llms_index(12, 7164);
-        assert!(llms_idx.contains("total_languages: 7164"));
+        let count = generate_canonical_sitemap_from_disk(root, &web_dir).unwrap();
+        assert_eq!(count, 6);
+        assert!(!web_dir.join("sitemap_biblia.xml").exists());
+
+        let xml = fs::read_to_string(web_dir.join("sitemap.xml")).unwrap();
+        assert!(xml.contains("https://ekovoz.github.io/pdf/zh-Hans/"));
+        assert!(xml.contains("https://ekovoz.github.io/pdf/es/"));
+        assert!(!xml.contains("ekovoz.org"));
+        assert!(!xml.contains("evangelios"));
+
+        let idx_xml = fs::read_to_string(web_dir.join("sitemap_index.xml")).unwrap();
+        assert!(idx_xml.contains("https://ekovoz.github.io/sitemap.xml"));
+        assert!(!idx_xml.contains("sitemap_biblia.xml"));
+
+        let codes: Vec<String> = (0..10).map(|i| format!("https://ekovoz.github.io/pdf/l{}/", i)).collect();
         let batches = crate::indexnow::chunk_indexnow_batches_10000(&codes);
         assert_eq!(batches.len(), 1);
-    }
-
-    #[test]
-    fn test_production_sitemap_llms_and_36_releases_artifacts_on_disk() {
-        let root = editorial_core::language::resolve_workspace_root();
-        let web_dir = root.join("web");
-
-        // 1. Materializar web/sitemap_biblia.xml con los 7,164 códigos ISO 639-3 reales
-        let sitemap_biblia_path = ensure_star_bridge_sitemap_7164_on_disk(&root, &web_dir)
-            .expect("Must materialize web/sitemap_biblia.xml");
-        assert!(sitemap_biblia_path.exists());
-        let sitemap_raw = fs::read_to_string(&sitemap_biblia_path).unwrap();
-        assert!(
-            sitemap_raw.len() <= editorial_core::bible_constants::MAX_SITEMAP_TOTAL_BYTES,
-            "web/sitemap_biblia.xml must be <= 2.2 MB, got {} B",
-            sitemap_raw.len()
-        );
-        assert_eq!(
-            sitemap_raw
-                .matches("<url><loc>https://ekovoz.org/biblia/")
-                .count(),
-            7164,
-            "web/sitemap_biblia.xml must contain all 7,164 language URLs"
-        );
-
-        // 2. Garantizar que web/llms.txt incluya el Índice Jerárquico de 7,164 lenguas y 12 regiones
-        let llms_path = web_dir.join("llms.txt");
-        if llms_path.exists() {
-            let mut llms_raw = fs::read_to_string(&llms_path).unwrap();
-            let bible_idx = crate::llms::generate_hierarchical_bible_llms_index(12, 7164);
-            if !llms_raw.contains("Ekovoz Polyglot Bible — Hierarchical AI Index") {
-                llms_raw.push('\n');
-                llms_raw.push_str(&bible_idx);
-                fs::write(&llms_path, &llms_raw).unwrap();
-            }
-        }
-        let llms_final = fs::read_to_string(&llms_path).unwrap();
-        assert!(
-            llms_final.contains("total_languages: 7164")
-                && llms_final.contains("region_01: https://ekovoz.org/shards/region_01.json"),
-            "web/llms.txt must include hierarchical 7,164-language Bible AI index"
-        );
-        assert!(
-            !sitemap_raw.contains("evangelios")
-                && crate::llms::DRAFT_WORK_IDS
-                    .iter()
-                    .all(|d| crate::llms::is_public_work_for_llms(d) == false),
-            "D6-R11: draft works must remain excluded from sitemap_biblia.xml and public llms.txt"
-        );
-
-        // 3. Materializar obras/biblia/build/unified_packs_mount_plan.json (D1-V2G Same-Origin /packs/)
-        let plan_path = crate::releases::persist_unified_same_origin_packs_plan(&root)
-            .expect("Must persist unified_packs_mount_plan.json");
-        assert!(plan_path.exists());
-        let plan_raw = fs::read_to_string(&plan_path).unwrap();
-        let plan: crate::releases::UnifiedSameOriginPacksPlan =
-            serde_json::from_str(&plan_raw).unwrap();
-        assert_eq!(plan.mount_repo, "packs");
-        assert_eq!(plan.pack_mounts.len(), 2);
-        assert!(
-            !root
-                .join(".cache/ekovoz/legacy_36_releases_plan.json")
-                .exists()
-        );
     }
 }

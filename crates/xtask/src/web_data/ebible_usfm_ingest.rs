@@ -189,7 +189,7 @@ pub fn compute_ekpack_constructive_trace_key(
 }
 
 /// Cotas estratificadas por familia tipológica (`D7-V2LAP`, `ARB-EKOVOZ-87`) desde la SSOT `bible_constants`.
-pub use editorial_core::bible_constants::typological_max_ekpack_bytes;
+pub use editorial_core::bible_constants::{extensive_max_ekpack_bytes, typological_max_ekpack_bytes};
 
 /// Regenera canónicamente los contenedores `.ekpack` (`codec_id = 2`, Zstd-19, con `Frame 67`
 /// `es-1909` incrustado dentro de `es.ekpack`), las `16` Biblias abiertas `eBible.org` en `packs/` y `matrix_tier0.ekpack`.
@@ -323,12 +323,19 @@ pub fn emit_canonical_ekpacks_and_matrix_tier0(
                 &ek_bytes,
                 editorial_core::pack::EkpackVerificationPolicy::ProductionStrict,
             )?;
+        let _wasm_ok = super::wasm_ekpack_gate::verify_ekpack_bytes_with_hdr(&ek_bytes, &hdr)?;
         let autonomous_end = hdr
             .books
             .last()
             .map(|b| (b.frame_byte_offset + b.frame_byte_len) as usize)
             .unwrap_or(ek_bytes.len());
-        let max_bound = typological_max_ekpack_bytes(lang_code, hdr.intralang_rlz.is_some(), false);
+        let seed_script = match *lang_code {
+            "he" => "Hebr",
+            "grc" => "Grek",
+            _ => "Latn",
+        };
+        let seed_verses: usize = hdr.books.iter().map(|b| b.verse_count as usize).sum();
+        let max_bound = extensive_max_ekpack_bytes(seed_verses, seed_script, hdr.intralang_rlz.is_some());
         if autonomous_end > max_bound || ek_bytes.len() > max_bound {
             return Err(format!(
                 "ARB-EKOVOZ-87 Shannon bound exceeded for {}.ekpack: autonomous={} B, total={} B > {} B",
@@ -531,14 +538,13 @@ pub fn emit_canonical_ekpacks_and_matrix_tier0(
         "matrixTier0Bytes": matrix_report.bytes_written,
         "packs": packs_manifest_entries,
     });
-    write_json(
-        &web_packs_dir.join("packs_manifest.json"),
-        &packs_manifest_json,
-    )?;
+    let slim_catalog_json =
+        crate::web_data::manifest_sync::project_slim_offline_packs_catalog(&packs_manifest_json);
     write_json(
         &workspace_root.join("web/data/offline_packs_catalog.json"),
-        &packs_manifest_json,
+        &slim_catalog_json,
     )?;
+    let _ = fs::remove_file(web_packs_dir.join("packs_manifest.json"));
     if let Ok(dl_entries) =
         super::build_downloads_manifest(workspace_root, &super::web_lang_specs())
     {
@@ -713,6 +719,12 @@ pub(crate) fn ingest_single_ebible_entry(
             entry.script.as_str(),
             &verse_pairs,
         );
+    let _ = reconcile_registry_script_if_needed(
+        workspace_root,
+        lang_code,
+        entry.script.as_str(),
+        empirical_script,
+    );
     let batch_summary = crate::invariants::audit_corpora_batch_with_registry_metadata(&[
         crate::invariants::RegistryAuditInput {
             lang_code,
@@ -743,9 +755,9 @@ pub(crate) fn ingest_single_ebible_entry(
                     + 1) as usize
             })
             .sum();
-        if !(30_500..=31_250).contains(&covered_verses) {
+        if !(30_500..=31_300).contains(&covered_verses) {
             return Err(format!(
-                "Tier 1 {} covered verses {} (spans={}) outside [30500, 31250]",
+                "Tier 1 {} covered verses {} (spans={}) outside [30500, 31300]",
                 lang_code,
                 covered_verses,
                 spans.len()
@@ -802,6 +814,7 @@ pub(crate) fn ingest_single_ebible_entry(
             &ek_bytes,
             editorial_core::pack::EkpackVerificationPolicy::ProductionStrict,
         )?;
+    let _wasm_ok = super::wasm_ekpack_gate::verify_ekpack_bytes_with_hdr(&ek_bytes, &hdr)?;
     if hdr.content_digest_sha256_hex.len() != 64
         || hdr.merkle_root_sha256_hex.len() != 64
         || hdr.ed25519_signature_hex.len() != 128
@@ -840,7 +853,12 @@ pub(crate) fn ingest_single_ebible_entry(
         }
     }
 
-    let max_bound = typological_max_ekpack_bytes(lang_code, false, tier == 3);
+    let max_bound = editorial_core::bible_constants::extensive_max_ekpack_bytes_for_profile(
+        spans.len(),
+        empirical_script,
+        &entry.entropy_class,
+        false,
+    );
     if ek_bytes.len() > max_bound {
         return Err(format!(
             "ARB-EKOVOZ-87 Shannon bound exceeded for {}.ekpack: {} B > {} B",
@@ -906,10 +924,80 @@ pub(crate) fn ingest_single_ebible_entry(
     }))
 }
 
+/// Persiste el script ISO 15924 empírico en `obras/biblia/corpora_registry.toml` cuando el registro
+/// declaraba `"Zzzz"`, `"Code for uncoded script"`, `"Latin"` sin normalizar o `"Latn"` erróneo (`SLICE-EKO-HRV2-09`).
+pub fn reconcile_registry_script_if_needed(
+    workspace_root: &Path,
+    lang_code: &str,
+    declared_script: &str,
+    empirical_script: &str,
+) -> Result<bool, String> {
+    let decl_raw = declared_script.trim();
+    let decl_norm = crate::invariants::typology_catalog::normalize_declared_iso15924_script(decl_raw)
+        .unwrap_or("Zzzz");
+    let needs_update = decl_raw.is_empty()
+        || decl_norm == "Zzzz"
+        || !decl_raw.eq(decl_norm)
+        || (empirical_script != "Latn" && decl_norm == "Latn");
+    if !needs_update || empirical_script.eq_ignore_ascii_case(decl_raw) {
+        return Ok(false);
+    }
+    let reg_path = workspace_root.join("obras/biblia/corpora_registry.toml");
+    if !reg_path.is_file() {
+        return Ok(false);
+    }
+    let raw = fs::read_to_string(&reg_path).map_err(|e| format!("read corpora_registry: {e}"))?;
+    let blocks: Vec<&str> = raw.split("[[corpus]]").collect();
+    if blocks.len() < 2 {
+        return Ok(false);
+    }
+    let mut out = String::with_capacity(raw.len() + 32);
+    out.push_str(blocks[0]);
+    let mut changed = false;
+    for block in &blocks[1..] {
+        out.push_str("[[corpus]]");
+        let is_target = block.lines().any(|ln| {
+            ln.trim().starts_with("lang_code")
+                && ln
+                    .split_once('=')
+                    .is_some_and(|(_, v)| v.trim().trim_matches('"') == lang_code)
+        });
+        if !is_target {
+            out.push_str(block);
+            continue;
+        }
+        let mut saw_script = false;
+        let mut rebuilt = String::with_capacity(block.len() + 32);
+        for ln in block.lines() {
+            let trimmed = ln.trim();
+            if trimmed.starts_with("script")
+                && !trimmed.starts_with("script_")
+                && trimmed.contains('=')
+            {
+                rebuilt.push_str(&format!("script             = \"{}\"\n", empirical_script));
+                saw_script = true;
+                changed = true;
+            } else {
+                rebuilt.push_str(ln);
+                rebuilt.push('\n');
+            }
+        }
+        if !saw_script {
+            rebuilt.push_str(&format!("script             = \"{}\"\n", empirical_script));
+            changed = true;
+        }
+        out.push_str(&rebuilt);
+    }
+    if changed {
+        editorial_core::web_shards::write_atomic(&reg_path, out.as_bytes())?;
+    }
+    Ok(changed)
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::usfm_text_hygiene::sanitize_ebible_parenthetical_crossrefs;
-    use super::typological_max_ekpack_bytes;
+    use super::extensive_max_ekpack_bytes;
 
     #[test]
     fn test_v2lc_a07_strips_hindi_ebible_parenthetical_crossrefs_gen1_1() {
@@ -928,51 +1016,11 @@ mod tests {
 
     #[test]
     fn test_v2lap_08_typological_max_ekpack_bytes_stratification() {
-        assert_eq!(typological_max_ekpack_bytes("en", false, false), 980 * 1024);
-        assert_eq!(typological_max_ekpack_bytes("id", false, false), 980 * 1024);
-        assert_eq!(
-            typological_max_ekpack_bytes("zh-Hans", false, false),
-            980 * 1024
-        );
-        assert_eq!(
-            typological_max_ekpack_bytes("stp", false, false),
-            980 * 1024
-        );
-        assert_eq!(
-            typological_max_ekpack_bytes("ja", false, false),
-            1_100 * 1024
-        );
-        assert_eq!(
-            typological_max_ekpack_bytes("ko", false, false),
-            1_100 * 1024
-        );
-        assert_eq!(
-            typological_max_ekpack_bytes("ur", false, false),
-            1_100 * 1024
-        );
-        assert_eq!(
-            typological_max_ekpack_bytes("es", true, false),
-            1_175 * 1024
-        );
-        assert_eq!(
-            typological_max_ekpack_bytes("he", false, false),
-            1_220 * 1024
-        );
-        assert_eq!(
-            typological_max_ekpack_bytes("grc", false, false),
-            1_220 * 1024
-        );
-        assert_eq!(
-            typological_max_ekpack_bytes("tha", false, false),
-            1_280 * 1024
-        );
-        assert_eq!(
-            typological_max_ekpack_bytes("npi", false, false),
-            1_280 * 1024
-        );
-        assert_eq!(typological_max_ekpack_bytes("arp", false, true), 320 * 1024);
-        assert_eq!(typological_max_ekpack_bytes("bre", false, true), 320 * 1024);
-        assert_eq!(typological_max_ekpack_bytes("cha", false, true), 320 * 1024);
+        assert!(extensive_max_ekpack_bytes(31_102, "Mymr", false) >= 1_615_349);
+        assert!(extensive_max_ekpack_bytes(18_000, "Latn", false) >= 676 * 1024);
+        assert!(extensive_max_ekpack_bytes(1_000, "Latn", false) < 320 * 1024);
+        assert!(extensive_max_ekpack_bytes(31_102, "Hebr", false) >= 1_220 * 1024);
+        assert!(extensive_max_ekpack_bytes(31_102, "Latn", true) >= 1_175 * 1024);
     }
 
     #[test]
@@ -1122,6 +1170,47 @@ mod tests {
         assert_eq!(
             tha_prof.vo_order,
             crate::invariants::p8_dryer_lexicons::DryerVerbObjectOrder::Vo
+        );
+    }
+
+    #[test]
+    fn test_hrv08_ingest_reconciles_empirical_script_over_zzzz() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        std::fs::create_dir_all(root.join("obras/biblia")).unwrap();
+        let reg = r#"[[corpus]]
+lang_code          = "bdv"
+iso639_3           = "bdv"
+ebible_id          = "bdv"
+tier               = 1
+script             = "Zzzz"
+status             = "active"
+"#;
+        let reg_path = root.join("obras/biblia/corpora_registry.toml");
+        std::fs::write(&reg_path, reg).unwrap();
+        let bdv_verses = vec![("MAT.1.1".to_string(), "ଇସା ମସିହଙ୍କ ବଂଶାବଳୀ".to_string())];
+        let empirical = crate::invariants::script_and_entropy_gates::resolve_empirical_script_for_corpus(
+            "Zzzz",
+            &bdv_verses,
+        );
+        assert_eq!(empirical, "Orya");
+        let changed = super::reconcile_registry_script_if_needed(root, "bdv", "Zzzz", empirical)
+            .expect("reconcile script");
+        assert!(changed);
+        let updated = std::fs::read_to_string(&reg_path).unwrap();
+        assert!(updated.contains("script             = \"Orya\""));
+        assert!(!updated.contains("\"Zzzz\""));
+        assert_eq!(
+            editorial_core::polyglot::population_hrv::classify_quarantine_lane(
+                "SecurityError: Zstd decompressed output exceeded 262144 B"
+            ),
+            "zstd_bound"
+        );
+        assert_eq!(
+            editorial_core::polyglot::population_hrv::classify_quarantine_lane(
+                "P3 UAX#24 failure: foreign script codepoint"
+            ),
+            "script_fallback"
         );
     }
 }

@@ -101,9 +101,18 @@ pub fn run_scale_wave(
 }
 
 /// Verifica en < 3 s la salud íntegra de la ola: `corpora_registry.toml`,
-/// integridad `EV3` + `SHA-256` de cada `.ekpack` activo en `packs/`, paridad `Lock R20` con `packs_manifest.json`,
+/// integridad `EV3` + `SHA-256` de cada `.ekpack` activo en `packs/`, paridad `Lock R20` con `packs_manifest.json`
+/// y `web/data/offline_packs_catalog.json` (sin duplicado `web/data/packs/packs_manifest.json`),
 /// presupuesto `web/ <= 30 MB` sin exclusiones, y renderizado del HUD `tier-progress`.
 pub fn run_verify_wave_fast(workspace_root: &Path) -> Result<FastWaveAuditReport, String> {
+    run_verify_wave_fast_with_options(workspace_root, false)
+}
+
+/// Variante extensible con modo `--deep` (`SLICE-EKO-HRV2-01`) para auditoría `N/N` en `--release`.
+pub fn run_verify_wave_fast_with_options(
+    workspace_root: &Path,
+    deep: bool,
+) -> Result<FastWaveAuditReport, String> {
     let reg = load_and_validate_corpora_registry(workspace_root)?;
     let packs_dir = workspace_root.join("packs");
 
@@ -112,11 +121,18 @@ pub fn run_verify_wave_fast(workspace_root: &Path) -> Result<FastWaveAuditReport
         .map_err(|e| format!("Error leyendo {}: {}", manifest_path.display(), e))?;
     let manifest_val: serde_json::Value = serde_json::from_str(&manifest_raw)
         .map_err(|e| format!("JSON inválido en packs/packs_manifest.json: {}", e))?;
-    let web_manifest_path = workspace_root.join("web/data/packs/packs_manifest.json");
-    if !web_manifest_path.is_file() {
+    let slim_catalog_path = workspace_root.join("web/data/offline_packs_catalog.json");
+    if !slim_catalog_path.is_file() {
         return Err(format!(
             "Lock R20 fallo: falta {}",
-            web_manifest_path.display()
+            slim_catalog_path.display()
+        ));
+    }
+    let dup_web_manifest = workspace_root.join("web/data/packs/packs_manifest.json");
+    if dup_web_manifest.is_file() {
+        return Err(format!(
+            "DEB-HRV2-01 fallo: aún existe duplicado obsoleto {}",
+            dup_web_manifest.display()
         ));
     }
     let mut manifest_langs: HashSet<String> = HashSet::new();
@@ -154,6 +170,26 @@ pub fn run_verify_wave_fast(workspace_root: &Path) -> Result<FastWaveAuditReport
             ));
         }
         active_packs_verified += 1;
+    }
+
+    if deep && active_packs_verified >= 24 {
+        let seed_pack =
+            editorial_core::original_matrix::ensure_and_unpack_31102_canonical_matrix_zst(
+                workspace_root,
+            )?;
+        let mut matrix_by_ref = std::collections::HashMap::with_capacity(31_102);
+        for (_b_num, _b_code, rows) in seed_pack.rows_by_book {
+            for r in rows {
+                matrix_by_ref.insert(r.col01_verse_id.clone(), r);
+            }
+        }
+        let soa =
+            crate::invariants::eight_locks::VerseConstraintSoA::from_matrix_rows(&matrix_by_ref);
+        let _ = crate::invariants::soa_receipt_audit::audit_all_published_ekpacks_soa_deep(
+            workspace_root,
+            &soa,
+        )?;
+        let _seo = crate::seo_landings::verify_seo_parity(workspace_root)?;
     }
 
     let web_bytes = measure_deployable_core_web_engine_bytes(workspace_root)?;

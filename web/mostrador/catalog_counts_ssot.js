@@ -4,7 +4,7 @@
 // Costura pura L0 (`LCOM4 = 1`, `out_deg = 0`) sin dependencias DOM.
 // ============================================================================
 
-export const SEED_PACKS_FALLBACK_COUNT = 38;
+export const SEED_PACKS_FALLBACK_COUNT = 100;
 export const SEED_FONTS_FALLBACK_COUNT = 34;
 export const SEED_FONTS_FALLBACK_BYTES = 825864;
 export const SEED_TOTAL_ASSETS_FALLBACK_MB = "18.4";
@@ -120,4 +120,33 @@ export function formatFontsSummaryLabel(
   const count = Number(fontsCount) > 0 ? Number(fontsCount) : SEED_FONTS_FALLBACK_COUNT;
   const bytesLabel = formatBytesHuman(Number(fontsBytes) > 0 ? Number(fontsBytes) : SEED_FONTS_FALLBACK_BYTES);
   return isEn ? `${count} fonts (${bytesLabel})` : `${count} fuentes (${bytesLabel})`;
+}
+
+/**
+ * Proyecta los tres niveles del censo (`open_ebible_tier1_ekpack_corpora`,
+ * `open_ebible_tier3_portion_ekpack_corpora` y `total_sealed_ekpack_bibles`)
+ * sin hardcodear cifras estáticas (`A-01 / SLICE-EKO-HIG16A-01`).
+ */
+export function summarizeCensusPackTiers(masterCensus = null, packsManifest = null) {
+  const packsList = Array.isArray(packsManifest?.packs)
+    ? packsManifest.packs
+    : Array.isArray(packsManifest)
+      ? packsManifest
+      : [];
+  const countedFull = packsList.filter((p) => Number(p?.canonicalBooksPresent || p?.books || 0) >= 27).length;
+  const countedPortions = packsList.filter((p) => {
+    const n = Number(p?.canonicalBooksPresent || p?.books || 0);
+    return n > 0 && n < 27;
+  }).length;
+  const tier1FullBibles = Number(masterCensus?.open_ebible_tier1_ekpack_corpora || 0) || countedFull || SEED_PACKS_FALLBACK_COUNT;
+  const tier3Portions = Number(masterCensus?.open_ebible_tier3_portion_ekpack_corpora || 0) || countedPortions || 0;
+  const totalSealedEkpackBibles =
+    Number(masterCensus?.total_sealed_ekpack_bibles || 0) ||
+    (packsList.length > 0 ? packsList.length : tier1FullBibles + tier3Portions);
+  return {
+    tier1FullBibles,
+    tier3Portions,
+    totalSealedEkpackBibles,
+    liveCatalogPacks: packsList.length || totalSealedEkpackBibles,
+  };
 }

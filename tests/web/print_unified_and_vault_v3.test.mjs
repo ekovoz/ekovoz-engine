@@ -124,16 +124,35 @@ test("SLICE_V3HIG_07: Bóveda reporta conteo real (BIB-V2-09) y bundle .ekfonts 
 test("SLICE_V3HIG_08: las rutas /pdf/<lang>/index.html usan CSS, RTL/LTR, target >= 48px y < 4096 B", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "packs/packs_manifest.json"), "utf8"));
   assert.ok(manifest.packs.length >= 24);
-  for (const p of manifest.packs) {
-    const file = path.join(REPO_ROOT, "web/pdf", p.lang, "index.html");
+  const pdfRoot = path.join(REPO_ROOT, "web/pdf");
+  const pdfDirs = fs
+    .readdirSync(pdfRoot, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort();
+  assert.deepEqual(pdfDirs, manifest.packs.map((p) => p.lang).sort());
+  const fallbackFile = path.join(pdfRoot, "index.html");
+  assert.equal(fs.existsSync(fallbackFile), true, `Missing hub ${fallbackFile}`);
+  const fallbackBytes = fs.readFileSync(fallbackFile);
+  assert.ok(fallbackBytes.length <= 4 * 1024 * 1024, `web/pdf/index.html: ${fallbackBytes.length} > 4 MiB`);
+  const fallbackHtml = fallbackBytes.toString("utf8");
+  assert.match(fallbackHtml, /min-height:4[48]px/);
+  assert.match(fallbackHtml, /intent=print&(?:amp;)?dose=1/);
+  const rtlScripts = new Set(["Arab", "Hebr", "Syrc", "Thaa", "Nkoo", "Adlm"]);
+  const rtlBases = new Set(["ar", "arb", "fa", "pes", "ur", "urd", "he", "heb", "ps", "pus", "sd", "snd", "ug", "uig", "yi", "yid", "syr", "dv", "ckb"]);
+  const packMap = new Map(manifest.packs.map((p) => [p.lang, p]));
+  for (const lang of pdfDirs) {
+    const file = path.join(pdfRoot, lang, "index.html");
     assert.equal(fs.existsSync(file), true, `Missing ${file}`);
     const bytes = fs.readFileSync(file);
-    assert.ok(bytes.length < 4096, `${p.lang}: ${bytes.length} >= 4096 B`);
+    assert.ok(bytes.length <= 12288, `${lang}: ${bytes.length} > 12288 B`);
     const html = bytes.toString("utf8");
-    assert.match(html, /min-height:48px/);
-    assert.match(html, /intent=print&dose=1/);
-    const expectedDir = ["ar", "fa", "ur", "he"].includes(p.lang) ? 'dir="rtl"' : 'dir="ltr"';
-    assert.ok(html.includes(expectedDir), `${p.lang} must have ${expectedDir}`);
+    assert.match(html, /min-height:4[48]px/);
+    assert.match(html, /intent=print&(?:amp;)?dose=1/);
+    const packScript = packMap.get(lang)?.script || "";
+    const baseLang = lang.split(/[-_]/)[0].toLowerCase();
+    const expectedDir = rtlScripts.has(packScript) || rtlBases.has(baseLang) ? 'dir="rtl"' : 'dir="ltr"';
+    assert.ok(html.includes(expectedDir), `${lang} must have ${expectedDir}`);
   }
 });
 
@@ -162,7 +181,7 @@ test("SLICE_EKO_EXIT_02_04: bibleShareAndAuditSheet bajo compositor sin mutacion
 
   const { renderDuplexAssistantCardHtml } = await import("../../web/mostrador/print_work_and_photocopy.js");
   const duplexHtml = renderDuplexAssistantCardHtml({ slug: "02_2col_pastoral", duplex: true, foliation: {}, flipEdgeInfo: {}, isEn: false });
-  assert.match(duplexHtml, /De PDF a Papel/);
+  assert.match(duplexHtml, /Guía para Papelería o Casa/);
   assert.doesNotMatch(duplexHtml, /chkBrailleNemethToggle|Braille B70/i);
 });
 

@@ -200,7 +200,7 @@ test("SLICE_R3_11_18_catalogs_surface_mode_keys_and_no_hardcoded_english_toggle"
     "share.mesh.savedList",
     "share.mesh.exportFile",
   ];
-  assert.equal(available.length, 18, "All 18 locale catalogs must be present");
+  assert.equal(available.length, 24, "All 24 locale catalogs must be present");
   for (const code of available) {
     const cat = await loadCatalog(code);
     for (const k of requiredKeys) {
@@ -222,7 +222,7 @@ test("SLICE_R3_11_18_catalogs_surface_mode_keys_and_no_hardcoded_english_toggle"
   assert.doesNotMatch(mejRenderersSrc + datosJsSrc, /Censo Soberano/);
 });
 
-test("SLICE_EKO_HIG3_13: all 18 catalogs include share.auth.unifiedTitle and clean HIG3 copy", async () => {
+test("SLICE_EKO_HIG3_13: all 24 catalogs include share.auth.unifiedTitle and clean HIG3 copy", async () => {
   for (const code of available) {
     const cat = await loadCatalog(code);
     assert.ok(typeof cat.messages["share.auth.unifiedTitle"] === "string" && cat.messages["share.auth.unifiedTitle"].length > 0, `${code}.json missing share.auth.unifiedTitle`);
@@ -230,4 +230,26 @@ test("SLICE_EKO_HIG3_13: all 18 catalogs include share.auth.unifiedTitle and cle
   const esCat = await loadCatalog("es");
   assert.match(esCat.messages["print.foliation.saddle"], /lomo 9\.2 mm/);
   assert.equal(esCat.messages["dose.paper.b70"], undefined);
+});
+
+test("S_UI77_04_survival_locales_negotiate_and_translate_pastor_funnel", async () => {
+  const enCat = await loadCatalog("en");
+  for (const code of ["vie", "mya", "npi", "lao", "sw", "hau"]) {
+    assert.equal(negotiate([code], available), code, `${code} must negotiate cleanly`);
+    const cat = await loadCatalog(code);
+    assert.notEqual(cat.messages["mostrador.title"], enCat.messages["mostrador.title"], `${code} mostrador.title must be translated`);
+    assert.notEqual(cat.messages["dose.2.cta"], enCat.messages["dose.2.cta"], `${code} dose.2.cta must be translated`);
+  }
+});
+
+test("S_C77_07_survival_locales_first_screen_purity", async () => {
+  const enCat = await loadCatalog("en");
+  const criticalKeys = ["mostrador.title", "mostrador.preview_hint", "dose.1.title", "dose.2.title", "dose.3.title", "footer.open_data"];
+  for (const code of ["vie", "mya", "npi", "lao", "sw", "hau"]) {
+    const cat = await loadCatalog(code);
+    for (const k of criticalKeys) {
+      assert.notEqual(cat.messages[k], enCat.messages[k], `${code}.${k} must be natively translated`);
+      assert.doesNotMatch(cat.messages[k], /\b4N\b/i, `${code}.${k} must not expose raw 4N jargon`);
+    }
+  }
 });

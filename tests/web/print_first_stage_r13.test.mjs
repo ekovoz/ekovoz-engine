@@ -156,3 +156,100 @@ test("SLICE_EKO_EXIT_07: unified single-owner print CTA without redundant above-
   assert.equal(spec.stages[0].action, "dose1");
   assert.equal(spec.stages[1].action, "dose2");
 });
+
+test("S_UI77_10_zero_spanish_fallback_for_non_spanish_locales", async () => {
+  const { applyStaticChromeTranslations } = await import("../../web/mostrador/chrome_static_i18n.js");
+  const { renderFieldRefugeAndChecklistHtml } = await import("../../web/mostrador/print_work_and_photocopy.js");
+  const { computeKindlePrintBudget } = await import("../../web/mostrador/dosis_editions_catalog.js");
+
+  for (const loc of ["ar", "mya", "vie", "sw", "hau", "fa", "ko", "zh-Hans"]) {
+    const desc = resolvePrintStageDescriptorsForTier({ lang: loc, book: "JHN", chapter: 1, uiLocale: loc });
+    assert.doesNotMatch(desc.stages[0].label, /capítulo|porción|pasaje/i, `${loc} stage 1 leaked Spanish`);
+    assert.doesNotMatch(desc.stages[2].label, /Biblia Completa|Cuaderno/i, `${loc} stage 3 leaked Spanish`);
+    const ribbon = renderPrintStageRibbonHtml(desc, loc);
+    assert.doesNotMatch(ribbon, /Etapas de impresión/i, `${loc} ribbon leaked Spanish`);
+    const fieldHtml = renderFieldRefugeAndChecklistHtml(null, loc);
+    assert.doesNotMatch(fieldHtml, /Refugio de Bolsillo|Anclas de las 4 hojas/i, `${loc} fieldHtml leaked Spanish`);
+    const budget = computeKindlePrintBudget({ uiLocale: loc });
+    assert.match(budget.summaryText, /\bpp\)/, `${loc} budget leaked págs`);
+
+    const attrs = {};
+    let ariaLabel = "";
+    const fakeBtn = { textContent: "" };
+    const fakeDoc = {
+      documentElement: { setAttribute() {} },
+      getElementById(id) {
+        if (id === "sovereignWorkTabs") return { setAttribute(_k, v) { ariaLabel = v; } };
+        if (id === "btnFelicesOpenInBible") return fakeBtn;
+        return null;
+      },
+    };
+    applyStaticChromeTranslations(fakeDoc, loc);
+    assert.match(ariaLabel, /Three Works/, `${loc} chrome aria leaked Spanish`);
+    assert.match(fakeBtn.textContent, /Open passage in The Bible/, `${loc} chrome button leaked Spanish`);
+  }
+
+  for (const esLoc of ["es", "es-MX"]) {
+    const descEs = resolvePrintStageDescriptorsForTier({ lang: "es", book: "JHN", chapter: 1, uiLocale: esLoc });
+    assert.match(descEs.stages[0].label, /PDF de este capítulo/);
+  }
+});
+
+test("S_C77_09_11_print_shop_guide_progress_and_diglossic_stacked_mobile", async () => {
+  const { renderPhysicalPrintGuideHtml, renderTandaProgressCardHtml, renderNaturalStagePresetsHtml } = await import("../../web/mostrador/print_guide_and_progress.js");
+  const { renderProgressiveTwoStrataDiglossicBridge } = await import("../../web/mostrador/diglossic_chapter_renderer.js");
+
+  for (const loc of ["ar", "mya", "sw", "hau", "fr", "en"]) {
+    const g = renderPhysicalPrintGuideHtml("a4", loc);
+    assert.doesNotMatch(g, /Guía para Papelería|elige/i, `${loc} guide leaked Spanish`);
+    assert.match(g, /data-print-guide-mode="simplex-first"/);
+    assert.match(g, /1-sided/i);
+    const p = renderTandaProgressCardHtml({ active: true, completedBooks: 3, totalBooks: 66, uiLocale: loc });
+    assert.doesNotMatch(p, /Armando PDF|Cancelar/i, `${loc} progress leaked Spanish`);
+    const s = renderNaturalStagePresetsHtml({ tier: 1, uiLocale: loc });
+    assert.doesNotMatch(s, /Etapas listas para imprimir/i, `${loc} presets leaked Spanish`);
+  }
+  const gEs = renderPhysicalPrintGuideHtml("letter", "es");
+  assert.match(gEs, /1\. Elige papel: Carta/);
+  assert.match(gEs, /2\. Modo papelería directo: imprime a 1 cara/);
+
+  const bridgeHtml = renderProgressiveTwoStrataDiglossicBridge({
+    lang: "stp",
+    book: "JHN",
+    chapter: 1,
+    bridgeLang: "es",
+    uiLocale: "en",
+    maternalVerses: { "1": "Text stp" },
+    bridgeVerses: { "1": "Text es" },
+  });
+  assert.match(bridgeHtml, /data-mobile-layout="stacked-verse-pair"/);
+  assert.match(bridgeHtml, /data-min-cpl="38"/);
+  assert.match(bridgeHtml, /Reading edition/);
+  assert.doesNotMatch(bridgeHtml, /Edición de lectura|Referencia/);
+});
+
+test("S_C77B_04_bridge_uiLocale_propagation_and_mobile_stacked_css", async () => {
+  const { renderChapterPreviewHtml } = await import("../../web/mostrador/bridge_and_chapter.js");
+  const fs = await import("node:fs");
+  const html = renderChapterPreviewHtml(
+    "JHN",
+    1,
+    "stp",
+    { verses: { "1": "Text stp" } },
+    { locale: "en" },
+    {
+      uiLocale: "en",
+      diglossicBridge: {
+        bridgeLang: "es",
+        maternalVerses: { "1": "Text stp" },
+        bridgeVerses: { "1": "Text es" },
+      },
+    },
+  );
+  assert.match(html, /data-mobile-layout="stacked-verse-pair"/);
+  assert.match(html, /Reading edition/);
+  assert.doesNotMatch(html, /Edición de lectura/);
+  const css = fs.readFileSync(new URL("../../styles/chrome_and_reading.src.css", import.meta.url), "utf8");
+  assert.match(css, /\[data-mobile-layout="stacked-verse-pair"\]/);
+  assert.match(css, /flex-direction:\s*column/);
+});

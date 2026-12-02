@@ -53,12 +53,24 @@ const DEFAULT_CORPUS_LANG_BY_UI_MAP = Object.freeze({
   ar: "ar",
   ur: "ur",
   fa: "fa",
+  vie: "vie",
+  vi: "vie",
+  mya: "mya",
+  my: "mya",
+  npi: "npi",
+  ne: "npi",
+  lao: "lao",
+  lo: "lao",
+  sw: "sw",
+  swh: "sw",
+  hau: "hau",
+  ha: "hau",
 });
 
 export function normalizeRouteIntent(rawIntent = "", rawMode = "") {
   const clean = trimStr(rawIntent).toLowerCase();
   if (clean === "improve" || clean === "field" || clean === "workshop") return "workshop";
-  if (clean === "dosis" || clean === "share") return "share";
+  if (clean === "vault" || clean === "boveda" || clean === "bóveda" || clean === "dosis" || clean === "share") return "share";
   if (clean === "study" || clean === "print" || clean === "read") return clean;
   if (trimStr(rawMode).toLowerCase() === "studio") return "study";
   return "";
@@ -81,7 +93,7 @@ export function normalizeRouteDose(rawDose = "") {
 export function intentToSheetId(intent = "") {
   const clean = trimStr(intent).toLowerCase();
   if (clean === "workshop" || clean === "field" || clean === "improve") return "field";
-  if (clean === "dosis" || clean === "share") return "share";
+  if (clean === "vault" || clean === "boveda" || clean === "bóveda" || clean === "dosis" || clean === "share") return "share";
   if (clean === "study" || clean === "print") return clean;
   return null;
 }
@@ -148,7 +160,11 @@ export function parseInitialRouteAndLocale({
   const intent = rawIntent || (sheet === "field" ? "workshop" : sheet || "read");
   const dose = normalizeRouteDose(g("dose"));
   const bridge = g("bridge") || g("bridgeLang") || null;
-  const profile = g("profile") || g("edition") || null;
+  const rawEdition = g("edition");
+  const rawProfile = g("profile");
+  const isPrintEditionId = (v) => /^(?:0[1-9]|1[0-4])_/.test(v);
+  const edition = rawEdition || (isPrintEditionId(rawProfile) ? rawProfile : null);
+  const profile = edition || rawProfile || null;
 
   return {
     work,
@@ -164,11 +180,12 @@ export function parseInitialRouteAndLocale({
     dicha,
     week: effectiveWeek,
     reg: g("reg").toLowerCase() || g("register").toLowerCase() || null,
-    ortho: g("ortho") || null,
+    ortho: g("ortho") || (!isPrintEditionId(rawProfile) && rawProfile ? rawProfile : null),
     sheet,
     intent,
     dose,
     bridge,
+    edition,
     profile,
     format: g("format").toLowerCase() === "letter" ? "letter" : "a4",
   };
@@ -207,7 +224,8 @@ export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 24) {
   }
   const doseVal = normalizeRouteDose(st.dose ?? st.activeDose);
   const bridgeVal = trimStr(st.bridge || st.bridgeLang);
-  const profileVal = trimStr(st.profile || st.edition);
+  const editionVal = trimStr(st.edition);
+  const profileVal = editionVal ? "" : trimStr(st.profile);
   for (const [k, v] of [
     ["reg", trimStr(st.reg || st.register).toLowerCase()],
     ["ortho", trimStr(st.ortho || st.orthographyProfile)],
@@ -215,6 +233,7 @@ export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 24) {
     ["intent", intentVal && intentVal !== "read" ? intentVal : ""],
     ["dose", doseVal ? String(doseVal) : ""],
     ["bridge", bridgeVal],
+    ["edition", editionVal && editionVal !== "02_2col_pastoral" ? editionVal : ""],
     ["profile", profileVal && profileVal !== "02_2col_pastoral" ? profileVal : ""],
     ["format", trimStr(st.format || st.paperFormat).toLowerCase()],
   ]) {

@@ -38,54 +38,208 @@ pub struct PromoteQueuedReport {
     pub quarantined: Vec<(String, String)>,
 }
 
-static SPEAKERS_TSV: &str =
-    include_str!("../../../../obras/biblia/indices/iso639_3_speakers.tsv");
-
-pub fn load_speakers_by_iso639_3() -> HashMap<&'static str, u64> {
-    let mut map = HashMap::with_capacity(256);
-    for line in SPEAKERS_TSV.lines().skip(1) {
-        let mut cols = line.split('\t');
-        let Some(iso) = cols.next().map(str::trim) else {
-            continue;
-        };
-        let Some(sp_str) = cols.next().map(str::trim) else {
-            continue;
-        };
-        if let Ok(sp) = sp_str.parse::<u64>()
-            && !iso.is_empty()
-        {
-            map.insert(iso, sp);
-        }
-    }
-    map
+fn is_uncovered_family(entry: &CorporaRegistryEntry, covered_families: &HashSet<String>) -> bool {
+    let fam = sil_language_family(&entry.iso639_3).unwrap_or("Unclassified");
+    fam != "Unclassified" && !covered_families.contains(fam)
 }
 
-fn score_candidate(
+pub const MAX_WEB_BUDGET_SOFT_BYTES: u64 = 30_932_992; // 29.5 MiB (amortiguador < 30 MiB duro)
+pub const ESTIMATED_WEB_OVERHEAD_BYTES_PER_EDITION: u64 = 8_192; // Cápsula + hub + manifest + sitemap
+
+fn dir_size_bytes_recursive(dir: &Path) -> u64 {
+    let mut sum = 0u64;
+    if let Ok(rd) = fs::read_dir(dir) {
+        for entry in rd.flatten() {
+            let p = entry.path();
+            if p.is_dir() {
+                sum = sum.saturating_add(dir_size_bytes_recursive(&p));
+            } else if let Ok(m) = entry.metadata() {
+                sum = sum.saturating_add(m.len());
+            }
+        }
+    }
+    sum
+}
+
+pub fn compute_web_dir_bytes(workspace_root: &Path) -> u64 {
+    let web_dir = workspace_root.join("web");
+    if !web_dir.is_dir() {
+        return 0;
+    }
+    dir_size_bytes_recursive(&web_dir)
+}
+
+pub fn max_admissible_editions_for_web_budget(current_web_bytes: u64) -> usize {
+    if current_web_bytes >= MAX_WEB_BUDGET_SOFT_BYTES {
+        return 0;
+    }
+    let free = MAX_WEB_BUDGET_SOFT_BYTES.saturating_sub(current_web_bytes);
+    (free / ESTIMATED_WEB_OVERHEAD_BYTES_PER_EDITION) as usize
+}
+
+pub fn noahs_ark_score_candidate_with_countries(
     entry: &CorporaRegistryEntry,
     covered_families: &HashSet<String>,
     region_counts: &HashMap<u8, usize>,
-    speakers_map: &HashMap<&'static str, u64>,
+    active_t1_isos: &HashSet<String>,
+    active_t2_t3_isos: &HashSet<String>,
     priority_impact: bool,
 ) -> f64 {
     if !priority_impact {
         return 1.0;
     }
-    let fam = sil_language_family(&entry.iso639_3).unwrap_or("Unclassified");
-    let uncovered_family_bonus = if fam != "Unclassified" && !covered_families.contains(fam) {
-        3.0
-    } else {
-        1.0
+    let l1 = editorial_core::polyglot::population_hrv::l1_speakers_for_lang(
+        &entry.lang_code,
+        &entry.iso639_3,
+    );
+    let delta_canon = ((entry.expected_books.min(66) as f64) / 66.0).max(0.05);
+    let tier_efficiency = match entry.tier {
+        1 => 1.5,
+        2 => 1.0,
+        _ => 0.35, // Penalizar micro-porciones T3 por costo marginal ΔL1/KB en web/
     };
-    let uncovered_region_bonus = if region_counts.get(&entry.macro_region_id).copied().unwrap_or(0) <= 1 {
+    let family_mult = if is_uncovered_family(entry, covered_families) {
         2.0
     } else {
         1.0
     };
-    let speakers = speakers_map
-        .get(entry.iso639_3.as_str())
-        .copied()
-        .unwrap_or(10_000);
-    uncovered_family_bonus * ((1.0 + speakers as f64).ln()) * uncovered_region_bonus
+    let region_mult = if region_counts.get(&entry.macro_region_id).copied().unwrap_or(0) <= 1 {
+        1.5
+    } else {
+        1.0
+    };
+    let country_unlock_mult =
+        if editorial_core::polyglot::language_unlocks_uncovered_country(
+            &entry.lang_code,
+            &entry.iso639_3,
+            active_t1_isos,
+            active_t2_t3_isos,
+        ) {
+            1.25
+        } else {
+            1.0
+        };
+    let cost_lane = editorial_core::polyglot::population_hrv::cost_for_hrv_lane("queued");
+    let kb_cost = (ESTIMATED_WEB_OVERHEAD_BYTES_PER_EDITION as f64) / 1024.0;
+    ((l1 as f64).sqrt() * delta_canon * tier_efficiency * family_mult * region_mult * country_unlock_mult)
+        / (cost_lane * kb_cost)
+}
+
+/// Puntuación voraz del Problema del Arca de Noé (Weitzman / Hartmann-Steel `D5-HRV` + eficiencia ΔL1/KB `D9-DESB`):
+/// `(L1^0.5 * delta_canon * family_mult * region_mult * tier_efficiency) / (cost_lane * kb_weight)`.
+pub fn noahs_ark_score_candidate(
+    entry: &CorporaRegistryEntry,
+    covered_families: &HashSet<String>,
+    region_counts: &HashMap<u8, usize>,
+    priority_impact: bool,
+) -> f64 {
+    let empty = HashSet::new();
+    noahs_ark_score_candidate_with_countries(
+        entry,
+        covered_families,
+        region_counts,
+        &empty,
+        &empty,
+        priority_impact,
+    )
+}
+
+pub fn select_noahs_ark_batch_with_countries(
+    queued: &[CorporaRegistryEntry],
+    covered_families: &HashSet<String>,
+    region_counts: &HashMap<u8, usize>,
+    active_t1_isos: &HashSet<String>,
+    active_t2_t3_isos: &HashSet<String>,
+    batch: usize,
+    priority_impact: bool,
+) -> Vec<(f64, CorporaRegistryEntry)> {
+    let mut scored: Vec<(f64, CorporaRegistryEntry)> = queued
+        .iter()
+        .map(|e| {
+            (
+                noahs_ark_score_candidate_with_countries(
+                    e,
+                    covered_families,
+                    region_counts,
+                    active_t1_isos,
+                    active_t2_t3_isos,
+                    priority_impact,
+                ),
+                e.clone(),
+            )
+        })
+        .collect();
+    scored.sort_by(|a, b| {
+        b.0.partial_cmp(&a.0)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| a.1.tier.cmp(&b.1.tier))
+            .then_with(|| a.1.lang_code.cmp(&b.1.lang_code))
+    });
+    if batch == 0 || scored.len() <= batch {
+        return scored;
+    }
+    if !priority_impact {
+        scored.truncate(batch);
+        return scored;
+    }
+
+    let min_family_quota = ((batch as f64) * 0.20).ceil() as usize;
+    let mut selected: Vec<(f64, CorporaRegistryEntry)> = Vec::with_capacity(batch);
+    let mut picked_langs: HashSet<String> = HashSet::with_capacity(batch);
+    let mut batch_fams: HashSet<String> = covered_families.clone();
+
+    // Reserva >= 20% del lote para familias lingüísticas todavía no cubiertas (primero una por familia).
+    let top_uncovered_count = scored
+        .iter()
+        .take(batch)
+        .filter(|(_, e)| is_uncovered_family(e, covered_families))
+        .count();
+    if top_uncovered_count < min_family_quota {
+        for (s, e) in &scored {
+            if selected.len() >= min_family_quota {
+                break;
+            }
+            if let Some(fam) = sil_language_family(&e.iso639_3)
+                && fam != "Unclassified"
+                && !batch_fams.contains(fam)
+            {
+                batch_fams.insert(fam.to_string());
+                picked_langs.insert(e.lang_code.clone());
+                selected.push((*s, e.clone()));
+            }
+        }
+    }
+
+    for (s, e) in scored {
+        if selected.len() >= batch {
+            break;
+        }
+        if picked_langs.insert(e.lang_code.clone()) {
+            selected.push((s, e));
+        }
+    }
+    selected
+}
+
+/// Selecciona un lote respetando la puntuación del Arca de Noé y una cuota filogenética `>= 20%`
+/// para familias lingüísticas todavía no cubiertas cuando existan candidatos disponibles.
+pub fn select_noahs_ark_batch(
+    queued: &[CorporaRegistryEntry],
+    covered_families: &HashSet<String>,
+    region_counts: &HashMap<u8, usize>,
+    batch: usize,
+    priority_impact: bool,
+) -> Vec<(f64, CorporaRegistryEntry)> {
+    let empty = HashSet::new();
+    select_noahs_ark_batch_with_countries(
+        queued,
+        covered_families,
+        region_counts,
+        &empty,
+        &empty,
+        batch,
+        priority_impact,
+    )
 }
 
 fn update_toml_entry_status(
@@ -162,42 +316,52 @@ pub fn run_promote_queued(
     opts: &PromoteQueuedOptions,
 ) -> Result<PromoteQueuedReport, String> {
     let reg = load_and_validate_corpora_registry(workspace_root)?;
-    let speakers_map = load_speakers_by_iso639_3();
 
     let mut covered_families: HashSet<String> = HashSet::new();
     let mut region_counts: HashMap<u8, usize> = HashMap::new();
+    let mut active_t1_isos: HashSet<String> = HashSet::new();
+    let mut active_t2_t3_isos: HashSet<String> = HashSet::new();
     for e in reg.corpus.iter().filter(|e| e.status == "active") {
         *region_counts.entry(e.macro_region_id).or_insert(0) += 1;
         if let Some(fam) = sil_language_family(&e.iso639_3) {
             covered_families.insert(fam.to_string());
         }
+        let canon = editorial_core::polyglot::canonical_demographics_iso3(&e.lang_code, &e.iso639_3);
+        if e.tier == 1 {
+            active_t1_isos.insert(canon);
+        } else if e.tier == 2 || e.tier == 3 {
+            active_t2_t3_isos.insert(canon);
+        }
     }
 
-    let mut candidates: Vec<(f64, CorporaRegistryEntry)> = reg
+    let queued_pool: Vec<CorporaRegistryEntry> = reg
         .corpus
         .iter()
         .filter(|e| e.status == "queued" && opts.tier.is_none_or(|t| e.tier == t))
-        .map(|e| {
-            let s = score_candidate(
-                e,
-                &covered_families,
-                &region_counts,
-                &speakers_map,
-                opts.priority_impact,
-            );
-            (s, e.clone())
-        })
+        .cloned()
         .collect();
-
-    candidates.sort_by(|a, b| {
-        b.0.partial_cmp(&a.0)
-            .unwrap_or(std::cmp::Ordering::Equal)
-            .then_with(|| a.1.tier.cmp(&b.1.tier))
-            .then_with(|| a.1.lang_code.cmp(&b.1.lang_code))
-    });
-    if opts.batch > 0 && candidates.len() > opts.batch {
-        candidates.truncate(opts.batch);
+    let web_bytes = compute_web_dir_bytes(workspace_root);
+    let max_by_budget = if web_bytes > 0 {
+        max_admissible_editions_for_web_budget(web_bytes)
+    } else {
+        opts.batch
+    };
+    if web_bytes >= MAX_WEB_BUDGET_SOFT_BYTES && !queued_pool.is_empty() {
+        return Err(format!(
+            "Presupuesto web/ saturado ({} B >= {} B soft-cap 29.5 MiB): promoci\u{00f3}n fail-closed detenida",
+            web_bytes, MAX_WEB_BUDGET_SOFT_BYTES
+        ));
     }
+    let effective_batch = opts.batch.min(max_by_budget);
+    let candidates = select_noahs_ark_batch_with_countries(
+        &queued_pool,
+        &covered_families,
+        &region_counts,
+        &active_t1_isos,
+        &active_t2_t3_isos,
+        effective_batch,
+        opts.priority_impact,
+    );
 
     let root_packs_dir = workspace_root.join("packs");
     let build_dir = workspace_root.join("obras/biblia/build");
@@ -407,5 +571,135 @@ status = "queued"
         assert_eq!(es_row.status, "active");
         assert_eq!(ces_row.status, "quarantined");
         assert!(!ces_row.quarantine_reason.is_empty());
+        assert!(!root.join("web/data/packs/packs_manifest.json").is_file());
+    }
+
+    #[test]
+    fn test_hrv09_noahs_ark_prioritizer_and_20pct_family_quota() {
+        let mk = |code: &str, expected_books: u16, reg: u8| CorporaRegistryEntry {
+            lang_code: code.to_string(),
+            iso639_3: code.to_string(),
+            ebible_id: format!("{}bib", code),
+            source_provider: "ebible".to_string(),
+            tier: 1,
+            ot_books: 39,
+            nt_books: 27,
+            expected_books,
+            script: "Latn".to_string(),
+            spdx_license: "PD".to_string(),
+            macro_region_id: reg,
+            entropy_class: "IndoEuropeanAlphabetic".to_string(),
+            versification_hint: "eng".to_string(),
+            status: "queued".to_string(),
+            quarantine_reason: String::new(),
+            ..Default::default()
+        };
+        let queued = vec![
+            mk("deu", 66, 4),
+            mk("fra", 66, 4),
+            mk("ita", 66, 4),
+            mk("pol", 66, 4),
+            mk("por", 66, 4),
+            mk("hun", 66, 4), // Uralic (uncovered)
+            mk("fin", 66, 4), // Uralic (uncovered)
+        ];
+        let mut covered = HashSet::new();
+        covered.insert("Indo-European".to_string());
+        let mut regs = HashMap::new();
+        regs.insert(4u8, 5usize);
+
+        let batch = select_noahs_ark_batch(&queued, &covered, &regs, 5, true);
+        assert_eq!(batch.len(), 5);
+        let uncovered_in_batch = batch
+            .iter()
+            .filter(|(_, e)| {
+                sil_language_family(&e.iso639_3)
+                    .is_some_and(|f| !covered.contains(f))
+            })
+            .count();
+        assert!(
+            uncovered_in_batch >= 1,
+            "Noah's Ark batch=5 must include >= 20% uncovered-family quota"
+        );
+        let root = editorial_core::language::resolve_workspace_root();
+        assert!(
+            !root.join("obras/biblia/indices/iso639_3_speakers.tsv").exists(),
+            "Obsolete mixed iso639_3_speakers.tsv must be deleted"
+        );
+    }
+
+    #[test]
+    fn test_d9_desb_web_budget_guard_fail_closed_and_t1_over_t3_efficiency() {
+        assert_eq!(max_admissible_editions_for_web_budget(MAX_WEB_BUDGET_SOFT_BYTES), 0);
+        assert_eq!(
+            max_admissible_editions_for_web_budget(MAX_WEB_BUDGET_SOFT_BYTES - 24_576),
+            3
+        );
+        let t1 = CorporaRegistryEntry {
+            lang_code: "pol".to_string(),
+            iso639_3: "pol".to_string(),
+            tier: 1,
+            ot_books: 39,
+            nt_books: 27,
+            expected_books: 66,
+            status: "queued".to_string(),
+            ..Default::default()
+        };
+        let t3 = CorporaRegistryEntry {
+            lang_code: "arp".to_string(),
+            iso639_3: "arp".to_string(),
+            tier: 3,
+            ot_books: 0,
+            nt_books: 1,
+            expected_books: 1,
+            status: "queued".to_string(),
+            ..Default::default()
+        };
+        let empty = HashSet::new();
+        let regs = HashMap::new();
+        assert!(
+            noahs_ark_score_candidate(&t1, &empty, &regs, true)
+                > noahs_ark_score_candidate(&t3, &empty, &regs, true) * 10.0
+        );
+    }
+
+    #[test]
+    fn test_d5_geo_noahs_ark_country_unlock_boost_1_25x() {
+        let khm = CorporaRegistryEntry {
+            lang_code: "khm".to_string(),
+            iso639_3: "khm".to_string(),
+            tier: 1,
+            ot_books: 39,
+            nt_books: 27,
+            expected_books: 66,
+            macro_region_id: 11,
+            status: "queued".to_string(),
+            ..Default::default()
+        };
+        let empty = HashSet::new();
+        let mut t1_with_khm = HashSet::new();
+        t1_with_khm.insert("khm".to_string());
+        let regs = HashMap::new();
+        let boosted = noahs_ark_score_candidate_with_countries(
+            &khm,
+            &empty,
+            &regs,
+            &empty,
+            &empty,
+            true,
+        );
+        let unboosted = noahs_ark_score_candidate_with_countries(
+            &khm,
+            &empty,
+            &regs,
+            &t1_with_khm,
+            &empty,
+            true,
+        );
+        assert!(
+            (boosted / unboosted - 1.25).abs() < 1e-6,
+            "Expected exact 1.25x country unlock boost, got ratio={}",
+            boosted / unboosted
+        );
     }
 }

@@ -77,7 +77,8 @@ test("renderImproveDrawerHtml and renderWorkshopSubmitTrayHtml expose WSH1 tray 
     ],
   });
   assert.match(trayHtml, /id="btnSubmitWorkshopBatch"/);
-  assert.match(trayHtml, /id="linkWorkshopDirectGithub"/);
+  assert.doesNotMatch(trayHtml, /id="linkWorkshopDirectGithub"/);
+  assert.match(trayHtml, /id="linkWorkshopOpenDataPortal"/);
 });
 
 test("bindImproveFormControlsInDrawer enqueues anonymous suggestion into session tray", () => {

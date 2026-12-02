@@ -895,7 +895,7 @@ const FRESHNESS_STAGE_SPECS: &[FreshnessStageSpec<'static>] = &[
             "obras/biblia/polyglot_matrix/seed/polyglot_31102.pack.zst",
         ],
         outputs: &[
-            "web/data/packs/packs_manifest.json",
+            "packs/packs_manifest.json",
             "web/data/offline_packs_catalog.json",
             "packs/es.ekpack",
             "packs/hi.ekpack",
@@ -910,7 +910,7 @@ const FRESHNESS_STAGE_SPECS: &[FreshnessStageSpec<'static>] = &[
             "crates/xtask/src/web_data/mod.rs",
             "crates/ekovoz-player-wasm/src/ekpack_frame0_and_raptorq.rs",
             "crates/ekovoz-player-wasm/src/lib.rs",
-            "web/data/packs/packs_manifest.json",
+            "packs/packs_manifest.json",
         ],
         outputs: &[
             "web/wasm/ekovoz_player_wasm.wasm",

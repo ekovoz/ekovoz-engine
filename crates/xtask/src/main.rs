@@ -603,6 +603,55 @@ fn main() {
                 }
             }
         }
+        Some("verify-seo-parity") => {
+            let root = editorial_core::language::resolve_workspace_root();
+            match xtask::seo_landings::verify_seo_parity(&root) {
+                Ok(rep) => println!(
+                    "=== Verify SEO Parity OK: origin={} | capsules={}/{} | sitemap_0_404={} | pdf={} B | web={} B | pack={} ===",
+                    rep.canonical_origin,
+                    rep.capsules_verified,
+                    rep.total_packs,
+                    rep.sitemap_urls_verified,
+                    rep.pdf_total_bytes,
+                    rep.web_total_bytes,
+                    rep.submission_pack_path
+                ),
+                Err(e) => {
+                    eprintln!("Error bloqueante en verify-seo-parity: {}", e);
+                    std::process::exit(1);
+                }
+            }
+        }
+        Some("probe-open-supply") => {
+            let root = editorial_core::language::resolve_workspace_root();
+            println!("=== Ejecutando sonda CP-0 (dry-run): probe-open-supply ===");
+            match xtask::web_data::open_supply_probe::probe_open_supply_dry_run(&root) {
+                Ok(rep) => {
+                    println!(
+                        "  [PROBE OK] únicas_0_ND={} ({:.2}M L1) | reemplazos_archaic_hold={} | reporte={}",
+                        rep.unique_new_languages_total,
+                        (rep.unique_new_l1_total as f64) / 1_000_000.0,
+                        rep.archaic_hold_replacements_total,
+                        xtask::web_data::open_supply_probe::OPEN_SUPPLY_PROBE_REPORT_REL
+                    );
+                    for p in &rep.providers {
+                        println!(
+                            "    • {:<11} [{}] raw={} open={} uniq={} ({:.2}M L1)",
+                            p.provider,
+                            p.status,
+                            p.raw_items,
+                            p.open_0_nd_candidates,
+                            p.unique_new_languages,
+                            (p.unique_new_l1_speakers as f64) / 1_000_000.0
+                        );
+                    }
+                }
+                Err(e) => {
+                    eprintln!("Error en probe-open-supply: {}", e);
+                    std::process::exit(1);
+                }
+            }
+        }
         Some(other) if xtask::scale_cli::try_handle_scale_command(other) => {}
         _ => {
             eprintln!(
@@ -1345,11 +1394,11 @@ fn verify_canon() {
     match invariants::verify_all_8_bible_locks(Path::new(".")) {
         Ok(r) => {
             assert!(r.all_passed());
-            let s = sitemap::generate_star_bridge_sitemap_7164(&["es", "stp"]);
-            let h = llms::generate_hierarchical_bible_llms_index(12, 7164);
+            let origin = xtask::seo_origin::resolve_canonical_origin(Path::new("."));
+            let h = llms::generate_hierarchical_bible_llms_index_with_origin(12, 7164, &origin);
             let p = releases::plan_unified_same_origin_packs_mount(7164, 980_000);
-            let b = indexnow::chunk_indexnow_batches_10000(&["https://ekovoz.org/".to_string()]);
-            assert!(!s.is_empty() && !h.is_empty() && !p.pack_mounts.is_empty() && b.len() == 1);
+            let b = indexnow::chunk_indexnow_batches_10000(&[format!("{}/", origin)]);
+            assert!(!origin.is_empty() && !h.is_empty() && !p.pack_mounts.is_empty() && b.len() == 1);
             println!(
                 "  [CANDADOS P1..P8 OK] Obra 'biblia' verificada (7,164 lenguas, 15 descriptores, 300 DPI Sauvola, 0 Audio, 0 JPG)."
             );
@@ -1448,12 +1497,12 @@ fn build_web() {
 
 /// 7. Sincronización en Tiempo Real vía IndexNow Multimotor
 fn push_index() {
-    let all_works =
-        editorial_core::work::discover_all_works("obras").expect("Debe descubrir obras en obras/");
-    match indexnow::push_index_now(&all_works, Path::new("web")) {
+    let dry_run = std::env::args().any(|a| a == "--dry-run");
+    let root = editorial_core::language::resolve_workspace_root();
+    match indexnow::push_index_now_delta(&root, &root.join("web"), dry_run) {
         Ok(count) => println!(
-            "  [OK] Sincronización IndexNow completada para {} URLs.",
-            count
+            "  [OK] Sincronización IndexNow completada (delta={}, dry_run={}).",
+            count, dry_run
         ),
         Err(e) => {
             eprintln!("Error en push_index: {}", e);

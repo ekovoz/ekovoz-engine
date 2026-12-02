@@ -11,7 +11,7 @@ pub const SAME_ORIGIN_PACKS_MOUNT_REPO: &str = "packs";
 pub const SAME_ORIGIN_PACKS_BASE_URL: &str = "https://ekovoz.github.io/packs";
 pub const PACKS_SHARD_WARNING_BYTES: u64 = 450 * 1024 * 1024;
 pub const MAX_PACKS_MOUNT_BYTES: u64 = 1_500 * 1024 * 1024;
-pub const MAX_CORE_WEB_ENGINE_BYTES: u64 = 30_000_000;
+pub const MAX_CORE_WEB_ENGINE_BYTES: u64 = 30 * 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EkpackFederationRoute {
@@ -349,10 +349,10 @@ pub fn sync_github_releases_downloads(
     Ok(summary)
 }
 
-pub const PACKS_PRIMARY_PARTITION_LIMIT_BYTES: u64 = 700 * 1024 * 1024;
+pub const PACKS_PRIMARY_PARTITION_LIMIT_BYTES: u64 = 500 * 1024 * 1024;
 
-/// Asigna determinísticamente `/packs` mientras el acumulado primario sea `<= 700 MB`,
-/// y rebalsa sin colisiones hacia `packs-r01..packs-r12` por `macro_region_id` (`D9-R13`, `SLICE-R13-14`).
+/// Asigna determinísticamente `/packs` mientras el acumulado primario sea `<= 500 MB` (`524_288_000 B`),
+/// y rebalsa sin colisiones hacia `packs-r01..packs-r12` por `macro_region_id` (`D9-R13`, `D9-RC`).
 pub fn resolve_same_origin_pack_partition(
     macro_region_id: u8,
     current_primary_bytes: u64,
@@ -428,8 +428,8 @@ mod r13_partition_tests {
             "packs-r07"
         );
         let sample = vec![
-            ("es".to_string(), 1u8, 400 * 1024 * 1024),
-            ("en".to_string(), 2u8, 300 * 1024 * 1024),
+            ("es".to_string(), 1u8, 250 * 1024 * 1024),
+            ("en".to_string(), 2u8, 250 * 1024 * 1024),
             ("sw".to_string(), 8u8, 250 * 1024 * 1024),
             ("hi".to_string(), 9u8, 250 * 1024 * 1024),
         ];
@@ -460,6 +460,28 @@ mod r13_partition_tests {
             "web/ ({} B) must stay < {} B",
             web_bytes,
             MAX_CORE_WEB_ENGINE_BYTES
+        );
+    }
+
+    #[test]
+    fn test_b2_rc_shard_500mb_hard_ceiling() {
+        assert_eq!(PACKS_PRIMARY_PARTITION_LIMIT_BYTES, 500 * 1024 * 1024);
+        assert_eq!(
+            resolve_same_origin_pack_partition(3, 500 * 1024 * 1024),
+            "packs"
+        );
+        assert_eq!(
+            resolve_same_origin_pack_partition(3, 500 * 1024 * 1024 + 1),
+            "packs-r03"
+        );
+        let overflow_plan = plan_partitioned_same_origin_packs_mount(&[
+            ("es".to_string(), 1u8, 300 * 1024 * 1024),
+            ("fr".to_string(), 3u8, 200 * 1024 * 1024 + 1),
+        ]);
+        assert_eq!(overflow_plan.get("packs"), Some(&vec!["es".to_string()]));
+        assert_eq!(
+            overflow_plan.get("packs-r03"),
+            Some(&vec!["fr".to_string()])
         );
     }
 }

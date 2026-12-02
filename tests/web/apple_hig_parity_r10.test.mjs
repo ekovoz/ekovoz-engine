@@ -217,12 +217,16 @@ test("SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots,
   const bad = await verifyBerneCommitmentSha256("wrong-preimage", expectedHex);
   assert.equal(bad.matched, false);
 
-  const provHtml = renderEditorialProvenanceCardHtml(null, "es");
+  const consumerProvHtml = renderEditorialProvenanceCardHtml(null, "es");
+  assert.match(consumerProvHtml, /href="datos\/#berneVerifyHost"/);
+  assert.doesNotMatch(consumerProvHtml, /10\.5281\/zenodo\.ekovoz/);
+
+  const provHtml = renderEditorialProvenanceCardHtml(null, "es", { includeBerneForm: true });
   assert.match(provHtml, /id="bernePreimageInput"/);
   assert.match(provHtml, /id="btnVerifyBerneCommitment"/);
   assert.match(provHtml, /id="distMerkleRootsTable"/);
   assert.match(provHtml, /onomasticon_3657\.json\.zst/);
-  assert.match(provHtml, /zenodo-version="1\.0\.0"/);
+  assert.match(provHtml, /manifest-version="1\.0\.0"/);
   assert.doesNotMatch(provHtml.split("<details")[0], /Berna 15\.3|OpenTimestamps/);
 });
 
@@ -268,7 +272,7 @@ test("SLICE_R10_13_14_15: SW assets, ui_capabilities parity, BIBLIA_V2 <= 25,600
   assert.ok(swSrc.includes('"/mostrador/print_stage_ribbon.js"'));
   assert.ok(swSrc.includes('"/mostrador/print_guide_and_progress.js"'));
   const html = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
-  assert.match(html, /id="quickLangStp"[^>]*><span class="ek-iso-tag">STP<\/span>\s*O'dam Tepehuano \(27 NT \+ Taller\s+AT\)</);
+  assert.match(html, /id="quickLangStp"[^>]*><span class="ek-iso-tag">STP<\/span>\s*O'dam Tepehuano \(27 NT\s*\+\s*Taller\s+AT\)</);
   assert.doesNotMatch(html, /id="printFirstStageRibbon"/);
   assert.match(html, /id="btnOpenPrintEditionsSheet"/);
   const capsToml = fs.readFileSync(path.join(REPO_ROOT, "web/ui_capabilities.toml"), "utf8");

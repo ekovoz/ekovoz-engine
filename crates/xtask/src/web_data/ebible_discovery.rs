@@ -120,6 +120,10 @@ pub struct OpenUniverseSnapshot {
     #[serde(default)]
     pub copr_audit_coverage_pct: f64,
     pub missing_fonts_by_script: BTreeMap<String, usize>,
+    #[serde(default)]
+    pub providers_breakdown: BTreeMap<String, usize>,
+    #[serde(default)]
+    pub openbible_status: String,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -130,6 +134,7 @@ pub struct DiscoveryReport {
     pub rejected_missing_font: usize,
     pub skipped_existing: usize,
     pub accepted: Vec<DiscoveredCorpusCandidate>,
+    pub tier_upgrade_candidates: Vec<crate::web_data::ebible_tier_upgrades::TierUpgradeCandidate>,
     pub appended_to_registry: usize,
     pub universe_snapshot: OpenUniverseSnapshot,
 }
@@ -219,6 +224,9 @@ pub fn normalize_ebible_spdx_label(
 /// Comprueba que la escritura `ISO 15924` (o nombre inglés de script en `translations.csv`)
 /// tenga cobertura tipográfica real en `packs/fonts/*.ttf.zst`.
 pub fn script_has_bundled_font(script: &str, fonts_dir: &Path) -> bool {
+    if script.trim().eq_ignore_ascii_case("Zzzz") {
+        return true;
+    }
     let candidate_files =
         editorial_typeset::font_closure_zst::canonical_zst_fonts_for_iso15924(script);
     if candidate_files.is_empty() {
@@ -230,23 +238,6 @@ pub fn script_has_bundled_font(script: &str, fonts_dir: &Path) -> bool {
     candidate_files
         .iter()
         .any(|fname| fonts_dir.join(fname).is_file())
-}
-
-pub(crate) fn infer_entropy_class_for_script(script: &str) -> &'static str {
-    let lc = script.trim().to_ascii_lowercase();
-    if matches!(lc.as_str(), "arab" | "arabic" | "hebr" | "hebrew" | "syrc" | "syriac" | "thaa" | "thaana") {
-        "SemiticAbjad"
-    } else if matches!(lc.as_str(), "grek" | "greek") {
-        "HellenicPolytonic"
-    } else if lc.starts_with("han") || matches!(lc.as_str(), "hans" | "hant" | "hani" | "cjk" | "jpan" | "japanese") {
-        "LogographicCjk"
-    } else if matches!(lc.as_str(), "thai" | "laoo" | "lao" | "khmr" | "khmer" | "mymr" | "burmese" | "myanmar" | "tibt" | "tibetan") {
-        "ScriptioContinuaCjk"
-    } else if lc.is_empty() || lc.starts_with("latin") || matches!(lc.as_str(), "latn" | "cyrl" | "cyrillic" | "armn" | "armenian" | "geor" | "georgian") {
-        "IndoEuropeanAlphabetic"
-    } else {
-        "AgglutinativeBantuTurkic"
-    }
 }
 
 pub(crate) fn infer_region_id_from_csv_hint(region_hint: &str) -> u8 {
@@ -324,6 +315,8 @@ pub fn discover_ebible_from_csv_str(
         .map(|e| e.ebible_id.trim().to_ascii_lowercase())
         .collect();
     let mut existing_iso_keys: BTreeSet<(String, String)> = BTreeSet::new();
+    let mut existing_active_low: BTreeMap<String, (u8, String)> = BTreeMap::new();
+    let mut archaic_hold_ids: BTreeSet<String> = BTreeSet::new();
     let mut existing_tier_counts = [0usize; 4];
     for e in &existing.corpus {
         let iso = canonical_iso639_3(if e.iso639_3.trim().is_empty() {
@@ -332,6 +325,12 @@ pub fn discover_ebible_from_csv_str(
             &e.iso639_3
         });
         existing_iso_keys.insert((iso.clone(), cjk_variant_key(&iso, &e.script)));
+        if e.reading_register.trim() == "archaic_hold" {
+            archaic_hold_ids.insert(e.ebible_id.trim().to_ascii_lowercase());
+        }
+        if e.status.trim() == "active" && matches!(e.tier, 2 | 3) {
+            existing_active_low.insert(iso.clone(), (e.tier, e.ebible_id.trim().to_string()));
+        }
         if matches!(e.status.as_str(), "active" | "queued") && (1..=3).contains(&e.tier) {
             existing_tier_counts[e.tier as usize] += 1;
         }
@@ -380,7 +379,23 @@ pub fn discover_ebible_from_csv_str(
     let mut copr_audited_count: usize = 0;
     let mut net_fetches: usize = 0;
 
-    for line in lines {
+    // D9-HRV: ordenar filas por población L1 descendente antes de consumir cuota `--max-copr`.
+    let mut prioritized_lines: Vec<(u64, &str)> = lines
+        .map(|ln| {
+            let cols = parse_csv_row(ln);
+            let l1 = if cols.len() > idx_lang {
+                let raw_l = cols[idx_lang].trim();
+                let iso3 = canonical_iso639_3(raw_l);
+                editorial_core::polyglot::population_hrv::l1_speakers_for_lang(raw_l, &iso3)
+            } else {
+                0
+            };
+            (l1, ln)
+        })
+        .collect();
+    prioritized_lines.sort_by(|a, b| b.0.cmp(&a.0));
+
+    for (_l1_est, line) in prioritized_lines {
         let cols = parse_csv_row(line);
         if cols.len() <= idx_lang.max(idx_id) {
             continue;
@@ -401,14 +416,30 @@ pub fn discover_ebible_from_csv_str(
             .and_then(|i| cols.get(i))
             .map(|s| s.trim())
             .filter(|s| !s.is_empty())
-            .unwrap_or("Latn");
+            .unwrap_or("Zzzz");
+        let normalized_script_owned: String =
+            if let Some(s) = crate::invariants::typology_catalog::normalize_declared_iso15924_script(raw_script) {
+                s.to_string()
+            } else if raw_script.len() == 4
+                && raw_script.chars().all(|c| c.is_ascii_alphabetic())
+                && !raw_script.eq_ignore_ascii_case("zzzz")
+                && !raw_script.eq_ignore_ascii_case("zyyy")
+            {
+                let mut chs = raw_script.chars();
+                let first = chs.next().unwrap().to_ascii_uppercase();
+                let rest: String = chs.map(|c| c.to_ascii_lowercase()).collect();
+                format!("{first}{rest}")
+            } else {
+                "Zzzz".to_string()
+            };
+        let normalized_script = normalized_script_owned.as_str();
         let dialect_hint = idx_dialect
             .and_then(|i| cols.get(i))
             .map(|s| s.trim())
             .unwrap_or("");
         let script = if iso639_3 == "cmn" {
             let id_lc_tmp = ebible_id.to_ascii_lowercase();
-            if raw_script.eq_ignore_ascii_case("hant")
+            if normalized_script.eq_ignore_ascii_case("hant")
                 || id_lc_tmp.ends_with("89t")
                 || id_lc_tmp.ends_with("cbt")
                 || dialect_hint.to_ascii_lowercase().contains("traditional")
@@ -418,7 +449,7 @@ pub fn discover_ebible_from_csv_str(
                 "Hans".to_string()
             }
         } else {
-            raw_script.to_string()
+            normalized_script.to_string()
         };
         let cand_lang_code = if iso639_3 == "cmn" {
             if script == "Hant" {
@@ -605,7 +636,10 @@ pub fn discover_ebible_from_csv_str(
                 &iso639_3,
             ),
             macro_region_id,
-            entropy_class: infer_entropy_class_for_script(&script).to_string(),
+            entropy_class: crate::invariants::typology_catalog::infer_entropy_class_for_iso3_and_script(
+                &iso639_3, &script,
+            )
+            .to_string(),
             versification_hint: "eng".to_string(),
             script,
         };
@@ -659,6 +693,8 @@ pub fn discover_ebible_from_csv_str(
         copr_audited_count,
         copr_audit_coverage_pct: copr_cov.clamp(0.0, 100.0),
         missing_fonts_by_script,
+        providers_breakdown: BTreeMap::from([("ebible".to_string(), newly_t1 + newly_t2 + newly_t3)]),
+        openbible_status: String::new(),
     };
 
     let mut sorted: Vec<DiscoveredCorpusCandidate> = best_by_iso
@@ -675,6 +711,13 @@ pub fn discover_ebible_from_csv_str(
         sorted.truncate(opts.limit);
     }
     report.accepted = sorted;
+    report.tier_upgrade_candidates =
+        crate::web_data::ebible_tier_upgrades::detect_ebible_tier_upgrades(
+            csv_raw,
+            &existing_active_low,
+            &archaic_hold_ids,
+            &copr_index,
+        );
     Ok(report)
 }
 
@@ -753,6 +796,26 @@ pub fn run_discover_ebible(
     };
 
     let mut report = discover_ebible_from_csv_str(workspace_root, &csv_raw, opts)?;
+    if !report.tier_upgrade_candidates.is_empty() {
+        println!(
+            "  [eBible tier upgrades] {} candidatos detectados:",
+            report.tier_upgrade_candidates.len()
+        );
+        for up in report.tier_upgrade_candidates.iter().take(10) {
+            println!(
+                "    - {} ({}): T{} -> T{} [{} | {}+{} | {} | L1={:.1}M]",
+                up.iso639_3,
+                up.current_ebible_id,
+                up.current_tier,
+                up.candidate_tier,
+                up.candidate_ebible_id,
+                up.ot_books,
+                up.nt_books,
+                up.spdx_license,
+                (up.l1_speakers as f64) / 1_000_000.0
+            );
+        }
+    }
     let _ = write_open_universe_snapshot(workspace_root, &report.universe_snapshot)?;
     if opts.write_queued && !report.accepted.is_empty() {
         let reg_path = workspace_root.join("obras/biblia/corpora_registry.toml");
@@ -775,7 +838,19 @@ mod tests {
 
     #[test]
     fn test_discover_ebible_dedupes_iso1_iso3_rejects_epo_lat_and_classifies_nt_tier2() {
-        let root = editorial_core::language::resolve_workspace_root();
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("obras/biblia")).unwrap();
+        fs::write(
+            root.join("obras/biblia/corpora_registry.toml"),
+            concat!(
+                "schema_version = \"2.0.0\"\n\n",
+                "[[corpus]]\nlang_code=\"es\"\niso639_3=\"spa\"\nebible_id=\"es-rv1909-sxxi\"\n",
+                "source_provider=\"local\"\ntier=1\not_books=39\nnt_books=27\nexpected_books=66\n",
+                "script=\"Latn\"\nspdx_license=\"PD\"\nmacro_region_id=1\nentropy_class=\"IndoEuropeanAlphabetic\"\nversification_hint=\"eng\"\nstatus=\"active\"\n",
+            ),
+        )
+        .unwrap();
         let fixture_csv = "\
 languageCode,translationId,Redistributable,Copyright,OTbooks,NTbooks,script,countryCode
 es,esTestSkip,True,Public Domain,39,27,Latn,ES
@@ -790,7 +865,7 @@ fin,finFull,True,\"Public Domain\",39,27,Latn,FI
 amh,amhNearFull,True,CC-BY-SA 4.0,38,27,Latn,ET
 khm,khmPortion,True,CC BY 4.0,0,4,Khmr,KH
 ";
-        let report = discover_ebible_from_csv_str(&root, fixture_csv, &DiscoverOptions::default())
+        let report = discover_ebible_from_csv_str(root, fixture_csv, &DiscoverOptions::default())
             .expect("discovery on fixture CSV");
         assert_eq!(report.total_rows, 11);
         assert_eq!(report.skipped_existing, 2); // es + spa
@@ -798,19 +873,31 @@ khm,khmPortion,True,CC BY 4.0,0,4,Khmr,KH
         assert_eq!(report.rejected_license_or_nd, 2);
         assert_eq!(report.rejected_missing_font, 1);
         assert_eq!(report.accepted.len(), 3);
-        assert_eq!(report.accepted[0].lang_code, "fin");
-        assert_eq!(report.accepted[0].tier, 1);
-        assert_eq!(report.accepted[0].spdx_license, "PD");
-        assert_eq!(report.accepted[1].lang_code, "amh");
-        assert_eq!(report.accepted[1].tier, 2); // 38 OT + 27 NT -> Tier 2 (D3-TIER)
-        assert_eq!(report.accepted[1].expected_books, 65);
-        assert_eq!(report.accepted[2].lang_code, "khm");
-        assert_eq!(report.accepted[2].tier, 3);
+        let fin_c = report.accepted.iter().find(|c| c.lang_code == "fin").unwrap();
+        assert_eq!(fin_c.tier, 1);
+        assert_eq!(fin_c.spdx_license, "PD");
+        let amh_c = report.accepted.iter().find(|c| c.lang_code == "amh").unwrap();
+        assert_eq!(amh_c.tier, 2); // 38 OT + 27 NT -> Tier 2 (D3-TIER)
+        assert_eq!(amh_c.expected_books, 65);
+        let khm_c = report.accepted.iter().find(|c| c.lang_code == "khm").unwrap();
+        assert_eq!(khm_c.tier, 3);
     }
 
     #[test]
     fn test_open_universe_snapshot_ignores_limit_and_respects_tier_filter() {
-        let root = editorial_core::language::resolve_workspace_root();
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("obras/biblia")).unwrap();
+        fs::write(
+            root.join("obras/biblia/corpora_registry.toml"),
+            concat!(
+                "schema_version = \"2.0.0\"\n\n",
+                "[[corpus]]\nlang_code=\"es\"\niso639_3=\"spa\"\nebible_id=\"es-rv1909-sxxi\"\n",
+                "source_provider=\"local\"\ntier=1\not_books=39\nnt_books=27\nexpected_books=66\n",
+                "script=\"Latn\"\nspdx_license=\"PD\"\nmacro_region_id=1\nentropy_class=\"IndoEuropeanAlphabetic\"\nversification_hint=\"eng\"\nstatus=\"active\"\n",
+            ),
+        )
+        .unwrap();
         let fixture_csv = "\
 languageCode,translationId,Redistributable,Copyright,OTbooks,NTbooks,script,countryCode
 fin,fin1,True,PD,39,27,Latn,FI
@@ -826,15 +913,15 @@ khm,khm3,True,PD,0,5,Khmr,KH
             ..Default::default()
         };
         let report =
-            discover_ebible_from_csv_str(&root, fixture_csv, &opts).expect("filtered discovery");
+            discover_ebible_from_csv_str(root, fixture_csv, &opts).expect("filtered discovery");
         assert_eq!(report.accepted.len(), 1);
         assert_eq!(report.accepted[0].tier, 2);
         assert_eq!(report.accepted[0].lang_code, "hun");
         assert_eq!(report.universe_snapshot.newly_discovered_tier1, 1);
         assert_eq!(report.universe_snapshot.newly_discovered_tier2, 2);
         assert_eq!(report.universe_snapshot.newly_discovered_tier3, 1);
-        assert!(report.universe_snapshot.open_0_nd_tier1 >= 28);
-        assert!(report.universe_snapshot.open_0_nd_tier2 >= 11);
+        assert_eq!(report.universe_snapshot.open_0_nd_tier1, 2);
+        assert_eq!(report.universe_snapshot.open_0_nd_tier2, 2);
     }
 
     #[test]
@@ -928,5 +1015,53 @@ pol,polnd2022,True,\"Copyright © 2022 Partner\",39,27,Latn,PL
         assert_eq!(report.rejected_license_or_nd, 1);
         assert_eq!(report.universe_snapshot.copr_audited_count, 2);
         assert_eq!(report.universe_snapshot.copr_audit_coverage_pct, 100.0);
+    }
+
+    #[test]
+    fn test_hrv10_ebible_copr_audits_largest_l1_populations_first() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("obras/biblia")).unwrap();
+        fs::create_dir_all(root.join(".cache/ekovoz/copr")).unwrap();
+        fs::write(
+            root.join("obras/biblia/corpora_registry.toml"),
+            r#"schema_version = "2.0.0"
+[[corpus]]
+lang_code="es"
+iso639_3="spa"
+ebible_id="es-rv1909-sxxi"
+source_provider="local"
+tier=1
+ot_books=39
+nt_books=27
+expected_books=66
+script="Latn"
+spdx_license="PD"
+macro_region_id=1
+entropy_class="IndoEuropeanAlphabetic"
+versification_hint="eng"
+status="active"
+"#,
+        )
+        .unwrap();
+        // CSV trae una lengua menor primero y una lengua L1 grande después;
+        // D9-HRV/D10-HRV debe priorizar primero la lengua L1 mayor y aceptar script Zzzz.
+        let fixture_csv = "\
+languageCode,translationId,Redistributable,Copyright,OTbooks,NTbooks,script,countryCode
+smn,smnbib,True,Public Domain,39,27,Latn,FI
+deu,deuluth,True,Public Domain,39,27,Zzzz,DE
+";
+        let report = discover_ebible_from_csv_str(
+            root,
+            fixture_csv,
+            &DiscoverOptions {
+                limit: 1,
+                ..DiscoverOptions::default()
+            },
+        )
+        .expect("priority L1 ordering + Zzzz pass-through");
+        assert_eq!(report.accepted.len(), 1);
+        assert_eq!(report.accepted[0].lang_code, "deu");
+        assert_eq!(report.accepted[0].script, "Zzzz");
     }
 }

@@ -17,7 +17,7 @@ test("SLICE_EKO_HIG10_16: Persecution print funnel <15s, Class-C stealth, SVG du
   const sheetBtnIdx = indexHtml.indexOf('id="btnOpenPrintEditionsSheet"');
   const viewportIdx = indexHtml.indexOf('id="bibleVerseViewport"');
   assert.doesNotMatch(indexHtml, /id="btnQuickPrintStage"/);
-  assert.ok(viewportIdx > 0 && sheetBtnIdx > viewportIdx, "#btnOpenPrintEditionsSheet serves as unified Print owner");
+  assert.ok(viewportIdx > 0 && sheetBtnIdx > 0 && sheetBtnIdx < viewportIdx, "#btnOpenPrintEditionsSheet sits in the unified toolbar above viewport");
   assert.doesNotMatch(indexHtml, /id="btnExitTechnicalPlanePill"/);
   assert.match(indexHtml, /id="aboutGuidesVerifyDialog"/);
   assert.match(indexHtml, /id="stealthClassCReceiptHost"/);

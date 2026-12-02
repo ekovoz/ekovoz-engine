@@ -8,42 +8,29 @@ import { createLatestSlotRunner } from "./dom_patch.js";
 import { resolvePrimaryStrongForVerse } from "./drawer_study.js";
 import { isClosedClassFunctionTag } from "./estudio.js";
 import {
-  WORKSHOP_INBOX_DEFAULT_ENDPOINT,
-  buildCommunityReviewBatch,
-  buildWorkshopReviewContextCardForState,
-  clearWorkshopTray,
-  enqueueWorkshopApproval,
-  enqueueWorkshopSuggestion,
-  formatWorkshopBatchHumanText,
-  hydrateFieldWorkshopData,
-  loadWorkshopTray,
-  renderCascadeAndLadderHtml,
-  renderImproveDrawerHtml,
-  renderWorkshopSubmitTrayHtml,
-  removeWorkshopTrayItem,
-  serializeWorkshopBatchJson,
-  submitWorkshopBatch,
-  syncWorkshopBeforeAfterPreview,
-  validateWorkshopProposalInput,
+  WORKSHOP_INBOX_DEFAULT_ENDPOINT, buildCommunityReviewBatch, buildWorkshopReviewContextCardForState,
+  clearWorkshopTray, enqueueWorkshopApproval, enqueueWorkshopSuggestion, formatWorkshopBatchHumanText,
+  hydrateFieldWorkshopData, loadWorkshopTray, renderCascadeAndLadderHtml, renderImproveDrawerHtml,
+  renderWorkshopSubmitTrayHtml, removeWorkshopTrayItem, serializeWorkshopBatchJson,
+  submitWorkshopBatch, syncWorkshopBeforeAfterPreview, validateWorkshopProposalInput,
 } from "./mejorar.js";
 import { resolveActiveWorkDrawerContext } from "./projection_contract.js";
 import { extractVerseKeyWords, resolveDefaultStrongForPassage } from "./study_verse_viewmodel.js";
 import { projectSurfaceLayoutFromState } from "./surface_compositor.js";
+import { projectLiveChapterWithOverlays, resolveLiveOverlayEntryForOsis, resolveLiveVerseWithOverlay } from "./workshop_live_overlay.js";
 
 const workshopSlotRunner = createLatestSlotRunner();
-
+const TALLER_32_ZST_LANGS = new Set(["adn","ahr","alw","amo","asj","bdv","bfz","bgc","bwo","cug","dhn","dso","ekk","ena","fin","hau","hrv","hun","jid","kan","mni","ndg","nob","pol","pon","quc","reg","sbk","slk","stp","wbi","yao"]);
 export const HAREL_WORKSHOP_SUBTABS = ["patch", "ladder", "audit"];
-
-// Compatibilidad pura de lectura para `sister_works_controller.js` y `mostrador_viewport_dose1.js` (0 overlays privados).
-export function resolveOverlayEntryForOsis() { return null; }
-export function resolveVerseWithOverlay(_s, _l = "es", _o = "", base = "") { return String(base || ""); }
+export function resolveOverlayEntryForOsis(state, lang = "es", osis = "") { return resolveLiveOverlayEntryForOsis(state, lang, osis); }
+export function resolveVerseWithOverlay(state, lang = "es", osis = "", base = "") { return resolveLiveVerseWithOverlay(state, lang, osis, base); }
 export function resolveAtomicBatchForPassage(book, chapter, verse) {
   const ordinal = canonicalOrdinalOf(book, Number(chapter), Number(verse));
   if (!Number.isInteger(ordinal) || ordinal < 1) return null;
   const batchNumber = Math.floor((ordinal - 1) / 25) + 1;
   return { ordinal, batchNumber, batchId: `BLK-${String(batchNumber).padStart(4, "0")}`, canonicalRef: canonicalRefOfOrdinal(ordinal) };
 }
-export function projectChapterWithLiveOverlays(_s, _l = "es", ch = null) { return { chapterForRender: ch, bannerHtml: "", activeAuthority: "" }; }
+export function projectChapterWithLiveOverlays(state, lang = "es", ch = null) { return projectLiveChapterWithOverlays(state, lang, ch); }
 
 function getTrayCountForLang(trayItems, lang) {
   const cleanLang = String(lang || "es").trim().toLowerCase() || "es";
@@ -80,6 +67,7 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
       ? state.masterCensus.tier2_nt_human_ot_workshop_corpora.map((x) => String(x || "").trim().toLowerCase())
       : ["stp"];
     const isTier2WorkshopLang = activeLang === "stp" || knownTier2List.includes(activeLang);
+    const hasTallerPack = isTier2WorkshopLang || TALLER_32_ZST_LANGS.has(activeLang);
 
     const [matSettled, primaryStrongSettled, ladderSettled, fwSettled] = await Promise.allSettled([
       !state.lastNavResult?.matrix?.rows && loadMatFn
@@ -89,7 +77,7 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
       isTier2WorkshopLang && typeof dataLayer?.loadElicitationLadder250 === "function"
         ? dataLayer.loadElicitationLadder250()
         : Promise.resolve([]),
-      isTier2WorkshopLang && typeof dataLayer?.loadFieldWorkshopData === "function"
+      hasTallerPack && typeof dataLayer?.loadFieldWorkshopData === "function"
         ? dataLayer.loadFieldWorkshopData(activeLang)
         : Promise.resolve(null),
     ]);
@@ -134,7 +122,7 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
     state.celfLadder250 = ladder250;
 
     const fwData = fwSettled.status === "fulfilled" ? fwSettled.value : null;
-    if (fwData && activeLang === "stp") {
+    if (fwData) {
       hydrateFieldWorkshopData(fwData, ladder250);
       state.topUncertaintyQueue = Array.isArray(fwData.top_uncertainty_queue)
         ? fwData.top_uncertainty_queue
@@ -182,7 +170,7 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
     const queueEl = getEl?.("cascadeImpactPreviewList", targetDoc);
     if (queueEl) {
       queueEl.innerHTML = renderCascadeAndLadderHtml({
-        ladderItems: activeLang === "stp" ? ladder250 : [],
+        ladderItems: isTier2WorkshopLang || fwData ? ladder250 : [],
         lang: activeLang,
         currentRef: osis,
         osis,
@@ -306,6 +294,7 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
       }
       showNotice(isEn ? `Added suggestion for ${osis} to tab «3. Send».` : `Propuesta de ${osis} agregada a «3. Enviar».`);
       state.refreshWorkshopSubmitTray?.("");
+      ctx.renderViewportFromState?.(targetDoc);
     });
   }
 
@@ -340,6 +329,7 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
       if (removeBtn) {
         removeWorkshopTrayItem(removeBtn.getAttribute("data-remove-tray-id"));
         state.refreshWorkshopSubmitTray?.("");
+        ctx.renderViewportFromState?.(targetDoc);
         return;
       }
       const btn = ev?.target?.closest?.("button");
@@ -350,6 +340,7 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
       if (btn.id === "btnClearWorkshopTray") {
         clearWorkshopTray();
         state.refreshWorkshopSubmitTray?.(isEn ? "Local drafts cleared." : "Borradores borrados de este dispositivo.");
+        ctx.renderViewportFromState?.(targetDoc);
         return;
       }
       if (btn.id === "btnCopyWorkshopBatch") {

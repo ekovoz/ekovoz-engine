@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "generated_from": "obras/biblia/corpora_registry.toml + hrv_waterfall",
+  "total_legal_nd_l1_speakers": 1698550000,
+  "pct_world_legal_nd": 20.82,
+  "targets": [
+    {
+      "rank": 1,
+      "lang_code": "pnb",
+      "iso639_3": "pnb",
+      "l1_speakers": 119000000,
+      "pct_world_l1": 1.46,
+      "barrier_lane": "legal_nd_or_no_open_supply",
+      "active_vehicular_bridge": "urd (Urdu)",
+      "reason": "Bloque L1 >=5M sin edicion 0-ND en eBible/Door43 (barrera -ND o sin texto abierto)"
+    },
+    {
+      "rank": 2,
+      "lang_code": "yue",
+      "iso639_3": "yue",
+      "l1_speakers": 86000000,
+      "pct_world_l1": 1.05,
+      "barrier_lane": "legal_nd_or_no_open_supply",
+      "active_vehicular_bridge": "cmn (Mandarín)",
+      "reason": "Bloque L1 >=5M sin edicion 0-ND en eBible/Door43 (barrera -ND o sin texto abierto)"
+    },
+    {
+      "rank": 3,
+      "lang_code": "wuu",
+      "iso639_3": "wuu",
+      "l1_speakers": 83000000,
+      "pct_world_l1": 1.02,
+      "barrier_lane": "legal_nd_or_no_open_supply",
+      "active_vehicular_bridge": "cmn (Mandarín)",
+      "reason": "Bloque L1 >=5M sin edicion 0-ND en eBible/Door43 (barrera -ND o sin texto abierto)"
+    },
+    {
+      "rank": 4,
+      "lang_code": "arz",
+      "iso639_3": "arz",
+      "l1_speakers": 77000000,
+      "pct_world_l1": 0.94,
+      "barrier_lane": "legal_nd_or_no_open_supply",
+      "active_vehicular_bridge": "arb (Árabe)",
+      "reason": "Bloque L1 >=5M sin edicion 0-ND en eBible/Door43 (barrera -ND o sin texto abierto)"
+    },
+    {
+      "rank": 5,
+      "lang_code": "jav",
+      "iso639_3": "jav",
+      "l1_speakers": 68000000,
+      "pct_world_l1": 0.83,
+      "barrier_lane": "legal_nd_or_no_open_supply",
+      "active_vehicular_bridge": "ind (Indonesio)",
+      "reason": "Bloque L1 >=5M sin edicion 0-ND en eBible/Door43 (barrera -ND o sin texto abierto)"
+    },
+    {
+      "rank": 6,
+      "lang_code": "amh",
+      "iso639_3": "amh",
+      "l1_speakers": 33000000,
+      "pct_world_l1": 0.4,
+      "barrier_lane": "legal_nd_or_no_open_supply",
+      "active_vehicular_bridge": "Sin puente vehicular T1",
+      "reason": "Bloque L1 >=5M sin edicion 0-ND en eBible/Door43 (barrera -ND o sin texto abierto)"
+    },
+    {
+      "rank": 7,
+      "lang_code": "pbt",
+      "iso639_3": "pbt",
+      "l1_speakers": 20000000,
+      "pct_world_l1": 0.25,
+      "barrier_lane": "legal_nd_or_no_open_supply",
+      "active_vehicular_bridge": "Sin puente vehicular T1",
+      "reason": "Bloque L1 >=5M sin edicion 0-ND en eBible/Door43 (barrera -ND o sin texto abierto)"
+    },
+    {
+      "rank": 8,
+      "lang_code": "khm",
+      "iso639_3": "khm",
+      "l1_speakers": 17000000,
+      "pct_world_l1": 0.21,
+      "barrier_lane": "legal_nd_or_no_open_supply",
+      "active_vehicular_bridge": "Sin puente vehicular T1",
+      "reason": "Bloque L1 >=5M sin edicion 0-ND en eBible/Door43 (barrera -ND o sin texto abierto)"
+    },
+    {
+      "rank": 9,
+      "lang_code": "skr",
+      "iso639_3": "skr",
+      "l1_speakers": 17000000,
+      "pct_world_l1": 0.21,
+      "barrier_lane": "legal_nd_or_no_open_supply",
+      "active_vehicular_bridge": "Sin puente vehicular T1",
+      "reason": "Bloque L1 >=5M sin edicion 0-ND en eBible/Door43 (barrera -ND o sin texto abierto)"
+    },
+    {
+      "rank": 10,
+      "lang_code": "sin",
+      "iso639_3": "sin",
+      "l1_speakers": 16000000,
+      "pct_world_l1": 0.2,
+      "barrier_lane": "legal_nd_or_no_open_supply",
+      "active_vehicular_bridge": "Sin puente vehicular T1",
+      "reason": "Bloque L1 >=5M sin edicion 0-ND en eBible/Door43 (barrera -ND o sin texto abierto)"
+    }
+  ]
+}

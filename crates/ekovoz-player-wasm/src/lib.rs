@@ -189,76 +189,6 @@ pub unsafe extern "C" fn wasm_free(ptr: *mut u8, len: usize) {
     }
 }
 
-/// Alias compatible para buffers PCM de audio (`legacy-audio`).
-#[cfg(feature = "legacy-audio")]
-#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
-pub extern "C" fn alloc_pcm_buffer(cap: usize) -> *mut u8 {
-    wasm_alloc(cap)
-}
-
-/// Libera un buffer previamente asignado con `alloc_pcm_buffer`.
-///
-/// # Safety
-/// `ptr` must be null or previously returned by `alloc_pcm_buffer(cap)`.
-#[cfg(feature = "legacy-audio")]
-#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
-pub unsafe extern "C" fn free_pcm_buffer(ptr: *mut u8, cap: usize) {
-    unsafe { wasm_free(ptr, cap) };
-}
-
-/// Calcula el CRC-16-CCITT (`0x1021`) sobre `[ptr .. ptr + len)` ($\partial Y / \partial X \ne 0$).
-///
-/// # Safety
-/// `ptr` must point to at least `len` readable bytes when non-null.
-#[cfg(feature = "legacy-audio")]
-#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
-pub unsafe extern "C" fn verify_audio_frame_crc16_in_place(ptr: *const u8, len: usize) -> i32 {
-    if ptr.is_null() || len == 0 {
-        return -1;
-    }
-    let slice = unsafe { core::slice::from_raw_parts(ptr, len) };
-    let mut crc: u16 = 0xFFFF;
-    for &b in slice {
-        crc ^= (b as u16) << 8;
-        for _ in 0..8 {
-            if (crc & 0x8000) != 0 {
-                crc = (crc << 1) ^ 0x1021;
-            } else {
-                crc <<= 1;
-            }
-        }
-    }
-    (crc as i32).max(1)
-}
-
-#[cfg(feature = "legacy-audio")]
-#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
-pub extern "C" fn compute_prosodic_pause_ms(punct_code: u32, wpm: u32) -> u32 {
-    let safe_wpm = wpm.clamp(70, 220);
-    let base_beat_ms = (60_000 / safe_wpm).max(180);
-    match punct_code {
-        1 => (base_beat_ms * 3) / 5,
-        2 => (base_beat_ms * 9) / 10,
-        3 => (base_beat_ms * 7) / 5,
-        _ => base_beat_ms / 3,
-    }
-}
-
-#[cfg(feature = "legacy-audio")]
-#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
-pub extern "C" fn align_syllable_cursor_ms(
-    elapsed_ms: u32,
-    total_ms: u32,
-    syllable_count: u32,
-) -> u32 {
-    if total_ms == 0 || syllable_count == 0 {
-        return 0;
-    }
-    let clamped = elapsed_ms.min(total_ms) as u64;
-    ((clamped * (syllable_count as u64)) / (total_ms as u64)).min((syllable_count - 1) as u64)
-        as u32
-}
-
 /// Verifica en memoria lineal una firma `Ed25519` (`RFC 8032`, `ed25519-compact`).
 ///
 /// # Safety
@@ -683,23 +613,6 @@ mod tests {
             .obtener_bytes_reconstruidos()
             .expect("Must return reconstructed bytes after RaptorQ decoding");
         assert_eq!(recovered, original);
-    }
-
-    #[cfg(feature = "legacy-audio")]
-    #[test]
-    fn test_linear_memory_c_abi_player_crc16_and_prosody() {
-        let ptr = wasm_alloc(128);
-        assert!(!ptr.is_null());
-        unsafe { wasm_free(ptr, 128) };
-
-        let pcm_a = b"OPUS_FRAME_GEN_1_1_ALPHA";
-        let pcm_b = b"OPUS_FRAME_GEN_1_1_BETA!";
-        let crc_a = unsafe { verify_audio_frame_crc16_in_place(pcm_a.as_ptr(), pcm_a.len()) };
-        let crc_b = unsafe { verify_audio_frame_crc16_in_place(pcm_b.as_ptr(), pcm_b.len()) };
-        assert!(crc_a > 0 && crc_b > 0);
-        assert_ne!(crc_a, crc_b);
-        assert!(compute_prosodic_pause_ms(3, 120) > compute_prosodic_pause_ms(1, 120));
-        assert_eq!(align_syllable_cursor_ms(500, 1000, 10), 5);
     }
 
     #[test]

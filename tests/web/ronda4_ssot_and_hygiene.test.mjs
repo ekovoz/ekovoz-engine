@@ -58,7 +58,7 @@ test("SLICE_R4_17_ssot_zero_hidden_zero_inline_styles_and_zero_erg20_leaks", asy
   assert.doesNotMatch(indexHtml, /Dispensador\s+B[íi]blico\s+Pol[íi]glota/i);
 
   const i18nFiles = fs.readdirSync(path.join(WEB_DIR, "i18n")).filter((f) => f.endsWith(".json") && f !== "index.json");
-  assert.equal(i18nFiles.length, 18);
+  assert.equal(i18nFiles.length, 24);
   for (const file of i18nFiles) {
     const raw = fs.readFileSync(path.join(WEB_DIR, "i18n", file), "utf8");
     assert.doesNotMatch(raw, /Dispensador\s+B[íi]blico|Polyglot\s+Bible\s+Dispenser/i, `${file} must not leak Dispensador/Dispenser`);

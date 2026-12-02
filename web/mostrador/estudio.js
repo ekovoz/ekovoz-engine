@@ -559,9 +559,10 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
     `</div>` +
     rosettaSummaryHtml +
     (includeInlineStrata ? nsmHtml + realiaHtml : "") +
-    `<footer class="study-attribution-footer">` +
-    `${escapeHtml(attribution)}` +
-    `</footer>` +
+    `<details class="study-attribution-footer">` +
+    `<summary class="ek-meta">${isEn ? "Source & CC BY 4.0 credits" : "Fuente y créditos CC BY 4.0"}</summary>` +
+    `<p class="ek-meta ek-m-0">${escapeHtml(attribution)}</p>` +
+    `</details>` +
     `</section>`
   );
 }

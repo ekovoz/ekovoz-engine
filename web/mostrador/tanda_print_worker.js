@@ -179,7 +179,11 @@ async function ensurePlayerZstdWasmLoaded() {
       if (res && res.ok) {
         const bytes = await res.arrayBuffer();
         const instantiated = await WebAssembly.instantiate(bytes, {});
-        cachedPlayerWasmExports = instantiated.instance.exports;
+        const exports = instantiated.instance.exports;
+        if (typeof exports.ekovoz_wasm_abi_version === "function" && exports.ekovoz_wasm_abi_version() < 25) {
+          return null;
+        }
+        cachedPlayerWasmExports = exports;
         return { exports: cachedPlayerWasmExports };
       }
     } catch {

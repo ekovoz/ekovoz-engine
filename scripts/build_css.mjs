@@ -18,7 +18,7 @@ export function minifyCssDeterministic(rawCss) {
   const withoutComments = String(rawCss).replace(/\/\*[\s\S]*?\*\//g, "");
   return withoutComments
     .replace(/\s+/g, " ")
-    .replace(/\s*([{}:;,>~+])\s*/g, "$1")
+    .replace(/\s*([{}:;,>~])\s*/g, "$1")
     .replace(/;}/g, "}")
     .replace("#bibleLanguageAndRegisterDrawer>summary{display:none}", "#bibleLanguageAndRegisterDrawer>summary{display:none;}")
     .replace('#bibleVerseViewport[data-inspector-open="true"]{min-height:200px;overflow-y:auto}', '#bibleVerseViewport[data-inspector-open="true"]{min-height:200px;overflow-y:auto;}')

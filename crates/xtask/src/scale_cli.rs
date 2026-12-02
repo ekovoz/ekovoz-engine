@@ -210,6 +210,17 @@ pub fn try_handle_scale_command(cmd_name: &str) -> bool {
             }
             true
         }
+        "build-direct-pdfs-24" => {
+            let web_dir = root.join("web");
+            match crate::direct_pdfs_and_og::build_direct_pdfs_24_and_manifests(&root, &web_dir) {
+                Ok(n) => println!("=== Direct PDFs 24 OK: {} PDFs JHN Simplex + 8 tarjetas OG ===", n),
+                Err(e) => {
+                    eprintln!("Error en build-direct-pdfs-24: {}", e);
+                    std::process::exit(1);
+                }
+            }
+            true
+        }
         "graduate-tiers" => {
             let apply = args.iter().any(|a| a == "--apply");
             match web_data::tier_graduation::run_graduate_tiers(&root, apply) {
@@ -225,6 +236,39 @@ pub fn try_handle_scale_command(cmd_name: &str) -> bool {
                 }
                 Err(e) => {
                     eprintln!("Error en graduate-tiers: {}", e);
+                    std::process::exit(1);
+                }
+            }
+            true
+        }
+        "rebuild-from-wal" => {
+            let lang = args
+                .windows(2)
+                .find(|w| w[0] == "--lang")
+                .map(|w| w[1].as_str())
+                .unwrap_or("");
+            if lang.is_empty() {
+                eprintln!("Uso: xtask rebuild-from-wal --lang <iso_code>");
+                std::process::exit(1);
+            }
+            match web_data::wal_ekpack_builder::rebuild_ekpack_from_wal(
+                &root,
+                lang,
+                editorial_core::signature::SigningKeyPolicy::ReleaseRequired,
+            ) {
+                Ok(rep) => {
+                    println!(
+                        "=== Rebuild From WAL OK: {} -> {} ({} vv., {} empates pendientes, {} B, wasm={}) ===",
+                        rep.lang_code,
+                        rep.output_path.display(),
+                        rep.verses_emitted,
+                        rep.pending_ties,
+                        rep.bytes,
+                        rep.verified_wasm
+                    );
+                }
+                Err(e) => {
+                    eprintln!("Error en rebuild-from-wal: {}", e);
                     std::process::exit(1);
                 }
             }
@@ -286,10 +330,12 @@ pub fn try_handle_scale_command(cmd_name: &str) -> bool {
             true
         }
         "verify-wave-fast" => {
-            match web_data::wave_orchestrator::run_verify_wave_fast(&root) {
+            let deep = args.iter().any(|a| a == "--deep");
+            match web_data::wave_orchestrator::run_verify_wave_fast_with_options(&root, deep) {
                 Ok(rep) => {
                     println!(
-                        "=== Verify Wave Fast OK: registro={} | packs EV3={} | manifiesto={} | web={} / {} B ===",
+                        "=== Verify Wave {} OK: registro={} | packs EV3={} | manifiesto={} | web={} / {} B ===",
+                        if deep { "Deep (N/N)" } else { "Fast" },
                         rep.registry_entries,
                         rep.active_packs_verified,
                         rep.manifest_entries,
@@ -304,6 +350,80 @@ pub fn try_handle_scale_command(cmd_name: &str) -> bool {
             }
             true
         }
+        "sweep-open-supply" => {
+            let opts = parse_sweep_open_supply_args(&args);
+            match web_data::open_supply_sweep::run_sweep_open_supply(&root, &opts) {
+                Ok(rep) => {
+                    println!(
+                        "=== Sweep Open Supply OK: ebible={} | door43={} | openbible={} | escritas={} | L1_desbloqueados={} ===",
+                        rep.ebible_accepted,
+                        rep.door43_accepted,
+                        rep.openbible_accepted,
+                        rep.appended_total,
+                        rep.unlocked_queued_l1_speakers
+                    );
+                }
+                Err(e) => {
+                    eprintln!("Error en sweep-open-supply: {}", e);
+                    std::process::exit(1);
+                }
+            }
+            true
+        }
         _ => false,
+    }
+}
+
+pub fn parse_sweep_open_supply_args(
+    args: &[String],
+) -> web_data::open_supply_sweep::SweepOpenSupplyOptions {
+    let write_queued = args.iter().any(|a| a == "--write-queued");
+    let max_copr_fetch = args
+        .windows(2)
+        .find(|w| w[0] == "--max-copr")
+        .and_then(|w| w[1].parse::<usize>().ok())
+        .unwrap_or(250);
+    let limit_per_source = args
+        .windows(2)
+        .find(|w| w[0] == "--limit")
+        .and_then(|w| w[1].parse::<usize>().ok())
+        .unwrap_or(60);
+    let tier_filter = args
+        .windows(2)
+        .find(|w| w[0] == "--tier")
+        .and_then(|w| w[1].parse::<u8>().ok());
+    web_data::open_supply_sweep::SweepOpenSupplyOptions {
+        write_queued,
+        max_copr_fetch,
+        limit_per_source,
+        tier_filter,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_sweep_open_supply_args;
+
+    #[test]
+    fn test_hrv12_scale_cli_parses_sweep_open_supply_args() {
+        let args: Vec<String> = vec![
+            "xtask",
+            "sweep-open-supply",
+            "--write-queued",
+            "--max-copr",
+            "320",
+            "--limit",
+            "45",
+            "--tier",
+            "1",
+        ]
+        .into_iter()
+        .map(String::from)
+        .collect();
+        let parsed = parse_sweep_open_supply_args(&args);
+        assert!(parsed.write_queued);
+        assert_eq!(parsed.max_copr_fetch, 320);
+        assert_eq!(parsed.limit_per_source, 45);
+        assert_eq!(parsed.tier_filter, Some(1));
     }
 }

@@ -7,11 +7,11 @@
 import { highlightSearchMatchHtml } from "./concordance_search.js";
 import { CROSS_WORK_BRIDGE_TABLE, projectCrossWorkCoordinate } from "./cross_work_bridge.js";
 import { MOSTRADOR_DOM_BINDINGS, STATUS } from "./data_layer.js";
-import { renderProgressiveTwoStrataDiglossicBridge } from "./diglossic_chapter_renderer.js";
 import {
   applySpanish21DiachronicRegister,
   computeAnalyticalRegisterMetrics,
 } from "./diachronic_register.js";
+import { renderProgressiveTwoStrataDiglossicBridge } from "./diglossic_chapter_renderer.js";
 import { detectContextualCulturalGlossesForVerse } from "./estudio.js";
 import { resolveMasoreticPericopeBreaks } from "./evangelios.js";
 import { formatLocalizedNumeralWeb, isRtlLocale } from "./i18n.js";
@@ -67,7 +67,7 @@ const CORPUS_AUTONYM_LABELS = Object.freeze({
   es: "Español", "es-1909": "Español (1909)", en: "English", pt: "Português", fr: "Français",
   de: "Deutsch", it: "Italiano", ru: "Русский", ar: "العربية", fa: "فارسی", ur: "اردو",
   hi: "हिन्दी", bn: "বাংলা", "bn-bd": "বাংলা (BD)", "bn-in": "বাংলা (IN)", id: "Indonesia",
-  sw: "Kiswahili", tr: "Türkçe", ja: "日本語", ko: "한국어", "zh-hans": "中文", he: "עברית",
+  sw: "Kiswahili", tr: "Türkçe", ja: "日本語", ko: "한국어", "zh-hans": "中文", "zh-hant": "繁體中文", he: "עברית",
   grc: "Ελληνικά", stp: "O'dam",
 });
 
@@ -80,9 +80,10 @@ export function formatActiveCorpusBadgeText(
   const rawCode = String(langCode || "es").trim();
   const reg = String(opts?.register || "").trim().toLowerCase();
   const norm = rawCode.toLowerCase();
+  const explicitLabel = String(opts?.langLabel || "").trim();
   const langLabel = reg === "clasica" && norm === "es"
     ? CORPUS_AUTONYM_LABELS["es-1909"]
-    : (CORPUS_AUTONYM_LABELS[norm] || rawCode);
+    : (CORPUS_AUTONYM_LABELS[norm] || explicitLabel || rawCode);
   const isUiEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   if (opts?.activeWork === "felices") {
     return isUiEn ? `${langLabel} · 18 languages` : `${langLabel} · 18 idiomas`;
@@ -515,19 +516,51 @@ export const REGIONAL_BRIDGE_LANGUAGES_10 = {
   15: { code: "pt", label: "Português Contemporâneo (Puente Lusófono · Asia-Pacífico)" },
 };
 
+let cachedVehicularBridgesSsot = null;
+let pendingVehicularBridgesSsot = null;
+
+function applyVehicularBridgesSsot(doc) {
+  if (doc && typeof doc === "object" && doc.bridges && typeof doc.bridges === "object") {
+    cachedVehicularBridgesSsot = doc.bridges;
+  }
+  return cachedVehicularBridgesSsot;
+}
+
+async function loadVehicularBridgesSsot(fetchImpl = globalThis.fetch, url = "./data/vehicular_bridges.json") {
+  if (cachedVehicularBridgesSsot) return cachedVehicularBridgesSsot;
+  if (pendingVehicularBridgesSsot) return pendingVehicularBridgesSsot;
+  if (typeof fetchImpl !== "function") return null;
+  pendingVehicularBridgesSsot = Promise.resolve(fetchImpl(url, { cache: "no-store" }))
+    .then((r) => (r && r.ok ? r.json() : null))
+    .then((doc) => applyVehicularBridgesSsot(doc))
+    .catch(() => null)
+    .finally(() => {
+      pendingVehicularBridgesSsot = null;
+    });
+  return pendingVehicularBridgesSsot;
+}
+
 export function resolveRegionalBridgeLanguage21({ macroRegion = 0, bridgeLang = "", lang = "" } = {}) {
+  if (!cachedVehicularBridgesSsot && !pendingVehicularBridgesSsot && typeof globalThis.fetch === "function" && typeof globalThis.window !== "undefined") {
+    void loadVehicularBridgesSsot();
+  }
   const rawOverride = String(bridgeLang || "").trim();
   const lowerOverride = rawOverride.toLowerCase();
   const normalizedOverride =
     lowerOverride === "zh" || lowerOverride === "zh-hans" || lowerOverride === "cmn"
       ? "zh-Hans"
       : lowerOverride;
-  const validCodes = new Set(["es", "en", "fr", "pt", "sw", "ar", "hi", "id", "ru", "zh-Hans"]);
+  const validCodes = new Set(["es", "en", "fr", "pt", "sw", "ar", "hi", "id", "ru", "zh-Hans", "ur", "fa"]);
   if (validCodes.has(normalizedOverride)) {
     const found = Object.values(REGIONAL_BRIDGE_LANGUAGES_10).find(
       (x) => x.code.toLowerCase() === normalizedOverride.toLowerCase(),
     );
     return found || { code: normalizedOverride, label: normalizedOverride.toUpperCase() };
+  }
+  const isoKey = String(lang || "").trim().toLowerCase();
+  const ssotEntry = cachedVehicularBridgesSsot && isoKey ? cachedVehicularBridgesSsot[isoKey] : null;
+  if (ssotEntry && ssotEntry.bridge_web_code) {
+    return { code: ssotEntry.bridge_web_code, label: ssotEntry.bridge_label || ssotEntry.bridge_web_code };
   }
   let resolvedRegion = Number(macroRegion) || 0;
   if (lang) {
@@ -563,10 +596,22 @@ export function renderChapterPreviewHtml(
   options = {}
 ) {
   if (!chapterData || !chapterData.verses || Object.keys(chapterData.verses).length === 0) {
-    const msg = i18n
-      ? i18n.t("mostrador.status.unavailable")
-      : "This language or passage is not available yet.";
-    const retryLabel = i18n ? i18n.t("mostrador.action.retry") : "Retry";
+    const rawMsg = i18n ? String(i18n.t("mostrador.status.unavailable") || "").trim() : "";
+    const localeHint = String(i18n?.locale || i18n?.getLocale?.() || options.uiLocale || "es").toLowerCase();
+    const isEs = localeHint.startsWith("es");
+    const msg =
+      rawMsg && rawMsg !== "mostrador.status.unavailable"
+        ? rawMsg
+        : isEs
+          ? "Este idioma o pasaje aún no está disponible."
+          : "This language or passage is not available yet.";
+    const rawRetry = i18n ? String(i18n.t("mostrador.action.retry") || "").trim() : "";
+    const retryLabel =
+      rawRetry && rawRetry !== "mostrador.action.retry"
+        ? rawRetry
+        : isEs
+          ? "Reintentar"
+          : "Retry";
     return `<div class="mostrador-status-unavailable" data-status="unavailable"><p>${escapeHtml(
       msg
     )}</p><div class="ek-row-wrap ek-mt-sm"><button type="button" id="btnRetryNavigation" class="uls-chip" data-i18n="mostrador.action.retry">${escapeHtml(
@@ -634,7 +679,7 @@ export function renderChapterPreviewHtml(
         )}</bdi></span></div>`
       );
     }
-    const diglossicHtml = options.diglossicBridge ? renderDiglossicParallelBridge({ lang, book, chapter, ...(typeof options.diglossicBridge === "object" ? options.diglossicBridge : {}) }) : "";
+    const diglossicHtml = options.diglossicBridge ? renderDiglossicParallelBridge({ lang, book, chapter, uiLocale: options.uiLocale || i18n?.locale || "es", ...(typeof options.diglossicBridge === "object" ? options.diglossicBridge : {}) }) : "";
     return `<article class="bible-trimodal-chapter mostrador-bilingue-diptych" data-book="${escapeHtml(
       book
     )}" data-chapter="${Number(chapter)}" data-lang="${escapeHtml(
@@ -752,6 +797,7 @@ export function renderChapterPreviewHtml(
       lang,
       book,
       chapter,
+      uiLocale: options.uiLocale || i18n?.locale || "es",
       ...(typeof options.diglossicBridge === "object" ? options.diglossicBridge : {}),
     })
     : "";

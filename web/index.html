@@ -95,7 +95,7 @@
             <div class="language-region-pill-group" role="group" aria-label="Language and Appearance">
                 <button type="button" class="uls-chip" id="sovereignCorpusLangBtn" data-i18n-autonym="true"
                     aria-expanded="false" aria-controls="bibleLanguageAndRegisterDrawer">
-                    🌍 <span id="sovereignActiveCorpusLabel">Español · 38 Biblias</span>
+                    🌍 <span id="sovereignActiveCorpusLabel">Español · 100 Biblias</span>
                 </button>
                 <button type="button" class="uls-chip" id="btnAppearanceMenu" data-i18n-autonym="true"
                     aria-expanded="false" aria-controls="appearancePopover"
@@ -160,7 +160,7 @@
         <details class="advanced-editorial-drawer advanced-editorial-drawer corpus-drawer"
             id="bibleLanguageAndRegisterDrawer">
             <summary hidden aria-hidden="true" data-i18n="mostrador.step1.title">
-                1. Choose language: 38 Bibles &amp; Portions or SIL Census (7,164)</summary>
+                1. Choose language: 100 Bibles &amp; Portions or SIL Census (7,164)</summary>
             <div>
                 <div id="bibleRegisterSelector" class="register-selector-group ek-row-wrap ek-mb-sm" role="group"
                     aria-label="Reading Register">
@@ -215,10 +215,10 @@
                         hidden>ⵣ ⵜⴰⵎⴰⵣⵉⵖⵜ Tifinagh
                         (TFNG ↔ LATN)</button>
                 </div>
-                <div id="corpusTabPanelBibles" role="region" aria-label="38 Verified Bibles and 7,164 Languages">
+                <div id="corpusTabPanelBibles" role="region" aria-label="100 Verified Bibles and 7,164 Languages">
                     <div id="corpusModeTabsBar" class="subtabs-bar" role="tablist" aria-label="Selector de idioma">
                         <button type="button" id="btnCorpusTabBibles" class="uls-chip" role="tab" aria-selected="true"
-                            aria-controls="corpusPanelBibles" data-i18n-autonym="true">Biblias listas (38)</button>
+                            aria-controls="corpusPanelBibles" data-i18n-autonym="true">Biblias listas (100)</button>
                         <button type="button" id="btnCorpusTabExplorer" class="uls-chip" role="tab"
                             aria-selected="false" aria-controls="corpusPanelExplorer" data-i18n-autonym="true">Explorar
                             7,164 lenguas</button>
@@ -226,59 +226,35 @@
                     <div id="corpusPanelBibles" role="tabpanel" aria-labelledby="btnCorpusTabBibles">
                         <p id="corpusVerifiedSectionTitle" class="ek-title-sm ek-mt-xs"
                             data-i18n="corpus.verified.heading">
-                            Biblias verificadas (38)</p>
-                        <div id="bibleVerifiedCorpusPills" class="chip-wrap-row" role="group"
-                            aria-label="38 Verified Bibles and Portions">
+                            Biblias verificadas (100)</p>
+                        <div id="corpusTierFilterBar" class="chip-wrap-row ek-mt-xs" role="group"
+                            aria-label="Filtrar Biblias por alcance">
+                            <button type="button" class="uls-chip is-selected" data-corpus-tier="all"
+                                data-i18n="corpus.tier.all" aria-pressed="true">Todas</button>
+                            <button type="button" class="uls-chip" data-corpus-tier="1" data-i18n="corpus.tier.1"
+                                aria-pressed="false">Completas (66)</button>
+                            <button type="button" class="uls-chip" data-corpus-tier="2" data-i18n="corpus.tier.2"
+                                aria-pressed="false">NT / Taller</button>
+                            <button type="button" class="uls-chip" data-corpus-tier="3" data-i18n="corpus.tier.3"
+                                aria-pressed="false">Porciones</button>
+                        </div>
+                        <input type="search" id="verifiedBiblesFilterInput" class="field-search-input ek-mt-xs"
+                            placeholder="Filtrar Biblias verificadas (idioma, código ISO…)"
+                            aria-label="Filter verified Bibles">
+                        <div id="bibleVerifiedCorpusPills" class="chip-wrap-row ek-mt-xs" role="group"
+                            aria-label="100 Verified Bibles and Portions">
                             <button type="button" id="quickLangEs" class="uls-chip" data-i18n-autonym="true"
                                 data-corpus-lang="es"><span class="ek-iso-tag">ES</span> Español Siglo XXI (66)</button>
                             <button type="button" id="quickLangEn" class="uls-chip" data-i18n-autonym="true"
                                 data-corpus-lang="en"><span class="ek-iso-tag">EN</span> English (66)</button>
-                            <button type="button" id="quickLangPt" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="pt"><span class="ek-iso-tag">PT</span> Português (66)</button>
-                            <button type="button" id="quickLangFr" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="fr"><span class="ek-iso-tag">FR</span> Français (66)</button>
-                            <button type="button" id="quickLangDe" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="de"><span class="ek-iso-tag">DE</span> Deutsch (66)</button>
-                            <button type="button" id="quickLangIt" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="it"><span class="ek-iso-tag">IT</span> Italiano (66)</button>
                             <button type="button" id="quickLangHe" class="uls-chip" data-i18n-autonym="true"
                                 data-corpus-lang="he"><span class="ek-iso-tag">HE</span> עברית WLC+Delitzsch
                                 (66)</button>
                             <button type="button" id="quickLangGrc" class="uls-chip" data-i18n-autonym="true"
                                 data-corpus-lang="grc"><span class="ek-iso-tag">GRC</span> Ἑλληνική LXX+SRGNT
                                 (66)</button>
-                            <button type="button" id="quickLangAr" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ar"><span class="ek-iso-tag">AR</span> العربية (66)</button>
-                            <button type="button" id="quickLangFa" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="fa"><span class="ek-iso-tag">FA</span> فارسی (66)</button>
-                            <button type="button" id="quickLangUr" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ur"><span class="ek-iso-tag">UR</span> اردو (66)</button>
-                            <button type="button" id="quickLangHi" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="hi"><span class="ek-iso-tag">HI</span> हिन्दी (66)</button>
-                            <button type="button" id="quickLangBn" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="bn"><span class="ek-iso-tag">BN</span> বাংলা (66)</button>
-                            <button type="button" id="quickLangId" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="id"><span class="ek-iso-tag">ID</span> Bahasa Indonesia (66)</button>
-                            <button type="button" id="quickLangSw" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="sw"><span class="ek-iso-tag">SW</span> Kiswahili (66)</button>
-                            <button type="button" id="quickLangTr" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="tr"><span class="ek-iso-tag">TR</span> Türkçe (66)</button>
-                            <button type="button" id="quickLangRu" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ru"><span class="ek-iso-tag">RU</span> Русский (66)</button>
-                            <button type="button" id="quickLangZhHans" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="zh-Hans"><span class="ek-iso-tag">ZH</span> 简体中文 (66)</button>
-                            <button type="button" id="quickLangJa" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ja"><span class="ek-iso-tag">JA</span> 日本語 (66)</button>
-                            <button type="button" id="quickLangKo" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ko"><span class="ek-iso-tag">KO</span> 한국어 (66)</button>
                             <button type="button" id="quickLangStp" class="uls-chip" data-i18n-autonym="true"
                                 data-corpus-lang="stp"><span class="ek-iso-tag">STP</span> O'dam Tepehuano (27 NT + Taller AT)</button>
-                            <button type="button" id="quickLangArp" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="arp"><span class="ek-iso-tag">ARP</span> Arapaho (Porción)</button>
-                            <button type="button" id="quickLangBre" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="bre"><span class="ek-iso-tag">BRE</span> Brezhoneg (Porción)</button>
-                            <button type="button" id="quickLangCha" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="cha"><span class="ek-iso-tag">CHA</span> Chamorro (Porción)</button>
                         </div>
                         <div id="corpusWorkLanguagesBar" class="chip-wrap-row ek-mt-xs" role="group"
                             aria-label="Sister Work Editions (Evangelios and Felices)" hidden>
@@ -373,10 +349,12 @@
                         <div id="polyglotRecycledListHost" class="polyglot-recycled-window ek-mt-xs"
                             data-polyglot-window="true" role="listbox" aria-label="Filtered languages window"></div>
                         <section id="corpusGeoFilterDetails" class="tech-details ek-mt-xs">
-                            <strong class="ek-title-sm" data-i18n-autonym="true">Selector por región y país (7,164
+                            <strong class="ek-title-sm" data-i18n="corpus.geo_selector">Selector por región y país (7,164
                                 lenguas)</strong>
                             <div id="bibleGeoFunnel" class="geo-funnel-row ek-mt-xs"
                                 aria-label="Corpus Language Selector">
+                                <select id="bibleSelectRegion" aria-label="Macro-region"></select>
+                                <select id="bibleSelectCountry" aria-label="Country"></select>
                                 <select id="bibleSelectLang" aria-label="Reading Language">
                                     <option value="es" selected>Español Siglo XXI (es)</option>
                                     <option value="es-1909">Español Clásica 1909 (es-1909)</option>
@@ -418,19 +396,23 @@
             </div>
         </details>
     </header>
-    <section id="bibleSovereignSection" class="bible-stage-card" data-active-work="true" data-roll-mode="chapter"
+    <!-- Single Unified Foveal Progressive Toolbar (A-03 / HIG-16) -->
+    <nav id="bibleProgressiveSheetDoors" class="inspector-doors-grid" aria-label="Biblical Tools Drawers">
+        <button type="button" id="btnOpenPrintEditionsSheet" class="uls-chip" data-open="false"
+            data-ergos-primary-action="true" aria-expanded="false" aria-controls="biblePrintEditionsSheet"><strong
+                data-i18n="mostrador.door.print">🖨️ Imprimir</strong></button>
+        <button type="button" id="bibleEasyDrawer" class="uls-chip" data-open="false"
+            data-ergos-primary-action="true" aria-expanded="false" aria-controls="bibleEasyDrawerPanel"><strong
+                data-i18n="mostrador.door.study">🔬 Estudiar</strong></button>
+        <button type="button" id="btnOpenShareAndAuditSheet" class="uls-chip" data-open="false"
+            data-ergos-primary-action="true" aria-expanded="false" aria-controls="bibleShareAndAuditSheet"><strong
+                data-i18n="mostrador.door.share">📲 Compartir</strong></button>
+        <button type="button" id="btnOpenFieldWorkshopSheet" class="uls-chip" data-open="false"
+            data-ergos-primary-action="true" aria-expanded="false" aria-controls="bibleFieldWorkshopSheet"><strong
+                data-i18n="mostrador.door.improve">🌱 Taller</strong></button>
+    </nav>
+    <main id="bibleSovereignSection" class="bible-stage-card" data-active-work="true" data-roll-mode="chapter"
         data-cowan-focal-groups="4" data-audio-bytes="0" data-jpg-bytes="0">
-        <nav id="desktopContextActionsBar" class="desktop-context-bar" role="toolbar"
-            aria-label="Acciones editoriales rápidas">
-            <button type="button" class="uls-chip" data-context-sheet="print" data-ergos-primary-action="true"
-                data-i18n="mostrador.door.print" aria-pressed="false">🖨️ Imprimir</button>
-            <button type="button" class="uls-chip" data-context-sheet="study" data-ergos-primary-action="true"
-                data-i18n="mostrador.door.study" aria-pressed="false">🔬 Estudiar</button>
-            <button type="button" class="uls-chip" data-context-sheet="share" data-ergos-primary-action="true"
-                data-i18n="mostrador.door.share" aria-pressed="false">📲 Compartir</button>
-            <button type="button" class="uls-chip" data-context-sheet="field" data-ergos-primary-action="true"
-                data-i18n="mostrador.door.improve" aria-pressed="false">🌱 Taller</button>
-        </nav>
         <div class="stage-heading-row">
             <div class="stage-heading-meta">
                 <h2 id="bibleMainHeading" data-i18n="mostrador.heading">Holy Scriptures</h2>
@@ -469,9 +451,9 @@
             <div id="compassModeTabsBar" class="subtabs-bar" role="tablist"
                 aria-label="Books, Concordance or Reading Trails">
                 <button type="button" id="btnCompassTabBooks" class="uls-chip" role="tab" aria-selected="true"
-                    aria-controls="compassPanelBooks" data-i18n-autonym="true">📖 66 Libros</button>
+                    aria-controls="compassPanelBooks" data-i18n="compass.tab.books">📖 66 Libros</button>
                 <button type="button" id="btnCompassTabConcordance" class="uls-chip" role="tab" aria-selected="false"
-                    aria-controls="compassPanelConcordance" data-i18n-autonym="true">🔎 Concordancia</button>
+                    aria-controls="compassPanelConcordance" data-i18n="compass.tab.concordance">🔎 Concordancia</button>
                 <button type="button" id="btnCompassTabTrails" class="uls-chip" role="tab" aria-selected="false"
                     aria-controls="compassPanelTrails" data-i18n="corpus.tab.trails">🧭 8 Reading Trails</button>
             </div>
@@ -539,8 +521,8 @@
                 <div id="activeLifeTrailStepper" class="life-trail-stepper" hidden></div>
             </div>
         </dialog>
-    </section>
-    <main class="container" id="felicesSovereignSection" data-active-work="false" hidden>
+    </main>
+    <section class="container" id="felicesSovereignSection" data-active-work="false" hidden>
         <section id="felicesStageDiagnostic">
             <div>
                 <h1 id="workTitle" data-i18n="felices.title">The
@@ -618,6 +600,7 @@
                         data-i18n-autonym="true"><span class="sr-only"
                             data-i18n="felices.nextPlate">Next</span>▶</button>
                 </div>
+                <div id="focalLocalizedPlateCard" hidden></div>
                 <div class="focal-quick-actions">
                     <button type="button" class="btn-micro-action" id="btnPrintPlate"><span id="btnPrintPlateText"
                             data-i18n="felices.printPlateBtn">Print this plate</span></button>
@@ -673,7 +656,7 @@
             <p class="footer-note" id="footerNote" data-i18n="felices.footer">Public domain educational work based on
                 Matthew 5. Free to print, color, and share.</p>
         </section>
-    </main>
+    </section>
     <section id="evangeliosSovereignSection" class="container" data-active-work="false" hidden>
         <div>
             <h2 id="evangeliosMainHeading">🌅 Los Evangelios · 52
@@ -713,30 +696,15 @@
     <!-- Global Harel Drawers Host (Shared across La Biblia, Los Felices, and Los Evangelios · D8-B+) -->
     <div id="mobileSheetBackdrop" class="mobile-sheet-backdrop" hidden></div>
     <section id="sovereignGlobalDrawersHost" data-global-harel-host="true">
-        <!-- 4 Progressive Harel XOR Doors (<= 1 sheet open at any time) -->
-        <nav id="bibleProgressiveSheetDoors" class="inspector-doors-grid" aria-label="Biblical Tools Drawers">
-            <div id="stickyDrawerContextHeader" class="sticky-drawer-context-header" hidden>
-                <span id="stickyActiveVersePill">📖 JHN 1:1</span>
-                <div class="ek-row-wrap">
-                    <button type="button" id="btnStickyJumpToCanvas" class="uls-chip" data-i18n="nav.jumpToCanvas">↑
-                        Lienzo</button>
-                    <button type="button" id="btnCloseMobileSheet" class="uls-chip mobile-sheet-close-btn"
-                        data-i18n-autonym="true" aria-label="Cerrar panel">✕</button>
-                </div>
+        <div id="stickyDrawerContextHeader" class="sticky-drawer-context-header" hidden>
+            <span id="stickyActiveVersePill">📖 JHN 1:1</span>
+            <div class="ek-row-wrap">
+                <button type="button" id="btnStickyJumpToCanvas" class="uls-chip" data-i18n="nav.jumpToCanvas">↑
+                    Lienzo</button>
+                <button type="button" id="btnCloseMobileSheet" class="uls-chip mobile-sheet-close-btn"
+                    data-i18n-autonym="true" aria-label="Cerrar panel">✕</button>
             </div>
-            <button type="button" id="btnOpenPrintEditionsSheet" class="uls-chip" data-open="false"
-                aria-expanded="false" aria-controls="biblePrintEditionsSheet"><strong
-                    data-i18n="mostrador.door.print">🖨️ Imprimir</strong></button>
-            <button type="button" id="btnOpenShareAndAuditSheet" class="uls-chip" data-open="false"
-                aria-expanded="false" aria-controls="bibleShareAndAuditSheet"><strong
-                    data-i18n="mostrador.door.share">📲 Compartir</strong></button>
-            <button type="button" id="btnOpenFieldWorkshopSheet" class="uls-chip" data-open="false"
-                aria-expanded="false" aria-controls="bibleFieldWorkshopSheet"><strong
-                    data-i18n="mostrador.door.improve">🌱 Taller</strong></button>
-            <button type="button" id="bibleEasyDrawer" class="uls-chip" data-open="false" aria-expanded="false"
-                aria-controls="bibleEasyDrawerPanel"><strong data-i18n="mostrador.door.study">🔬
-                    Estudiar</strong></button>
-        </nav>
+        </div>
         <!-- Drawer 1: 15-Column Word-by-Word Study (Lazy-loaded via estudio.js) -->
         <section id="bibleEasyDrawerPanel" class="apple-sheet" data-sheet="study" data-strong-id="G3056" hidden>
             <h3 class="sr-only" data-i18n="study.title">15-Column Word-by-Word Study
@@ -767,26 +735,26 @@
                 <button type="button" role="tab" class="uls-chip" data-stratum-target="studyRealiaAccordion"
                     data-i18n="study.acc.realia" aria-selected="false" tabindex="-1">🏛️ Realia y contexto</button>
             </div>
-            <div id="nsm65StratumCard" data-study-subtab-panel="rosetta" hidden></div>
-            <details id="studyUbsAccordion" class="r9-stratum-accordion" data-study-subtab-panel="rosetta" hidden>
-                <summary data-i18n="study.acc.ubs">⚖️ UBS 6 Bicanonical Traditions</summary>
-                <div id="studyUbsComparatorHost"></div>
-            </details>
-            <details id="studyOnomasticonAccordion" class="r9-stratum-accordion" data-study-subtab-panel="rosetta"
-                hidden>
-                <summary data-i18n="study.acc.onomasticon">🧭 Onomasticon (3,657 Proper Names)</summary>
-                <div id="studyOnomasticonExplorerHost"></div>
-            </details>
-            <section id="studyRealiaAccordion" class="r9-stratum-accordion" data-study-subtab-panel="rosetta" hidden>
-                <h4 data-i18n="study.acc.realia">🏺 Biblical Culture, Objects &amp; Measures (1,800)</h4>
-                <div id="realiaMetrologyStratumCard"></div>
-            </section>
-            <details id="studyTskFormulaicAccordion" class="r9-stratum-accordion" data-study-subtab-panel="rosetta"
-                hidden>
-                <summary data-i18n="study.acc.tskFormulaic">🔗 Cross-Refs TSK &amp; OT↔NT Formulaic Parallels</summary>
-                <div id="studyFormulaicParallelsHost"></div>
-                <div id="tskCrossRefsStratumCard"></div>
-            </details>
+            <div id="studyStrataPanelsHost" data-study-subtab-panel="rosetta" hidden>
+                <div id="nsm65StratumCard"></div>
+                <details id="studyUbsAccordion" class="r9-stratum-accordion" hidden>
+                    <summary data-i18n="study.acc.ubs">⚖️ UBS 6 Bicanonical Traditions</summary>
+                    <div id="studyUbsComparatorHost"></div>
+                </details>
+                <details id="studyOnomasticonAccordion" class="r9-stratum-accordion" hidden>
+                    <summary data-i18n="study.acc.onomasticon">🧭 Onomasticon (3,657 Proper Names)</summary>
+                    <div id="studyOnomasticonExplorerHost"></div>
+                </details>
+                <section id="studyRealiaAccordion" class="r9-stratum-accordion" hidden>
+                    <h4 data-i18n="study.acc.realia">🏺 Biblical Culture, Objects &amp; Measures (1,800)</h4>
+                    <div id="realiaMetrologyStratumCard"></div>
+                </section>
+                <details id="studyTskFormulaicAccordion" class="r9-stratum-accordion" open>
+                    <summary data-i18n="study.acc.tskFormulaic">🔗 Cross-Refs TSK &amp; OT↔NT Formulaic Parallels</summary>
+                    <div id="studyFormulaicParallelsHost"></div>
+                    <div id="tskCrossRefsStratumCard"></div>
+                </details>
+            </div>
             <div id="bibleAnalyticalThermometerPanel" data-study-subtab-panel="calibrate" hidden></div>
             <details id="studyOrthographyAccordion" class="r9-stratum-accordion" data-study-subtab-panel="calibrate"
                 hidden>
@@ -840,7 +808,7 @@
             <div id="mostradorDoseCards" class="mostrador-dose-grid" data-print-subtab-panel="doses"
                 aria-label="Choose printable dose">
                 <label class="ek-row-wrap ek-mb-sm" for="doseScopeSelect"><span class="ek-meta"
-                        data-i18n-autonym="true">Alcance:</span>
+                        data-i18n="print.scope_label">Alcance:</span>
                     <select id="doseScopeSelect" class="ek-select-compact">
                         <option value="1" selected>Pasaje actual (~4 hojas)</option>
                         <option value="2">Sección o libro completo</option>
@@ -993,11 +961,11 @@
                     data-i18n="mostrador.offline.save_cta">Export portable HTML copy (USB / Bluetooth)</button>
             </div>
             <section id="shareOfflinePacksDetails" class="r9-stratum-accordion" data-dosis-subtab-panel="mesh">
-                <strong class="ek-title-sm">📦 Paquetes offline y copia USB/Bluetooth</strong>
+                <strong class="ek-title-sm" data-i18n="share.packs.details_title">📦 Paquetes offline y copia USB/Bluetooth</strong>
                 <div id="offlinePacksCatalogPanel"></div>
             </section>
             <section id="shareFontVaultDetails" class="r9-stratum-accordion" data-dosis-subtab-panel="mesh">
-                <strong class="ek-title-sm">🔤 Fuentes tipográficas sin conexión (34 fuentes)</strong>
+                <strong class="ek-title-sm" data-i18n="share.fonts.details_title">🔤 Fuentes tipográficas sin conexión (34 fuentes)</strong>
                 <div id="editorialFontPackVaultPanel"></div>
             </section>
             <section id="shareAuthenticityUnifiedCard" class="ek-card" data-dosis-subtab-panel="graphics"
@@ -1066,7 +1034,7 @@
                 data-i18n="footer.aboutGuidesVerify">Acerca de, Guías y Verificación</button>
             <button type="button" id="footerContactBtn" class="uls-chip footer-contact-btn"
                 data-i18n="felices.contactBtn">Contact, Collaboration &amp; Support</button>
-            <a id="linkOpenDataPortal" class="uls-chip footer-about-btn" href="datos/">🌍 Datos abiertos (CC0)</a>
+            <a id="linkOpenDataPortal" class="uls-chip footer-about-btn" href="datos/" data-i18n="footer.open_data">🌍 Datos abiertos (CC0)</a>
         </div>
     </footer>
     <dialog id="aboutGuidesVerifyDialog" aria-label="Acerca de, Guías y Verificación">
@@ -1077,12 +1045,12 @@
                 aria-label="Cerrar">✕</button>
         </div>
         <div id="aboutGuidesVerifyBody" class="support-dialog-body">
-            <p class="ek-meta">Edición pública CC0 1.0 (Convenio de Berna 15.3) · Verificación criptográfica local
-                Ed25519 + Merkle SHA-256 · Archivo DOI Zenodo.</p>
+            <p class="ek-meta" data-i18n="about.guides.summary">Edición pública CC0 1.0 (Convenio de Berna 15.3) · Verificación criptográfica local
+                Ed25519 + Merkle SHA-256.</p>
             <div class="ek-row-wrap ek-mt-xs">
-                <a class="uls-chip" href="llms.txt" target="_blank" rel="noopener">Índice de 34 guías (llms.txt)</a>
-                <a class="uls-chip" href="llms-full.txt" target="_blank" rel="noopener">Documentación completa</a>
-                <a class="uls-chip" href="downloads_manifest.json" target="_blank" rel="noopener">Manifiesto SHA-256</a>
+                <a class="uls-chip" href="llms.txt" target="_blank" rel="noopener" data-i18n="about.guides.index">Índice de 34 guías (llms.txt)</a>
+                <a class="uls-chip" href="llms-full.txt" target="_blank" rel="noopener" data-i18n="about.guides.full">Documentación completa</a>
+                <a class="uls-chip" href="downloads_manifest.json" target="_blank" rel="noopener" data-i18n="about.guides.manifest">Manifiesto SHA-256</a>
             </div>
             <div id="aboutGuidesVerifyDynamicHost" class="ek-mt-sm"></div>
         </div>

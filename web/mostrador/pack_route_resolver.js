@@ -88,13 +88,17 @@ function isMatrixTier0Lang(cleanLang) {
 }
 
 /**
- * Resolves the canonical primary URL for a verified `.ekpack` artifact.
+ * Resolves the canonical primary URL for a verified `.ekpack` artifact,
+ * preserving canonical BCP-47 casing (e.g., `zh-Hans.ekpack`, `zh-Hant.ekpack`)
+ * required by case-sensitive CDNs such as GitHub Pages.
  */
 export function resolvePackRoute(lang, manifestItem = null) {
-  const cleanLang = String(lang || "es").trim().toLowerCase();
+  const rawLang = String(lang || "es").trim() || "es";
+  const cleanLang = rawLang.toLowerCase();
   if (isMatrixTier0Lang(cleanLang)) {
     return "data/packs/matrix_tier0.ekpack";
   }
+  const canonicalLang = String(manifestItem?.lang || rawLang).trim() || rawLang;
   const explicitUrl = normalizeCandidatePath(manifestItem?.ekpackUrl || manifestItem?.url);
   if (
     explicitUrl &&
@@ -107,17 +111,19 @@ export function resolvePackRoute(lang, manifestItem = null) {
     manifestItem?.mount_base || manifestItem?.mountBase || manifestItem?.regionalMount,
   );
   if (explicitMount) {
-    return `${explicitMount}/${cleanLang}.ekpack`;
+    return `${explicitMount}/${canonicalLang}.ekpack`;
   }
-  return `packs/${cleanLang}.ekpack`;
+  return `packs/${canonicalLang}.ekpack`;
 }
 
 /**
  * Builds ordered fallback candidate URLs for loading a language `.ekpack`,
- * honoring `pack_mounts` (`packs`, `packs-r01..packs-r12`, `data/packs`) and pruning failed probes.
+ * honoring canonical BCP-47 filename casing, `pack_mounts` (`packs`, `packs-r01..packs-r12`, `data/packs`),
+ * and pruning failed probes.
  */
 export function resolveCandidatePackUrls(lang, options = {}) {
-  const cleanLang = String(lang || "es").trim().toLowerCase();
+  const rawLang = String(lang || "es").trim() || "es";
+  const cleanLang = rawLang.toLowerCase();
   const failedProbes = options?.failedProbes;
   const isFailed = (candidate) => {
     if (!failedProbes) return false;
@@ -139,29 +145,29 @@ export function resolveCandidatePackUrls(lang, options = {}) {
   };
 
   const manifestItem = options?.manifestItem || null;
+  const packCat = options?.packCatalog || null;
+  const catEntry = Array.isArray(packCat?.packs)
+    ? packCat.packs.find((p) => String(p?.lang || "").trim().toLowerCase() === cleanLang) || null
+    : null;
+  const canonicalLang = String(catEntry?.lang || manifestItem?.lang || rawLang).trim() || rawLang;
+
   if (manifestItem) {
     pushCandidate(manifestItem.ekpackUrl || manifestItem.url);
     const itemMount = normalizePackMountBase(
       manifestItem.mount_base || manifestItem.mountBase || manifestItem.regionalMount,
     );
     if (itemMount) {
-      pushCandidate(`${itemMount}/${cleanLang}.ekpack`);
+      pushCandidate(`${itemMount}/${canonicalLang}.ekpack`);
     }
   }
 
-  const packCat = options?.packCatalog || null;
-  if (Array.isArray(packCat?.packs)) {
-    const catEntry = packCat.packs.find(
-      (p) => String(p?.lang || "").trim().toLowerCase() === cleanLang,
+  if (catEntry) {
+    pushCandidate(catEntry.ekpackUrl || catEntry.url);
+    const entryMount = normalizePackMountBase(
+      catEntry.mount_base || catEntry.mountBase || catEntry.regionalMount,
     );
-    if (catEntry) {
-      pushCandidate(catEntry.ekpackUrl || catEntry.url);
-      const entryMount = normalizePackMountBase(
-        catEntry.mount_base || catEntry.mountBase || catEntry.regionalMount,
-      );
-      if (entryMount) {
-        pushCandidate(`${entryMount}/${cleanLang}.ekpack`);
-      }
+    if (entryMount) {
+      pushCandidate(`${entryMount}/${canonicalLang}.ekpack`);
     }
   }
 
@@ -172,13 +178,24 @@ export function resolveCandidatePackUrls(lang, options = {}) {
     : [];
   const orderedBases = mounts.length > 0 ? mounts : ["packs"];
   for (const base of orderedBases) {
-    pushCandidate(`${base}/${cleanLang}.ekpack`);
+    pushCandidate(`${base}/${canonicalLang}.ekpack`);
   }
 
-  pushCandidate(`packs/${cleanLang}.ekpack`);
+  pushCandidate(`packs/${canonicalLang}.ekpack`);
   if (options?.includeRegionalFallback) {
-    pushCandidate(`${computeRegionalPackMount(cleanLang)}/${cleanLang}.ekpack`);
+    pushCandidate(`${computeRegionalPackMount(cleanLang)}/${canonicalLang}.ekpack`);
   }
-  pushCandidate(`data/packs/${cleanLang}.ekpack`);
+  pushCandidate(`data/packs/${canonicalLang}.ekpack`);
+
+  if (canonicalLang !== cleanLang) {
+    for (const base of orderedBases) {
+      pushCandidate(`${base}/${cleanLang}.ekpack`);
+    }
+    pushCandidate(`packs/${cleanLang}.ekpack`);
+    if (options?.includeRegionalFallback) {
+      pushCandidate(`${computeRegionalPackMount(cleanLang)}/${cleanLang}.ekpack`);
+    }
+    pushCandidate(`data/packs/${cleanLang}.ekpack`);
+  }
   return out;
 }

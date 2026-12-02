@@ -182,11 +182,13 @@ export function renderProgressiveTwoStrataDiglossicBridge({
   sovereignTier = "TIER_2_NT_PLUS_OT_SYNTH",
   macroRegion = 1,
   bridgeLang = "",
+  uiLocale = "es",
   maternalVerses = {},
   bridgeVerses = {},
   gmisRows = [],
   celfPrompt = "",
 } = {}) {
+  const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
   const matMap = normalizeVersesToKeyMap(maternalVerses);
   const brMap = normalizeVersesToKeyMap(bridgeVerses);
   const cleanBook = String(book || "GEN").trim().toUpperCase();
@@ -282,7 +284,7 @@ export function renderProgressiveTwoStrataDiglossicBridge({
       `</div>`;
 
     rowsHtml[i] =
-      `<div class="diglossic-parallel-row" data-verse="${vNum}" data-osis="${escapeHtml(osis)}">` +
+      `<div class="diglossic-parallel-row" data-mobile-stack="full-width" data-verse="${vNum}" data-osis="${escapeHtml(osis)}">` +
       leftCellHtml +
       rightCellHtml +
       `</div>`;
@@ -290,10 +292,10 @@ export function renderProgressiveTwoStrataDiglossicBridge({
 
   const gmisScaffoldAttr = sovereignTier === "TIER_4_GMIS_CELF250" ? ' data-gmis-scaffold="true"' : "";
   return (
-    `<section class="diglossic-parallel-bridge" data-diglossic-bridge="true"${gmisScaffoldAttr} data-progressive-strata="2" data-total-verses="${verseNums.length}" data-lang="${escapeHtml(lang)}" data-bridge-lang="${escapeHtml(bridgeSpec.code)}" data-sovereign-tier="${escapeHtml(sovereignTier)}" data-epistemic-seal="${sealCode}" data-epistemic-honesty="ZERO_SYNTHETIC_BIBLE">` +
+    `<section class="diglossic-parallel-bridge" data-diglossic-bridge="true"${gmisScaffoldAttr} data-mobile-layout="stacked-verse-pair" data-min-cpl="38" data-progressive-strata="2" data-total-verses="${verseNums.length}" data-lang="${escapeHtml(lang)}" data-bridge-lang="${escapeHtml(bridgeSpec.code)}" data-sovereign-tier="${escapeHtml(sovereignTier)}" data-epistemic-seal="${sealCode}" data-epistemic-honesty="ZERO_SYNTHETIC_BIBLE">` +
     `<header class="diglossic-bridge-header">` +
-    `<span><strong>${escapeHtml(lang.toUpperCase())}:</strong> ${isHumanMaternalPortion ? "Edición de lectura" : `<span data-technical-plane="true">Porción comunitaria y glosa</span>`}</span>` +
-    `<span><strong>Referencia (<bdi>${escapeHtml(bridgeSpec.code.toUpperCase())}</bdi>):</strong> <span data-technical-plane="true">${escapeHtml(bridgeSpec.label)}</span></span>` +
+    `<span><strong>${escapeHtml(lang.toUpperCase())}:</strong> ${isHumanMaternalPortion ? (isEn ? "Reading edition" : "Edición de lectura") : `<span data-technical-plane="true">${isEn ? "Community portion & gloss" : "Porción comunitaria y glosa"}</span>`}</span>` +
+    `<span><strong>${isEn ? "Reference" : "Referencia"} (<bdi>${escapeHtml(bridgeSpec.code.toUpperCase())}</bdi>):</strong> <span data-technical-plane="true">${escapeHtml(bridgeSpec.label)}</span></span>` +
     `</header>` +
     rowsHtml.join("\n") +
     `</section>`

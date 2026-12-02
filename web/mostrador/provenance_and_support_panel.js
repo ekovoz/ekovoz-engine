@@ -12,8 +12,8 @@ const DEFAULT_PROVENANCE = Object.freeze({
   title: "Ekovoz: Open Polyglot Biblical Resources",
   license_primary: "CC0-1.0",
   license_media: "cc-by-sa-4.0",
-  zenodo_doi_concept: "10.5281/zenodo.ekovoz",
-  zenodo_version: "1.0.0",
+  archive_scheme: "Local Ed25519 + SHA-256 Merkle Ledger",
+  manifest_version: "1.0.0",
   signature_scheme: "Ed25519 + SHA-256 Merkle Tree",
   berne_article_15_3: {
     standard: "Berne Convention Art. 15.3",
@@ -211,16 +211,25 @@ export function renderMasterCensusBoardSectionHtml(masterCensus = null, uiLocale
       : [];
   const tiersCount = tiersList.length || 4;
   const coprCoverage = Number(masterCensus.tier_completeness?.copr_audit_coverage_pct || 0);
+  const hrvWf = masterCensus.tier_completeness?.hrv_waterfall || null;
+  const canonEqPct = Number(masterCensus.tier_completeness?.pct_world_canon_equivalent_l1 ?? hrvWf?.pct_world_canon_equivalent_l1 ?? 0);
   const tiersSummaryHtml = tiersList.length > 0
-    ? `<dt>${isEn ? "Multi-Tier Coverage (3 Axes)" : "Plenitud Multi-Tier (3 Ejes)"}</dt><dd>${tiersList
+    ? `<dt>${isEn ? "Multi-Tier Coverage (3 Axes + L1)" : "Plenitud Multi-Tier (3 Ejes + L1)"}</dt><dd>${tiersList
       .map((t) => {
         const extras = [];
+        if (Number(t.pct_world_l1 || 0) > 0) extras.push(`${Number(t.pct_world_l1).toFixed(2)}% L1`);
         if (Number(t.graduation_ready_count || 0) > 0) extras.push(`${Number(t.graduation_ready_count)} ${isEn ? "grad" : "grad"}`);
         if (Number(t.archaic_hold_count || 0) > 0) extras.push(`${Number(t.archaic_hold_count)} ${isEn ? "archaic" : "arcaic"}`);
         const suffix = extras.length > 0 ? ` · ${extras.join(" · ")}` : "";
         return `${escapeHtml(String(t.tier || ""))}:${Number(t.active_count ?? t.count ?? 0)} (${Number(t.pct_open_capture || 0).toFixed(0)}% ${isEn ? "open" : "abierto"} / ${Number(t.pct_intracanon_human_verses || 0).toFixed(1)}% ${isEn ? "canon" : "canon"}${suffix})`;
       })
-      .join(" · ")}${coprCoverage > 0 ? ` · ${isEn ? "SPDX Audit" : "Auditoría SPDX"}: ${coprCoverage.toFixed(1)}%` : ""}</dd>`
+      .join(" · ")}${coprCoverage > 0 ? ` · ${isEn ? "SPDX Audit" : "Auditoría SPDX"}: ${coprCoverage.toFixed(1)}%` : ""}${canonEqPct > 0 ? ` · ${isEn ? "Canon Eq. L1" : "Equiv. Canon L1"}: ${canonEqPct.toFixed(2)}%` : ""}</dd>`
+    : "";
+  const hrvTopHtml = hrvWf && Array.isArray(hrvWf.top_bottlenecks) && hrvWf.top_bottlenecks.length > 0
+    ? `<dt>${isEn ? "Top HRV Bottlenecks (L1 / Cost)" : "Cuellos HRV Accionables (L1 / Costo)"}</dt><dd>${hrvWf.top_bottlenecks
+      .slice(0, 3)
+      .map((b) => `${escapeHtml(String(b.lang_code || ""))} (T${Number(b.tier || 0)} · ${escapeHtml(String(b.lane || ""))} · ${(Number(b.l1_speakers || 0) / 1e6).toFixed(1)}M L1)`)
+      .join(" · ")}</dd>`
     : "";
   return (
     `<section class="ek-card ek-mt-sm" data-master-census-board="true" data-shared-census-provenance="true">` +
@@ -229,6 +238,7 @@ export function renderMasterCensusBoardSectionHtml(masterCensus = null, uiLocale
     `<dt>${isEn ? "Living Languages / Regions / Clades" : "Lenguas Vivas / Regiones / Clados"}</dt>` +
     `<dd>${Number(masterCensus.total_living_languages || 7164).toLocaleString("en-US")} · ${Number(masterCensus.total_macro_regions || 12)} · ${Number(masterCensus.total_phylogenetic_subclades || 380)} (${tiersCount} tiers)</dd>` +
     tiersSummaryHtml +
+    hrvTopHtml +
     `<dt>${isEn ? "Formulaic Entropy Reduction" : "Reducción de Entropía Formulaica"}</dt>` +
     `<dd>${Number(entropy.deduplicated_verses || 0).toLocaleString("en-US")} / ${Number(entropy.total_verses || 31102).toLocaleString("en-US")} vv. (−${Number(entropy.reduction_pct || 0).toFixed(2)}% · ${Number(entropy.unique_templates || 0).toLocaleString("en-US")} templates)</dd>` +
     `<dt>${isEn ? "OT Synthesis Waves" : "Oleadas AT"}</dt>` +
@@ -237,7 +247,7 @@ export function renderMasterCensusBoardSectionHtml(masterCensus = null, uiLocale
   );
 }
 
-export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = "es", { masterCensus = null } = {}) {
+export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = "es", { masterCensus = null, includeBerneForm = false } = {}) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const p = provenance && typeof provenance === "object" ? { ...DEFAULT_PROVENANCE, ...provenance } : DEFAULT_PROVENANCE;
   const berne = p.berne_article_15_3 || DEFAULT_PROVENANCE.berne_article_15_3;
@@ -246,7 +256,8 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
   const distRoots = p.dist_merkle_roots && typeof p.dist_merkle_roots === "object"
     ? p.dist_merkle_roots
     : DEFAULT_PROVENANCE.dist_merkle_roots;
-  const zenodoVersion = String(p.zenodo_version || "1.0.0");
+  const manifestVersion = String(p.manifest_version || p.zenodo_version || "1.0.0");
+  const archiveLabel = String(p.archive_scheme || p.signature_scheme || DEFAULT_PROVENANCE.signature_scheme);
   const merkle = String(p.web_merkle_root || "").split(/\s+/)[0] || "verified-local";
   const cliBridgeMeta = resolveCliSurfaceKind("VerifyPack");
   const privacyText =
@@ -278,16 +289,20 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
     )
     .join("");
 
+  const berneControlsHtml = includeBerneForm
+    ? `<input type="text" id="bernePreimageInput" class="ek-input-compact" placeholder="${isEn ? "Authorship phrase" : "Frase de autoría"}" aria-label="${isEn ? "Authorship verification phrase" : "Frase de verificación de autoría"}">` +
+      `<button type="button" id="btnVerifyBerneCommitment" class="uls-chip">🔐 ${isEn ? "Verify authorship phrase" : "Comprobar frase de autoría"}</button>`
+    : `<a id="linkBerneVerifyPortal" class="uls-chip ek-btn-link" href="datos/#berneVerifyHost">🔐 ${isEn ? "Verify authorship (Berne 15.3) in Data Portal →" : "Comprobar autoría (Berna 15.3) en Datos →"}</a>`;
+
   return (
-    `<div id="editorialProvenanceIntegrityCard" class="editorial-provenance-card ek-stack-sm" data-berne-commitment="${escapeHtml(berne.creator_commitment_hash)}" data-zenodo-doi="${escapeHtml(p.zenodo_doi_concept)}" data-zenodo-version="${escapeHtml(zenodoVersion)}" data-cli-bridge-kind="${escapeHtml(cliBridgeMeta.kind)}">` +
+    `<div id="editorialProvenanceIntegrityCard" class="editorial-provenance-card ek-stack-sm" data-berne-commitment="${escapeHtml(berne.creator_commitment_hash)}" data-manifest-version="${escapeHtml(manifestVersion)}" data-cli-bridge-kind="${escapeHtml(cliBridgeMeta.kind)}">` +
     `<div class="ek-row-between">` +
     `<span class="ek-meta">${escapeHtml(privacyText)}</span>` +
-    `<span class="uls-badge">${escapeHtml(p.license_primary)} · DOI ${escapeHtml(p.zenodo_doi_concept)} (v${escapeHtml(zenodoVersion)})</span>` +
+    `<span class="uls-badge">${escapeHtml(p.license_primary)} · v${escapeHtml(manifestVersion)}</span>` +
     `</div>` +
     `<div id="berneCommitmentVerifierCard" class="ek-stack-sm ek-mt-xs">` +
     `<div class="ek-row-wrap">` +
-    `<input type="text" id="bernePreimageInput" class="ek-input-compact" placeholder="${isEn ? "Authorship phrase" : "Frase de autoría"}" aria-label="${isEn ? "Authorship verification phrase" : "Frase de verificación de autoría"}">` +
-    `<button type="button" id="btnVerifyBerneCommitment" class="uls-chip">🔐 ${isEn ? "Verify authorship phrase" : "Comprobar frase de autoría"}</button>` +
+    berneControlsHtml +
     `<label for="inputVerifyLocalEkpack" class="uls-chip ek-file-picker-btn">📦 ${isEn ? "Check downloaded package" : "Comprobar paquete descargado"}<input type="file" id="inputVerifyLocalEkpack" class="sr-only-file-input" accept=".ekpack" aria-label="${isEn ? "Select local package file to verify" : "Seleccionar paquete local para verificar"}"></label>` +
     `</div>` +
     `<output id="berneVerifyStatus" class="ek-meta" aria-live="polite"></output>` +
@@ -297,8 +312,8 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
     `<dl class="provenance-meta-list">` +
     `<dt>${isEn ? "Authorship Commitment (Berne Art. 15.3)" : "Compromiso de Autoría (Berna Art. 15.3)"}</dt>` +
     `<dd><code>${escapeHtml(berneAlgo)}</code> · <code>${escapeHtml(String(berne.creator_commitment_hash || "").slice(0, 24))}…</code></dd>` +
-    `<dt>${isEn ? "Archival Deposit (CERN Zenodo DOI)" : "Depósito Permanente (DOI CERN Zenodo)"}</dt>` +
-    `<dd><code>${escapeHtml(p.zenodo_doi_concept)}</code> (v${escapeHtml(zenodoVersion)})</dd>` +
+    `<dt>${isEn ? "Archival Verification Scheme" : "Esquema de Verificación Abierta"}</dt>` +
+    `<dd>${escapeHtml(archiveLabel)} (v${escapeHtml(manifestVersion)})</dd>` +
     `<dt>${isEn ? "Compressed Onomasticon Pack" : "Paquete Onomasticon Zstd"}</dt>` +
     `<dd><a class="uls-chip ek-btn-link" href="${escapeHtml(String(ono?.path || "data/onomasticon_3657.json.zst"))}" download="onomasticon_3657.json.zst">📦 ${Number(ono?.entries_count || 3657).toLocaleString("en-US")} (${onoKb} KB Zstd)</a></dd>` +
     `<dt>${isEn ? "Timestamp & Merkle Ledger" : "Sellado Temporal y Raíz Merkle"}</dt>` +
@@ -371,8 +386,8 @@ export function bindSupportContactDialog({ state = {}, store = null, doc = null,
   if (aboutHost) {
     aboutHost.innerHTML =
       `<div class="ek-stack-xs">` +
-      `<p class="ek-meta ek-m-0">${isEn ? "Open verification: local Ed25519 signature + Merkle SHA-256 receipt + Zenodo DOI archive + Berne 15.3 open-authorship metadata and 34 llms/*.md technical guides." : "Verificación abierta: firma local Ed25519 + recibo Merkle SHA-256 + archivo DOI Zenodo + aviso Convenio de Berna 15.3 y las 34 guías llms/*.md."}</p>` +
-      `<a class="uls-chip" href="data/packs/packs_manifest.json" target="_blank" rel="noopener">${isEn ? "Ed25519 + Merkle packs manifest" : "Manifiesto Ed25519 + Merkle de .ekpack"}</a>` +
+      `<p class="ek-meta ek-m-0">${isEn ? "Open verification: local Ed25519 signature + Merkle SHA-256 receipt + Berne 15.3 open-authorship metadata and 34 llms/*.md technical guides." : "Verificación abierta: firma local Ed25519 + recibo Merkle SHA-256 + aviso Convenio de Berna 15.3 y las 34 guías llms/*.md."}</p>` +
+      `<a class="uls-chip" href="packs/packs_manifest.json" target="_blank" rel="noopener">${isEn ? "Ed25519 + Merkle packs manifest" : "Manifiesto Ed25519 + Merkle de .ekpack"}</a>` +
       `</div>`;
   }
   const btn = resolve("footerContactBtn");

@@ -50,6 +50,70 @@ pub struct ConsolidatedQuarantineReport {
     pub quarantined: Vec<ConsolidatedQuarantineEntry>,
 }
 
+/// Proyecta una versión delgada (~0.45 KB/pack, `-85%`) del manifiesto maestro para `web/data/offline_packs_catalog.json`
+/// (`D3-HRV2`, patrón `danzuep/UsfmBible`): conserva los metadatos UI y routing `mount_base`, mueve `ed25519PublicKeyHex`
+/// a nivel raíz y omite `signingMessage`, firmas repetidas y 6 alias redundantes (mantenidos en `packs/packs_manifest.json`).
+pub fn project_slim_offline_packs_catalog(full_manifest: &Value) -> Value {
+    let raw_packs = full_manifest
+        .get("packs")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let root_pk = full_manifest
+        .get("packs")
+        .and_then(|v| v.as_array())
+        .and_then(|arr| arr.first())
+        .and_then(|p| p.get("ed25519PublicKeyHex"))
+        .and_then(|v| v.as_str())
+        .map(str::to_string)
+        .unwrap_or_else(editorial_core::pack::sovereign_ekpack_ed25519_public_key_hex);
+
+    let slim_packs: Vec<Value> = raw_packs
+        .iter()
+        .map(|p| {
+            let mut obj = serde_json::Map::new();
+            for key in [
+                "lang",
+                "name",
+                "autonym",
+                "tier",
+                "script",
+                "booksCount",
+                "versesCount",
+                "bytes",
+                "sha256",
+                "mount_base",
+                "spdxLicense",
+                "ebibleId",
+                "translationName",
+                "publicationYear",
+                "readingRegister",
+                "sourceProvider",
+            ] {
+                if let Some(val) = p.get(key) {
+                    obj.insert(key.to_string(), val.clone());
+                }
+            }
+            if !obj.contains_key("mount_base") {
+                obj.insert("mount_base".to_string(), json!("packs"));
+            }
+            Value::Object(obj)
+        })
+        .collect();
+
+    json!({
+        "schema": "ekovoz.offline_packs_catalog.v5",
+        "decision": "D3-HRV2",
+        "mountRepo": full_manifest.get("mountRepo").cloned().unwrap_or_else(|| json!("packs")),
+        "pack_mounts": full_manifest.get("pack_mounts").cloned().unwrap_or_else(|| json!([])),
+        "available_pack_langs": full_manifest.get("available_pack_langs").cloned().unwrap_or_else(|| json!([])),
+        "matrixTier0Url": full_manifest.get("matrixTier0Url").cloned().unwrap_or_else(|| json!("data/packs/matrix_tier0.ekpack")),
+        "matrixTier0Bytes": full_manifest.get("matrixTier0Bytes").cloned().unwrap_or_else(|| json!(0)),
+        "ed25519PublicKeyHex": root_pk,
+        "packs": slim_packs,
+    })
+}
+
 /// Consolida el reporte real de cuarentenas y retenciones arcaicas desde `corpora_registry.toml`
 /// para que `build-web-data` no sobrescriba con `quarantined: []` (`D10-ESC`).
 pub fn write_consolidated_quarantine_report(
@@ -98,6 +162,7 @@ pub struct ManifestSyncReport {
     pub packs_synced: usize,
     pub manifest_entries: usize,
     pub quarantined_count: usize,
+    pub pruned_orphan_packs: Vec<String>,
 }
 
 fn build_pack_entry_from_disk(
@@ -168,6 +233,30 @@ fn build_pack_entry_from_disk(
         "ed25519PublicKeyHex": hdr.ed25519_public_key_hex,
         "ed25519SignatureHex": hdr.ed25519_signature_hex,
     }))
+}
+
+/// Poda determinista de `.ekpack` huérfanos en `packs/` fuera del conjunto `active` (`D2-RC`).
+pub fn prune_orphan_ekpacks(
+    packs_dir: &Path,
+    active_pack_set: &std::collections::HashSet<&str>,
+) -> Vec<String> {
+    let mut pruned: Vec<String> = Vec::new();
+    if let Ok(entries) = fs::read_dir(packs_dir) {
+        for dir_entry in entries.flatten() {
+            let p = dir_entry.path();
+            if p.is_file()
+                && p.extension().and_then(|s| s.to_str()) == Some("ekpack")
+                && let Some(stem) = p.file_stem().and_then(|s| s.to_str())
+                && stem != "matrix_tier0"
+                && !active_pack_set.contains(stem)
+                && fs::remove_file(&p).is_ok()
+            {
+                pruned.push(stem.to_string());
+            }
+        }
+    }
+    pruned.sort();
+    pruned
 }
 
 /// Actualiza en $O(\Delta)$ (`< 3 s`, 0 PDFs) todos los manifiestos Same-Origin, Merkle root, censo
@@ -248,6 +337,9 @@ pub fn sync_web_manifests_only(workspace_root: &Path) -> Result<ManifestSyncRepo
         .iter()
         .filter_map(|p| p.get("lang").and_then(|v| v.as_str()).map(str::to_string))
         .collect();
+    let active_pack_set: std::collections::HashSet<&str> =
+        available_pack_langs.iter().map(String::as_str).collect();
+    let pruned_orphan_packs = prune_orphan_ekpacks(&packs_dir, &active_pack_set);
     let matrix_bytes = existing_manifest
         .get("matrixTier0Bytes")
         .and_then(|v| v.as_u64())
@@ -283,26 +375,28 @@ pub fn sync_web_manifests_only(workspace_root: &Path) -> Result<ManifestSyncRepo
     });
 
     write_json(&root_packs_manifest_path, &packs_manifest_json)?;
-    write_json(
-        &workspace_root.join("web/data/packs/packs_manifest.json"),
-        &packs_manifest_json,
-    )?;
+    let slim_catalog_json = project_slim_offline_packs_catalog(&packs_manifest_json);
     write_json(
         &workspace_root.join("web/data/offline_packs_catalog.json"),
-        &packs_manifest_json,
+        &slim_catalog_json,
     )?;
+    let _ = fs::remove_file(workspace_root.join("web/data/packs/packs_manifest.json"));
 
     let specs = web_lang_specs();
     write_json(
         &workspace_root.join("web/data/catalog.json"),
         &build_catalog(&specs),
     )?;
+    if let Ok(targets) = super::open_licensing_radar::write_open_licensing_targets(workspace_root) {
+        let _ = targets;
+    }
     let _ = fold_crdt_wal_and_build_master_census(workspace_root)?;
 
-    let _ = crate::web_builder::emit_verified_pdf_landing_pages(
+    let web_dir = workspace_root.join("web");
+    let _ = crate::seo_landings::emit_verified_pdf_landing_pages(
         workspace_root,
-        &workspace_root.join("web"),
-    );
+        &web_dir,
+    )?;
 
     for lang in &available_pack_langs {
         let target_bn = resolve_book_names_disk_path(workspace_root, lang);
@@ -349,12 +443,15 @@ pub fn sync_web_manifests_only(workspace_root: &Path) -> Result<ManifestSyncRepo
     let manifest_bytes =
         serde_json::to_vec(&Value::Array(manifest)).map_err(|e| e.to_string())?;
     let _ = write_downloads_manifest_and_merkle_root(workspace_root, &manifest_bytes)?;
+    let _ = crate::llms::emit_polyglot_bible_llms_files(workspace_root, &web_dir)?;
+    let _ = crate::sitemap::generate_canonical_sitemap_from_disk(workspace_root, &web_dir)?;
     crate::dag_pipeline::refresh_dag_manifest_hashes_in_place(workspace_root)?;
 
     Ok(ManifestSyncReport {
         packs_synced: available_pack_langs.len(),
         manifest_entries,
         quarantined_count: q_rep.quarantined.len(),
+        pruned_orphan_packs,
     })
 }
 
@@ -439,5 +536,74 @@ quarantine_reason="ARB-EKOVOZ-87 Shannon bound exceeded"
         assert_eq!(rep.quarantined.len(), 1);
         assert_eq!(rep.quarantined[0].lane, "size_bound");
         assert!(root.join("obras/biblia/build/quarantine_report.json").is_file());
+    }
+
+    #[test]
+    fn test_hrv2_03_slim_offline_catalog_drops_signing_message_and_duplicate_keys() {
+        let full = serde_json::json!({
+            "schema": "ekovoz.packs_manifest.v4",
+            "mountRepo": "packs",
+            "pack_mounts": [{"id": "same_origin_packs", "base_url": "packs"}],
+            "available_pack_langs": ["es", "mya"],
+            "matrixTier0Url": "data/packs/matrix_tier0.ekpack",
+            "matrixTier0Bytes": 12345,
+            "packs": [
+                {
+                    "lang": "es",
+                    "name": "Spanish (es)",
+                    "autonym": "Español",
+                    "tier": 1,
+                    "script": "Latn",
+                    "booksCount": 66,
+                    "versesCount": 31102,
+                    "bytes": 1150000,
+                    "sha256": "a".repeat(64),
+                    "mount_base": "packs",
+                    "spdxLicense": "PD",
+                    "ebibleId": "es-rv1909-sxxi",
+                    "translationName": "RV1909 SXXI",
+                    "publicationYear": "1909",
+                    "readingRegister": "classic",
+                    "sourceProvider": "local",
+                    "file": "es.ekpack",
+                    "url": "packs/es.ekpack",
+                    "ekpackFile": "es.ekpack",
+                    "ekpackUrl": "packs/es.ekpack",
+                    "sameOriginShardUrl": "/packs/es.ekpack",
+                    "ekpackBytes": 1150000,
+                    "ekpackSha256": "a".repeat(64),
+                    "signingMessage": "EV3_LONG_MESSAGE_".repeat(30),
+                    "ed25519PublicKeyHex": "b".repeat(64),
+                    "ed25519SignatureHex": "c".repeat(128)
+                }
+            ]
+        });
+        let slim = super::project_slim_offline_packs_catalog(&full);
+        let serialized = serde_json::to_string(&slim).unwrap();
+        assert!(!serialized.contains("signingMessage"));
+        assert!(!serialized.contains("ekpackSha256"));
+        assert!(!serialized.contains("ekpackUrl"));
+        assert!(slim["ed25519PublicKeyHex"].as_str().is_some());
+        let row = &slim["packs"][0];
+        let row_bytes = serde_json::to_string(row).unwrap().len();
+        assert!(row_bytes < 520, "La fila delgada debe pesar < 520 B, obtuvo {}", row_bytes);
+        assert_eq!(row["mount_base"], "packs");
+    }
+
+    #[test]
+    fn test_d2_rc_prune_orphan_ekpacks_preserves_active_and_matrix_tier0() {
+        let dir = tempfile::tempdir().unwrap();
+        let packs_dir = dir.path().join("packs");
+        std::fs::create_dir_all(&packs_dir).unwrap();
+        std::fs::write(packs_dir.join("es.ekpack"), b"ACTIVE").unwrap();
+        std::fs::write(packs_dir.join("ghost_orphan.ekpack"), b"ORPHAN").unwrap();
+        std::fs::write(packs_dir.join("matrix_tier0.ekpack"), b"MATRIX").unwrap();
+
+        let active: std::collections::HashSet<&str> = ["es"].into_iter().collect();
+        let pruned = super::prune_orphan_ekpacks(&packs_dir, &active);
+        assert_eq!(pruned, vec!["ghost_orphan".to_string()]);
+        assert!(packs_dir.join("es.ekpack").is_file());
+        assert!(packs_dir.join("matrix_tier0.ekpack").is_file());
+        assert!(!packs_dir.join("ghost_orphan.ekpack").exists());
     }
 }

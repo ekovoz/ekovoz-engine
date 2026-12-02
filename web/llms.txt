@@ -1,71 +1,64 @@
-# Ekovoz Editorial — Canonical Manifest for AI Agents
+# Ekovoz — Sovereign Polyglot Bible & Offline Print Platform
 
-> Ekovoz is a recursive, decentralized, open-access biblical editorial platform. All publications are released under the Creative Commons Attribution-ShareAlike 4.0 International License (CC-BY-SA-4.0).
+> Cryptographically verified (Ed25519 + SHA-256) open scripture containers across 263 active Bible editions and 7,164 living language metadata shards. Zero trackers, offline-first.
 
-## Canonical Works Catalog
+## Primary Discovery Endpoints
 
-- [Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos)](https://ekovoz.org/llms/biblia/): 80 plates, class A, license CC0-1.0
-- [Los Felices del Señor Jesús](https://ekovoz.org/llms/felices/): 27 plates, class A, license CC-BY-SA-4.0
+- [Ekovoz Sovereign Web Reader](https://ekovoz.github.io/): Interactive multi-Bible reader & two-sided home PDF generator.
+- [Printable Bible PDF Hub (263 Editions)](https://ekovoz.github.io/pdf/): Static zero-JS directory of all active Bible editions by macro-region.
+- [Polyglot Bible Structured Index](https://ekovoz.github.io/llms/biblia.md): Full machine-readable catalog of all 263 active `.ekpack` Bible editions.
+- [Open Licensing & Provenance Observatory](https://ekovoz.github.io/datos/): SPDX 0-ND audit and archival bundle manifests.
+- [Canonical Sitemap](https://ekovoz.github.io/sitemap.xml): Zero-404 verified URLs.
 
-## Full Documentation & Complete Text
+## Direct Printable Gospel PDFs (Simplex 1-Sided, Zero JS)
 
-- [Full Combined Corpus (llms-full.txt)](https://ekovoz.org/llms-full.txt): Complete textual corpus of all canonical works across all verified languages.
+- [ar (`JHN` · 671 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_ar_simplex.pdf): sha256 `670a7862e0bb7e90b9375bc081a956664be60bcd319c64899059a993d4bea641` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_ar_simplex.pdf)
+- [bn (`JHN` · 412 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_bn_simplex.pdf): sha256 `f1b88c06892420db9d3c2e1322f533e182a1438c48ce2a2c9be63ea7d297af60` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_bn_simplex.pdf)
+- [en (`JHN` · 228 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_en_simplex.pdf): sha256 `c13f6a08c39f2a908199c3b6f4674c323d863f8c95b71dfc4a32eece467a611d` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_en_simplex.pdf)
+- [es (`JHN` · 217 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_es_simplex.pdf): sha256 `2d2b5d4cdb5629cb9d078a4c4062114aff1f9bbfb0f5a64aabf2dca953be5398` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_es_simplex.pdf)
+- [fa (`JHN` · 265 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_fa_simplex.pdf): sha256 `9a3824b7bf4c58af503c24cecc3e7b190d035da464a66bd8276bdd31ad05c19b` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_fa_simplex.pdf)
+- [fr (`JHN` · 239 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_fr_simplex.pdf): sha256 `711bcb6d91fdcd66bc992dd7ff63448878a1f15afd4f802f90aab638d29b852d` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_fr_simplex.pdf)
+- [hau (`JHN` · 215 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_hau_simplex.pdf): sha256 `c6d1f982d859b2a1233fdb99c53dbce6f098fc06ce0c5f2224fcc1e9c4c08a8e` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_hau_simplex.pdf)
+- [hi (`JHN` · 329 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_hi_simplex.pdf): sha256 `a0e996113db9c8e9429727dd33c6a7285c8d1e5c6bade59bc579939be7b1923d` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_hi_simplex.pdf)
+- [id (`JHN` · 260 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_id_simplex.pdf): sha256 `c952166b372391d29e0326390946add0e75fb79bd411fb1ba83a2a46242fddff` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_id_simplex.pdf)
+- [it (`JHN` · 224 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_it_simplex.pdf): sha256 `6b602b54150acdcb147e6064504064e2d81fd168f6edd088c658265f662daff5` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_it_simplex.pdf)
+- [ja (`JHN` · 327 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_ja_simplex.pdf): sha256 `0c3f3063dc0a4551d8bc4f33e85eb4c3607d5a0791592028a1f5b1526ad8a298` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_ja_simplex.pdf)
+- [ko (`JHN` · 208 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_ko_simplex.pdf): sha256 `5aede73959e5fc385439d1c154adc862f9e8e3eace499c6d24bbbd128a482dda` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_ko_simplex.pdf)
+- [lao (`JHN` · 448 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_lao_simplex.pdf): sha256 `7c5031416c10066b276fabcce813f4cd26b3bfa6feb67e0ad4f10527f1ac6371` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_lao_simplex.pdf)
+- [mya (`JHN` · 531 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_mya_simplex.pdf): sha256 `d8ed0a5c6e5b8beb38fdc9ffc93cba1f1b1cb4bfd4abae033d5fd5bbba1f5d77` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_mya_simplex.pdf)
+- [npi (`JHN` · 388 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_npi_simplex.pdf): sha256 `584229459f7a019e1b8dc66541f2288b035cb3d80a67bfcb18a48494ed68fdf5` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_npi_simplex.pdf)
+- [pt (`JHN` · 221 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_pt_simplex.pdf): sha256 `3c372082fe148313d922c1961b11811279f8b7dfa8f20b8c6eb4a5904e3d3d0a` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_pt_simplex.pdf)
+- [ru (`JHN` · 187 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_ru_simplex.pdf): sha256 `541e42260f8637fbacba88b267b48b0213c91add1ed81c8a2ac80b36992daf08` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_ru_simplex.pdf)
+- [stp (`JHN` · 382 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_stp_simplex.pdf): sha256 `b2c58cea50775d912befe61ca8c7352201da57c59bbc94a8d62c462e8c8892da` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_stp_simplex.pdf)
+- [sw (`JHN` · 224 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_sw_simplex.pdf): sha256 `4c7551be14952b6c965960137e3192101e865d4769765b4e7a1ced6778b42705` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_sw_simplex.pdf)
+- [tr (`JHN` · 220 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_tr_simplex.pdf): sha256 `1475c554f12e467a08f1b958fb2df8c893c95b21f499972ccd4dfcf901405021` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_tr_simplex.pdf)
+- [ur (`JHN` · 410 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_ur_simplex.pdf): sha256 `c76b9f207fdcabe92da2aa181b2c9d747c4b17e88accfa5f208851c8f978e401` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_ur_simplex.pdf)
+- [vie (`JHN` · 212 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_vie_simplex.pdf): sha256 `f9e4a88b67e72ef346d9040f64435037088259e33ef9b62dc1f95e1a5f0a5fb3` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_vie_simplex.pdf)
+- [zh-Hans (`JHN` · 354 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_zh-Hans_simplex.pdf): sha256 `29451ba70328444abd99d2fff8b1b48cb6d10782ed4deb7a1d45a84ee9458a92` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_zh-Hans_simplex.pdf)
+- [zh-Hant (`JHN` · 387 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_zh-Hant_simplex.pdf): sha256 `07df40de43615da05cab9e4f3e87f3c4a578eeece720111e90c302e5520414b1` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_zh-Hant_simplex.pdf)
 
-## Multilingual Partitions (Zero Token Bloat)
+## Portable Offline Regional ZIP Packs (<= 2.5 MiB, 0-NC/0-ND)
 
-### Work: Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (`biblia`)
-
-- [Español - Español](https://ekovoz.org/llms/biblia/es.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (es) in raw clean Markdown.
-- [Inglés - English](https://ekovoz.org/llms/biblia/en.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (en) in raw clean Markdown.
-- [Francés - Français](https://ekovoz.org/llms/biblia/fr.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (fr) in raw clean Markdown.
-- [Portugués - Português](https://ekovoz.org/llms/biblia/pt.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (pt) in raw clean Markdown.
-- [Italiano - Italiano](https://ekovoz.org/llms/biblia/it.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (it) in raw clean Markdown.
-- [Indonesio - Bahasa Indonesia](https://ekovoz.org/llms/biblia/id.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (id) in raw clean Markdown.
-- [Turco - Türkçe](https://ekovoz.org/llms/biblia/tr.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (tr) in raw clean Markdown.
-- [Ruso - Русский](https://ekovoz.org/llms/biblia/ru.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (ru) in raw clean Markdown.
-- [Chino Simplificado - 简体中文](https://ekovoz.org/llms/biblia/zh-Hans.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (zh-Hans) in raw clean Markdown.
-- [Japonés - 日本語](https://ekovoz.org/llms/biblia/ja.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (ja) in raw clean Markdown.
-- [Coreano - 한국어](https://ekovoz.org/llms/biblia/ko.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (ko) in raw clean Markdown.
-- [Hindi - हिन्दी](https://ekovoz.org/llms/biblia/hi.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (hi) in raw clean Markdown.
-- [Bengalí - বাংলা](https://ekovoz.org/llms/biblia/bn.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (bn) in raw clean Markdown.
-- [Árabe - العربية](https://ekovoz.org/llms/biblia/ar.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (ar) in raw clean Markdown.
-- [Urdu - اردو](https://ekovoz.org/llms/biblia/ur.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (ur) in raw clean Markdown.
-- [Persa - فارسی](https://ekovoz.org/llms/biblia/fa.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (fa) in raw clean Markdown.
-- [Tepehuano del Sur (O'dam) - O'dam](https://ekovoz.org/llms/biblia/stp.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (stp) in raw clean Markdown.
-- [spa - spa](https://ekovoz.org/llms/biblia/spa.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (spa) in raw clean Markdown.
-
-### Work: Los Felices del Señor Jesús (`felices`)
-
-- [Español - Español](https://ekovoz.org/llms/felices/es.md): Los Felices del Señor Jesús (es) in raw clean Markdown.
-- [Italiano - Italiano](https://ekovoz.org/llms/felices/it.md): Los Felices del Señor Jesús (it) in raw clean Markdown.
-- [Indonesio - Bahasa Indonesia](https://ekovoz.org/llms/felices/id.md): Los Felices del Señor Jesús (id) in raw clean Markdown.
-- [Turco - Türkçe](https://ekovoz.org/llms/felices/tr.md): Los Felices del Señor Jesús (tr) in raw clean Markdown.
-- [Ruso - Русский](https://ekovoz.org/llms/felices/ru.md): Los Felices del Señor Jesús (ru) in raw clean Markdown.
-- [Inglés - English](https://ekovoz.org/llms/felices/en.md): Los Felices del Señor Jesús (en) in raw clean Markdown.
-- [Francés - Français](https://ekovoz.org/llms/felices/fr.md): Los Felices del Señor Jesús (fr) in raw clean Markdown.
-- [Portugués - Português](https://ekovoz.org/llms/felices/pt.md): Los Felices del Señor Jesús (pt) in raw clean Markdown.
-- [Chino Simplificado - 简体中文](https://ekovoz.org/llms/felices/zh-Hans.md): Los Felices del Señor Jesús (zh-Hans) in raw clean Markdown.
-- [Japonés - 日本語](https://ekovoz.org/llms/felices/ja.md): Los Felices del Señor Jesús (ja) in raw clean Markdown.
-- [Coreano - 한국어](https://ekovoz.org/llms/felices/ko.md): Los Felices del Señor Jesús (ko) in raw clean Markdown.
-- [Hindi - हिन्दी](https://ekovoz.org/llms/felices/hi.md): Los Felices del Señor Jesús (hi) in raw clean Markdown.
-- [Bengalí - বাংলা](https://ekovoz.org/llms/felices/bn.md): Los Felices del Señor Jesús (bn) in raw clean Markdown.
-- [Árabe - العربية](https://ekovoz.org/llms/felices/ar.md): Los Felices del Señor Jesús (ar) in raw clean Markdown.
-- [Urdu - اردو](https://ekovoz.org/llms/felices/ur.md): Los Felices del Señor Jesús (ur) in raw clean Markdown.
-- [Persa - فارسی](https://ekovoz.org/llms/felices/fa.md): Los Felices del Señor Jesús (fa) in raw clean Markdown.
-
+- [MENA · Arabic, Persian & Urdu (1349 KB · `ar,fa,ur`)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_mena_arab_fa_ur.zip): sha256 `000c1a9626c95e349bdba51eae93573addac20746116450949d7924bdc058c0e` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_mena_arab_fa_ur.zip)
+- [South Asia · Hindi, Bengali & Nepali (1132 KB · `hi,bn,npi`)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_south_asia.zip): sha256 `b52cd9a80c6148c6dabb1c71b7e467961302d9311b1ef72d6ba0c5c7cb917eab` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_south_asia.zip)
+- [Eurasia · Russian & Turkish (408 KB · `ru,tr`)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_eurasia_cyrl_tr.zip): sha256 `c254d3b135c22c3b00da8e0e678f7022fe2a46d621f834bdb1b3e826d9c6e579` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_eurasia_cyrl_tr.zip)
+- [Southeast Asia · Indonesian, Vietnamese, Burmese & Lao (1454 KB · `id,vie,mya,lao`)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_se_asia.zip): sha256 `7a4f1b0f047d888d5a6db200319c9b0a5de463aa29ec71f041af1600784d210c` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_se_asia.zip)
+- [East Asia · Chinese (Simp/Trad), Japanese & Korean (1278 KB · `zh-Hans,zh-Hant,ja,ko`)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_cjk.zip): sha256 `dbb828c5d0c8a76d4378fd26600fbfd68700871b8ff64b60d0e65a57c1b222e3` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_cjk.zip)
+- [Americas & Europe · English, Spanish, French, Portuguese & Italian (1132 KB · `en,es,fr,pt,it`)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_latn_eu_americas.zip): sha256 `5c2deaf2cd205be1a618c90cd0ab55e7c1b07b56987a90931c4cdb87acd64628` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_latn_eu_americas.zip)
+- [Africa & Americas Indigenous · Swahili, Hausa & O'dam (823 KB · `sw,hau,stp`)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_africa_indigenous.zip): sha256 `5c2cf2626da8bc5ede73ff85d8bcf0f39bb3467e666e4e20c27a417572b0ff9b` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_africa_indigenous.zip)
 
 # Ekovoz Polyglot Bible — Hierarchical AI Index (< 15 MB Control Plane)
 total_languages: 7164
 regions: 12
-- region_01: https://ekovoz.org/shards/region_01.json (repo: ekovoz-b01)
-- region_02: https://ekovoz.org/shards/region_02.json (repo: ekovoz-b02)
-- region_03: https://ekovoz.org/shards/region_03.json (repo: ekovoz-b03)
-- region_04: https://ekovoz.org/shards/region_04.json (repo: ekovoz-b04)
-- region_05: https://ekovoz.org/shards/region_05.json (repo: ekovoz-b05)
-- region_06: https://ekovoz.org/shards/region_06.json (repo: ekovoz-b06)
-- region_07: https://ekovoz.org/shards/region_07.json (repo: ekovoz-b07)
-- region_08: https://ekovoz.org/shards/region_08.json (repo: ekovoz-b08)
-- region_09: https://ekovoz.org/shards/region_09.json (repo: ekovoz-b09)
-- region_10: https://ekovoz.org/shards/region_10.json (repo: ekovoz-b10)
-- region_11: https://ekovoz.org/shards/region_11.json (repo: ekovoz-b11)
-- region_12: https://ekovoz.org/shards/region_12.json (repo: ekovoz-b12)
+- region_01: https://ekovoz.github.io/shards/region_01.json (repo: ekovoz-b01)
+- region_02: https://ekovoz.github.io/shards/region_02.json (repo: ekovoz-b02)
+- region_03: https://ekovoz.github.io/shards/region_03.json (repo: ekovoz-b03)
+- region_04: https://ekovoz.github.io/shards/region_04.json (repo: ekovoz-b04)
+- region_05: https://ekovoz.github.io/shards/region_05.json (repo: ekovoz-b05)
+- region_06: https://ekovoz.github.io/shards/region_06.json (repo: ekovoz-b06)
+- region_07: https://ekovoz.github.io/shards/region_07.json (repo: ekovoz-b07)
+- region_08: https://ekovoz.github.io/shards/region_08.json (repo: ekovoz-b08)
+- region_09: https://ekovoz.github.io/shards/region_09.json (repo: ekovoz-b09)
+- region_10: https://ekovoz.github.io/shards/region_10.json (repo: ekovoz-b10)
+- region_11: https://ekovoz.github.io/shards/region_11.json (repo: ekovoz-b11)
+- region_12: https://ekovoz.github.io/shards/region_12.json (repo: ekovoz-b12)

@@ -9,7 +9,7 @@ use alloc::vec::Vec;
 pub const ZSTD_MAGIC: u32 = 0xFD2F_B528;
 pub const MAX_ZSTD_WINDOW_BYTES: usize = 8 * 1024 * 1024;
 pub const MAX_ZSTD_BLOCK_SIZE: usize = 128 * 1024;
-pub const MAX_EV3_FRAME0_OUT_BYTES: usize = 256 * 1024;
+pub const MAX_EV3_FRAME0_OUT_BYTES: usize = 1024 * 1024;
 pub const MAX_EKPACK_BOOK_OUT_BYTES: usize = 8 * 1024 * 1024;
 pub const MAX_FONT_OUT_BYTES: usize = 16 * 1024 * 1024;
 const SKIPPABLE_MAGIC_MASK: u32 = 0xFFFF_FFF0;
@@ -1168,4 +1168,51 @@ pub fn decode_zstd_rfc8878_frame_with_dict(
     raw_dict: &[u8],
 ) -> Result<Vec<u8>, &'static str> {
     decode_zstd_rfc8878_frame_with_dict_bounded(input, raw_dict, MAX_EKPACK_BOOK_OUT_BYTES)
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod tests {
+    use super::*;
+
+    fn build_rle_multi_block_frame(blocks: usize, block_len: u32, declare_fcs: Option<u64>) -> Vec<u8> {
+        let mut frame = Vec::new();
+        frame.extend_from_slice(&ZSTD_MAGIC.to_le_bytes());
+        match declare_fcs {
+            None => {
+                frame.push(0x00); // !single_segment, fcs_flag=0 (1B? wait: single_segment=0 & fcs_flag=0 => 0 bytes FCS)
+                frame.push(0x00); // Window_Descriptor 1 KiB
+            }
+            Some(fcs) => {
+                frame.push(0xE0); // single_segment=1, fcs_flag=3 => 8-byte u64 FCS
+                frame.extend_from_slice(&fcs.to_le_bytes());
+            }
+        }
+        for idx in 0..blocks {
+            let last = if idx + 1 == blocks { 1u32 } else { 0u32 };
+            let bh: u32 = last | (1 << 1) | (block_len << 3);
+            frame.push((bh & 0xFF) as u8);
+            frame.push(((bh >> 8) & 0xFF) as u8);
+            frame.push(((bh >> 16) & 0xFF) as u8);
+            frame.push(b'Z');
+        }
+        frame
+    }
+
+    #[test]
+    fn test_d4_rc_ssot_1mib_control_frame_and_u64_zip_bomb_guard() {
+        assert_eq!(MAX_EV3_FRAME0_OUT_BYTES, 1_048_576);
+        // 5 x 120 KiB = 600 KiB (> 512 KiB anterior, <= 1 MiB nuevo)
+        let ok_600k = build_rle_multi_block_frame(5, 120 * 1024, Some((5 * 120 * 1024) as u64));
+        let out = decode_zstd_rfc8878_frame_with_dict_bounded(&ok_600k, &[], MAX_EV3_FRAME0_OUT_BYTES)
+            .expect("Frame >512 KiB y <= 1 MiB debe decodificar limpiamente en WASM");
+        assert_eq!(out.len(), 5 * 120 * 1024);
+
+        // Zip-bomb u64 > MAX_EV3_FRAME0_OUT_BYTES rechazado ANTES de reservar memoria
+        let bomb_u64 = build_rle_multi_block_frame(1, 16, Some((MAX_EV3_FRAME0_OUT_BYTES as u64) + 1));
+        assert!(
+            decode_zstd_rfc8878_frame_with_dict_bounded(&bomb_u64, &[], MAX_EV3_FRAME0_OUT_BYTES)
+                .is_err(),
+            "Frame > 1 MiB en u64 FCS debe ser rechazado antes de reservar memoria"
+        );
+    }
 }

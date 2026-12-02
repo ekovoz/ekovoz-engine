@@ -15,9 +15,12 @@ use crate::pack::ekpack_header_manifest::{
 use crate::signature::Signer;
 
 pub const EM2_META_TRAILER_MAGIC: &[u8; 4] = b"EM2\x01";
-pub const MAX_EV3_FRAME0_DECOMPRESSED_BYTES: u64 = 256 * 1024;
-pub const MAX_EV3_META_DECOMPRESSED_BYTES: u64 = 256 * 1024;
-pub const MAX_EV3_SYMTAB_DECOMPRESSED_BYTES: u64 = 256 * 1024;
+pub const MAX_EV3_FRAME0_DECOMPRESSED_BYTES: u64 =
+    crate::bible_constants::MAX_EV3_CONTROL_FRAME_DECOMPRESSED_BYTES as u64;
+pub const MAX_EV3_META_DECOMPRESSED_BYTES: u64 =
+    crate::bible_constants::MAX_EV3_CONTROL_FRAME_DECOMPRESSED_BYTES as u64;
+pub const MAX_EV3_SYMTAB_DECOMPRESSED_BYTES: u64 =
+    crate::bible_constants::MAX_EV3_CONTROL_FRAME_DECOMPRESSED_BYTES as u64;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EkpackVerificationPolicy {
@@ -256,4 +259,28 @@ pub fn verify_ev3_frame67_pre_decompress(
         );
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_d4_rc_1mib_ev3_control_frame_allows_mal_abugida_and_rejects_zipbomb() {
+        assert_eq!(MAX_EV3_SYMTAB_DECOMPRESSED_BYTES, 1024 * 1024);
+        assert_eq!(MAX_EV3_FRAME0_DECOMPRESSED_BYTES, 1024 * 1024);
+        assert_eq!(MAX_EV3_META_DECOMPRESSED_BYTES, 1024 * 1024);
+
+        let mal_abugida_payload = vec![b'A'; 750 * 1024];
+        let mal_zstd = zstd::bulk::compress(&mal_abugida_payload, 3).expect("compress 750 KiB");
+        let dec_ok = decompress_zstd_bounded(&mal_zstd, MAX_EV3_SYMTAB_DECOMPRESSED_BYTES)
+            .expect("750 KiB abugida frame must decompress under 1 MiB sovereign cap");
+        assert_eq!(dec_ok.len(), 750 * 1024);
+
+        let zipbomb_payload = vec![b'B'; 1088 * 1024];
+        let bomb_zstd = zstd::bulk::compress(&zipbomb_payload, 3).expect("compress 1088 KiB");
+        let err = decompress_zstd_bounded(&bomb_zstd, MAX_EV3_SYMTAB_DECOMPRESSED_BYTES)
+            .expect_err("1088 KiB payload must trigger SecurityError Zip-Bomb bound");
+        assert!(err.contains("SecurityError: Zstd decompressed output exceeded bound"));
+    }
 }

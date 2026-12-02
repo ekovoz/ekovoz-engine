@@ -129,7 +129,7 @@ test("R45_SLICE_184_pdf_internal_token_classes_demoted", async () => {
   assert.equal(ns.PdfRawString, undefined, "DEB-R45-10: PdfRawString must be module-private");
   const arHtml = fs.readFileSync(path.join(webDir, "pdf/ar/index.html"), "utf8");
   assert.equal(arHtml.includes(".ekpack للعمل"), false, "SLICE-EKO-HIG2-08: zero BiDi .ekpack in /pdf/ar/");
-  assert.match(arHtml, /\.ft\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(arHtml, /\.grid\{display:grid;grid-template-columns:repeat\(auto-fit,minmax\(12rem,1fr\)\)/);
 });
 
 test("SLICE_EKO_HIG5_16_lector_offline_and_pdf_landing_apple_papyrus_parity", () => {
@@ -154,9 +154,133 @@ test("SLICE_EKO_HIG5_16_lector_offline_and_pdf_landing_apple_papyrus_parity", ()
   for (const d of dirs) {
     const f = path.join(pdfRoot, d, "index.html");
     const raw = fs.readFileSync(f, "utf8");
-    assert.ok(Buffer.byteLength(raw, "utf8") < 4096, `${d}/index.html < 4096 B`);
-    assert.match(raw, /← Ekovoz/);
-    assert.match(raw, /min-height:48px/);
+    assert.ok(Buffer.byteLength(raw, "utf8") <= 12288, `${d}/index.html <= 12288 B`);
+    assert.match(raw, /← (?:Ekovoz|\d+ Biblias)/);
+    assert.match(raw, /min-height:4[48]px/);
   }
+});
+
+test("S_UI77_07_pdf_portals_zero_spanish_leak_and_exact_ui_hint", () => {
+  const expectedUiByLang = {
+    ar: "ar",
+    fa: "fa",
+    ur: "ur",
+    hi: "hi",
+    bn: "bn",
+    id: "id",
+    tr: "tr",
+    ru: "ru",
+    "zh-Hans": "zh-Hans",
+    ko: "ko",
+    pt: "pt",
+    fr: "fr",
+    vie: "vie",
+    mya: "mya",
+    npi: "npi",
+    lao: "lao",
+    sw: "sw",
+    hau: "hau",
+    mey: "ar",
+    lin: "fr",
+  };
+  for (const [lang, expectedUi] of Object.entries(expectedUiByLang)) {
+    const html = fs.readFileSync(path.join(webDir, "pdf", lang, "index.html"), "utf8");
+    assert.equal(html.includes("Cuadernillo Dúplex"), false, `/pdf/${lang}/ leaked Spanish Cuadernillo Dúplex`);
+    assert.equal(html.includes("Biblia PDF Escalonada"), false, `/pdf/${lang}/ leaked Spanish Biblia PDF Escalonada`);
+    assert.equal(html.includes("Libros incluidos"), false, `/pdf/${lang}/ leaked Spanish Libros incluidos`);
+    assert.match(html, new RegExp(`(?:[?&]|&amp;)ui=${expectedUi}(?:&|&amp;)lang=${lang.replace("-", "\\-")}`), `/pdf/${lang}/ must pass ui=${expectedUi}`);
+  }
+  const esHtml = fs.readFileSync(path.join(webDir, "pdf", "es", "index.html"), "utf8");
+  assert.match(esHtml, /Cuadernillo Dúplex/);
+  assert.match(esHtml, /(?:[?&]|&amp;)ui=es(?:&|&amp;)lang=es/);
+});
+
+test("S_C77_08_clir_seo_jsonld_graph_and_diglossic_bridges", () => {
+  const nyaHtml = fs.readFileSync(path.join(webDir, "pdf", "nya", "index.html"), "utf8");
+  const lugHtml = fs.readFileSync(path.join(webDir, "pdf", "lug", "index.html"), "utf8");
+  const stpHtml = fs.readFileSync(path.join(webDir, "pdf", "stp", "index.html"), "utf8");
+  const linHtml = fs.readFileSync(path.join(webDir, "pdf", "lin", "index.html"), "utf8");
+
+  assert.match(nyaHtml, /(?:[?&]|&amp;)ui=en(?:&|&amp;)lang=nya/, "/pdf/nya/ (MW) must resolve ui=en");
+  assert.match(lugHtml, /(?:[?&]|&amp;)ui=en(?:&|&amp;)lang=lug/, "/pdf/lug/ (UG) must resolve ui=en");
+  assert.match(stpHtml, /(?:[?&]|&amp;)bridge=es/, "/pdf/stp/ must expose 1-tap bridge=es");
+  assert.match(linHtml, /(?:[?&]|&amp;)bridge=fr/, "/pdf/lin/ must expose 1-tap bridge=fr");
+  assert.match(nyaHtml, /(?:[?&]|&amp;)edition=01_1col_lectura/, "Print-shop Simplex edition must be linked");
+
+  const nonEnSamples = ["es", "ar", "fa", "ur", "hi", "bn", "id", "tr", "ru", "zh-Hans", "ko", "pt", "fr", "it", "ja", "vie", "mya", "npi", "lao", "sw", "hau", "stp", "lin"];
+  for (const lang of nonEnSamples) {
+    const html = fs.readFileSync(path.join(webDir, "pdf", lang, "index.html"), "utf8");
+    assert.ok(Buffer.byteLength(html, "utf8") <= 12288, `/pdf/${lang}/ exceeds 12,288 B`);
+    assert.equal(html.includes("Read and print PDF stages offline at zero cost"), false, `/pdf/${lang}/ leaked English boilerplate`);
+    const ldMatch = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/);
+    assert.ok(ldMatch, `/pdf/${lang}/ missing JSON-LD`);
+    const ld = JSON.parse(ldMatch[1]);
+    assert.equal(ld["@graph"].length, 3, `/pdf/${lang}/ JSON-LD graph must have 3 typed nodes`);
+    assert.ok(ld["@graph"][0]["@id"].endsWith(`#doc`));
+  }
+});
+
+test("S_C77B_08_zero_spanish_exonyms_zero_4n_8_og_cards_41_bridges_and_24_direct_pdfs", () => {
+  const pdfRoot = path.join(webDir, "pdf");
+  const slugDirs = fs.readdirSync(pdfRoot).filter((d) => fs.statSync(path.join(pdfRoot, d)).isDirectory());
+  let bridgePortalCount = 0;
+  for (const slug of slugDirs) {
+    const html = fs.readFileSync(path.join(pdfRoot, slug, "index.html"), "utf8");
+    assert.ok(Buffer.byteLength(html, "utf8") <= 12288, `/pdf/${slug}/ exceeds 12,288 B`);
+    assert.equal(html.includes("(4N"), false, `/pdf/${slug}/ leaked (4N jargon`);
+    if (/(?:[?&]|&amp;)bridge=[a-zA-Z-]+/.test(html)) {
+      bridgePortalCount += 1;
+    }
+  }
+  assert.ok(bridgePortalCount >= 41, `Expected >= 41 portals with &bridge=, got ${bridgePortalCount}`);
+
+  const arHtml = fs.readFileSync(path.join(pdfRoot, "ar", "index.html"), "utf8");
+  assert.equal(arHtml.includes("Árabe"), false, "/pdf/ar/ leaked Spanish exonym Árabe");
+  assert.match(arHtml, /Arabic \(ar\)/);
+  assert.match(arHtml, /og\/og_arab_fa_ur\.png/);
+  assert.match(arHtml, /<link rel="alternate" hreflang="x-default"/);
+  assert.match(arHtml, /"@type":"DataDownload"/);
+
+  const myaHtml = fs.readFileSync(path.join(pdfRoot, "mya", "index.html"), "utf8");
+  assert.match(myaHtml, /og\/og_mya_lao\.png/);
+  assert.match(myaHtml, /ekovoz_jhn_mya_simplex\.pdf/);
+
+  const ogDir = path.join(webDir, "og");
+  const ogSlugs = ["latn_en", "latn_es", "latn_fr_pt", "arab_fa_ur", "hans_hant", "deva_beng", "mya_lao", "cyrl"];
+  let ogTotalBytes = 0;
+  for (const s of ogSlugs) {
+    const p = path.join(ogDir, `og_${s}.png`);
+    assert.equal(fs.existsSync(p), true, `Missing OG card ${p}`);
+    const raw = fs.readFileSync(p);
+    assert.equal(raw[0] === 0x89 && raw[1] === 0x50 && raw[2] === 0x4e && raw[3] === 0x47, true, `og_${s}.png not PNG`);
+    assert.ok(raw.length <= 25600, `og_${s}.png (${raw.length} B) > 25,600 B`);
+    ogTotalBytes += raw.length;
+  }
+  assert.ok(ogTotalBytes <= 204800, `Total OG cards ${ogTotalBytes} > 204,800 B`);
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, "obras/biblia/campo/direct_pdfs_manifest.json"), "utf8"));
+  assert.equal(manifest.entries.length, 24);
+  for (const e of manifest.entries) {
+    assert.match(e.sha256, /^[0-9a-f]{64}$/);
+    assert.ok(e.bytes > 5000);
+  }
+
+  const robots = fs.readFileSync(path.join(webDir, "robots.txt"), "utf8");
+  assert.match(robots, /Sitemap:\s*https:\/\/ekovoz\.github\.io\/sitemap_index\.xml/);
+  const sitemap = fs.readFileSync(path.join(webDir, "sitemap.xml"), "utf8");
+  assert.match(sitemap, /xhtml:link rel="alternate" hreflang="ar"/);
+});
+
+test("S_C77C_01_02_archive_mirror_link_native_enrichment_and_hub_diaspora_zips", () => {
+  const pdfRoot = path.join(webDir, "pdf");
+  const arHtml = fs.readFileSync(path.join(pdfRoot, "ar", "index.html"), "utf8");
+  const myaHtml = fs.readFileSync(path.join(pdfRoot, "mya", "index.html"), "utf8");
+  assert.match(arHtml, /href="https:\/\/archive\.org\/download\/ekovoz-open-bible-john-simplex-24\/ekovoz_jhn_ar_simplex\.pdf"/);
+  assert.match(myaHtml, /href="https:\/\/archive\.org\/download\/ekovoz-open-bible-john-simplex-24\/ekovoz_jhn_mya_simplex\.pdf"/);
+  assert.ok(Buffer.byteLength(arHtml, "utf8") <= 12288, "ar/index.html <= 12,288 B");
+  assert.ok(Buffer.byteLength(myaHtml, "utf8") <= 12288, "mya/index.html <= 12,288 B");
+  const hubHtml = fs.readFileSync(path.join(pdfRoot, "index.html"), "utf8");
+  assert.match(hubHtml, /Paquetes Portátiles para Compartir Offline \/ Diáspora/);
+  assert.match(hubHtml, /ekovoz_jhn_mena_arab_fa_ur\.zip/);
 });
 

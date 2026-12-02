@@ -7,6 +7,7 @@
 
 import { getActivePlateIndex, setActivePlateIndex, setPaperFormat, syncFelicesWithCorpusLang, syncI18nUiFromState } from "../i18n_ui.js";
 import { HAREL_SHEET_MAP, LIFE_TRAILS_ANCHORS, escapeHtml, lookupWordTokenStrongEntry, projectCrossWorkCoordinate } from "./bridge_and_chapter.js";
+import { SEED_PACKS_FALLBACK_COUNT } from "./catalog_counts_ssot.js";
 import { bindChromeAndPlaneEvents, filterCorpusLanguageDrawerByWork, syncAppearanceTriggerBadge } from "./chrome_and_plane_bindings.js";
 import { searchMultiBookConcordance } from "./concordance_search.js";
 import { bindSurfaceActions } from "./dom_patch.js";
@@ -370,7 +371,7 @@ export function bindStageDomEvents(ctx = {}) {
   }
 
   const isEnRole = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const activePacksCount = Array.isArray(state.availablePackLangs24) && state.availablePackLangs24.length > 0 ? state.availablePackLangs24.length : 38;
+  const activePacksCount = Array.isArray(state.availablePackLangs24) && state.availablePackLangs24.length > 0 ? state.availablePackLangs24.length : SEED_PACKS_FALLBACK_COUNT;
   getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("data-lang-role", "corpus");
   getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("aria-label", isEnRole ? `Bible text language (${activePacksCount} Bibles and 7,164 languages)` : `Idioma del texto bíblico (${activePacksCount} Biblias y 7,164 lenguas)`);
   getEl("ulsTriggerBtn", targetDoc)?.setAttribute?.("data-lang-role", "app-ui");
@@ -812,15 +813,6 @@ export function bindStageDomEvents(ctx = {}) {
   for (const [btnId, workId] of SISTER_WORK_TAB_BINDINGS) {
     const tabBtn = getEl(btnId, targetDoc);
     if (tabBtn && typeof tabBtn.addEventListener === "function") tabBtn.addEventListener("click", () => switchWork(workId, targetDoc));
-  }
-
-  const desktopContextBar = getEl("desktopContextActionsBar", targetDoc);
-  if (desktopContextBar && typeof desktopContextBar.addEventListener === "function") {
-    desktopContextBar.addEventListener("click", (ev) => {
-      const ctxBtn = ev?.target?.closest?.("[data-context-sheet]");
-      const sheetKey = ctxBtn?.getAttribute?.("data-context-sheet");
-      if (sheetKey && HAREL_SHEET_MAP[sheetKey]) transitionSheet(sheetKey, targetDoc, { fromUser: true });
-    });
   }
 
   if (typeof targetDoc.querySelectorAll === "function") {

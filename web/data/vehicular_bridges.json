@@ -1,0 +1,1007 @@
+{
+  "schema_version": "1.0.0",
+  "generated_from": "obras/biblia/indices/vehicular_bridges.tsv",
+  "total_entries": 125,
+  "bridges": {
+    "ace": {
+      "iso639_3": "ace",
+      "bridge_iso3": "ind",
+      "bridge_web_code": "id",
+      "bridge_label": "ind (Indonesio)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 11
+    },
+    "acm": {
+      "iso639_3": "acm",
+      "bridge_iso3": "arb",
+      "bridge_web_code": "ar",
+      "bridge_label": "arb (Árabe)",
+      "l2_coverage_rate": 0.7,
+      "macro_region_id": 6
+    },
+    "acq": {
+      "iso639_3": "acq",
+      "bridge_iso3": "arb",
+      "bridge_web_code": "ar",
+      "bridge_label": "arb (Árabe)",
+      "l2_coverage_rate": 0.65,
+      "macro_region_id": 6
+    },
+    "aeb": {
+      "iso639_3": "aeb",
+      "bridge_iso3": "arb",
+      "bridge_web_code": "ar",
+      "bridge_label": "arb (Árabe)",
+      "l2_coverage_rate": 0.7,
+      "macro_region_id": 6
+    },
+    "aka": {
+      "iso639_3": "aka",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.65,
+      "macro_region_id": 8
+    },
+    "amh": {
+      "iso639_3": "amh",
+      "bridge_iso3": null,
+      "bridge_web_code": null,
+      "bridge_label": "Sin puente vehicular T1",
+      "l2_coverage_rate": 0.0,
+      "macro_region_id": 8
+    },
+    "apc": {
+      "iso639_3": "apc",
+      "bridge_iso3": "arb",
+      "bridge_web_code": "ar",
+      "bridge_label": "arb (Árabe)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 6
+    },
+    "apd": {
+      "iso639_3": "apd",
+      "bridge_iso3": "arb",
+      "bridge_web_code": "ar",
+      "bridge_label": "arb (Árabe)",
+      "l2_coverage_rate": 0.7,
+      "macro_region_id": 6
+    },
+    "arn": {
+      "iso639_3": "arn",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 1
+    },
+    "ars": {
+      "iso639_3": "ars",
+      "bridge_iso3": "arb",
+      "bridge_web_code": "ar",
+      "bridge_label": "arb (Árabe)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 6
+    },
+    "ary": {
+      "iso639_3": "ary",
+      "bridge_iso3": "arb",
+      "bridge_web_code": "ar",
+      "bridge_label": "arb (Árabe)",
+      "l2_coverage_rate": 0.7,
+      "macro_region_id": 6
+    },
+    "arz": {
+      "iso639_3": "arz",
+      "bridge_iso3": "arb",
+      "bridge_web_code": "ar",
+      "bridge_label": "arb (Árabe)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 6
+    },
+    "asm": {
+      "iso639_3": "asm",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.55,
+      "macro_region_id": 9
+    },
+    "awa": {
+      "iso639_3": "awa",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.82,
+      "macro_region_id": 9
+    },
+    "aym": {
+      "iso639_3": "aym",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.78,
+      "macro_region_id": 1
+    },
+    "azb": {
+      "iso639_3": "azb",
+      "bridge_iso3": "pes",
+      "bridge_web_code": "fa",
+      "bridge_label": "pes (Persa)",
+      "l2_coverage_rate": 0.65,
+      "macro_region_id": 6
+    },
+    "bak": {
+      "iso639_3": "bak",
+      "bridge_iso3": "rus",
+      "bridge_web_code": "ru",
+      "bridge_label": "rus (Ruso)",
+      "l2_coverage_rate": 0.85,
+      "macro_region_id": 5
+    },
+    "bam": {
+      "iso639_3": "bam",
+      "bridge_iso3": "fra",
+      "bridge_web_code": "fr",
+      "bridge_label": "fra (Francés)",
+      "l2_coverage_rate": 0.45,
+      "macro_region_id": 7
+    },
+    "ban": {
+      "iso639_3": "ban",
+      "bridge_iso3": "ind",
+      "bridge_web_code": "id",
+      "bridge_label": "ind (Indonesio)",
+      "l2_coverage_rate": 0.85,
+      "macro_region_id": 11
+    },
+    "bel": {
+      "iso639_3": "bel",
+      "bridge_iso3": "rus",
+      "bridge_web_code": "ru",
+      "bridge_label": "rus (Ruso)",
+      "l2_coverage_rate": 0.85,
+      "macro_region_id": 5
+    },
+    "ben": {
+      "iso639_3": "ben",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.45,
+      "macro_region_id": 9
+    },
+    "bgc": {
+      "iso639_3": "bgc",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.82,
+      "macro_region_id": 9
+    },
+    "bho": {
+      "iso639_3": "bho",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.82,
+      "macro_region_id": 9
+    },
+    "bik": {
+      "iso639_3": "bik",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.6,
+      "macro_region_id": 12
+    },
+    "bjn": {
+      "iso639_3": "bjn",
+      "bridge_iso3": "ind",
+      "bridge_web_code": "id",
+      "bridge_label": "ind (Indonesio)",
+      "l2_coverage_rate": 0.82,
+      "macro_region_id": 11
+    },
+    "bod": {
+      "iso639_3": "bod",
+      "bridge_iso3": "cmn",
+      "bridge_web_code": "zh-Hans",
+      "bridge_label": "cmn (Mandarín)",
+      "l2_coverage_rate": 0.5,
+      "macro_region_id": 10
+    },
+    "bug": {
+      "iso639_3": "bug",
+      "bridge_iso3": "ind",
+      "bridge_web_code": "id",
+      "bridge_label": "ind (Indonesio)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 11
+    },
+    "ceb": {
+      "iso639_3": "ceb",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.65,
+      "macro_region_id": 12
+    },
+    "che": {
+      "iso639_3": "che",
+      "bridge_iso3": "rus",
+      "bridge_web_code": "ru",
+      "bridge_label": "rus (Ruso)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 5
+    },
+    "chj": {
+      "iso639_3": "chj",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.7,
+      "macro_region_id": 1
+    },
+    "cjy": {
+      "iso639_3": "cjy",
+      "bridge_iso3": "cmn",
+      "bridge_web_code": "zh-Hans",
+      "bridge_label": "cmn (Mandarín)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 10
+    },
+    "ctp": {
+      "iso639_3": "ctp",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.7,
+      "macro_region_id": 1
+    },
+    "ewe": {
+      "iso639_3": "ewe",
+      "bridge_iso3": "fra",
+      "bridge_web_code": "fr",
+      "bridge_label": "fra (Francés)",
+      "l2_coverage_rate": 0.5,
+      "macro_region_id": 7
+    },
+    "fil": {
+      "iso639_3": "fil",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 12
+    },
+    "ful": {
+      "iso639_3": "ful",
+      "bridge_iso3": "fra",
+      "bridge_web_code": "fr",
+      "bridge_label": "fra (Francés)",
+      "l2_coverage_rate": 0.5,
+      "macro_region_id": 7
+    },
+    "fuv": {
+      "iso639_3": "fuv",
+      "bridge_iso3": "fra",
+      "bridge_web_code": "fr",
+      "bridge_label": "fra (Francés)",
+      "l2_coverage_rate": 0.45,
+      "macro_region_id": 7
+    },
+    "gan": {
+      "iso639_3": "gan",
+      "bridge_iso3": "cmn",
+      "bridge_web_code": "zh-Hans",
+      "bridge_label": "cmn (Mandarín)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 10
+    },
+    "gug": {
+      "iso639_3": "gug",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.82,
+      "macro_region_id": 1
+    },
+    "guj": {
+      "iso639_3": "guj",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.72,
+      "macro_region_id": 9
+    },
+    "hak": {
+      "iso639_3": "hak",
+      "bridge_iso3": "cmn",
+      "bridge_web_code": "zh-Hans",
+      "bridge_label": "cmn (Mandarín)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 10
+    },
+    "hau": {
+      "iso639_3": "hau",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.55,
+      "macro_region_id": 8
+    },
+    "hil": {
+      "iso639_3": "hil",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.65,
+      "macro_region_id": 12
+    },
+    "hne": {
+      "iso639_3": "hne",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.82,
+      "macro_region_id": 9
+    },
+    "hsn": {
+      "iso639_3": "hsn",
+      "bridge_iso3": "cmn",
+      "bridge_web_code": "zh-Hans",
+      "bridge_label": "cmn (Mandarín)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 10
+    },
+    "ibo": {
+      "iso639_3": "ibo",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.68,
+      "macro_region_id": 8
+    },
+    "ilo": {
+      "iso639_3": "ilo",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.65,
+      "macro_region_id": 12
+    },
+    "jav": {
+      "iso639_3": "jav",
+      "bridge_iso3": "ind",
+      "bridge_web_code": "id",
+      "bridge_label": "ind (Indonesio)",
+      "l2_coverage_rate": 0.85,
+      "macro_region_id": 11
+    },
+    "kam": {
+      "iso639_3": "kam",
+      "bridge_iso3": "swh",
+      "bridge_web_code": "sw",
+      "bridge_label": "swh (Swahili)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 8
+    },
+    "kaz": {
+      "iso639_3": "kaz",
+      "bridge_iso3": "rus",
+      "bridge_web_code": "ru",
+      "bridge_label": "rus (Ruso)",
+      "l2_coverage_rate": 0.78,
+      "macro_region_id": 5
+    },
+    "kek": {
+      "iso639_3": "kek",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.68,
+      "macro_region_id": 1
+    },
+    "kik": {
+      "iso639_3": "kik",
+      "bridge_iso3": "swh",
+      "bridge_web_code": "sw",
+      "bridge_label": "swh (Swahili)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 8
+    },
+    "kin": {
+      "iso639_3": "kin",
+      "bridge_iso3": "fra",
+      "bridge_web_code": "fr",
+      "bridge_label": "fra (Francés)",
+      "l2_coverage_rate": 0.45,
+      "macro_region_id": 7
+    },
+    "kir": {
+      "iso639_3": "kir",
+      "bridge_iso3": "rus",
+      "bridge_web_code": "ru",
+      "bridge_label": "rus (Ruso)",
+      "l2_coverage_rate": 0.65,
+      "macro_region_id": 5
+    },
+    "kjb": {
+      "iso639_3": "kjb",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.7,
+      "macro_region_id": 1
+    },
+    "lin": {
+      "iso639_3": "lin",
+      "bridge_iso3": "fra",
+      "bridge_web_code": "fr",
+      "bridge_label": "fra (Francés)",
+      "l2_coverage_rate": 0.6,
+      "macro_region_id": 7
+    },
+    "lua": {
+      "iso639_3": "lua",
+      "bridge_iso3": "fra",
+      "bridge_web_code": "fr",
+      "bridge_label": "fra (Francés)",
+      "l2_coverage_rate": 0.55,
+      "macro_region_id": 7
+    },
+    "lug": {
+      "iso639_3": "lug",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.6,
+      "macro_region_id": 8
+    },
+    "luo": {
+      "iso639_3": "luo",
+      "bridge_iso3": "swh",
+      "bridge_web_code": "sw",
+      "bridge_label": "swh (Swahili)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 8
+    },
+    "mad": {
+      "iso639_3": "mad",
+      "bridge_iso3": "ind",
+      "bridge_web_code": "id",
+      "bridge_label": "ind (Indonesio)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 11
+    },
+    "mag": {
+      "iso639_3": "mag",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 9
+    },
+    "mai": {
+      "iso639_3": "mai",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 9
+    },
+    "mam": {
+      "iso639_3": "mam",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.72,
+      "macro_region_id": 1
+    },
+    "mar": {
+      "iso639_3": "mar",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.72,
+      "macro_region_id": 9
+    },
+    "maz": {
+      "iso639_3": "maz",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 1
+    },
+    "min": {
+      "iso639_3": "min",
+      "bridge_iso3": "ind",
+      "bridge_web_code": "id",
+      "bridge_label": "ind (Indonesio)",
+      "l2_coverage_rate": 0.85,
+      "macro_region_id": 11
+    },
+    "miz": {
+      "iso639_3": "miz",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.72,
+      "macro_region_id": 1
+    },
+    "mlg": {
+      "iso639_3": "mlg",
+      "bridge_iso3": "fra",
+      "bridge_web_code": "fr",
+      "bridge_label": "fra (Francés)",
+      "l2_coverage_rate": 0.5,
+      "macro_region_id": 7
+    },
+    "mos": {
+      "iso639_3": "mos",
+      "bridge_iso3": "fra",
+      "bridge_web_code": "fr",
+      "bridge_label": "fra (Francés)",
+      "l2_coverage_rate": 0.42,
+      "macro_region_id": 7
+    },
+    "nah": {
+      "iso639_3": "nah",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 1
+    },
+    "nan": {
+      "iso639_3": "nan",
+      "bridge_iso3": "cmn",
+      "bridge_web_code": "zh-Hans",
+      "bridge_label": "cmn (Mandarín)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 10
+    },
+    "ncj": {
+      "iso639_3": "ncj",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 1
+    },
+    "nhi": {
+      "iso639_3": "nhi",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 1
+    },
+    "nhw": {
+      "iso639_3": "nhw",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 1
+    },
+    "npi": {
+      "iso639_3": "npi",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.65,
+      "macro_region_id": 9
+    },
+    "ntp": {
+      "iso639_3": "ntp",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.72,
+      "macro_region_id": 1
+    },
+    "nya": {
+      "iso639_3": "nya",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.55,
+      "macro_region_id": 8
+    },
+    "ori": {
+      "iso639_3": "ori",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.6,
+      "macro_region_id": 9
+    },
+    "orm": {
+      "iso639_3": "orm",
+      "bridge_iso3": "swh",
+      "bridge_web_code": "sw",
+      "bridge_label": "swh (Swahili)",
+      "l2_coverage_rate": 0.2,
+      "macro_region_id": 8
+    },
+    "ote": {
+      "iso639_3": "ote",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 1
+    },
+    "otq": {
+      "iso639_3": "otq",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 1
+    },
+    "pam": {
+      "iso639_3": "pam",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.65,
+      "macro_region_id": 12
+    },
+    "pan": {
+      "iso639_3": "pan",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.7,
+      "macro_region_id": 9
+    },
+    "pcm": {
+      "iso639_3": "pcm",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 8
+    },
+    "pia": {
+      "iso639_3": "pia",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.72,
+      "macro_region_id": 1
+    },
+    "pnb": {
+      "iso639_3": "pnb",
+      "bridge_iso3": "urd",
+      "bridge_web_code": "ur",
+      "bridge_label": "urd (Urdu)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 9
+    },
+    "prs": {
+      "iso639_3": "prs",
+      "bridge_iso3": "pes",
+      "bridge_web_code": "fa",
+      "bridge_label": "pes (Persa)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 6
+    },
+    "pus": {
+      "iso639_3": "pus",
+      "bridge_iso3": "pes",
+      "bridge_web_code": "fa",
+      "bridge_label": "pes (Persa)",
+      "l2_coverage_rate": 0.35,
+      "macro_region_id": 6
+    },
+    "quc": {
+      "iso639_3": "quc",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 1
+    },
+    "qul": {
+      "iso639_3": "qul",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.72,
+      "macro_region_id": 1
+    },
+    "quz": {
+      "iso639_3": "quz",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.72,
+      "macro_region_id": 1
+    },
+    "raj": {
+      "iso639_3": "raj",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 9
+    },
+    "run": {
+      "iso639_3": "run",
+      "bridge_iso3": "fra",
+      "bridge_web_code": "fr",
+      "bridge_label": "fra (Francés)",
+      "l2_coverage_rate": 0.45,
+      "macro_region_id": 7
+    },
+    "sat": {
+      "iso639_3": "sat",
+      "bridge_iso3": "hin",
+      "bridge_web_code": "hi",
+      "bridge_label": "hin (Hindi)",
+      "l2_coverage_rate": 0.55,
+      "macro_region_id": 9
+    },
+    "sna": {
+      "iso639_3": "sna",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.68,
+      "macro_region_id": 8
+    },
+    "snd": {
+      "iso639_3": "snd",
+      "bridge_iso3": "urd",
+      "bridge_web_code": "ur",
+      "bridge_label": "urd (Urdu)",
+      "l2_coverage_rate": 0.68,
+      "macro_region_id": 9
+    },
+    "som": {
+      "iso639_3": "som",
+      "bridge_iso3": "swh",
+      "bridge_web_code": "sw",
+      "bridge_label": "swh (Swahili)",
+      "l2_coverage_rate": 0.22,
+      "macro_region_id": 8
+    },
+    "stp": {
+      "iso639_3": "stp",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.72,
+      "macro_region_id": 1
+    },
+    "sun": {
+      "iso639_3": "sun",
+      "bridge_iso3": "ind",
+      "bridge_web_code": "id",
+      "bridge_label": "ind (Indonesio)",
+      "l2_coverage_rate": 0.85,
+      "macro_region_id": 11
+    },
+    "tar": {
+      "iso639_3": "tar",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.7,
+      "macro_region_id": 1
+    },
+    "tat": {
+      "iso639_3": "tat",
+      "bridge_iso3": "rus",
+      "bridge_web_code": "ru",
+      "bridge_label": "rus (Ruso)",
+      "l2_coverage_rate": 0.85,
+      "macro_region_id": 5
+    },
+    "tgk": {
+      "iso639_3": "tgk",
+      "bridge_iso3": "rus",
+      "bridge_web_code": "ru",
+      "bridge_label": "rus (Ruso)",
+      "l2_coverage_rate": 0.5,
+      "macro_region_id": 5
+    },
+    "tgl": {
+      "iso639_3": "tgl",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.72,
+      "macro_region_id": 12
+    },
+    "tir": {
+      "iso639_3": "tir",
+      "bridge_iso3": "swh",
+      "bridge_web_code": "sw",
+      "bridge_label": "swh (Swahili)",
+      "l2_coverage_rate": 0.15,
+      "macro_region_id": 8
+    },
+    "toj": {
+      "iso639_3": "toj",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.7,
+      "macro_region_id": 1
+    },
+    "tpi": {
+      "iso639_3": "tpi",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.5,
+      "macro_region_id": 12
+    },
+    "tuk": {
+      "iso639_3": "tuk",
+      "bridge_iso3": "rus",
+      "bridge_web_code": "ru",
+      "bridge_label": "rus (Ruso)",
+      "l2_coverage_rate": 0.45,
+      "macro_region_id": 5
+    },
+    "twi": {
+      "iso639_3": "twi",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.65,
+      "macro_region_id": 8
+    },
+    "tzj": {
+      "iso639_3": "tzj",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.68,
+      "macro_region_id": 1
+    },
+    "tzo": {
+      "iso639_3": "tzo",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.68,
+      "macro_region_id": 1
+    },
+    "tzz": {
+      "iso639_3": "tzz",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.68,
+      "macro_region_id": 1
+    },
+    "uig": {
+      "iso639_3": "uig",
+      "bridge_iso3": "cmn",
+      "bridge_web_code": "zh-Hans",
+      "bridge_label": "cmn (Mandarín)",
+      "l2_coverage_rate": 0.55,
+      "macro_region_id": 10
+    },
+    "uzb": {
+      "iso639_3": "uzb",
+      "bridge_iso3": "rus",
+      "bridge_web_code": "ru",
+      "bridge_label": "rus (Ruso)",
+      "l2_coverage_rate": 0.45,
+      "macro_region_id": 5
+    },
+    "uzn": {
+      "iso639_3": "uzn",
+      "bridge_iso3": "rus",
+      "bridge_web_code": "ru",
+      "bridge_label": "rus (Ruso)",
+      "l2_coverage_rate": 0.45,
+      "macro_region_id": 5
+    },
+    "war": {
+      "iso639_3": "war",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.6,
+      "macro_region_id": 12
+    },
+    "wol": {
+      "iso639_3": "wol",
+      "bridge_iso3": "fra",
+      "bridge_web_code": "fr",
+      "bridge_label": "fra (Francés)",
+      "l2_coverage_rate": 0.55,
+      "macro_region_id": 7
+    },
+    "wuu": {
+      "iso639_3": "wuu",
+      "bridge_iso3": "cmn",
+      "bridge_web_code": "zh-Hans",
+      "bridge_label": "cmn (Mandarín)",
+      "l2_coverage_rate": 0.82,
+      "macro_region_id": 10
+    },
+    "xho": {
+      "iso639_3": "xho",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.65,
+      "macro_region_id": 8
+    },
+    "yor": {
+      "iso639_3": "yor",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.65,
+      "macro_region_id": 8
+    },
+    "yua": {
+      "iso639_3": "yua",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.78,
+      "macro_region_id": 1
+    },
+    "yue": {
+      "iso639_3": "yue",
+      "bridge_iso3": "cmn",
+      "bridge_web_code": "zh-Hans",
+      "bridge_label": "cmn (Mandarín)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 10
+    },
+    "zap": {
+      "iso639_3": "zap",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 1
+    },
+    "zha": {
+      "iso639_3": "zha",
+      "bridge_iso3": "cmn",
+      "bridge_web_code": "zh-Hans",
+      "bridge_label": "cmn (Mandarín)",
+      "l2_coverage_rate": 0.7,
+      "macro_region_id": 10
+    },
+    "zlm": {
+      "iso639_3": "zlm",
+      "bridge_iso3": "ind",
+      "bridge_web_code": "id",
+      "bridge_label": "ind (Indonesio)",
+      "l2_coverage_rate": 0.8,
+      "macro_region_id": 11
+    },
+    "zpv": {
+      "iso639_3": "zpv",
+      "bridge_iso3": "spa",
+      "bridge_web_code": "es",
+      "bridge_label": "spa (Español)",
+      "l2_coverage_rate": 0.75,
+      "macro_region_id": 1
+    },
+    "zul": {
+      "iso639_3": "zul",
+      "bridge_iso3": "eng",
+      "bridge_web_code": "en",
+      "bridge_label": "eng (Inglés)",
+      "l2_coverage_rate": 0.68,
+      "macro_region_id": 8
+    }
+  }
+}

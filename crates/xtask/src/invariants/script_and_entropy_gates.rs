@@ -10,9 +10,17 @@ static RAW_TYPOLOGY_BOUNDS_TOML: &str =
     include_str!("../../../../obras/biblia/indices/typology_bounds.toml");
 
 #[derive(Debug, Deserialize)]
+struct P2TailCeilingsSection {
+    default_ie_semitic: f64,
+    non_ie_high_dispersion: f64,
+}
+
+#[derive(Debug, Deserialize)]
 struct TypologyBoundsDoc {
     family_bounds: HashMap<String, [f64; 2]>,
     critical_variants: CriticalVariantsSection,
+    #[serde(default)]
+    p2_tail_ceilings_pct: Option<P2TailCeilingsSection>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -75,7 +83,10 @@ impl LanguageFamilyEntropyClass {
             "zh" | "zh-hans" | "zh-hant" | "cmn" | "ja" | "jpn" | "tha" | "th" | "mya" | "my"
             | "khm" | "km" | "lao" | "lo" => Self::ScriptioContinuaCjk,
             "ko" | "kor" => Self::LogographicCjk,
-            _ => Self::IndoEuropeanAlphabetic,
+            other => {
+                let label = super::typology_catalog::infer_entropy_class_for_iso3_and_script(other, "Latn");
+                Self::from_label(label).unwrap_or(Self::IndoEuropeanAlphabetic)
+            }
         }
     }
 
@@ -150,12 +161,26 @@ pub fn detect_dominant_iso15924_script_from_verses(verses: &[(String, String)]) 
                 "Deva"
             } else if (0x0980..=0x09FF).contains(&cp) {
                 "Beng"
+            } else if (0x0A00..=0x0A7F).contains(&cp) {
+                "Guru"
+            } else if (0x0A80..=0x0AFF).contains(&cp) {
+                "Gujr"
+            } else if (0x0B00..=0x0B7F).contains(&cp) {
+                "Orya"
             } else if (0x0B80..=0x0BFF).contains(&cp) {
                 "Taml"
             } else if (0x0C00..=0x0C7F).contains(&cp) {
                 "Telu"
+            } else if (0x0C80..=0x0CFF).contains(&cp) {
+                "Knda"
+            } else if (0x0D00..=0x0D7F).contains(&cp) {
+                "Mlym"
+            } else if (0x0D80..=0x0DFF).contains(&cp) {
+                "Sinh"
             } else if (0x0E00..=0x0E7F).contains(&cp) {
                 "Thai"
+            } else if (0x0F00..=0x0FFF).contains(&cp) {
+                "Tibt"
             } else if (0x1000..=0x109F).contains(&cp) {
                 "Mymr"
             } else if (0x1780..=0x17FF).contains(&cp) {
@@ -200,6 +225,131 @@ pub fn resolve_empirical_script_for_corpus(
         return "Hant";
     }
     detected
+}
+
+/// Resuelve el script `ISO 15924` para el candado `P3` (`D6-HRV`), evitando caer falsamente a `Latn`
+/// en lenguas no listadas en el mapa estático (`ahr`, `alw`, `bfz`, `bdv`, `Zzzz`).
+pub fn resolve_corpus_script_for_p3(
+    lang_code: &str,
+    verses: &[(String, String)],
+) -> &'static str {
+    let lc = lang_code.trim().to_ascii_lowercase();
+    let known = matches!(
+        lc.as_str(),
+        "he" | "heb"
+            | "hbo"
+            | "grc"
+            | "el"
+            | "ell"
+            | "ar"
+            | "arb"
+            | "fa"
+            | "pes"
+            | "ur"
+            | "urd"
+            | "ru"
+            | "rus"
+            | "srp"
+            | "ukr"
+            | "bel"
+            | "bul"
+            | "mkd"
+            | "kaz"
+            | "kir"
+            | "tgk"
+            | "hi"
+            | "hin"
+            | "npi"
+            | "nep"
+            | "mar"
+            | "san"
+            | "mai"
+            | "bn"
+            | "ben"
+            | "asm"
+            | "ta"
+            | "tam"
+            | "te"
+            | "tel"
+            | "kn"
+            | "kan"
+            | "ml"
+            | "mal"
+            | "gu"
+            | "guj"
+            | "pa"
+            | "pan"
+            | "or"
+            | "ori"
+            | "si"
+            | "sin"
+            | "th"
+            | "tha"
+            | "lo"
+            | "lao"
+            | "my"
+            | "mya"
+            | "km"
+            | "khm"
+            | "bo"
+            | "bod"
+            | "ka"
+            | "kat"
+            | "hy"
+            | "hye"
+            | "am"
+            | "amh"
+            | "ti"
+            | "tir"
+            | "syr"
+            | "syc"
+            | "dv"
+            | "div"
+            | "zh-hans"
+            | "hans"
+            | "cmn"
+            | "zh-hant"
+            | "hant"
+            | "ja"
+            | "jpn"
+            | "ko"
+            | "kor"
+            | "kore"
+    );
+    if known {
+        return iso15924_script_from_lang_fallback(lang_code);
+    }
+    detect_dominant_iso15924_script_from_verses(verses)
+}
+
+/// Techo máximo de versículos con `|z| > 6.5` estratificado por familia tipológica (`D8-HRV`).
+pub fn p2_extreme_tail_ceiling_count(
+    lang_code: &str,
+    verse_count: usize,
+    min_floor: usize,
+) -> usize {
+    let lc = lang_code.trim().to_ascii_lowercase();
+    let fam = LanguageFamilyEntropyClass::from_lang(&lc);
+    let is_high_dispersion = !matches!(
+        fam,
+        LanguageFamilyEntropyClass::SemiticAbjad | LanguageFamilyEntropyClass::HellenicPolytonic
+    ) && matches!(
+        lc.as_str(),
+        "beo" | "stp" | "nah" | "arp" | "oji" | "cre" | "bla" | "chy" | "ulk" | "anh" | "wro" | "bea"
+    );
+    let ceil_pct = typology_bounds_doc()
+        .p2_tail_ceilings_pct
+        .as_ref()
+        .map(|s| {
+            if is_high_dispersion {
+                s.non_ie_high_dispersion
+            } else {
+                s.default_ie_semitic
+            }
+        })
+        .unwrap_or(if is_high_dispersion { 0.75 } else { 0.20 });
+    let allowed = (((verse_count as f64) * ceil_pct) / 100.0).ceil() as usize;
+    allowed.max(min_floor)
 }
 
 pub fn strip_canonized_apparatus_spans(text: &str) -> Result<String, String> {
@@ -533,13 +683,25 @@ pub fn audit_corpora_batch_with_registry_metadata(
             });
             continue;
         }
-        let fam = LanguageFamilyEntropyClass::from_label(entry.entropy_class)
-            .unwrap_or_else(|| LanguageFamilyEntropyClass::from_lang(entry.lang_code));
+        let fam = if entry.entropy_class.trim().is_empty()
+            || entry.entropy_class.trim() == "IndoEuropeanAlphabetic"
+        {
+            let derived = super::typology_catalog::infer_entropy_class_for_iso3_and_script(
+                entry.lang_code,
+                entry.script,
+            );
+            LanguageFamilyEntropyClass::from_label(derived)
+                .unwrap_or_else(|| LanguageFamilyEntropyClass::from_lang(entry.lang_code))
+        } else {
+            LanguageFamilyEntropyClass::from_label(entry.entropy_class)
+                .unwrap_or_else(|| LanguageFamilyEntropyClass::from_lang(entry.lang_code))
+        };
         let (min_gpt, max_gpt) = fam.valid_graphemes_per_token_bounds();
         let script = if entry.script.trim().is_empty() {
             iso15924_script_from_lang_fallback(entry.lang_code)
         } else {
-            entry.script.trim()
+            super::typology_catalog::normalize_declared_iso15924_script(entry.script)
+                .unwrap_or_else(|| entry.script.trim())
         };
         let space_free =
             is_scriptio_continua_script(script) || fam == LanguageFamilyEntropyClass::ScriptioContinuaCjk;
@@ -555,10 +717,12 @@ pub fn audit_corpora_batch_with_registry_metadata(
                 break;
             }
             let p3_text: std::borrow::Cow<'_, str> =
-                if entry.lang_code != "he" && vref.starts_with("PSA.119.") {
+                if entry.lang_code != "he"
+                    && super::typology_catalog::is_canonical_hebrew_acrostic_chapter(vref)
+                {
                     std::borrow::Cow::Owned(
                         txt.chars()
-                            .filter(|&c| !('\u{05D0}'..='\u{05EA}').contains(&c))
+                            .filter(|&c| !('\u{0591}'..='\u{05EA}').contains(&c))
                             .collect(),
                     )
                 } else {
@@ -773,5 +937,123 @@ mod r13_quarantine_tests {
         assert!(!is_critical_nt_tr_srgnt_variant("GEN.1.1"));
         assert!(is_valid_short_verse_bridge_or_variant("HAT.5.23", "⟦—⟧"));
         assert!(!is_valid_short_verse_bridge_or_variant("GEN.1.1", "x"));
+    }
+
+    #[test]
+    fn test_hrv05_p3_resolves_empirical_script_for_ahr_alw_bfz_bdv_without_latn_fallback() {
+        let ahr = vec![("GEN.1.1".to_string(), "सुरुमातमा देवले आकास अनि धरती बनाय".to_string())];
+        let alw = vec![("MAT.1.1".to_string(), "መጽሐፈ ትውልድ ዘኢየሱስ ክርስቶስ".to_string())];
+        let bdv = vec![("MAT.1.1".to_string(), "ଇସା ମସିହଙ୍କ ବଂଶାବଳୀ".to_string())];
+        assert_eq!(resolve_corpus_script_for_p3("ahr", &ahr), "Deva");
+        assert_eq!(resolve_corpus_script_for_p3("alw", &alw), "Ethi");
+        assert_eq!(resolve_corpus_script_for_p3("bdv", &bdv), "Orya");
+        assert!(verify_lock_p3_script_uax24_for_script("ahr", "Deva", &ahr[0].1).is_ok());
+        assert!(verify_lock_p3_script_uax24_for_script("alw", "Ethi", &alw[0].1).is_ok());
+        assert!(verify_lock_p3_script_uax24_for_script("bdv", "Orya", &bdv[0].1).is_ok());
+    }
+
+    #[test]
+    fn test_hrv07_typology_tail_ceiling_accepts_beo_high_dispersion_and_rejects_truncation() {
+        assert_eq!(p2_extreme_tail_ceiling_count("es", 31_102, 5), 63);
+        let beo_cap = p2_extreme_tail_ceiling_count("beo", 30_057, 3);
+        assert!(beo_cap >= 195 && beo_cap <= 230, "expected ~226 for beo, got {}", beo_cap);
+    }
+
+    #[test]
+    fn test_hrv2_08_family_auto_derivation_and_14_acrostics() {
+        let mal_v = vec![(
+            "GEN.1.1".to_string(),
+            "ആദിയിൽ ദൈവം ആകാശവും ഭൂമിയും സൃഷ്ടിച്ചു അതിമനോഹരമായ പ്രകാശവും സമുദ്രങ്ങളും ജീവജാലങ്ങളും പർവ്വതങ്ങളും വൃക്ഷലതാദികളും നിർമ്മിച്ചു സർവ്വശക്തൻ വചനം അരുളി".to_string(),
+        )];
+        let bla_v = vec![(
+            "GEN.1.1".to_string(),
+            "Nitsitapiisinni omahksspatsikoyiistsi aahkamaapohtaawa otahkoiyissistsi niitsitapiikoan omahksskootsi".to_string(),
+        )];
+        let uig_ok = vec![(
+            "PSA.34.1".to_string(),
+            "א מەن ھەممە ۋاقىتتا پەرۋەردىگارغا مەدھىيە ئوقۇيمەن".to_string(),
+        )];
+        let uig_bad = vec![(
+            "GEN.1.1".to_string(),
+            "א باشلىنىشتا خۇدا ئاسمان بىلەن زېمىننى ياراتتى".to_string(),
+        )];
+        let res = audit_corpora_batch_with_registry_metadata(&[
+            RegistryAuditInput {
+                lang_code: "mal",
+                spdx_license: "CC-BY-SA-4.0",
+                verses: &mal_v,
+                expected_books: 66,
+                entropy_class: "IndoEuropeanAlphabetic",
+                script: "Mlym",
+            },
+            RegistryAuditInput {
+                lang_code: "bla",
+                spdx_license: "PD",
+                verses: &bla_v,
+                expected_books: 66,
+                entropy_class: "IndoEuropeanAlphabetic",
+                script: "Latn",
+            },
+            RegistryAuditInput {
+                lang_code: "uig",
+                spdx_license: "PD",
+                verses: &uig_ok,
+                expected_books: 66,
+                entropy_class: "IndoEuropeanAlphabetic",
+                script: "Arab",
+            },
+        ]);
+        assert_eq!(res.accepted_langs, vec!["mal", "bla", "uig"], "{:?}", res.quarantined);
+
+        let rej = audit_corpora_batch_with_registry_metadata(&[RegistryAuditInput {
+            lang_code: "uig",
+            spdx_license: "PD",
+            verses: &uig_bad,
+            expected_books: 66,
+            entropy_class: "Turkic",
+            script: "Arab",
+        }]);
+        assert_eq!(rej.quarantined.len(), 1);
+        assert!(rej.quarantined[0].reason.contains("UAX24"));
+    }
+
+    #[test]
+    fn test_d15_rc_hebrew_niqqud_acrostic_passes_while_cdz_and_pua_stay_quarantined() {
+        let tdx_ok = vec![(
+            "PSA.112.1".to_string(),
+            "\u{05D0}\u{05BC} Midera ani Jehovah!".to_string(),
+        )];
+        let cdz_bad = vec![("LUK.1.53".to_string(), "ରଙ୍ଗେ ରିଜ /kateye ଏମ".to_string())];
+        let pua_bad = vec![("GEN.1.1".to_string(), "\u{E2FA} ቃል".to_string())];
+
+        let ok_res = audit_corpora_batch_with_registry_metadata(&[RegistryAuditInput {
+            lang_code: "tdx",
+            spdx_license: "CC-BY-SA-4.0",
+            verses: &tdx_ok,
+            expected_books: 66,
+            entropy_class: "AgglutinativeBantuTurkic",
+            script: "Latn",
+        }]);
+        assert_eq!(ok_res.accepted_langs, vec!["tdx"], "{:?}", ok_res.quarantined);
+
+        let bad_cdz = audit_corpora_batch_with_registry_metadata(&[RegistryAuditInput {
+            lang_code: "cdz",
+            spdx_license: "CC-BY-SA-4.0",
+            verses: &cdz_bad,
+            expected_books: 10,
+            entropy_class: "IndoEuropeanAlphabetic",
+            script: "Orya",
+        }]);
+        assert_eq!(bad_cdz.quarantined.len(), 1);
+
+        let bad_pua = audit_corpora_batch_with_registry_metadata(&[RegistryAuditInput {
+            lang_code: "gmv",
+            spdx_license: "CC-BY-SA-4.0",
+            verses: &pua_bad,
+            expected_books: 27,
+            entropy_class: "AfroAsiatic",
+            script: "Ethi",
+        }]);
+        assert_eq!(bad_pua.quarantined.len(), 1);
     }
 }

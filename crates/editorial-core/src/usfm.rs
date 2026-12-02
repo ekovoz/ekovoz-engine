@@ -144,6 +144,95 @@ fn classify_paragraph_marker(tag: &str) -> Option<(UsfmParagraphStyle, bool)> {
 }
 
 /// Parsea un documento USFM 3.0 completo en una secuencia ordenada de `VerseSpan` libre de barras `\`.
+fn find_unclosed_note_or_xref_close_tag(s: &str) -> Option<&'static str> {
+    let bytes = s.as_bytes();
+    let len = bytes.len();
+    let mut i = 0usize;
+    while i < len {
+        if bytes[i] != b'\\' {
+            i += 1;
+            continue;
+        }
+        if i + 1 >= len {
+            break;
+        }
+        let mut j = i + 1;
+        if j < len && bytes[j] == b'+' {
+            j += 1;
+        }
+        let name_start = j;
+        while j < len && (bytes[j].is_ascii_alphanumeric() || bytes[j] == b'-') {
+            j += 1;
+        }
+        let base_tag = &s[name_start..j];
+        let close_tag = match base_tag {
+            "f" => Some("\\f*"),
+            "fe" => Some("\\fe*"),
+            "ef" => Some("\\ef*"),
+            "x" => Some("\\x*"),
+            "ex" => Some("\\ex*"),
+            _ => None,
+        };
+        if let Some(ct) = close_tag
+            && (j == len || bytes[j].is_ascii_whitespace())
+        {
+            let body_start = if j < len { j + 1 } else { j };
+            if let Some((_, rel_after)) = find_closing_marker(&s[body_start..], ct) {
+                i = body_start + rel_after;
+                continue;
+            }
+            return Some(ct);
+        }
+        i = j.max(i + 1);
+    }
+    None
+}
+
+fn is_structural_break_line(trimmed: &str) -> bool {
+    trimmed.starts_with("\\id ")
+        || trimmed.starts_with("\\c ")
+        || trimmed.starts_with("\\v ")
+        || trimmed.starts_with("\\s1 ")
+        || trimmed == "\\s1"
+}
+
+fn fold_multiline_usfm_inline_spans(raw_usfm: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut acc = String::new();
+    let mut has_open_span = false;
+
+    for raw_line in raw_usfm.lines() {
+        let trimmed = raw_line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if has_open_span {
+            if is_structural_break_line(trimmed) {
+                out.push(std::mem::take(&mut acc));
+                has_open_span = false;
+            } else {
+                acc.push(' ');
+                acc.push_str(trimmed);
+                has_open_span = find_unclosed_note_or_xref_close_tag(&acc).is_some();
+                if !has_open_span {
+                    out.push(std::mem::take(&mut acc));
+                }
+                continue;
+            }
+        }
+        if find_unclosed_note_or_xref_close_tag(trimmed).is_some() {
+            acc = trimmed.to_string();
+            has_open_span = true;
+        } else {
+            out.push(trimmed.to_string());
+        }
+    }
+    if has_open_span && !acc.is_empty() {
+        out.push(acc);
+    }
+    out
+}
+
 pub fn parse_usfm_document(raw_usfm: &str) -> Result<Vec<VerseSpan>, String> {
     let mut book_usfm = String::from("GEN");
     let mut current_chapter: u16 = 1;
@@ -151,12 +240,10 @@ pub fn parse_usfm_document(raw_usfm: &str) -> Result<Vec<VerseSpan>, String> {
     let mut pending_heading: Option<String> = None;
     let mut pending_psalm_title_d: Option<String> = None;
     let mut spans: Vec<VerseSpan> = Vec::new();
+    let logical_lines = fold_multiline_usfm_inline_spans(raw_usfm);
 
-    for raw_line in raw_usfm.lines() {
-        let line = raw_line.trim();
-        if line.is_empty() {
-            continue;
-        }
+    for line_owned in &logical_lines {
+        let line = line_owned.as_str();
 
         if let Some(rest) = line.strip_prefix("\\id ") {
             if let Some(code) = rest.split_whitespace().next() {
@@ -797,5 +884,32 @@ mod tests {
         assert_eq!(spans[0].covered_count(), 3);
         assert_eq!(spans[1].verse_start, 14);
         assert_eq!(spans[1].verse_end, 15);
+    }
+
+    #[test]
+    fn test_hrv2_10_multiline_footnote_fp_does_not_leak_crossref_into_tam_2sa_1_18() {
+        let sample = concat!(
+            "\\id 2SA Tamil2017\n",
+            "\\c 1\n",
+            "\\p\n",
+            "\\v 18 (வில்வித்தையைப் பயன்படுத்தும்படி யூதா புத்திரருக்குக் கற்றுக்கொடுக்கச் சொல்லி, யாசேரின் புத்தகத்தில்\\f + \\fr 1:18 \\ft வேதாகமத்தில் இந்த புத்தகம் குறிக்கப்பட்டிருக்கிறது\n",
+            "\\fp \\ft இது யூதர்களின் சேகரிப்பாகும்\n",
+            "\\fp யோசுவா 10:13,\\f* எழுதியிருக்கிறது) அவன் பாடின துயரப்பாடலாவது.\n"
+        );
+        let spans = parse_usfm_document(sample).expect("parse multiline tam footnote");
+        assert_eq!(spans.len(), 1);
+        assert_eq!(spans[0].osis_id(), "2SA.1.18");
+        assert!(
+            !spans[0].text.contains("10:13"),
+            "Cross-reference inside \\f...\\fp...\\f* must stay out of verse text: {}",
+            spans[0].text
+        );
+        assert!(
+            spans[0].text.contains("எழுதியிருக்கிறது) அவன் பாடின துயரப்பாடலாவது."),
+            "Outer parenthetical text after \\f* must remain intact: {}",
+            spans[0].text
+        );
+        assert_eq!(spans[0].footnote_glosses.len(), 1);
+        assert!(spans[0].footnote_glosses[0].contains("10:13"));
     }
 }

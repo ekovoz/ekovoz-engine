@@ -1,0 +1,201 @@
+iso2	name_es	name_en	population	macro_region_id	primary_l1_iso3	official_vehicular_iso3	gap_cause
+CN	China	China	1419321000	10	cmn;wuu;yue;cjy	cmn	legal_nd_wall
+JP	Japón	Japan	123753000	10	jpn	none	legal_nd_wall
+KR	Corea del Sur	South Korea	51718000	10	kor	none	legal_nd_wall
+KP	Corea del Norte	North Korea	26499000	10	kor	none	legal_nd_wall
+TW	Taiwán	Taiwan	23214000	10	cmn;nan	cmn	legal_nd_wall
+HK	Hong Kong	Hong Kong	7415000	10	yue	cmn	legal_nd_wall
+MN	Mongolia	Mongolia	3476000	10	khk	none	structural_open_gap
+MO	Macao	Macao	720000	10	yue	cmn	legal_nd_wall
+IN	India	India	1450936000	9	hin;ben;tel;mar;tam;urd;guj;kan;mal;ory;pan	eng	legal_nd_wall
+PK	Pakistán	Pakistan	251269000	9	pnb;pus;snd;urd	urd	diglossia_literary_bridge
+BD	Bangladés	Bangladesh	173562000	9	ben	none	legal_nd_wall
+NP	Nepal	Nepal	29651000	9	npi;mai;bho	none	legal_nd_wall
+LK	Sri Lanka	Sri Lanka	23104000	9	sin;tam	eng	legal_nd_wall
+BT	Bután	Bhutan	792000	9	dzo	eng	legal_nd_wall
+MV	Maldivas	Maldives	528000	9	div	eng	legal_nd_wall
+ID	Indonesia	Indonesia	283488000	11	jav;ind;sun	ind	diglossia_literary_bridge
+PH	Filipinas	Philippines	115844000	11	tgl;ceb;ilo;hil	eng	legal_nd_wall
+VN	Vietnam	Vietnam	100988000	11	vie	none	legal_nd_wall
+TH	Tailandia	Thailand	71668000	11	tha	none	legal_nd_wall
+MM	Myanmar	Myanmar	54500000	11	mya;shn	none	legal_nd_wall
+MY	Malasia	Malaysia	35558000	11	zlm;cmn	ind	diglossia_literary_bridge
+KH	Camboya	Cambodia	17639000	11	khm	none	structural_open_gap
+LA	Laos	Laos	7770000	11	lao	none	legal_nd_wall
+SG	Singapur	Singapore	5832000	11	cmn;eng;zlm	eng	legal_nd_wall
+TL	Timor Oriental	Timor-Leste	1401000	11	tet	por	legal_nd_wall
+BN	Brunéi	Brunei	463000	11	zlm	eng	diglossia_literary_bridge
+US	Estados Unidos	United States	345427000	2	eng;spa	eng	legal_nd_wall
+CA	Canadá	Canada	39742000	2	eng;fra	eng	legal_nd_wall
+BR	Brasil	Brazil	211999000	1	por	none	legal_nd_wall
+MX	México	Mexico	130861000	1	spa	none	legal_nd_wall
+CO	Colombia	Colombia	52886000	1	spa	none	legal_nd_wall
+AR	Argentina	Argentina	45696000	1	spa	none	legal_nd_wall
+PE	Perú	Peru	34218000	1	spa;quz	spa	legal_nd_wall
+VE	Venezuela	Venezuela	28406000	1	spa	none	legal_nd_wall
+CL	Chile	Chile	19765000	1	spa	none	legal_nd_wall
+GT	Guatemala	Guatemala	18406000	1	spa;quc	spa	legal_nd_wall
+EC	Ecuador	Ecuador	18135000	1	spa	none	legal_nd_wall
+BO	Bolivia	Bolivia	12413000	1	spa;quz;ayr	spa	legal_nd_wall
+HT	Haití	Haiti	11773000	1	hat	fra	legal_nd_wall
+DO	República Dominicana	Dominican Republic	11428000	1	spa	none	legal_nd_wall
+CU	Cuba	Cuba	10980000	1	spa	none	legal_nd_wall
+HN	Honduras	Honduras	10826000	1	spa	none	legal_nd_wall
+PY	Paraguay	Paraguay	6929000	1	spa;gug	spa	legal_nd_wall
+NI	Nicaragua	Nicaragua	6916000	1	spa	none	legal_nd_wall
+SV	El Salvador	El Salvador	6338000	1	spa	none	legal_nd_wall
+CR	Costa Rica	Costa Rica	5130000	1	spa	none	legal_nd_wall
+PA	Panamá	Panama	4516000	1	spa	none	legal_nd_wall
+UY	Uruguay	Uruguay	3387000	1	spa	none	legal_nd_wall
+PR	Puerto Rico	Puerto Rico	3242000	1	spa;eng	spa	legal_nd_wall
+JM	Jamaica	Jamaica	2839000	1	eng;jam	eng	legal_nd_wall
+TT	Trinidad y Tobago	Trinidad and Tobago	1508000	1	eng	none	legal_nd_wall
+GY	Guyana	Guyana	831000	1	eng	none	legal_nd_wall
+SR	Surinam	Suriname	634000	1	nld;srn	nld	legal_nd_wall
+BZ	Belice	Belize	417000	1	eng;spa	eng	legal_nd_wall
+BS	Bahamas	Bahamas	401000	1	eng	none	legal_nd_wall
+BB	Barbados	Barbados	282000	1	eng	none	legal_nd_wall
+LC	Santa Lucía	Saint Lucia	180000	1	eng;acf	eng	legal_nd_wall
+GD	Granada	Grenada	117000	1	eng	none	legal_nd_wall
+VC	San Vicente y las Granadinas	Saint Vincent and the Grenadines	101000	1	eng	none	legal_nd_wall
+AG	Antigua y Barbuda	Antigua and Barbuda	94000	1	eng	none	legal_nd_wall
+DM	Dominica	Dominica	66000	1	eng	none	legal_nd_wall
+KN	San Cristóbal y Nieves	Saint Kitts and Nevis	47000	1	eng	none	legal_nd_wall
+DE	Alemania	Germany	84552000	3	deu	none	legal_nd_wall
+GB	Reino Unido	United Kingdom	69138000	3	eng	none	legal_nd_wall
+FR	Francia	France	66549000	3	fra	none	legal_nd_wall
+IT	Italia	Italy	59343000	3	ita	none	legal_nd_wall
+ES	España	Spain	47911000	3	spa;cat;glg;eus	spa	legal_nd_wall
+NL	Países Bajos	Netherlands	18229000	3	nld	none	legal_nd_wall
+BE	Bélgica	Belgium	11739000	3	nld;fra	fra	legal_nd_wall
+SE	Suecia	Sweden	10607000	3	swe	eng	legal_nd_wall
+PT	Portugal	Portugal	10425000	3	por	none	legal_nd_wall
+GR	Grecia	Greece	10048000	3	ell	none	legal_nd_wall
+AT	Austria	Austria	9121000	3	deu	none	legal_nd_wall
+CH	Suiza	Switzerland	8922000	3	deu;fra;ita	deu	legal_nd_wall
+DK	Dinamarca	Denmark	5977000	3	dan	eng	legal_nd_wall
+FI	Finlandia	Finland	5617000	3	fin;swe	none	legal_nd_wall
+NO	Noruega	Norway	5577000	3	nob	none	legal_nd_wall
+IE	Irlanda	Ireland	5255000	3	eng;gle	eng	legal_nd_wall
+CY	Chipre	Cyprus	1358000	3	ell;tur	none	legal_nd_wall
+LU	Luxemburgo	Luxembourg	673000	3	ltz;fra;deu	fra	legal_nd_wall
+MT	Malta	Malta	540000	3	mlt;eng	eng	legal_nd_wall
+IS	Islandia	Iceland	393000	3	isl	eng	legal_nd_wall
+AD	Andorra	Andorra	82000	3	cat;spa;fra	spa	legal_nd_wall
+LI	Liechtenstein	Liechtenstein	40000	3	deu	none	legal_nd_wall
+MC	Mónaco	Monaco	39000	3	fra	none	legal_nd_wall
+SM	San Marino	San Marino	34000	3	ita	none	legal_nd_wall
+VA	Ciudad del Vaticano	Vatican City	1000	3	ita;lat	ita	legal_nd_wall
+RU	Rusia	Russia	144820000	4	rus	none	legal_nd_wall
+PL	Polonia	Poland	38539000	4	pol	none	legal_nd_wall
+UA	Ucrania	Ukraine	37860000	4	ukr;rus	ukr	legal_nd_wall
+RO	Rumania	Romania	19015000	4	ron	none	reserved_synthetic_pipeline
+CZ	Chequia	Czechia	10736000	4	ces	none	legal_nd_wall
+HU	Hungría	Hungary	9676000	4	hun	none	legal_nd_wall
+BY	Bielorrusia	Belarus	9057000	4	bel;rus	rus	legal_nd_wall
+RS	Serbia	Serbia	6736000	4	srp	none	legal_nd_wall
+BG	Bulgaria	Bulgaria	6758000	4	bul	none	legal_nd_wall
+SK	Eslovaquia	Slovakia	5507000	4	slk	none	legal_nd_wall
+HR	Croacia	Croatia	3875000	4	hrv	none	legal_nd_wall
+BA	Bosnia y Herzegovina	Bosnia and Herzegovina	3164000	4	bos;hrv;srp	srp	legal_nd_wall
+MD	Moldavia	Moldova	3035000	4	ron;rus	rus	legal_nd_wall
+LT	Lituania	Lithuania	2859000	4	lit	none	legal_nd_wall
+AL	Albania	Albania	2792000	4	als;sqi	none	legal_nd_wall
+SI	Eslovenia	Slovenia	2119000	4	slv	none	legal_nd_wall
+LV	Letonia	Latvia	1872000	4	lav;rus	rus	legal_nd_wall
+MK	Macedonia del Norte	North Macedonia	1823000	4	mkd;als	none	legal_nd_wall
+XK	Kosovo	Kosovo	1762000	4	als;srp	srp	legal_nd_wall
+EE	Estonia	Estonia	1361000	4	ekk	none	legal_nd_wall
+ME	Montenegro	Montenegro	638000	4	srp	none	legal_nd_wall
+TR	Turquía	Turkey	87474000	5	tur	none	legal_nd_wall
+UZ	Uzbekistán	Uzbekistan	36362000	5	uzn	rus	structural_open_gap
+KZ	Kazajistán	Kazakhstan	20593000	5	kaz;rus	rus	structural_open_gap
+AZ	Azerbaiyán	Azerbaijan	10337000	5	azj	rus	structural_open_gap
+TJ	Tayikistán	Tajikistan	10591000	5	tgk	rus	structural_open_gap
+KG	Kirguistán	Kyrgyzstan	7186000	5	kir;rus	rus	structural_open_gap
+TM	Turkmenistán	Turkmenistan	7494000	5	tuk	rus	structural_open_gap
+GE	Georgia	Georgia	3808000	5	kat	none	legal_nd_wall
+AM	Armenia	Armenia	2974000	5	hye	rus	legal_nd_wall
+IR	Irán	Iran	91568000	6	pes;azb	pes	legal_nd_wall
+IQ	Irak	Iraq	46042000	6	acm;ckb	arb	diglossia_literary_bridge
+AF	Afganistán	Afghanistan	42647000	6	prs;pbt	pes	structural_open_gap
+SA	Arabia Saudita	Saudi Arabia	33963000	6	arb	none	legal_nd_wall
+YE	Yemen	Yemen	40583000	6	arb	none	legal_nd_wall
+SY	Siria	Syria	24673000	6	apc;arb	arb	diglossia_literary_bridge
+JO	Jordania	Jordan	11553000	6	arb	none	legal_nd_wall
+AE	Emiratos Árabes Unidos	United Arab Emirates	11027000	6	arb	eng	legal_nd_wall
+IL	Israel	Israel	9387000	6	heb;arb	heb	legal_nd_wall
+LB	Líbano	Lebanon	5806000	6	apc;arb	arb	diglossia_literary_bridge
+PS	Palestina	Palestine	5495000	6	arb	none	legal_nd_wall
+OM	Omán	Oman	5282000	6	arb	none	legal_nd_wall
+KW	Kuwait	Kuwait	4935000	6	arb	none	legal_nd_wall
+QA	Catar	Qatar	3048000	6	arb	eng	legal_nd_wall
+BH	Baréin	Bahrain	1607000	6	arb	none	legal_nd_wall
+ET	Etiopía	Ethiopia	132060000	7	amh;gaz;tir	none	legal_nd_wall
+EG	Egipto	Egypt	116538000	7	arz	arb	diglossia_literary_bridge
+SD	Sudán	Sudan	50449000	7	apd;arb	arb	diglossia_literary_bridge
+DZ	Argelia	Algeria	46814000	7	arq;arb;tzm	arb	diglossia_literary_bridge
+MA	Marruecos	Morocco	38081000	7	ary;tzm;arb	arb	diglossia_literary_bridge
+NE	Níger	Niger	27032000	7	hau;fuh	fra	legal_nd_wall
+ML	Malí	Mali	24479000	7	bam;ful	fra	structural_open_gap
+BF	Burkina Faso	Burkina Faso	23549000	7	mos	fra	structural_open_gap
+TD	Chad	Chad	20299000	7	shu;sre	fra	structural_open_gap
+SO	Somalia	Somalia	19009000	7	som	arb	legal_nd_wall
+SN	Senegal	Senegal	18502000	7	wol	fra	legal_nd_wall
+TN	Túnez	Tunisia	12277000	7	aeb;arb	arb	diglossia_literary_bridge
+SS	Sudán del Sur	South Sudan	11943000	7	din;nus	eng	structural_open_gap
+LY	Libia	Libya	7381000	7	ayl;arb	arb	diglossia_literary_bridge
+MR	Mauritania	Mauritania	5170000	7	mey;arb	arb	diglossia_literary_bridge
+ER	Eritrea	Eritrea	3536000	7	tir	eng	structural_open_gap
+DJ	Yibuti	Djibouti	1169000	7	som;aar	fra	legal_nd_wall
+NG	Nigeria	Nigeria	232679000	8	hau;yor;ibo;ibb	eng	legal_nd_wall
+CD	República Democrática del Congo	DR Congo	109276000	8	lin;swh;lua;kng	fra	legal_nd_wall
+TZ	Tanzania	Tanzania	68560000	8	swh	eng	legal_nd_wall
+ZA	Sudáfrica	South Africa	64007000	8	zul;xho;afr;eng;tsn	eng	legal_nd_wall
+KE	Kenia	Kenya	56433000	8	swh;kik;luo	eng	legal_nd_wall
+UG	Uganda	Uganda	50015000	8	lug;swh;nyn	eng	legal_nd_wall
+AO	Angola	Angola	37886000	8	por;umb;kmb	por	legal_nd_wall
+MZ	Mozambique	Mozambique	34632000	8	por;vmw;seh	por	legal_nd_wall
+GH	Ghana	Ghana	34427000	8	twi;ewe	eng	legal_nd_wall
+MG	Madagascar	Madagascar	31965000	8	plt;tdx	fra	structural_open_gap
+CI	Costa de Marfil	Côte d'Ivoire	31934000	8	bci;dyu	fra	structural_open_gap
+CM	Camerún	Cameroon	29124000	8	ewo;bbj	fra	structural_open_gap
+MW	Malaui	Malawi	21655000	8	nya	eng	legal_nd_wall
+ZM	Zambia	Zambia	21315000	8	bem;nya;toi	eng	legal_nd_wall
+ZW	Zimbabue	Zimbabwe	16634000	8	sna;nde	eng	legal_nd_wall
+BJ	Benín	Benin	14463000	8	fon;yor	fra	structural_open_gap
+RW	Ruanda	Rwanda	14257000	8	kin	eng	legal_nd_wall
+BI	Burundi	Burundi	14048000	8	run	fra	legal_nd_wall
+GN	Guinea	Guinea	14755000	8	fuf;man	fra	legal_nd_wall
+TG	Togo	Togo	9515000	8	ewe;kbp	fra	legal_nd_wall
+SL	Sierra Leona	Sierra Leone	8642000	8	kri;men	eng	structural_open_gap
+CG	República del Congo	Republic of the Congo	6333000	8	lin;mkw	fra	legal_nd_wall
+LR	Liberia	Liberia	5613000	8	eng;kpe	eng	legal_nd_wall
+CF	República Centroafricana	Central African Republic	5331000	8	sag	fra	structural_open_gap
+NA	Namibia	Namibia	3030000	8	kwn;eng;afr	eng	legal_nd_wall
+GM	Gambia	Gambia	2760000	8	mnk;wol	eng	structural_open_gap
+GA	Gabón	Gabon	2539000	8	fan	fra	structural_open_gap
+BW	Botsuana	Botswana	2521000	8	tsn	eng	legal_nd_wall
+LS	Lesoto	Lesotho	2337000	8	sot	eng	legal_nd_wall
+GW	Guinea-Bisáu	Guinea-Bissau	2201000	8	pov	por	structural_open_gap
+GQ	Guinea Ecuatorial	Equatorial Guinea	1893000	8	fan;spa	spa	legal_nd_wall
+MU	Mauricio	Mauritius	1271000	8	mfe	eng	structural_open_gap
+SZ	Esuatini	Eswatini	1243000	8	ssw	eng	legal_nd_wall
+KM	Comoras	Comoros	867000	8	zdj	fra	structural_open_gap
+CV	Cabo Verde	Cabo Verde	525000	8	kea;por	por	legal_nd_wall
+ST	Santo Tomé y Príncipe	São Tomé and Príncipe	236000	8	por;cri	por	legal_nd_wall
+SC	Seychelles	Seychelles	130000	8	crs	eng	legal_nd_wall
+AU	Australia	Australia	26713000	12	eng	none	legal_nd_wall
+PG	Papúa Nueva Guinea	Papua New Guinea	10577000	12	tpi;hmo	eng	legal_nd_wall
+NZ	Nueva Zelanda	New Zealand	5214000	12	eng;mri	eng	legal_nd_wall
+FJ	Fiyi	Fiji	929000	12	fij;hif	eng	legal_nd_wall
+SB	Islas Salomón	Solomon Islands	819000	12	pis	eng	legal_nd_wall
+VU	Vanuatu	Vanuatu	328000	12	bis	eng	legal_nd_wall
+WS	Samoa	Samoa	218000	12	smo	eng	legal_nd_wall
+KI	Kiribati	Kiribati	135000	12	gil	eng	legal_nd_wall
+FM	Micronesia	Micronesia	113000	12	chk;pon;kos	eng	legal_nd_wall
+TO	Tonga	Tonga	104000	12	ton	eng	legal_nd_wall
+MH	Islas Marshall	Marshall Islands	38000	12	mah	eng	legal_nd_wall
+PW	Palaos	Palau	18000	12	pau	eng	legal_nd_wall
+NR	Nauru	Nauru	12000	12	nau	eng	legal_nd_wall
+TV	Tuvalu	Tuvalu	10000	12	tvl	eng	legal_nd_wall

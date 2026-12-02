@@ -262,7 +262,12 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
   const fieldPdfsHost = getEl("printFieldPdfsHost", targetDoc);
   if (fieldPdfsHost) {
     const portalsCleanHtml = renderCompactPdfPortalsSelectHtml(renderStaticPdfPortalsHtml(state.effectiveCorpusLang || state.lang || "es", state.uiLocale || "es"), state.uiLocale || "es");
-    mountSlotView(fieldPdfsHost, { html: `${portalsCleanHtml}${renderFieldRefugeAndChecklistHtml(state.editorialProfiles || null, state.uiLocale || "es", { surfacePlane: resolveSurfacePlane(state) })}${renderEditorialPreviewsAndEngineTelemetryHtml({ editorialProfiles: state.editorialProfiles || null, uiLocale: state.uiLocale || "es" })}`, ownerId: "drawer_print:doses:field_pdfs", orderIndex: 2 });
+    const kitsAndSamplesSummary = isEn
+      ? "🏕️ Emergency field kits & 6 print specimens"
+      : "🏕️ Kits de campo (Refugio / 80 bloques) y 6 muestras";
+    const fieldKitsInnerHtml = `${renderFieldRefugeAndChecklistHtml(state.editorialProfiles || null, state.uiLocale || "es", { surfacePlane: resolveSurfacePlane(state) })}${renderEditorialPreviewsAndEngineTelemetryHtml({ editorialProfiles: state.editorialProfiles || null, uiLocale: state.uiLocale || "es" })}`;
+    const kitsDisclosureHtml = `<details id="printFieldKitsAndSamplesDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${kitsAndSamplesSummary}</summary>${fieldKitsInnerHtml}</details>`;
+    mountSlotView(fieldPdfsHost, { html: `${portalsCleanHtml}${kitsDisclosureHtml}`, ownerId: "drawer_print:doses:field_pdfs", orderIndex: 2 });
     const portalSel = getEl("printPdfPortalSelect", targetDoc);
     if (portalSel && typeof portalSel.addEventListener === "function" && !portalSel._portalSelBound) {
       portalSel._portalSelBound = true;
@@ -418,11 +423,11 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
         encodePaperFormatCode,
       }),
     );
-    const primaryCardsHtml = editionCards.slice(0, 4).join("");
-    const extraCardsHtml = editionCards.slice(4).join("");
+    const primaryCardsHtml = editionCards.slice(0, 2).join("");
+    const extraCardsHtml = editionCards.slice(2).join("");
     const moreSummaryLabel = isEn
-      ? `More edition styles (${Math.max(0, editionCards.length - 4)} formats, bilingual & field kits)`
-      : `Más estilos de edición (${Math.max(0, editionCards.length - 4)} formatos, bilingüe y campo)`;
+      ? `More edition styles (${Math.max(0, editionCards.length - 2)} formats, bilingual & field kits)`
+      : `Más estilos de edición (${Math.max(0, editionCards.length - 2)} formatos, bilingüe y campo)`;
     catalogGrid.innerHTML = extraCardsHtml
       ? `${primaryCardsHtml}<details id="printMoreEditionsGroup" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${moreSummaryLabel}</summary><div class="ek-row-wrap ek-mt-xs">${extraCardsHtml}</div></details>`
       : primaryCardsHtml;

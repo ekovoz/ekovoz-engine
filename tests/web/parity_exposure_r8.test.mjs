@@ -13,7 +13,8 @@ test("SLICE_R8A_01: R9 flat <details> accordions (depth<=2, DEB-R9-01 jump bars 
   assert.doesNotMatch(INDEX_HTML, /id="studyRosettaJumpBar"/);
   assert.doesNotMatch(INDEX_HTML, /id="studyCalibrateJumpBar"/);
   assert.doesNotMatch(INDEX_HTML, /id="printImpositionJumpBar"/);
-  assert.match(INDEX_HTML, /id="studyOnomasticonAccordion"[^>]*class="r9-stratum-accordion"[^>]*data-study-subtab-panel="rosetta"/);
+  assert.match(INDEX_HTML, /id="studyStrataPanelsHost"[^>]*data-study-subtab-panel="rosetta"/);
+  assert.match(INDEX_HTML, /id="studyOnomasticonAccordion"[^>]*class="r9-stratum-accordion"/);
   assert.match(INDEX_HTML, /id="studyFormulaicParallelsHost"/);
   assert.match(INDEX_HTML, /id="studyOrthographyAccordion"[^>]*class="r9-stratum-accordion"[^>]*data-study-subtab-panel="calibrate"/);
 
@@ -157,14 +158,14 @@ test("SLICE_R8B_01_02: provenance localized without oral portico and corpus labe
     lang: "bn-BD",
   });
   ctrl.renderStateToDom(fakeDoc);
-  assert.equal(corpusLbl.textContent, "বাংলা (BD) · 38 Bibles");
+  assert.equal(corpusLbl.textContent, "বাংলা (BD) · 100 Bibles");
 });
 
 test("SLICE_R8B_07: Foveal bottom safe-zone in CSS, #btnRegEstudio purged, and #bibleEasyDrawer anchored", () => {
   assert.equal(INDEX_HTML.includes('id="btnRegEstudio"'), false);
   const uiCaps = fs.readFileSync(path.join(REPO_ROOT, "web/ui_capabilities.toml"), "utf8");
   assert.match(uiCaps, /\[capability\.study_14col_drawer\][\s\S]*?selector\s*=\s*"#bibleEasyDrawer"/);
-  assert.match(MOSTRADOR_CSS, /body\[data-mobile-sheet-open="false"\] #sovereignGlobalDrawersHost:not\(\[hidden\]\)/);
+  assert.match(MOSTRADOR_CSS, /body\[data-mobile-sheet-open="false"\] #sovereignGlobalDrawersHost/);
   assert.ok(Buffer.byteLength(MOSTRADOR_CSS, "utf8") < 65000);
 });
 

@@ -37,7 +37,7 @@ export function renderTandaProgressCardHtml({
   cancelled = false,
   uiLocale = "es",
 } = {}) {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
   const total = Math.max(1, Number(totalBooks) || 1);
   const done = Math.max(0, Math.min(total, Number(completedBooks) || 0));
   const cleanBook = normUsfmBook(currentBookCode || "GEN");
@@ -66,7 +66,7 @@ export function renderNaturalStagePresetsHtml({
   tier = 1,
   uiLocale = "es",
 } = {}) {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
   const allowed = Number(tier) <= 1
     ? NATURAL_PRINT_STAGE_PRESETS
     : Number(tier) === 2
@@ -88,23 +88,23 @@ export function renderNaturalStagePresetsHtml({
  * Guía física cotidiana "De PDF a Papel" en 3 pasos simples sin jerga técnica (`D6-R13`).
  */
 export function renderPhysicalPrintGuideHtml(paperFormat = "a4", uiLocale = "es") {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
   const cleanPaper = String(paperFormat || "a4").trim().toLowerCase() === "letter"
     ? (isEn ? "US Letter" : "Carta (México / EE. UU.)")
     : "A4";
   const steps = isEn
     ? [
-      `Paper: pick ${cleanPaper} in your printer dialog.`,
-      'Duplex: print double-sided with "Flip on short edge" for folded booklets.',
-      "Bind: fold stack in half and staple or punch along the 4 spine marks.",
+      `1. Pick paper: ${cleanPaper} (no scaling).`,
+      "2. Print-shop fast mode: print 1-sided as-is (no printer setup).",
+      '3. Optional folded booklet: double-sided "Flip on short edge" + staple fold.',
     ]
     : [
-      `Papel: elige ${cleanPaper} al enviar a la impresora.`,
-      "Doble cara: activa «voltear por borde corto» si imprimes cuadernillo.",
-      "Armado: dobla las hojas a la mitad y engrapa o perfora en las 4 marcas.",
+      `1. Elige papel: ${cleanPaper} (sin ajustar escala).`,
+      "2. Modo papelería directo: imprime a 1 cara tal cual (sin mover ajustes).",
+      "3. Cuadernillo opcional: doble cara «voltear por borde corto» y engrapa al centro.",
     ];
-  const title = isEn ? "From PDF to Paper (3 simple steps)" : "De PDF a Papel (3 pasos simples)";
-  return `<div id="physicalPrintGuideCard" class="print-guide-card"><strong>${title}</strong><ol class="print-guide-steps">${steps.map((s) => `<li>${escHtml(s)}</li>`).join("")}</ol></div>`;
+  const title = isEn ? "Print-Shop & Home Guide (3 steps)" : "Guía para Papelería o Casa (3 pasos)";
+  return `<div id="physicalPrintGuideCard" class="print-guide-card" data-print-guide-mode="simplex-first" data-sequential-steps="3"><strong>${title}</strong><ol class="print-guide-steps">${steps.map((s) => `<li>${escHtml(s)}</li>`).join("")}</ol></div>`;
 }
 
 /**
@@ -191,7 +191,7 @@ export async function executeDose2And3WorkerDispatch({
   targetDoc,
   getEl,
 } = {}) {
-  const isEn = String(state.uiLocale || "es").startsWith("en");
+  const isEn = !String(state.uiLocale || "es").trim().toLowerCase().startsWith("es");
   const prevAbort = state._activeTandaAbortController;
   if (prevAbort && typeof prevAbort.abort === "function") {
     try { prevAbort.abort(); } catch { /* non-fatal */ }
@@ -327,6 +327,12 @@ export function bindNaturalStagePresetsInDrawer({ state, targetDoc, getEl, hydra
   const host = typeof getEl === "function" ? getEl("printNaturalStagesHost", targetDoc) : null;
   if (!host) return false;
   host.setAttribute?.("data-unified-into", "doseScopeSelect");
+  const isTechnicalPlane = state?.surfacePlane === "technical" || state?.workspaceMode === "studio";
+  if (!isTechnicalPlane) {
+    host.innerHTML = "";
+    host.hidden = true;
+    return true;
+  }
   const desc = resolvePrintStageDescriptorsForTier({
     lang: state?.effectiveCorpusLang || state?.lang || "es",
     book: state?.book || "GEN",
@@ -339,6 +345,7 @@ export function bindNaturalStagePresetsInDrawer({ state, targetDoc, getEl, hydra
     tier: desc?.tier ?? 3,
     uiLocale: state?.uiLocale || "es",
   });
+  host.hidden = false;
   host.innerHTML = `${stageRibbon}${natPresets}`;
   const rowEl = host.querySelector?.(".print-stage-ribbon-row");
   if (rowEl) {

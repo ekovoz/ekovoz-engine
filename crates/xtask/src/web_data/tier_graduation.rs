@@ -130,8 +130,29 @@ pub fn run_graduate_tiers(
 
     if apply && toml_modified {
         write_atomic(&reg_path, raw_toml.as_bytes())?;
+        let ephemeral_dev =
+            std::env::var_os("EKOVOZ_ALLOW_EPHEMERAL_WAL_SIGNING").is_some() || cfg!(test);
+        for (lang, _from_t, _to_t) in &report.graduated {
+            let wal_file = workspace_root
+                .join("obras/biblia/wal")
+                .join(format!("{}.wal.jsonl", lang));
+            if wal_file.is_file() {
+                let policy = if ephemeral_dev {
+                    editorial_core::signature::SigningKeyPolicy::EphemeralDevOnly
+                } else {
+                    editorial_core::signature::SigningKeyPolicy::ReleaseRequired
+                };
+                let _ = super::wal_ekpack_builder::rebuild_ekpack_from_wal(
+                    workspace_root,
+                    lang,
+                    policy,
+                )?;
+            }
+        }
         let _ = fold_crdt_wal_and_build_master_census(workspace_root)?;
-        let _ = sync_web_manifests_only(workspace_root)?;
+        if !ephemeral_dev {
+            let _ = sync_web_manifests_only(workspace_root)?;
+        }
     }
 
     Ok(report)
@@ -362,10 +383,16 @@ status = "active"
         .unwrap();
 
         let mut wal_lines = String::new();
-        for n in 1..=7957 {
+        let nt_books = [
+            "MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL",
+            "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS", "1PE", "2PE", "1JN", "2JN",
+            "3JN", "JUD", "REV",
+        ];
+        for n in 1..=7957usize {
+            let bk = nt_books[(n - 1) % nt_books.len()];
             wal_lines.push_str(&format!(
-                "{{\"patch_id\":\"P-{0}\",\"timestamp_unix\":1793426400,\"lang_code\":\"tst\",\"cascade_level\":\"L1\",\"target_ref_or_lemma\":\"MAT.1.{0}\",\"old_surface\":\"a\",\"new_surface\":\"b\",\"note_pure_text\":\"ok\"}}\n",
-                n
+                "{{\"patch_id\":\"P-{0}\",\"timestamp_unix\":1793426400,\"lang_code\":\"tst\",\"cascade_level\":\"L1\",\"target_ref_or_lemma\":\"{1}.1.{0}\",\"old_surface\":\"a\",\"new_surface\":\"Versículo humano validado {0}\",\"note_pure_text\":\"ok\"}}\n",
+                n, bk
             ));
         }
         fs::write(root.join("obras/biblia/wal/tst.wal.jsonl"), wal_lines).unwrap();
@@ -383,6 +410,10 @@ status = "active"
         );
         let updated_toml = fs::read_to_string(root.join("obras/biblia/corpora_registry.toml")).unwrap();
         assert!(updated_toml.contains("tier               = 2"));
+        assert!(
+            root.join("packs/tst.ekpack").is_file(),
+            "D8-RC: graduate-tiers --apply debe reconstruir packs/tst.ekpack desde WAL"
+        );
     }
 
     #[test]
@@ -459,5 +490,90 @@ status = "active"
         let rep = run_ingest_workshop_patch(root, &valid_path).unwrap();
         assert_eq!(rep.accepted_count, 1);
         assert!(root.join("obras/biblia/wal/stp.wal.jsonl").is_file());
+    }
+
+    #[test]
+    fn test_b2_rc_batch_workshop_patch_ingestion_and_idempotency() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("obras/biblia/wal")).unwrap();
+
+        let kp = Signer::keypair_from_seed(&[0x7Cu8; 32]);
+        let pk_hex = hex_encode(kp.pk.as_ref());
+
+        let p1_payload = canonical_patch_signing_payload(
+            "stp",
+            "L1",
+            "MRK.1.1",
+            "old1",
+            "new1",
+        );
+        let p1_sig = hex_encode(
+            &Signer::sign_domain_separated(&kp, WORKSHOP_PATCH_DOMAIN, p1_payload.as_bytes())
+                .unwrap(),
+        );
+        let p2_payload = canonical_patch_signing_payload(
+            "stp",
+            "L2",
+            "MRK.1.2",
+            "old2",
+            "new2",
+        );
+        let p2_sig = hex_encode(
+            &Signer::sign_domain_separated(&kp, WORKSHOP_PATCH_DOMAIN, p2_payload.as_bytes())
+                .unwrap(),
+        );
+
+        let batch_path = root.join("batch.json");
+        let batch = serde_json::json!([
+            {
+                "patch_id": "PATCH-B2-1",
+                "lang_code": "stp",
+                "cascade_level": "L1",
+                "target_ref_or_lemma": "MRK.1.1",
+                "old_surface": "old1",
+                "new_surface": "new1",
+                "note_pure_text": "batch 1",
+                "signer_pubkey_hex": pk_hex,
+                "signature_hex": p1_sig,
+                "dawid_skene_posterior": 0.95,
+                "sprt_accepted": true
+            },
+            {
+                "patch_id": "PATCH-B2-2",
+                "lang_code": "stp",
+                "cascade_level": "L2",
+                "target_ref_or_lemma": "MRK.1.2",
+                "old_surface": "old2",
+                "new_surface": "new2",
+                "note_pure_text": "batch 2",
+                "signer_pubkey_hex": pk_hex,
+                "signature_hex": p2_sig,
+                "dawid_skene_posterior": 0.98,
+                "sprt_accepted": true
+            }
+        ]);
+        fs::write(&batch_path, serde_json::to_string(&batch).unwrap()).unwrap();
+        let rep = run_ingest_workshop_patch(root, &batch_path).unwrap();
+        assert_eq!(rep.accepted_count, 2);
+
+        // Fail-closed si el lote contiene un elemento sin firma válida / por debajo de umbral SPRT.
+        let mixed_path = root.join("mixed_bad.json");
+        let mixed = serde_json::json!([
+            {
+                "patch_id": "PATCH-B2-BAD",
+                "lang_code": "stp",
+                "cascade_level": "L1",
+                "target_ref_or_lemma": "MRK.1.3",
+                "old_surface": "old3",
+                "new_surface": "new3",
+                "signer_pubkey_hex": pk_hex,
+                "signature_hex": "00".repeat(64),
+                "dawid_skene_posterior": 0.99,
+                "sprt_accepted": true
+            }
+        ]);
+        fs::write(&mixed_path, serde_json::to_string(&mixed).unwrap()).unwrap();
+        assert!(run_ingest_workshop_patch(root, &mixed_path).is_err());
     }
 }

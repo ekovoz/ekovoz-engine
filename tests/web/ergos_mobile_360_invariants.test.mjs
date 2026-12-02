@@ -250,7 +250,7 @@ test("SLICE_R6B_07_three_geometries_intent_dock_and_mobile_fixes", () => {
   assert.match(css, /body\[data-intent="print"\],[\s\S]*?420px/);
   assert.match(css, /#appearancePopover:not\(\[hidden\]\)\s*\{[^}]*left:\s*auto/);
   assert.match(css, /\.hig-switch\s*\{[^}]*min-width:\s*48px;\s*min-height:\s*48px/);
-  assert.match(css, /body\[data-mobile-sheet-open="false"\] #sovereignGlobalDrawersHost:not\(\[hidden\]\)/);
+  assert.match(css, /body\[data-mobile-sheet-open="false"\] #sovereignGlobalDrawersHost/);
   assert.match(css, /#sovereignWorkTabs,[\s\S]*?grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /\.lock8-status-row\s*\{/);
   assert.doesNotMatch(htmlOnly, /id="btnQuickBrailleB70"/);

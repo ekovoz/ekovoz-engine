@@ -6,7 +6,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path $PSScriptRoot -Parent
-$exe = Join-Path $repoRoot "target\debug\xtask.exe"
+$exeDebug = Join-Path $repoRoot "target\debug\xtask.exe"
+$exeRelease = Join-Path $repoRoot "target\release\xtask.exe"
+$exe = $exeDebug
 
 function Test-XtaskBinaryFresh {
     param(
@@ -33,6 +35,10 @@ function Test-XtaskBinaryFresh {
         }
     }
     return $true
+}
+
+if (($XtaskArgs -contains "--deep") -and (Test-XtaskBinaryFresh -Root $repoRoot -ExePath $exeRelease)) {
+    $exe = $exeRelease
 }
 
 if ($ForceBuild -or (-not (Test-XtaskBinaryFresh -Root $repoRoot -ExePath $exe))) {

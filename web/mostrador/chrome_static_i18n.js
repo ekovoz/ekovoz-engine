@@ -10,7 +10,7 @@ import { humanizeTechnicalCode, isExpertVocabularyEnabled } from "./human_labels
  */
 export function applyStaticChromeTranslations(targetDoc, uiLocale = "es", state = null) {
   if (!targetDoc || typeof targetDoc.getElementById !== "function") return;
-  const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
+  const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
   const getEl = (id) => targetDoc.getElementById(id);
   const expertMode = isExpertVocabularyEnabled(state?.search || targetDoc?.location?.search || globalThis.location?.search || "");
   targetDoc.documentElement?.setAttribute?.("data-expert-mode", expertMode ? "true" : "false");
@@ -105,12 +105,6 @@ export function applyStaticChromeTranslations(targetDoc, uiLocale = "es", state 
     diaSummary.textContent = isEn
       ? "View 1909 → 21st Century substitutions in this chapter"
       : "Ver sustituciones 1909 → Siglo XXI en este capítulo";
-  }
-  const photoTechSummary = getEl("photocopyTechReceiptSummary");
-  if (photoTechSummary) {
-    photoTechSummary.textContent = isEn
-      ? "🔬 Photocopy sharpness check"
-      : "🔬 Verificación de nitidez para fotocopias";
   }
   const evHeadingEl = getEl("evangeliosMainHeading");
   if (evHeadingEl) {

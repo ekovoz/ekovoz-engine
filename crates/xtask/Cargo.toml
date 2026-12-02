@@ -12,6 +12,7 @@ path = "tests/integration.rs"
 editorial-graphics = { path = "../editorial-graphics" }
 editorial-core = { path = "../editorial-core" }
 editorial-typeset = { path = "../editorial-typeset" }
+ekovoz-player-wasm = { path = "../ekovoz-player-wasm" }
 qr-stream-receiver-wasm = { path = "../qr-stream-receiver-wasm" }
 image = "=0.24.9"
 imageproc = "=0.23.1"

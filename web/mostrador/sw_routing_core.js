@@ -1,10 +1,10 @@
 // ============================================================================
 // web/mostrador/sw_routing_core.js — Núcleo Puro Compartido del Service Worker
 // (SSOT ESM sin efectos secundarios; sincronizado hacia `web/sw.js` clásico).
-// Referencia: D2-V2LD + D10-V2LD / ARB-EKOVOZ-115 + HIG14 + WSH1 (v63).
+// Referencia: D2-V2LD + D10-V2LD / ARB-EKOVOZ-115 + HIG14 + WSH1 + HIG16 + D14-SEO (v65).
 // ============================================================================
 
-export const CACHE_NAME = "ekovoz-mostrador-v63";
+export const CACHE_NAME = "ekovoz-mostrador-v65";
 export const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 export const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -49,6 +49,7 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/drawer_study.js",
   "/mostrador/drawer_print.js",
   "/mostrador/drawer_workshop.js",
+  "/mostrador/workshop_live_overlay.js",
   "/mostrador/docx_client_reader.js",
   "/mostrador/print_funnel_view.js",
   "/mostrador/workshop_elicit_and_cldf.js",
@@ -141,7 +142,6 @@ export const SHELL_CORE_ASSETS = [
   "/data/master_census_summary.json",
   "/data/offline_packs_catalog.json",
   "/data/onomasticon_3657.json.zst",
-  "/data/packs/packs_manifest.json",
   "/data/pericopes_and_glosses.json",
   "/data/book_names/ar.json",
   "/data/book_names/bn.json",
@@ -252,6 +252,10 @@ export function classifyRequestRoute(rawUrl, options = {}) {
     path.endsWith(".js") ||
     path.endsWith(".css") ||
     path.includes("/i18n/") ||
+    path === "/wasm/wasm_manifest.json" ||
+    path === "/data/offline_packs_catalog.json" ||
+    path === "/data/catalog.json" ||
+    path === "/downloads_manifest.json" ||
     /^\/[a-z]{2,3}(?:-[a-z0-9]+)?\/$/i.test(path)
   ) {
     return "network-first";

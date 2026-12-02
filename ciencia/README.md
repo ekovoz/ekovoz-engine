@@ -1,83 +1,92 @@
-# 🔬 Enciclopedia de la Ciencia del Libro para Colorear y la Pedagogía Gráfica Infantil
+# 🔬 Base Científica Unificada de Ekovoz (`ekovoz/ciencia/`)
 
-> **Ubicación:** `ciencia\README.md`  
-> **Referencia Epistémica:** Inspirado en el rigor científico de primeros principios multidisciplinarios.  
-> **Propósito:** Fundar el primer cuerpo enciclopédico de investigación científica rigurosa y agnóstica sobre el libro para colorear para niños y su pedagogía gráfica: desde la física de polímeros celulósicos, la tribología de ceras y la capilaridad de tintas, hasta la biomecánica de prensión manual, el control inhibitorio prefrontal, la modulación autonómica parasimpática (HRV), el aula multiedad y la auditoría dialéctica de puntos ciegos.
+> **SSOT Único:** Toda la investigación científica y de primeros principios de Ekovoz vive consolidada bajo [`ciencia\`](ciencia/) en **3 dominios ortogonales** (`colorear/`, `biblia/`, `campo/`) más el **Registro Canónico de Arbitraje Epistémico**.
 
 ---
 
-## 🏛️ Las 5 Dimensiones del Objeto de Estudio
+## 🧭 Mapa de Dominios (`42` documentos · `0` duplicados)
 
-```mermaid
-quadrantChart
-    title Matriz de Dominio: Materia vs. Mente / Gesto Individual vs. Transmisión Colectiva
-    x-axis "Dimensión Físico-Material / Sustrato" --> "Dimensión Neurobiológica / Humana"
-    y-axis "Nivel Individual / Micro-Gesto" --> "Nivel Colectivo / Macro-Cultural"
-    "Física Celulósica y Reología de Ceras (Vol 01-05)": [0.18, 0.22]
-    "Biomecánica y Control Grafomotor (Vol 06-10)": [0.38, 0.78]
-    "Psicofisiología, HRV y Andamiaje (Vol 11-15)": [0.82, 0.28]
-    "Semiótica, Multilingüismo y Autoeficacia (Vol 16-19)": [0.84, 0.78]
-```
-
-El corpus se articula en **5 Grandes Partes** y **26 Volúmenes Canónicos** (00 a 25, más apéndices antropométricos):
-
-1. **PARTE I: FÍSICA, QUÍMICA Y METROLOGÍA DEL SUSTRATO Y EL TRAZO (00 a 05)**  
-   *La ciencia material del papel y el pigmento: enlaces por puentes de hidrógeno de fibras celulósicas, gramaje (GSM), rugosidad Sheffield/Bendtsen, porosidad de Gurley, reología y fricción superficial de crayones de parafina/ácido esteárico, dinámica de capilaridad de Washburn en marcadores al agua (prevención de bleed-through), espectrofotometría CIE $L^*a^*b^*$, opacidad, contraste Weber/Michelson, densidad óptica $D_{\max}$ del contorno y metrología editorial de encuadernación plana (lay-flat).*
-2. **PARTE II: BIOMECÁNICA, NEUROBIOLOGÍA MOTORA Y VISIÓN (06 a 10)**  
-   *La transformación del gesto motor infantil: ontogenia de las etapas de prensión del lápiz (presa palmar cilíndrica $\to$ pinza pronada digital $\to$ trípode estático $\to$ trípode dinámico), centros de rotación articular (hombro, codo, muñeca, falanges), el bucle predictivo cortico-estriado-cerebeloso, desarrollo del control inhibitorio frontal (DLPFC / pre-SMA) ante el borde espacial ("no salirse de la raya"), neurofisiología de la fóvea y la visión cromática oponente.*
-3. **PARTE III: PSICOLOGÍA COGNITIVA, AFECTO Y NEURODIVERSIDAD (11 a 15)**  
-   *Qué le hace el colorear al cerebro y al sistema autónomo del niño: estadios de Luquet y Lowenfeld, el libro para colorear como andamiaje cognitivo de Bruner frente a la ansiedad de la página en blanco, activación parasimpática y modulación del tono vagal (aumento de HRV - RMSSD, caída de cortisol), teoría de la carga cognitiva de Sweller, memoria de trabajo visuoespacial, cognición corporeizada háptica y protocolos de diseño universal para TDAH, Autismo (TEA) y dispraxias.*
-4. **PARTE IV: SEMIÓTICA, NARRATIVA, MULTILINGÜISMO Y PRAXEOLOGÍA (16 a 19)**  
-   *La dimensión histórica, lingüística y de autoeficacia: historia desde la litografía del siglo XIX (McLoughlin Brothers, 1879) y la química de Crayola (1903), decodificación semiótica de narrativas históricas y universales, la teoría de la codificación dual de Paivio con soporte tipográfico multilingüe (incluyendo alfabetos no latinos y RTL) y la psicología de la autoeficacia de Bandura ligada al objeto físico.*
-5. **PARTE V: PEDAGOGÍA DE CAMPO, INGENIERÍA FRUGAL Y DIALÉCTICA DE PUNTOS CIEGOS (20 a 25)**  
-   *La realidad del aula comunitaria y los límites del medio: dinámica multiedad (4 a 10 años en la misma mesa) y andamiaje de Vygotsky, ingeniería editorial frugal para fotocopiadoras degradadas (física MTF y binarización), la neurociencia del asombro socrático frente a la moralina coercitiva, la psicología cognitiva del gesto único (Tulving/Zacks), la prevención del burnout docente y la auditoría de puntos ciegos (biomecánica del zurdo, daltonismo acromático, andamios generativos y toxicología frugal).*
+| Ruta | Dominio | Alcance | Estado |
+| :--- | :--- | :--- | :---: |
+| [`04_ARBITRAJE_EPISTEMICO.md`](./04_ARBITRAJE_EPISTEMICO.md) | **Arbitraje Epistémico** | Registro canónico de refutación de dogmas (`ARB-EKOVOZ-*`), mantenido en raíz por compatibilidad con `ekovoz-science-audit` y [`BIBLIA_V2.md`](../obras/biblia/BIBLIA_V2.md) | **ACTIVO** |
+| [`colorear/`](./colorear/00_INDICE_Y_MATRIZ_EPISTEMICA.md) | **Pedagogía Gráfica (`Felices`)** | `27` volúmenes (`00..25` + `00B`): celulosa, ceras, biomecánica infantil, HRV, Sweller, aula frugal | **COMPLETO** |
+| [`biblia/`](./biblia/00_PROTOCOLO_INVESTIGACION_Y_PRIMEROS_PRINCIPIOS.md) | **Biblias Políglotas (`obras/biblia`)** | `11` volúmenes (`00..10`): crítica textual, matriz Strong, Knuth-Plass, 28 escrituras, candados Rust (`ex obras/biblia/ciencia/`) | **COMPLETO** |
+| [`campo/`](./campo/00_PROTOCOLO_INVESTIGACION_CAMPO.md) | **Campo, Censura y Adopción (`77` Territorios)** | Protocolo `ekovoz-science-audit v2.0`: metrología real de los 77 territorios, anatomía DNS/SNI/CDN de firewalls y descubrimiento legal del enlace | **ACTIVO** |
 
 ---
 
-## 📑 Índice Canónico de Volúmenes
+## 🔗 Matriz de Intersecciones Transversales (Cero Redundancia)
 
-| Vol. | Documento Canónico | Enfoque Central y Fundamento Científico | Estado |
-| :---: | :--- | :--- | :---: |
-| **00** | [00_INDICE_Y_MATRIZ_EPISTEMICA.md](ciencia/00_INDICE_Y_MATRIZ_EPISTEMICA.md) | Tesis maestra, 4 tensiones estructurales, cronología universal 1760–2026 y matriz de validación | **COMPLETADO** |
-| **00B** | [00B_ANTROPOMETRIA_GRAFOMOTORA_CALIBRACION_LINEA_Y_PSICOMETRIA.md](ciencia/00B_ANTROPOMETRIA_GRAFOMOTORA_CALIBRACION_LINEA_Y_PSICOMETRIA.md) | Antropometría de la mano infantil por cohortes (2-3, 4-5, 6-8 años), calibración de grosor de línea ($\text{pt}$), ratio de área cerrada ($cm^2$) y psicometría de estrés/calma | **COMPLETADO** |
-| **01** | [01_FISICA_DEL_PAPEL_CIENCIA_CELULOSICA_Y_SUSTRATOS.md](ciencia/01_FISICA_DEL_PAPEL_CIENCIA_CELULOSICA_Y_SUSTRATOS.md) | Enlaces intercatenarios de celulosa, anisotropía de fibra, gramaje (GSM), calibre, bulk, porosidad Gurley, rugosidad Sheffield y opacidad TAPPI | **COMPLETADO** |
-| **02** | [02_TRIBOLOGIA_REOLOGIA_Y_FISICOQUIMICA_DE_PIGMENTOS.md](ciencia/02_TRIBOLOGIA_REOLOGIA_Y_FISICOQUIMICA_DE_PIGMENTOS.md) | Fricción y transferencia de ceras en crayones, reología de lápices (Shore/Mohs), dinámica de capilaridad de Washburn en marcadores al agua y sangrado (*bleed-through*) | **COMPLETADO** |
-| **03** | [03_COLORIMETRIA_OPTICA_DEL_SUSTRATO_E_INOCUIDAD_TOXICOLOGICA.md](ciencia/03_COLORIMETRIA_OPTICA_DEL_SUSTRATO_E_INOCUIDAD_TOXICOLOGICA.md) | Espectrofotometría CIE $L^*a^*b^*$, blancura ISO, reflectancia, contraste Weber/Michelson, metamerismo y directivas de inocuidad pediátrica (EN 71-3, ASTM D-4236) | **COMPLETADO** |
-| **04** | [04_GEOMETRIA_DEL_CONTORNO_RESOLUCION_Y_TEORIA_GESTALTICA.md](ciencia/04_GEOMETRIA_DEL_CONTORNO_RESOLUCION_Y_TEORIA_GESTALTICA.md) | Resolución DPI/LPI, densidad óptica $D_{\max}$, grosor de trazo óptimo ($0.75$ a $3\text{ pt}$), cierre perceptual gestáltico y grafos planares de regiones cerradas | **COMPLETADO** |
-| **05** | [05_METROLOGIA_EDITORIAL_IMPOSICION_Y_MECANICA_DE_ENCUADERNACION.md](ciencia/05_METROLOGIA_EDITORIAL_IMPOSICION_Y_MECANICA_DE_ENCUADERNACION.md) | Ergonomía comparada A4 vs Carta, apertura plana 180° (*lay-flat* / *saddle-stitch*), márgenes de prensión y algoritmos de imposición polar LTR/RTL | **COMPLETADO** |
-| **06** | [06_BIOMECANICA_Y_ONTOGENIA_DE_LA_PRENSION_MANUAL.md](ciencia/06_BIOMECANICA_Y_ONTOGENIA_DE_LA_PRENSION_MANUAL.md) | Etapas ontogenéticas del agarre (palmar cilíndrico, pronado digital, trípode estático y dinámico), cinemática articular hombro-codo-muñeca y fatiga tenar | **COMPLETADO** |
-| **07** | [07_NEUROBIOLOGIA_DEL_CONTROL_GRAFOMOTOR_Y_COORDINACION_VISOMOTRIZ.md](ciencia/07_NEUROBIOLOGIA_DEL_CONTROL_GRAFOMOTOR_Y_COORDINACION_VISOMOTRIZ.md) | Bucle cortico-estriado-tálamo-cortical, oscilador cerebeloso *feedforward/feedback*, vía visual ventral ("qué") vs dorsal ("dónde") y la prueba Beery VMI | **COMPLETADO** |
-| **08** | [08_NEURODESARROLLO_DEL_LIMITE_ESPACIAL_E_INHIBICION_MOTRIZ.md](ciencia/08_NEURODESARROLLO_DEL_LIMITE_ESPACIAL_E_INHIBICION_MOTRIZ.md) | Control inhibitorio prefrontal (DLPFC, pre-SMA, ganglios basales), desaceleración del efector ante la frontera visual y modelado probabilístico de error | **COMPLETADO** |
-| **09** | [09_NEUROFISIOLOGIA_PERCEPTIVA_VISION_CROMATICA_Y_COGNICION.md](ciencia/09_NEUROFISIOLOGIA_PERCEPTIVA_VISION_CROMATICA_Y_COGNICION.md) | Maduración foveal de conos L/M/S, procesamiento oponente en V1/V4, preferencias de saturación cromática y la evolución piagetiana del color simbólico al realista | **COMPLETADO** |
-| **10** | [10_SINTESIS_DE_PRIMEROS_PRINCIPIOS_Y_LIMITES_EDITORIALES.md](ciencia/10_SINTESIS_DE_PRIMEROS_PRINCIPIOS_Y_LIMITES_EDITORIALES.md) | El tribunal de la realidad en libros infantiles: desmontaje de patologías de la industria comercial, trade-offs físicos y criterios de exclusión de diseño | **COMPLETADO** |
-| **11** | [11_PSICOLOGIA_DEL_DESARROLLO_Y_TEORIA_DEL_DIBUJO_INFANTIL.md](ciencia/11_PSICOLOGIA_DEL_DESARROLLO_Y_TEORIA_DEL_DIBUJO_INFANTIL.md) | Estadios de Luquet y Lowenfeld (garabateo a esquemático), el debate Lowenfeld vs Bruner y el libro para colorear como andamiaje cognitivo (*scaffolding*) | **COMPLETADO** |
-| **12** | [12_PSICOFISIOLOGIA_DE_LA_ATENCION_REGULACION_DEL_ESTRES_Y_TONO_VAGAL.md](ciencia/12_PSICOFISIOLOGIA_DE_LA_ATENCION_REGULACION_DEL_ESTRES_Y_TONO_VAGAL.md) | Modulación autónoma parasimpática, variabilidad de frecuencia cardíaca (HRV - RMSSD), atenuación de cortisol salival y sincronización electroencefalográfica alfa | **COMPLETADO** |
-| **13** | [13_TEORIA_DE_LA_CARGA_COGNITIVA_Y_FUNCIONES_EJECUTIVAS.md](ciencia/13_TEORIA_DE_LA_CARGA_COGNITIVA_Y_FUNCIONES_EJECUTIVAS.md) | Teoría de la Carga Cognitiva de Sweller (intrínseca, extrínseca y germana), memoria de trabajo visoespacial de Baddeley y persistencia atencional (*time on task*) | **COMPLETADO** |
-| **14** | [14_COGNICION_CORPOREIZADA_HAPTICA_Y_SINESTESIA_GRAFOMOTORA.md](ciencia/14_COGNICION_CORPOREIZADA_HAPTICA_Y_SINESTESIA_GRAFOMOTORA.md) | *Embodied Cognition* infantil: mecanorreceptores cutáneos (Meissner, Pacini, Merkel, Ruffini), retroalimentación acústica del trazo en papel rugoso y propiocepción | **COMPLETADO** |
-| **15** | [15_NEURODIVERSIDAD_TERAPIA_OCUPACIONAL_Y_CLINICA_PEDIATRICA.md](ciencia/15_NEURODIVERSIDAD_TERAPIA_OCUPACIONAL_Y_CLINICA_PEDIATRICA.md) | Adaptaciones neuroergonómicas para TDAH, Autismo (TEA), dispraxia/TDC, modulación sensorial y protocolos de diseño universal inclusivo | **COMPLETADO** |
-| **16** | [16_HISTORIA_CULTURAL_Y_ARQUEOLOGIA_DEL_LIBRO_PARA_COLOREAR.md](ciencia/16_HISTORIA_CULTURAL_Y_ARQUEOLOGIA_DEL_LIBRO_PARA_COLOREAR.md) | De los grabados botánicos para iluminar a *The Little Folks' Painting Book* (1879), la invención del crayón de cera Crayola (1903) y la democratización del arte infantil | **COMPLETADO** |
-| **17** | [17_SEMIOTICA_VISUAL_NARRATIVA_Y_TRANSMISION_CULTURAL.md](ciencia/17_SEMIOTICA_VISUAL_NARRATIVA_Y_TRANSMISION_CULTURAL.md) | Decodificación infantil de iconografía histórica y formativa, y el niño como co-autor e iluminador hermenéutico activo | **COMPLETADO** |
-| **18** | [18_ADQUISICION_LINGUISTICA_Y_ALFABETIZACION_MULTILINGUE.md](ciencia/18_ADQUISICION_LINGUISTICA_Y_ALFABETIZACION_MULTILINGUE.md) | *Dual Coding Theory* de Paivio, tipografía infantil bimodal y la integración multilingüe en 16 idiomas con imposición polar RTL/LTR | **COMPLETADO** |
-| **19** | [19_PRAXEOLOGIA_DEL_OBJETO_TERMINADO_AUTOEFICACIA_Y_VALOR.md](ciencia/19_PRAXEOLOGIA_DEL_OBJETO_TERMINADO_AUTOEFICACIA_Y_VALOR.md) | Teoría de la autoeficacia de Bandura, el "efecto refrigerador" como ritual de consagración comunitaria y la economía afectiva del artefacto físico ante pantallas | **COMPLETADO** |
-| **20** | [20_PEDAGOGIA_DE_AULA_MULTIEDAD_Y_ANDAMIAJE_COOPERATIVO.md](ciencia/20_PEDAGOGIA_DE_AULA_MULTIEDAD_Y_ANDAMIAJE_COOPERATIVO.md) | Multi-profundidad cognitiva (4 a 10 años), ZDP de Vygotsky, neuronas espejo, sincronía de oxitocina y la dinámica de 1 hoja compartida entre 4 niños | **COMPLETADO** |
-| **21** | [21_INGENIERIA_EDITORIAL_FRUGAL_Y_DEGRADACION_POR_FOTOCOPIADO.md](ciencia/21_INGENIERIA_EDITORIAL_FRUGAL_Y_DEGRADACION_POR_FOTOCOPIADO.md) | Función MTF en fotocopia analógica, binarización electrostática, tolerancia al rasgado en papel bond de $50\text{ g/m}^2$ y costura casera a coste cero | **COMPLETADO** |
-| **22** | [22_NEUROCIENCIA_DEL_ASOMBRO_VS_MORALINA_Y_PREGUNTA_SOCRATICA.md](ciencia/22_NEUROCIENCIA_DEL_ASOMBRO_VS_MORALINA_Y_PREGUNTA_SOCRATICA.md) | Biología del Asombro (*Keltner & Haidt*), reactancia de Brehm ante la moralina utilitaria, Teoría de la Mente (ToM) y la pregunta ontológica abierta | **COMPLETADO** |
-| **23** | [23_LA_CIENCIA_DEL_GESTO_UNICO_Y_MEMORIA_EPISODICA.md](ciencia/23_LA_CIENCIA_DEL_GESTO_UNICO_Y_MEMORIA_EPISODICA.md) | Segmentación de eventos (Zacks), memoria episódica autonoética (Tulving), siluetas canónicas y anulación de la interferencia retroactiva escénica | **COMPLETADO** |
-| **24** | [24_PSICOLOGIA_DEL_RITUAL_DE_BAJA_FRICCION_Y_FATIGA_DOCENTE.md](ciencia/24_PSICOLOGIA_DEL_RITUAL_DE_BAJA_FRICCION_Y_FATIGA_DOCENTE.md) | Prevención del burnout docente voluntario, descarga cognitiva absoluta, el micro-ritual de 15 minutos y resiliencia del calendario no punitivo | **COMPLETADO** |
-| **25** | [25_DIALECTICA_DE_PUNTOS_CIEGOS_Y_LIMITES_EPISTEMICOS.md](ciencia/25_DIALECTICA_DE_PUNTOS_CIEGOS_Y_LIMITES_EPISTEMICOS.md) | Biomecánica del niño zurdo (10-12%), daltonismo acromático, andamios generativos frente a estereotipos, falacia pseudo-socrática y toxicología frugal | **COMPLETADO** |
+Los temas compartidos entre obras se referencian cruzadamente aquí en lugar de reescribirse en carpetas paralelas:
+
+| Tema Compartido | Volumen en `colorear/` | Volumen en `biblia/` | Diferencia Específica |
+| :--- | :--- | :--- | :--- |
+| **Fotocopia, contraste y papel fino (`MTF` / Kubelka-Munk)** | [`01`](./colorear/01_FISICA_DEL_PAPEL_CIENCIA_CELULOSICA_Y_SUSTRATOS.md) · [`03`](./colorear/03_COLORIMETRIA_OPTICA_DEL_SUSTRATO_E_INOCUIDAD_TOXICOLOGICA.md) · [`21`](./colorear/21_INGENIERIA_EDITORIAL_FRUGAL_Y_DEGRADACION_POR_FOTOCOPIADO.md) | [`04_OPTICA_PAPEL_KUBELKA_MUNK...`](./biblia/04_OPTICA_PAPEL_KUBELKA_MUNK_Y_RESILIENCIA_MECANICA.md) | Contorno grueso y reverso en blanco vs. lectura foveal `7 pt` a 3 columnas en Simplex/Dúplex |
+| **Encuadernación, apertura plana y *creep*** | [`05_METROLOGIA_EDITORIAL...`](./colorear/05_METROLOGIA_EDITORIAL_IMPOSICION_Y_MECANICA_DE_ENCUADERNACION.md) | [`05_OPTIMIZACION_COMBINATORIA_KNUTH_PLASS...`](./biblia/05_OPTIMIZACION_COMBINATORIA_KNUTH_PLASS_Y_MECANICA_ENCUADERNACION.md) | Hoja suelta / grapa de láminas vs. multi-cuadernillo `M=8`, *shingling* y costura `4 mm` |
+| **Carga cognitiva y diseño intercultural** | [`13_TEORIA_DE_LA_CARGA_COGNITIVA...`](./colorear/13_TEORIA_DE_LA_CARGA_COGNITIVA_Y_FUNCIONES_EJECUTIVAS.md) | [`08_CARGA_COGNITIVA_ERGONOMIA...`](./biblia/08_CARGA_COGNITIVA_ERGONOMIA_INTERCULTURAL_Y_STREAMING_P2P.md) | Andamiaje visual del niño vs. configurador de 4 pasos ("Regla del Tepehuano") y P2P offline |
+| **Multilingüismo y sistemas de escritura** | [`18_ADQUISICION_LINGUISTICA...`](./colorear/18_ADQUISICION_LINGUISTICA_Y_ALFABETIZACION_MULTILINGUE.md) | [`02`](./biblia/02_LINGUISTICA_COMPUTACIONAL_TIPOLOGIA_Y_PROTOCOLO_66_66.md) · [`06`](./biblia/06_RENDERIZADO_POLIGLOTA_SHAPING_OPENTYPE_Y_28_ESCRITURAS.md) · [`10`](./biblia/10_CIENCIA_DEL_100_POR_CIENTO_DE_RAMAS_LINGUISTICAS_AISLADAS_Y_ESCALA_UI_GLOBAL.md) | Codificación dual en láminas vs. `7,164` lenguas, `28` scripts HarfBuzz y escala UI |
 
 ---
 
-## 🚀 Fases de Integración y Transferencia Tecnológica Universal
+<a id="dominio-1-colorear"></a>
+## 🎨 Dominio 1: Pedagogía Gráfica e Infantil (`ciencia/colorear/`)
 
-1. **Fase 1 (Volúmenes 01 a 05): La Física y Química de la Materia Sustrato-Pigmento.**  
-   Fundamentar con ecuaciones el comportamiento del papel (GSM, rugosidad, opacidad) y los medios colorantes (fricción de ceras, capilaridad de Washburn para marcadores al agua). Determina las reglas de producción técnica en imprentas de campo.
-2. **Fase 2 (Volúmenes 06 a 10): Biomecánica y Neurobiología del Gesto Infantil.**  
-   Establecer la base neuroanatómica de cómo el cerebro y la mano del niño interactúan con el límite geométrico. Traduce la ontogenia de prensión manual y la inhibición cortical en reglas precisas de grosor de línea ($\delta \ge 0.75 - 2.5\text{ pt}$) y áreas de cavidad mínimas.
-3. **Fase 3 (Volúmenes 11 a 15): Psicología Cognitiva y Neurodiversidad.**  
-   Sistematizar con evidencia médica (HRV, cortisol, EEG) cómo el colorear estructura la atención, reduce el estrés infantil y actúa como andamiaje cognitivo. Provee pautas clínicas para niños con TDAH, autismo y dispraxias.
-4. **Fase 4 (Volúmenes 16 a 19): Semiótica, Multilingüismo y Autoeficacia.**  
-   Conectar el acto de colorear con la transmisión cultural, el multilingüismo en escrituras diversas y el valor afectivo duradero de la obra física completada frente a la estimulación dopaminérgica efímera de pantallas.
-5. **Fase 5 (Volúmenes 20 a 25): Pedagogía de Campo, Frugalidad Extrema y Dialéctica Crítica.**  
-   Aterrizar el diseño a la realidad del aula comunitaria: niños de 4 a 10 años compartiendo la misma mesa, fotocopias de bajo contraste en papel fino, maestras voluntarias exhaustas, la erradicación del adoctrinamiento moralista mediante la pregunta ontológica de asombro y la auditoría de puntos ciegos (zurdera, daltonismo y andamios generativos).
+| Vol. | Documento | Eje Científico Principal |
+| :---: | :--- | :--- |
+| **00** | [`00_INDICE_Y_MATRIZ_EPISTEMICA.md`](./colorear/00_INDICE_Y_MATRIZ_EPISTEMICA.md) | Tesis maestra, 4 tensiones estructurales, cronología 1760–2026 y filtros de validación |
+| **00B** | [`00B_ANTROPOMETRIA_GRAFOMOTORA_CALIBRACION_LINEA_Y_PSICOMETRIA.md`](./colorear/00B_ANTROPOMETRIA_GRAFOMOTORA_CALIBRACION_LINEA_Y_PSICOMETRIA.md) | Antropometría por cohortes (`2–3`, `4–5`, `6–8` años), ancho de línea (`pt`) y psicometría |
+| **01** | [`01_FISICA_DEL_PAPEL_CIENCIA_CELULOSICA_Y_SUSTRATOS.md`](./colorear/01_FISICA_DEL_PAPEL_CIENCIA_CELULOSICA_Y_SUSTRATOS.md) | Fibras celulósicas, GSM, porosidad Gurley, rugosidad Sheffield y opacidad TAPPI |
+| **02** | [`02_TRIBOLOGIA_REOLOGIA_Y_FISICOQUIMICA_DE_PIGMENTOS.md`](./colorear/02_TRIBOLOGIA_REOLOGIA_Y_FISICOQUIMICA_DE_PIGMENTOS.md) | Tribología de ceras, reología de lápices, capilaridad de Washburn y *bleed-through* |
+| **03** | [`03_COLORIMETRIA_OPTICA_DEL_SUSTRATO_E_INOCUIDAD_TOXICOLOGICA.md`](./colorear/03_COLORIMETRIA_OPTICA_DEL_SUSTRATO_E_INOCUIDAD_TOXICOLOGICA.md) | Espectrofotometría CIE $L^*a^*b^*$, contraste de Michelson e inocuidad EN 71-3 / ASTM D-4236 |
+| **04** | [`04_GEOMETRIA_DEL_CONTORNO_RESOLUCION_Y_TEORIA_GESTALTICA.md`](./colorear/04_GEOMETRIA_DEL_CONTORNO_RESOLUCION_Y_TEORIA_GESTALTICA.md) | DPI/LPI, densidad $D_{\max}$, grosor `0.75–3 pt`, cierre gestáltico y grafos planares |
+| **05** | [`05_METROLOGIA_EDITORIAL_IMPOSICION_Y_MECANICA_DE_ENCUADERNACION.md`](./colorear/05_METROLOGIA_EDITORIAL_IMPOSICION_Y_MECANICA_DE_ENCUADERNACION.md) | A4 vs. Carta, apertura plana 180° (*lay-flat* / *saddle-stitch*) e imposición polar |
+| **06** | [`06_BIOMECANICA_Y_ONTOGENIA_DE_LA_PRENSION_MANUAL.md`](./colorear/06_BIOMECANICA_Y_ONTOGENIA_DE_LA_PRENSION_MANUAL.md) | Presa palmar, pronada y trípode dinámico; cinemática articular y fatiga tenar |
+| **07** | [`07_NEUROBIOLOGIA_DEL_CONTROL_GRAFOMOTOR_Y_COORDINACION_VISOMOTRIZ.md`](./colorear/07_NEUROBIOLOGIA_DEL_CONTROL_GRAFOMOTOR_Y_COORDINACION_VISOMOTRIZ.md) | Bucle cortico-estriado-cerebeloso, vías dorsal/ventral y prueba Beery VMI |
+| **08** | [`08_NEURODESARROLLO_DEL_LIMITE_ESPACIAL_E_INHIBICION_MOTRIZ.md`](./colorear/08_NEURODESARROLLO_DEL_LIMITE_ESPACIAL_E_INHIBICION_MOTRIZ.md) | Control inhibitorio prefrontal (DLPFC, pre-SMA) y desaceleración ante frontera |
+| **09** | [`09_NEUROFISIOLOGIA_PERCEPTIVA_VISION_CROMATICA_Y_COGNICION.md`](./colorear/09_NEUROFISIOLOGIA_PERCEPTIVA_VISION_CROMATICA_Y_COGNICION.md) | Conos L/M/S, procesamiento oponente V1/V4 y evolución del color simbólico al realista |
+| **10** | [`10_SINTESIS_DE_PRIMEROS_PRINCIPIOS_Y_LIMITES_EDITORIALES.md`](./colorear/10_SINTESIS_DE_PRIMEROS_PRINCIPIOS_Y_LIMITES_EDITORIALES.md) | Desmontaje de patologías comerciales, compromisos físicos y criterios de exclusión |
+| **11** | [`11_PSICOLOGIA_DEL_DESARROLLO_Y_TEORIA_DEL_DIBUJO_INFANTIL.md`](./colorear/11_PSICOLOGIA_DEL_DESARROLLO_Y_TEORIA_DEL_DIBUJO_INFANTIL.md) | Estadios de Luquet/Lowenfeld vs. andamiaje cognitivo de Bruner |
+| **12** | [`12_PSICOFISIOLOGIA_DE_LA_ATENCION_REGULACION_DEL_ESTRES_Y_TONO_VAGAL.md`](./colorear/12_PSICOFISIOLOGIA_DE_LA_ATENCION_REGULACION_DEL_ESTRES_Y_TONO_VAGAL.md) | Modulación parasimpática (HRV-RMSSD), caída de cortisol y ritmo alfa EEG |
+| **13** | [`13_TEORIA_DE_LA_CARGA_COGNITIVA_Y_FUNCIONES_EJECUTIVAS.md`](./colorear/13_TEORIA_DE_LA_CARGA_COGNITIVA_Y_FUNCIONES_EJECUTIVAS.md) | Carga intrínseca/extrínseca/germana (Sweller) y memoria visoespacial de Baddeley |
+| **14** | [`14_COGNICION_CORPOREIZADA_HAPTICA_Y_SINESTESIA_GRAFOMOTORA.md`](./colorear/14_COGNICION_CORPOREIZADA_HAPTICA_Y_SINESTESIA_GRAFOMOTORA.md) | Mecanorreceptores cutáneos, retroalimentación acústica en papel rugoso y propiocepción |
+| **15** | [`15_NEURODIVERSIDAD_TERAPIA_OCUPACIONAL_Y_CLINICA_PEDIATRICA.md`](./colorear/15_NEURODIVERSIDAD_TERAPIA_OCUPACIONAL_Y_CLINICA_PEDIATRICA.md) | Diseño universal inclusivo para TDAH, TEA, dispraxia/TDC y modulación sensorial |
+| **16** | [`16_HISTORIA_CULTURAL_Y_ARQUEOLOGIA_DEL_LIBRO_PARA_COLOREAR.md`](./colorear/16_HISTORIA_CULTURAL_Y_ARQUEOLOGIA_DEL_LIBRO_PARA_COLOREAR.md) | Litografía editorial (1879), crayones de cera (1903) y democratización del arte infantil |
+| **17** | [`17_SEMIOTICA_VISUAL_NARRATIVA_Y_TRANSMISION_CULTURAL.md`](./colorear/17_SEMIOTICA_VISUAL_NARRATIVA_Y_TRANSMISION_CULTURAL.md) | Decodificación iconográfica narrativa y el niño como co-autor activo |
+| **18** | [`18_ADQUISICION_LINGUISTICA_Y_ALFABETIZACION_MULTILINGUE.md`](./colorear/18_ADQUISICION_LINGUISTICA_Y_ALFABETIZACION_MULTILINGUE.md) | Teoría de codificación dual (Paivio) y soporte tipográfico infantil LTR/RTL |
+| **19** | [`19_PRAXEOLOGIA_DEL_OBJETO_TERMINADO_AUTOEFICACIA_Y_VALOR.md`](./colorear/19_PRAXEOLOGIA_DEL_OBJETO_TERMINADO_AUTOEFICACIA_Y_VALOR.md) | Autoeficacia de Bandura, "efecto refrigerador" y economía afectiva del objeto físico |
+| **20** | [`20_PEDAGOGIA_DE_AULA_MULTIEDAD_Y_ANDAMIAJE_COOPERATIVO.md`](./colorear/20_PEDAGOGIA_DE_AULA_MULTIEDAD_Y_ANDAMIAJE_COOPERATIVO.md) | Aula multiedad (`4–10` años), ZDP de Vygotsky y hoja compartida entre varios niños |
+| **21** | [`21_INGENIERIA_EDITORIAL_FRUGAL_Y_DEGRADACION_POR_FOTOCOPIADO.md`](./colorear/21_INGENIERIA_EDITORIAL_FRUGAL_Y_DEGRADACION_POR_FOTOCOPIADO.md) | Función MTF, binarización electrostática, bond `50 g/m²` y costura casera a costo cero |
+| **22** | [`22_NEUROCIENCIA_DEL_ASOMBRO_VS_MORALINA_Y_PREGUNTA_SOCRATICA.md`](./colorear/22_NEUROCIENCIA_DEL_ASOMBRO_VS_MORALINA_Y_PREGUNTA_SOCRATICA.md) | Asombro (Keltner & Haidt), reactancia de Brehm y pregunta ontológica abierta |
+| **23** | [`23_LA_CIENCIA_DEL_GESTO_UNICO_Y_MEMORIA_EPISODICA.md`](./colorear/23_LA_CIENCIA_DEL_GESTO_UNICO_Y_MEMORIA_EPISODICA.md) | Segmentación de eventos (Zacks), memoria episódica (Tulving) y siluetas canónicas |
+| **24** | [`24_PSICOLOGIA_DEL_RITUAL_DE_BAJA_FRICCION_Y_FATIGA_DOCENTE.md`](./colorear/24_PSICOLOGIA_DEL_RITUAL_DE_BAJA_FRICCION_Y_FATIGA_DOCENTE.md) | Prevención de fatiga en docentes voluntarios y micro-ritual no punitivo de `15 min` |
+| **25** | [`25_DIALECTICA_DE_PUNTOS_CIEGOS_Y_LIMITES_EPISTEMICOS.md`](./colorear/25_DIALECTICA_DE_PUNTOS_CIEGOS_Y_LIMITES_EPISTEMICOS.md) | Niños zurdos, daltonismo acromático, andamios generativos y toxicología frugal |
 
+---
+
+<a id="dominio-2-biblia"></a>
+## 📖 Dominio 2: Motor Políglota de Biblias (`ciencia/biblia/`)
+
+| Vol. | Documento | Eje Científico Principal |
+| :---: | :--- | :--- |
+| **00** | [`00_PROTOCOLO_INVESTIGACION_Y_PRIMEROS_PRINCIPIOS.md`](./biblia/00_PROTOCOLO_INVESTIGACION_Y_PRIMEROS_PRINCIPIOS.md) | Auditoría `L1–L871` de `biblias.md`, vectores $\mathbb{Z}^9$ y plan de primeros principios |
+| **01** | [`01_CRITICA_TEXTUAL_TEORIA_INFORMACION_Y_MATRIZ_INVARIABLE.md`](./biblia/01_CRITICA_TEXTUAL_TEORIA_INFORMACION_Y_MATRIZ_INVARIABLE.md) | Desigualdad de Shannon, matriz `WLC+SRGNT` y cero pérdida léxica |
+| **02** | [`02_LINGUISTICA_COMPUTACIONAL_TIPOLOGIA_Y_PROTOCOLO_66_66.md`](./biblia/02_LINGUISTICA_COMPUTACIONAL_TIPOLOGIA_Y_PROTOCOLO_66_66.md) | Tipología `Grambank`, densidad de información uniforme (UID) y protocolo `66/66` |
+| **03** | [`03_PSICOFISICA_LECTURA_FOVEAL_Y_MAQUETACION_MULTICOLUMNA.md`](./biblia/03_PSICOFISICA_LECTURA_FOVEAL_Y_MAQUETACION_MULTICOLUMNA.md) | Psicofísica de Legge (`CPS >= 0.2°`), retorno sacádico y 3 columnas en `7.2 pt` |
+| **04** | [`04_OPTICA_PAPEL_KUBELKA_MUNK_Y_RESILIENCIA_MECANICA.md`](./biblia/04_OPTICA_PAPEL_KUBELKA_MUNK_Y_RESILIENCIA_MECANICA.md) | Dispersión de Kubelka-Munk, *show-through*, binarización Sauvola e impresión Simplex |
+| **05** | [`05_OPTIMIZACION_COMBINATORIA_KNUTH_PLASS_Y_MECANICA_ENCUADERNACION.md`](./biblia/05_OPTIMIZACION_COMBINATORIA_KNUTH_PLASS_Y_MECANICA_ENCUADERNACION.md) | Paginación Knuth-Plass, *shingling/creep* por cuadernillo y concentración de Inglis (`4 mm`) |
+| **06** | [`06_RENDERIZADO_POLIGLOTA_SHAPING_OPENTYPE_Y_28_ESCRITURAS.md`](./biblia/06_RENDERIZADO_POLIGLOTA_SHAPING_OPENTYPE_Y_28_ESCRITURAS.md) | `OpenType GSUB/GPOS` en HarfBuzz, envolventes de `28` escrituras y escalas ópticas |
+| **07** | [`07_VERIFICACION_FORMAL_CANDADOS_RUST_Y_CERO_TRUNCAMIENTO.md`](./biblia/07_VERIFICACION_FORMAL_CANDADOS_RUST_Y_CERO_TRUNCAMIENTO.md) | Lotes atómicos ($\le 25$ vv.), acotación de truncamiento y candados deterministas Rust |
+| **08** | [`08_CARGA_COGNITIVA_ERGONOMIA_INTERCULTURAL_Y_STREAMING_P2P.md`](./biblia/08_CARGA_COGNITIVA_ERGONOMIA_INTERCULTURAL_Y_STREAMING_P2P.md) | Ley de Cowan ($4 \pm 1$), Hick-Hyman, cliente `< 12 MB RAM` y transmisión *offline* |
+| **09** | [`09_MATRIZ_SINTESIS_PARAMETROS_INGENIERIA_EKOVOZ_PUB.md`](./biblia/09_MATRIZ_SINTESIS_PARAMETROS_INGENIERIA_EKOVOZ_PUB.md) | Matriz numérica consolidada para compilación tipográfica en `crates/ekovoz-pub` |
+| **10** | [`10_CIENCIA_DEL_100_POR_CIENTO_DE_RAMAS_LINGUISTICAS_AISLADAS_Y_ESCALA_UI_GLOBAL.md`](./biblia/10_CIENCIA_DEL_100_POR_CIENTO_DE_RAMAS_LINGUISTICAS_AISLADAS_Y_ESCALA_UI_GLOBAL.md) | Taxonomía de `7,164` lenguas vivas, `45` troncos + aisladas y escala UI global |
+
+---
+
+<a id="dominio-3-campo"></a>
+## 🌍 Dominio 3: Campo, Firewalls y Descubrimiento Legal del Enlace (`ciencia/campo/`)
+
+| Vol. | Documento | Eje Científico Principal |
+| :---: | :--- | :--- |
+| **00** | [`00_PROTOCOLO_INVESTIGACION_CAMPO.md`](./campo/00_PROTOCOLO_INVESTIGACION_CAMPO.md) | Protocolo `ekovoz-science-audit v2.0` (`Paso 0 + 7 Candados`), vectores $\mathbb{Z}^9$ y límites legales |
+| **01** | [`01_FIREWALLS_DESCUBRIMIENTO_LEGAL_Y_REALISMO_77_TERRITORIOS.md`](./campo/01_FIREWALLS_DESCUBRIMIENTO_LEGAL_Y_REALISMO_77_TERRITORIOS.md) | Anatomía empírica de firewalls (`DNS`/`SNI`/`CDN`), `4` carriles legales de descubrimiento del enlace y poda realista de los `77` territorios |
+| **02** | [`02_CALIBRACION_EMPIRICA_BILINGUISMO_CONECTIVIDAD_Y_PAPEL.md`](./campo/02_CALIBRACION_EMPIRICA_BILINGUISMO_CONECTIVIDAD_Y_PAPEL.md) | Calibración empírica sobre *O'damñol*/bilingüismo móvil (`Bromham 2021`), `5` regímenes reales de conectividad (`Hobbs 2018`, `Dye 2018`, `Chen & Yang 2019`) y complementariedad papel-celular (`Delgado 2018`) |

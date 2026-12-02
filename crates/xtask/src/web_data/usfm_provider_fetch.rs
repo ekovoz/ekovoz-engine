@@ -1,7 +1,7 @@
 //! Descarga multi-proveedor de archivos USFM 3.0 (`ebible`, `door43`, `openbible`),
 //! extracción de títulos canónicos y normalización inicial por libro (`SLICE-EKO-ESC-01`).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
@@ -20,10 +20,16 @@ pub fn provider_archive_urls(source_provider: &str, source_id: &str) -> Vec<Stri
         if id.starts_with("https://") || id.starts_with("http://") {
             vec![id.to_string()]
         } else {
-            vec![
-                format!("https://open.bible/bibles/{}/usfm.zip", id),
-                format!("https://ebible.org/Scriptures/{}_usfm.zip", id),
-            ]
+            // Contrato estricto D7-DESB: prohibido adivinar /bibles/{id}/usfm.zip; exigir usfm_zip_url explícita.
+            Vec::new()
+        }
+    } else if prov == "fetch_bible" {
+        if id.starts_with("https://") || id.starts_with("http://") {
+            vec![id.to_string()]
+        } else if !id.is_empty() {
+            vec![format!("https://v1.fetch.bible/bibles/{}/usfm.zip", id)]
+        } else {
+            Vec::new()
         }
     } else {
         vec![format!("https://ebible.org/Scriptures/{}_usfm.zip", id)]
@@ -125,6 +131,29 @@ pub fn extract_usfm_book_titles_dir(
     Ok(titles)
 }
 
+fn is_strict_canonical_esther_167(spans: &[editorial_core::usfm::VerseSpan]) -> bool {
+    const CANONICAL_EST_COUNTS: [u16; 10] = [22, 23, 15, 17, 14, 14, 10, 17, 32, 3];
+    let mut seen_by_ch: [BTreeSet<u16>; 10] = Default::default();
+    for sp in spans {
+        if !(1..=10).contains(&sp.chapter) {
+            return false;
+        }
+        let ch_idx = (sp.chapter - 1) as usize;
+        let max_v = CANONICAL_EST_COUNTS[ch_idx];
+        let v_hi = sp.verse_start.max(sp.verse_end);
+        if sp.verse_start == 0 || v_hi > max_v {
+            return false;
+        }
+        for v in sp.verse_start..=v_hi {
+            seen_by_ch[ch_idx].insert(v);
+        }
+    }
+    CANONICAL_EST_COUNTS
+        .iter()
+        .enumerate()
+        .all(|(i, &expected)| seen_by_ch[i].len() == expected as usize)
+}
+
 pub fn load_or_fetch_open_usfm_spans_with_provider(
     workspace_root: &Path,
     lang_code: &str,
@@ -153,51 +182,101 @@ pub fn load_or_fetch_open_usfm_spans_with_provider(
     collect_usfm_files_recursive(&cache_dir, &mut existing_usfm);
     let has_cached_usfm = !source_mismatch && existing_usfm.len() >= min_cached_books.max(1);
 
+    let specs = canonical_66_books_specs();
+
     if !has_cached_usfm {
         fs::create_dir_all(&cache_dir).map_err(|e| e.to_string())?;
-        let urls = provider_archive_urls(source_provider, ebible_id);
-        let safe_id = ebible_id.replace(['/', '\\', ':'], "_");
-        let zip_path = cache_dir.join(format!("{}_usfm.zip", safe_id));
-        let client = reqwest::blocking::Client::builder()
-            .timeout(std::time::Duration::from_secs(45))
-            .build()
-            .map_err(|e| e.to_string())?;
-        let mut last_err = String::new();
-        let mut zip_bytes_opt = None;
-        for url in &urls {
-            match client.get(url).send() {
-                Ok(resp) if resp.status().is_success() => {
-                    zip_bytes_opt = resp.bytes().ok();
-                    if zip_bytes_opt.is_some() {
-                        break;
+        if source_provider.trim().eq_ignore_ascii_case("fetch_bible")
+            && !ebible_id.starts_with("http://")
+            && !ebible_id.starts_with("https://")
+        {
+            let client = reqwest::blocking::Client::builder()
+                .timeout(std::time::Duration::from_secs(30))
+                .user_agent("Ekovoz-Sovereign-Ingest/2.0 (+https://ekovoz.github.io)")
+                .build()
+                .map_err(|e| e.to_string())?;
+            let mut fetched_books = 0usize;
+            for spec in &specs {
+                let book_low = spec.usfm_code.to_ascii_lowercase();
+                let url = format!(
+                    "https://v1.fetch.bible/bibles/{}/usfm/{}.usfm",
+                    ebible_id.trim(),
+                    book_low
+                );
+                if let Ok(resp) = client.get(&url).send()
+                    && resp.status().is_success()
+                    && let Ok(body) = resp.text()
+                {
+                    let trimmed = body.trim_start_matches('\u{FEFF}').trim_start();
+                    if trimmed.starts_with("\\id") {
+                        let out_file = cache_dir.join(format!(
+                            "{:02}_{}.usfm",
+                            spec.book_number, spec.usfm_code
+                        ));
+                        fs::write(&out_file, body.as_bytes()).map_err(|e| e.to_string())?;
+                        fetched_books += 1;
                     }
                 }
-                Ok(resp) => last_err = format!("HTTP {} al descargar {}", resp.status(), url),
-                Err(e) => last_err = format!("Error descargando {}: {}", url, e),
             }
+            if fetched_books < min_cached_books.max(1) {
+                return Err(format!(
+                    "Fetch.Bible {} sirvió solo {} libros USFM (< {} requeridos)",
+                    ebible_id,
+                    fetched_books,
+                    min_cached_books.max(1)
+                ));
+            }
+            let _ = fs::write(&source_marker_path, ebible_id.trim().as_bytes());
+        } else {
+            let urls = provider_archive_urls(source_provider, ebible_id);
+            if urls.is_empty() {
+                return Err(format!(
+                    "Missing explicit usfm_zip_url for source_provider='{}' id='{}'",
+                    source_provider, ebible_id
+                ));
+            }
+            let safe_id = ebible_id.replace(['/', '\\', ':'], "_");
+            let zip_path = cache_dir.join(format!("{}_usfm.zip", safe_id));
+            let client = reqwest::blocking::Client::builder()
+                .timeout(std::time::Duration::from_secs(45))
+                .build()
+                .map_err(|e| e.to_string())?;
+            let mut last_err = String::new();
+            let mut zip_bytes_opt = None;
+            for url in &urls {
+                match client.get(url).send() {
+                    Ok(resp) if resp.status().is_success() => {
+                        zip_bytes_opt = resp.bytes().ok();
+                        if zip_bytes_opt.is_some() {
+                            break;
+                        }
+                    }
+                    Ok(resp) => last_err = format!("HTTP {} al descargar {}", resp.status(), url),
+                    Err(e) => last_err = format!("Error descargando {}: {}", url, e),
+                }
+            }
+            let zip_bytes = zip_bytes_opt.ok_or(last_err)?;
+            fs::write(&zip_path, &zip_bytes).map_err(|e| e.to_string())?;
+            let status = std::process::Command::new("powershell")
+                .args([
+                    "-NoProfile",
+                    "-Command",
+                    &format!(
+                        "Expand-Archive -LiteralPath '{}' -DestinationPath '{}' -Force",
+                        zip_path.display(),
+                        cache_dir.display()
+                    ),
+                ])
+                .status()
+                .map_err(|e| format!("Error invocando Expand-Archive: {}", e))?;
+            let _ = fs::remove_file(&zip_path);
+            if !status.success() {
+                return Err(format!("Expand-Archive falló para {}", ebible_id));
+            }
+            let _ = fs::write(&source_marker_path, ebible_id.trim().as_bytes());
         }
-        let zip_bytes = zip_bytes_opt.ok_or(last_err)?;
-        fs::write(&zip_path, &zip_bytes).map_err(|e| e.to_string())?;
-        let status = std::process::Command::new("powershell")
-            .args([
-                "-NoProfile",
-                "-Command",
-                &format!(
-                    "Expand-Archive -LiteralPath '{}' -DestinationPath '{}' -Force",
-                    zip_path.display(),
-                    cache_dir.display()
-                ),
-            ])
-            .status()
-            .map_err(|e| format!("Error invocando Expand-Archive: {}", e))?;
-        let _ = fs::remove_file(&zip_path);
-        if !status.success() {
-            return Err(format!("Expand-Archive falló para {}", ebible_id));
-        }
-        let _ = fs::write(&source_marker_path, ebible_id.trim().as_bytes());
     }
 
-    let specs = canonical_66_books_specs();
     let canonical_ord: BTreeMap<String, u8> = specs
         .iter()
         .map(|s| (s.usfm_code.clone(), s.book_number))
@@ -229,6 +308,24 @@ pub fn load_or_fetch_open_usfm_spans_with_provider(
     }
 
     let eng_org = EngOrgMap::canonical();
+    let has_canonical_est = usfm_files.iter().any(|p| {
+        fs::read_to_string(p)
+            .ok()
+            .and_then(|raw| {
+                raw.lines()
+                    .find(|l| l.trim_start().starts_with("\\id "))
+                    .map(|l| {
+                        l.trim_start()
+                            .trim_start_matches("\\id")
+                            .split_whitespace()
+                            .next()
+                            .unwrap_or("")
+                            .trim()
+                            .eq_ignore_ascii_case("EST")
+                    })
+            })
+            .unwrap_or(false)
+    });
     let mut parsed_books: Vec<(
         u8,
         String,
@@ -245,7 +342,7 @@ pub fn load_or_fetch_open_usfm_spans_with_provider(
         let Some(id_line) = raw.lines().find(|l| l.trim_start().starts_with("\\id ")) else {
             continue;
         };
-        let book_code = id_line
+        let raw_book_code = id_line
             .trim_start()
             .trim_start_matches("\\id")
             .split_whitespace()
@@ -253,19 +350,31 @@ pub fn load_or_fetch_open_usfm_spans_with_provider(
             .unwrap_or("")
             .trim()
             .to_ascii_uppercase();
+        let parse_buf = if raw.contains("\\fe ") && !raw.contains("\\fe*") {
+            raw.replace("\\fe ", "\\f ")
+        } else {
+            raw.clone()
+        };
+        let Ok(parsed_spans) = parse_usfm_document(&parse_buf) else {
+            continue;
+        };
+        if parsed_spans.is_empty() {
+            continue;
+        }
+        let book_code = if raw_book_code == "ESG"
+            && !has_canonical_est
+            && is_strict_canonical_esther_167(&parsed_spans)
+        {
+            "EST".to_string()
+        } else {
+            raw_book_code
+        };
         let Some(&ord) = canonical_ord.get(&book_code) else {
             continue;
         };
         trace_hasher.update(book_code.as_bytes());
         trace_hasher.update((raw.len() as u64).to_le_bytes());
         trace_hasher.update(raw.as_bytes());
-
-        let Ok(parsed_spans) = parse_usfm_document(&raw) else {
-            continue;
-        };
-        if parsed_spans.is_empty() {
-            continue;
-        }
         let mut ch_max: BTreeMap<u16, u16> = BTreeMap::new();
         for sp in &parsed_spans {
             let top_v = sp.verse_start.max(sp.verse_end);
@@ -415,9 +524,13 @@ mod tests {
             provider_archive_urls("openbible", "https://example.org/bsb.zip")[0],
             "https://example.org/bsb.zip"
         );
+        assert!(
+            provider_archive_urls("openbible", "engbsb").is_empty(),
+            "openbible sin URL explícita no debe adivinar rutas"
+        );
         assert_eq!(
-            provider_archive_urls("openbible", "engbsb")[0],
-            "https://open.bible/bibles/engbsb/usfm.zip"
+            provider_archive_urls("fetch_bible", "eng_bsb")[0],
+            "https://v1.fetch.bible/bibles/eng_bsb/usfm.zip"
         );
 
         let tmp = tempfile::tempdir().unwrap();
@@ -435,5 +548,50 @@ mod tests {
                 .join("obras/biblia/build/usfm_book_names/tst.json")
                 .is_file()
         );
+    }
+
+    #[test]
+    fn test_esg_canonical_167_maps_to_est_and_rejects_additions() {
+        const CANONICAL_EST_COUNTS: [u16; 10] = [22, 23, 15, 17, 14, 14, 10, 17, 32, 3];
+        let mut usfm = String::from("\\id ESG Ester Croata\n");
+        for (idx, &count) in CANONICAL_EST_COUNTS.iter().enumerate() {
+            let ch = (idx + 1) as u16;
+            usfm.push_str(&format!("\\c {ch}\n"));
+            for v in 1..=count {
+                usfm.push_str(&format!("\\v {v} Verso {ch}:{v}.\n"));
+            }
+        }
+        let spans = editorial_core::usfm::parse_usfm_document(&usfm).unwrap();
+        assert!(super::is_strict_canonical_esther_167(&spans));
+
+        // Rechaza cualquier adición griega (capítulo 11 o versículo extra fuera del canon 167)
+        let with_addition_ch = editorial_core::usfm::parse_usfm_document(&format!(
+            "{usfm}\\c 11\n\\v 1 Adición.\n"
+        ))
+        .unwrap();
+        assert!(!super::is_strict_canonical_esther_167(&with_addition_ch));
+
+        let with_extra_v = editorial_core::usfm::parse_usfm_document(&format!(
+            "{usfm}\\v 4 Adición 10:4.\n"
+        ))
+        .unwrap();
+        assert!(!super::is_strict_canonical_esther_167(&with_extra_v));
+
+        // E2E ingestión en caché local sin EST previo -> promueve ESG a EST
+        let tmp = tempfile::tempdir().unwrap();
+        let cache = tmp.path().join(".cache/ekovoz/ebible_usfm/hrv");
+        fs::create_dir_all(&cache).unwrap();
+        fs::write(cache.join("43-ESGhrv.usfm"), usfm).unwrap();
+        fs::write(cache.join(".source_id"), "hrv\n").unwrap();
+        let (parsed, _) = super::load_or_fetch_open_usfm_spans_with_provider(
+            tmp.path(),
+            "hrv",
+            "hrv",
+            "ebible",
+            1,
+        )
+        .unwrap();
+        assert_eq!(parsed.len(), 167);
+        assert!(parsed.iter().all(|s| s.book_usfm == "EST"));
     }
 }

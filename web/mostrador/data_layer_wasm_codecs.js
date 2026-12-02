@@ -78,9 +78,19 @@ export function packFsstSymbolTableBytes(symbolTable) {
   return out;
 }
 
+export function assertPlayerWasmAbiVersion(exports, minAbi = 25) {
+  if (!exports || typeof exports.ekovoz_wasm_abi_version !== "function") {
+    return 0;
+  }
+  const ver = Number(exports.ekovoz_wasm_abi_version()) || 0;
+  if (ver < minAbi) {
+    throw new Error(`WASM_ABI_MISMATCH: expected >= ${minAbi}, got ${ver}`);
+  }
+  return ver;
+}
+
 export function allocWasmBuffer(exports, len) {
   if (typeof exports.wasm_alloc === "function") return exports.wasm_alloc(len) >>> 0;
-  if (typeof exports.alloc_pcm_buffer === "function") return exports.alloc_pcm_buffer(len) >>> 0;
   if (typeof exports.alloc_frame_buffer === "function") return exports.alloc_frame_buffer(len) >>> 0;
   return 0;
 }
@@ -89,8 +99,6 @@ export function freeWasmBuffer(exports, ptr, len) {
   if (!ptr) return;
   if (typeof exports.wasm_free === "function") {
     exports.wasm_free(ptr, len);
-  } else if (typeof exports.free_pcm_buffer === "function") {
-    exports.free_pcm_buffer(ptr, len);
   }
 }
 

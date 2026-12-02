@@ -1,0 +1,627 @@
+use editorial_core::pack::{EkpackFrame0Header, EkpackSeekableContainer};
+use serde::Serialize;
+use serde_json::{Value, json};
+use std::collections::{BTreeSet, HashMap};
+use std::fs;
+use std::path::Path;
+
+pub const MAX_SEO_LANDINGS_TOTAL_BYTES: usize = 4 * 1024 * 1024;
+pub const MAX_SINGLE_LANDING_BYTES: usize = 12 * 1024;
+pub const MAX_WEB_TREE_BYTES: u64 = 30 * 1024 * 1024;
+
+#[derive(Debug, Clone)]
+pub struct LandingSpec {
+    pub(crate) lang: String,
+    pub(crate) iso3: String,
+    pub(crate) autonym: String,
+    pub(crate) english_name: String,
+    pub(crate) translation_name: String,
+    pub(crate) spdx_license: String,
+    pub(crate) tier: u8,
+    pub(crate) macro_region_id: u8,
+    pub(crate) script: String,
+    pub(crate) l1_speakers: u64,
+    pub(crate) pack_bytes: usize,
+    pub(crate) sha256_prefix: String,
+    pub(crate) books_count: usize,
+    pub(crate) verses_count: usize,
+    pub(crate) first_book: String,
+    pub(crate) first_chapter: u16,
+    pub(crate) available_books: Vec<String>,
+    pub(crate) excerpts: Vec<(String, String)>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SeoParityReport {
+    pub canonical_origin: String,
+    pub total_packs: usize,
+    pub capsules_verified: usize,
+    pub sitemap_urls_verified: usize,
+    pub pdf_total_bytes: u64,
+    pub web_total_bytes: u64,
+    pub submission_pack_path: String,
+}
+
+fn load_shard_english_names(workspace_root: &Path) -> HashMap<String, String> {
+    let mut map = HashMap::new();
+    for r in 1..=12 {
+        let p = workspace_root.join(format!("web/shards/region_{:02}.json", r));
+        if let Ok(raw) = fs::read_to_string(&p)
+            && let Ok(summary) = serde_json::from_str::<editorial_core::polyglot::RegionCensusSummary>(&raw)
+        {
+            for entry in summary.featured_languages {
+                if !entry.0.is_empty() && !entry.1.is_empty() {
+                    map.entry(entry.0).or_insert(entry.1);
+                }
+            }
+        }
+    }
+    map
+}
+
+fn parse_chapter_from_osis(osis: &str) -> u16 {
+    osis.split('.')
+        .nth(1)
+        .and_then(|s| s.parse::<u16>().ok())
+        .filter(|&c| c >= 1)
+        .unwrap_or(1)
+}
+
+fn decode_book_cached<'a>(
+    pack_bytes: &[u8],
+    hdr: &EkpackFrame0Header,
+    codec_id: u8,
+    book_map: &HashMap<String, usize>,
+    decoded_cache: &'a mut HashMap<String, Vec<(String, String)>>,
+    usfm: &str,
+) -> Option<&'a Vec<(String, String)>> {
+    let key = usfm.to_ascii_uppercase();
+    if !decoded_cache.contains_key(&key) {
+        let idx = *book_map.get(&key)?;
+        let b = &hdr.books[idx];
+        let start = b.frame_byte_offset as usize;
+        let end = start.saturating_add(b.frame_byte_len as usize);
+        if end > pack_bytes.len() {
+            return None;
+        }
+        let verses = EkpackSeekableContainer::decode_single_book_from_range(
+            hdr,
+            codec_id,
+            &b.usfm_id,
+            &pack_bytes[start..end],
+        )
+        .ok()?;
+        decoded_cache.insert(key.clone(), verses);
+    }
+    decoded_cache.get(&key)
+}
+
+fn extract_pack_anchors(pack_bytes: &[u8]) -> Result<(EkpackFrame0Header, String, u16, Vec<(String, String)>), String> {
+    let (preamble, hdr) = EkpackSeekableContainer::parse_header_and_verify_ed25519(pack_bytes)?;
+    let mut book_map: HashMap<String, usize> = HashMap::with_capacity(hdr.books.len());
+    for (idx, b) in hdr.books.iter().enumerate() {
+        book_map.insert(b.usfm_id.to_ascii_uppercase(), idx);
+    }
+
+    let mut decoded_cache: HashMap<String, Vec<(String, String)>> = HashMap::new();
+    let mut first_book = String::new();
+    let mut first_chapter = 1u16;
+    for pref in ["JHN", "MAT", "MRK", "LUK", "GEN", "PSA", "ACT", "ROM"] {
+        if let Some(verses) =
+            decode_book_cached(pack_bytes, &hdr, preamble.codec_id, &book_map, &mut decoded_cache, pref)
+            && let Some((osis, _)) = verses.iter().find(|(_, txt)| !txt.trim().is_empty())
+        {
+            first_book = pref.to_string();
+            first_chapter = parse_chapter_from_osis(osis);
+            break;
+        }
+    }
+    if first_book.is_empty() {
+        first_book = hdr
+            .books
+            .first()
+            .map(|b| b.usfm_id.clone())
+            .unwrap_or_else(|| "JHN".to_string());
+        if let Some(verses) =
+            decode_book_cached(pack_bytes, &hdr, preamble.codec_id, &book_map, &mut decoded_cache, &first_book)
+            && let Some((osis, _)) = verses.iter().find(|(_, txt)| !txt.trim().is_empty())
+        {
+            first_chapter = parse_chapter_from_osis(osis);
+        }
+    }
+
+    let mut excerpts: Vec<(String, String)> = Vec::new();
+    for (bk, target_osis) in [
+        ("JHN", "JHN.3.16"),
+        ("PSA", "PSA.23.1"),
+        ("GEN", "GEN.1.1"),
+        ("MAT", "MAT.5.3"),
+        ("ROM", "ROM.8.28"),
+    ] {
+        if excerpts.len() >= 4 {
+            break;
+        }
+        if let Some(verses) =
+            decode_book_cached(pack_bytes, &hdr, preamble.codec_id, &book_map, &mut decoded_cache, bk)
+            && let Some((osis, txt)) = verses.iter().find(|(o, t)| o == target_osis && !t.trim().is_empty())
+        {
+            excerpts.push((osis.clone(), crate::seo_landings_html::truncate_chars(txt, 175)));
+        }
+    }
+
+    if excerpts.len() < 3 {
+        let fb = first_book.clone();
+        if let Some(verses) =
+            decode_book_cached(pack_bytes, &hdr, preamble.codec_id, &book_map, &mut decoded_cache, &fb)
+        {
+            for (osis, txt) in verses {
+                if !txt.trim().is_empty() && !excerpts.iter().any(|(o, _)| o == osis) {
+                    excerpts.push((osis.clone(), crate::seo_landings_html::truncate_chars(txt, 175)));
+                }
+                if excerpts.len() >= 3 {
+                    break;
+                }
+            }
+        }
+    }
+
+    if excerpts.len() < 3 {
+        let book_ids: Vec<String> = hdr.books.iter().map(|b| b.usfm_id.clone()).collect();
+        for bk in book_ids {
+            if excerpts.len() >= 3 {
+                break;
+            }
+            if let Some(verses) =
+                decode_book_cached(pack_bytes, &hdr, preamble.codec_id, &book_map, &mut decoded_cache, &bk)
+            {
+                for (osis, txt) in verses {
+                    if !txt.trim().is_empty() && !excerpts.iter().any(|(o, _)| o == osis) {
+                        excerpts.push((osis.clone(), crate::seo_landings_html::truncate_chars(txt, 175)));
+                    }
+                    if excerpts.len() >= 3 {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    Ok((hdr, first_book, first_chapter, excerpts))
+}
+
+fn collect_active_landing_specs(workspace_root: &Path) -> Result<Vec<LandingSpec>, String> {
+    let manifest_path = workspace_root.join("packs/packs_manifest.json");
+    let raw = fs::read_to_string(&manifest_path)
+        .map_err(|e| format!("Failed reading {}: {e}", manifest_path.display()))?;
+    let val: Value = serde_json::from_str(&raw)
+        .map_err(|e| format!("Invalid JSON in {}: {e}", manifest_path.display()))?;
+    let packs = val["packs"]
+        .as_array()
+        .ok_or_else(|| "packs_manifest.json missing 'packs' array".to_string())?;
+
+    let mut reg_map = HashMap::new();
+    if workspace_root.join("obras/biblia/corpora_registry.toml").is_file() {
+        let reg = crate::web_data::corpora_registry::load_and_validate_corpora_registry(workspace_root)?;
+        if reg.corpus.iter().any(|e| e.tier > 3 && e.status == "active") {
+            return Err("Tier 4 entries must never be active in corpora_registry.toml".to_string());
+        }
+        for e in reg.corpus {
+            if e.status == "active" && e.lang_code != "epo" {
+                reg_map.insert(e.lang_code.clone(), e);
+            }
+        }
+    }
+
+    let shard_names = load_shard_english_names(workspace_root);
+    let mut specs: Vec<LandingSpec> = Vec::with_capacity(packs.len());
+
+    for item in packs {
+        let lang = item["lang"].as_str().map(str::trim).unwrap_or("");
+        if lang.is_empty() || lang == "epo" {
+            continue;
+        }
+        let reg_entry = if !reg_map.is_empty() {
+            match reg_map.get(lang) {
+                Some(r) => Some(r),
+                None => continue,
+            }
+        } else {
+            None
+        };
+
+        let pack_file = workspace_root.join("packs").join(format!("{}.ekpack", lang));
+        let pack_bytes = fs::read(&pack_file)
+            .map_err(|e| format!("Failed reading {}: {e}", pack_file.display()))?;
+        let (hdr, first_book, first_chapter, excerpts) = extract_pack_anchors(&pack_bytes)
+            .map_err(|e| format!("Invalid .ekpack {}: {e}", pack_file.display()))?;
+        if excerpts.is_empty() {
+            return Err(format!("No real verses decoded from {}", pack_file.display()));
+        }
+
+        let iso3 = reg_entry
+            .map(|r| r.iso639_3.clone())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| lang.to_string());
+        let tier = reg_entry
+            .map(|r| r.tier)
+            .or_else(|| item["tier"].as_u64().map(|t| t as u8))
+            .unwrap_or(1);
+        let macro_region_id = reg_entry
+            .map(|r| r.macro_region_id.clamp(1, 12))
+            .unwrap_or(1);
+        let autonym = reg_entry
+            .map(|r| r.autonym.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .or_else(|| item["autonym"].as_str().map(|s| s.trim().to_string()))
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| lang.to_string());
+        let english_name = shard_names
+            .get(&iso3)
+            .or_else(|| shard_names.get(lang))
+            .cloned()
+            .or_else(|| item["name"].as_str().map(|s| s.trim().to_string()))
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| autonym.clone());
+        let translation_name = reg_entry
+            .map(|r| r.translation_name.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .or_else(|| item["translationName"].as_str().map(|s| s.trim().to_string()))
+            .unwrap_or_default();
+        let spdx_license = reg_entry
+            .map(|r| r.spdx_license.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .or_else(|| item["spdxLicense"].as_str().map(|s| s.trim().to_string()))
+            .unwrap_or_else(|| "PD".to_string());
+        let script = reg_entry
+            .map(|r| r.script.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .or_else(|| item["script"].as_str().map(|s| s.trim().to_string()))
+            .unwrap_or_else(|| "Latn".to_string());
+        let l1_speakers =
+            editorial_core::polyglot::population_hrv::l1_speakers_for_lang(lang, &iso3);
+        let books_count = hdr.books.len();
+        let verses_count: usize = hdr.books.iter().map(|b| b.verse_count as usize).sum();
+        let available_books: Vec<String> = hdr.books.iter().map(|b| b.usfm_id.clone()).collect();
+        let sha256_prefix = item["sha256"]
+            .as_str()
+            .unwrap_or("")
+            .chars()
+            .take(12)
+            .collect::<String>();
+
+        specs.push(LandingSpec {
+            lang: lang.to_string(),
+            iso3,
+            autonym,
+            english_name,
+            translation_name,
+            spdx_license,
+            tier,
+            macro_region_id,
+            script,
+            l1_speakers,
+            pack_bytes: pack_bytes.len(),
+            sha256_prefix,
+            books_count,
+            verses_count,
+            first_book,
+            first_chapter,
+            available_books,
+            excerpts,
+        });
+    }
+
+    specs.sort_by(|a, b| {
+        a.tier
+            .cmp(&b.tier)
+            .then_with(|| b.l1_speakers.cmp(&a.l1_speakers))
+            .then_with(|| a.lang.cmp(&b.lang))
+    });
+    Ok(specs)
+}
+
+fn pick_regional_neighbors<'a>(spec: &LandingSpec, all: &'a [LandingSpec]) -> Vec<&'a LandingSpec> {
+    let mut out: Vec<&'a LandingSpec> = all
+        .iter()
+        .filter(|s| s.lang != spec.lang && s.macro_region_id == spec.macro_region_id)
+        .take(6)
+        .collect();
+    if out.len() < 5 {
+        for cand in all {
+            if out.len() >= 6 {
+                break;
+            }
+            if cand.lang != spec.lang && !out.iter().any(|x| x.lang == cand.lang) {
+                out.push(cand);
+            }
+        }
+    }
+    out
+}
+
+/// Emite el hub estático cero-JS `web/pdf/index.html` y cápsulas ricas CLIR/GEO/OG/JSON-LD
+/// para el 100% (`242/242`) de las Biblias activas ordenadas por `(tier ASC, l1_speakers DESC)` bajo techo `4 MiB` (`D3-SEO..D7-SEO`).
+pub fn emit_verified_pdf_landing_pages(
+    workspace_root: &Path,
+    web_dir: &Path,
+) -> Result<Vec<String>, String> {
+    let origin = crate::seo_origin::resolve_canonical_origin(workspace_root);
+    let specs = collect_active_landing_specs(workspace_root)?;
+    let pdf_root = web_dir.join("pdf");
+    fs::create_dir_all(&pdf_root).map_err(|e| e.to_string())?;
+
+    let mut emitted_langs: Vec<String> = Vec::with_capacity(specs.len());
+    let mut cumulative_bytes: usize = 0;
+
+    let _ = crate::direct_pdfs_and_og::emit_8_og_script_cards(web_dir)?;
+    let direct_pdfs = crate::direct_pdfs_and_og::load_direct_pdf_entries(workspace_root);
+    let regional_zips: Vec<crate::seo_landings_html::HubRegionalZipLink> =
+        crate::regional_zips::load_regional_zip_entries(workspace_root)
+            .into_iter()
+            .map(|z| crate::seo_landings_html::HubRegionalZipLink {
+                id: z.id,
+                title: z.title,
+                filename: z.filename,
+                langs: z.langs,
+                release_url: z.release_url,
+                archive_url: z.archive_url,
+                bytes: z.bytes,
+                sha256: z.sha256,
+            })
+            .collect();
+    let hub_html = crate::seo_landings_html::render_hub_html(&specs, &origin, &regional_zips);
+    cumulative_bytes += hub_html.len();
+    fs::write(pdf_root.join("index.html"), &hub_html).map_err(|e| e.to_string())?;
+
+    let total_editions = specs.len();
+    for spec in &specs {
+        let neighbors = pick_regional_neighbors(spec, &specs);
+        let html = crate::seo_landings_html::render_capsule_html(
+            spec,
+            &origin,
+            &neighbors,
+            total_editions,
+            direct_pdfs.get(&spec.lang),
+        );
+        if html.len() > MAX_SINGLE_LANDING_BYTES {
+            return Err(format!(
+                "Generated SEO page web/pdf/{}/index.html ({} B) exceeds {} B budget",
+                spec.lang,
+                html.len(),
+                MAX_SINGLE_LANDING_BYTES
+            ));
+        }
+        if cumulative_bytes + html.len() > MAX_SEO_LANDINGS_TOTAL_BYTES {
+            break;
+        }
+        let dir = pdf_root.join(&spec.lang);
+        fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        fs::write(dir.join("index.html"), &html).map_err(|e| e.to_string())?;
+        cumulative_bytes += html.len();
+        emitted_langs.push(spec.lang.clone());
+    }
+
+    let emitted_set: BTreeSet<&str> = emitted_langs.iter().map(String::as_str).collect();
+    if let Ok(existing) = fs::read_dir(&pdf_root) {
+        for entry in existing.flatten() {
+            let p = entry.path();
+            if p.is_dir()
+                && let Some(name) = p.file_name().and_then(|n| n.to_str())
+                && !emitted_set.contains(name)
+            {
+                let _ = fs::remove_dir_all(&p);
+            }
+        }
+    }
+
+    Ok(emitted_langs)
+}
+
+fn dir_size_bytes(dir: &Path) -> u64 {
+    let mut total = 0u64;
+    if let Ok(entries) = fs::read_dir(dir) {
+        for entry in entries.flatten() {
+            let p = entry.path();
+            if p.is_dir() {
+                total = total.saturating_add(dir_size_bytes(&p));
+            } else if let Ok(meta) = entry.metadata() {
+                total = total.saturating_add(meta.len());
+            }
+        }
+    }
+    total
+}
+
+/// Auditoría fail-closed de paridad SEO/GEO/CLIR y generación de `obras/biblia/build/seo_submission_pack.json` (`D12-SEO`).
+pub fn verify_seo_parity(workspace_root: &Path) -> Result<SeoParityReport, String> {
+    let web_dir = workspace_root.join("web");
+    let origin = crate::seo_origin::resolve_canonical_origin(workspace_root);
+    let forbid_ekovoz_org = !crate::seo_origin::has_custom_cname(workspace_root);
+
+    if web_dir.join("sitemap_biblia.xml").exists() {
+        return Err("D8-SEO violation: obsolete web/sitemap_biblia.xml (7,164 phantom URLs) must be purged".to_string());
+    }
+
+    let sitemap_path = web_dir.join("sitemap.xml");
+    let sitemap_xml = fs::read_to_string(&sitemap_path)
+        .map_err(|e| format!("Failed reading {}: {e}", sitemap_path.display()))?;
+    if forbid_ekovoz_org && sitemap_xml.contains("ekovoz.org") {
+        return Err("D2-SEO violation: web/sitemap.xml contains ekovoz.org without web/CNAME".to_string());
+    }
+
+    let mut sitemap_urls = Vec::new();
+    let mut cursor = sitemap_xml.as_str();
+    while let Some(s) = cursor.find("<loc>") {
+        let rest = &cursor[s + 5..];
+        let Some(e) = rest.find("</loc>") else { break };
+        sitemap_urls.push(rest[..e].trim().to_string());
+        cursor = &rest[e + 6..];
+    }
+    if sitemap_urls.is_empty() {
+        return Err("D8-SEO violation: web/sitemap.xml contains zero <loc> URLs".to_string());
+    }
+    for url in &sitemap_urls {
+        let Some(rel) = url.strip_prefix(&origin) else {
+            return Err(format!("D2-SEO violation: sitemap URL '{}' does not match canonical origin '{}'", url, origin));
+        };
+        let clean = rel.trim_start_matches('/');
+        let exists = if clean.is_empty() {
+            web_dir.join("index.html").is_file()
+        } else if clean.ends_with('/') {
+            web_dir.join(clean).join("index.html").is_file()
+        } else {
+            web_dir.join(clean).is_file()
+        };
+        if !exists {
+            return Err(format!("D8-SEO 404 violation: sitemap URL '{}' has no backing file under web/", url));
+        }
+    }
+
+    let manifest_raw = fs::read_to_string(workspace_root.join("packs/packs_manifest.json"))
+        .map_err(|e| format!("Failed reading packs/packs_manifest.json: {e}"))?;
+    let manifest_val: Value = serde_json::from_str(&manifest_raw).map_err(|e| e.to_string())?;
+    let pack_langs: Vec<String> = manifest_val["packs"]
+        .as_array()
+        .ok_or_else(|| "packs_manifest.json missing packs array".to_string())?
+        .iter()
+        .filter_map(|p| p["lang"].as_str().map(str::trim).map(String::from))
+        .filter(|s| !s.is_empty() && s != "epo")
+        .collect();
+
+    let hub_path = web_dir.join("pdf/index.html");
+    let hub_html = fs::read_to_string(&hub_path)
+        .map_err(|e| format!("Missing static SEO hub {}: {e}", hub_path.display()))?;
+    if forbid_ekovoz_org && hub_html.contains("ekovoz.org") {
+        return Err("D2-SEO violation: web/pdf/index.html contains ekovoz.org without web/CNAME".to_string());
+    }
+
+    let direct_pdfs = crate::direct_pdfs_and_og::load_direct_pdf_entries(workspace_root);
+    for lang in &pack_langs {
+        let cap_path = web_dir.join("pdf").join(lang).join("index.html");
+        let cap_html = fs::read_to_string(&cap_path)
+            .map_err(|e| format!("D3-SEO violation: missing {}: {e}", cap_path.display()))?;
+        if cap_html.len() > MAX_SINGLE_LANDING_BYTES {
+            return Err(format!("D3-SEO violation: {} exceeds {} B", cap_path.display(), MAX_SINGLE_LANDING_BYTES));
+        }
+        for needle in ["<blockquote", "property=\"og:title\"", "application/ld+json", "rel=\"canonical\""] {
+            if !cap_html.contains(needle) {
+                return Err(format!("D4-D6-SEO violation: {} missing '{}'", cap_path.display(), needle));
+            }
+        }
+        if let Some(dp) = direct_pdfs.get(lang)
+            && !cap_html.contains(&dp.archive_url)
+        {
+            return Err(format!("D1-C77C violation: {} missing visible archive_url '{}'", cap_path.display(), dp.archive_url));
+        }
+        if forbid_ekovoz_org && cap_html.contains("ekovoz.org") {
+            return Err(format!("D2-SEO violation: {} contains ekovoz.org without web/CNAME", cap_path.display()));
+        }
+        if !hub_html.contains(&format!("./{}/", lang)) {
+            return Err(format!("D7-SEO violation: web/pdf/index.html does not link './{}/'", lang));
+        }
+        let expected_loc = format!("{}/pdf/{}/", origin, lang);
+        if !sitemap_urls.iter().any(|u| u == &expected_loc) {
+            return Err(format!("D8-SEO violation: web/sitemap.xml missing {}", expected_loc));
+        }
+    }
+
+    for llms_rel in ["llms.txt", "llms/biblia.md"] {
+        let lp = web_dir.join(llms_rel);
+        let txt = fs::read_to_string(&lp)
+            .map_err(|e| format!("D10-SEO violation: missing {}: {e}", lp.display()))?;
+        if forbid_ekovoz_org && txt.contains("ekovoz.org") {
+            return Err(format!("D2-SEO violation: {} contains ekovoz.org without web/CNAME", lp.display()));
+        }
+    }
+
+    let pdf_total_bytes = dir_size_bytes(&web_dir.join("pdf"));
+    if pdf_total_bytes > MAX_SEO_LANDINGS_TOTAL_BYTES as u64 {
+        return Err(format!("D3-SEO budget violation: web/pdf ({} B) > 4 MiB", pdf_total_bytes));
+    }
+    let web_total_bytes = dir_size_bytes(&web_dir);
+    if web_total_bytes > MAX_WEB_TREE_BYTES {
+        return Err(format!("D1-SEO budget violation: web/ ({} B) > 30 MiB", web_total_bytes));
+    }
+
+    let sub_pack = json!({
+        "schema": "ekovoz.seo_submission_pack.v1",
+        "canonical_origin": origin,
+        "sitemap_index_url": format!("{}/sitemap_index.xml", origin),
+        "sitemap_url": format!("{}/sitemap.xml", origin),
+        "robots_url": format!("{}/robots.txt", origin),
+        "llms_txt_url": format!("{}/llms.txt", origin),
+        "llms_bible_index_url": format!("{}/llms/biblia.md", origin),
+        "pdf_hub_url": format!("{}/pdf/", origin),
+        "indexnow_key_url": format!("{}/{}.txt", origin, crate::indexnow::INDEXNOW_KEY),
+        "verified_bible_editions": pack_langs.len(),
+        "zero_404_sitemap_urls": sitemap_urls.len(),
+        "pdf_total_bytes": pdf_total_bytes,
+        "web_total_bytes": web_total_bytes,
+        "consoles": [
+            { "name": "Google Search Console", "submit": format!("{}/sitemap.xml", origin), "url": "https://search.google.com/search-console" },
+            { "name": "Bing Webmaster Tools", "submit": format!("{}/sitemap.xml", origin), "url": "https://www.bing.com/webmasters" },
+            { "name": "Yandex Webmaster", "submit": format!("{}/sitemap.xml", origin), "url": "https://webmaster.yandex.com/" },
+            { "name": "IndexNow API", "command": "scripts/run_xtask.ps1 push-index", "endpoint": "https://api.indexnow.org/indexnow" }
+        ]
+    });
+    let build_dir = workspace_root.join("obras/biblia/build");
+    fs::create_dir_all(&build_dir).map_err(|e| e.to_string())?;
+    let sub_path = build_dir.join("seo_submission_pack.json");
+    let sub_bytes = serde_json::to_vec_pretty(&sub_pack).map_err(|e| e.to_string())?;
+    fs::write(&sub_path, sub_bytes).map_err(|e| e.to_string())?;
+
+    Ok(SeoParityReport {
+        canonical_origin: origin,
+        total_packs: pack_langs.len(),
+        capsules_verified: pack_langs.len(),
+        sitemap_urls_verified: sitemap_urls.len(),
+        pdf_total_bytes,
+        web_total_bytes,
+        submission_pack_path: sub_path.display().to_string(),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn emits_all_242_rich_capsules_under_4mb_with_real_verses_og_jsonld_and_hub() {
+        let root = editorial_core::language::resolve_workspace_root();
+        let tmp = tempfile::tempdir().unwrap();
+        let tmp_web = tmp.path().join("web");
+        for stale in ["pdf/tlh", "pdf/epo"] {
+            let orphan_dir = tmp_web.join(stale);
+            fs::create_dir_all(&orphan_dir).unwrap();
+            fs::write(orphan_dir.join("index.html"), "stale").unwrap();
+        }
+
+        let langs = emit_verified_pdf_landing_pages(&root, &tmp_web)
+            .expect("emit_verified_pdf_landing_pages must emit all 242 rich capsules");
+        assert!(langs.len() >= 242, "Expected >= 242 capsules, got {}", langs.len());
+        assert!(!tmp_web.join("pdf/tlh").exists() && !tmp_web.join("pdf/epo").exists());
+
+        let total_pdf = dir_size_bytes(&tmp_web.join("pdf"));
+        assert!(
+            total_pdf <= MAX_SEO_LANDINGS_TOTAL_BYTES as u64,
+            "Total web/pdf ({} B) exceeds 4 MiB budget",
+            total_pdf
+        );
+
+        let hub_html = fs::read_to_string(tmp_web.join("pdf/index.html")).unwrap();
+        assert!(hub_html.contains("Printable Bible PDF") && hub_html.contains("Biblia PDF para imprimir"));
+        for required in ["zh-Hans", "zh-Hant", "es", "mal", "kky", "arp"] {
+            assert!(hub_html.contains(&format!("./{}/", required)), "Hub missing ./{}/", required);
+            let cap = fs::read_to_string(tmp_web.join("pdf").join(required).join("index.html")).unwrap();
+            assert!(cap.len() <= MAX_SINGLE_LANDING_BYTES);
+            assert!(cap.contains("<blockquote"), "{} missing real verse quote", required);
+            assert!(cap.contains("property=\"og:title\""), "{} missing og:title", required);
+            assert!(cap.contains("@graph"), "{} missing JSON-LD @graph", required);
+            assert!(!cap.contains("ekovoz.org/"), "{} leaked ekovoz.org without CNAME", required);
+        }
+
+        let ar_cap = fs::read_to_string(tmp_web.join("pdf/ar/index.html")).unwrap();
+        assert!(ar_cap.contains("<html lang=\"ar\" dir=\"rtl\">"));
+        assert!(ar_cap.contains("https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_ar_simplex.pdf"));
+    }
+}

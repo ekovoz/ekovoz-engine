@@ -66,9 +66,9 @@ test("SLICE_EKO_HIG12_CLOSURE_01_workspace_bidi_and_pro_boards", async () => {
   const calSummary = summarizeDiachronicAndBlindCalibration({ corpusSummary: diachronicJson.corpus_summary, blindReport: blindJson, uiLocale: "es" });
   assert.match(calSummary, /<dl id="studyCorpusCalibrationBox" class="ek-specs-dl/);
 
-  // 6. SW v63 + print_catalog_actions.js precache parity
+  // 6. SW v65 + print_catalog_actions.js precache parity
   const { CACHE_NAME, SHELL_CORE_ASSETS } = await import("../../web/mostrador/sw_routing_core.js");
-  assert.equal(CACHE_NAME, "ekovoz-mostrador-v63");
+  assert.equal(CACHE_NAME, "ekovoz-mostrador-v65");
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/print_catalog_actions.js"));
 
   // 7. LN:33 verb vs noun disambiguation (G2564 vs G3686 in MAT 1:23)

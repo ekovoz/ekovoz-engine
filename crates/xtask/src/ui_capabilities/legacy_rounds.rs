@@ -88,14 +88,18 @@ pub fn verify_ergos_360_and_canonical_seo_contract(workspace_root: &Path) -> Res
         return Err("D7-E+ / WSH1 violation: enqueueWorkshopSuggestion / submitWorkshopBatch missing in web/mostrador/mejorar.js".to_string());
     }
 
-    // D5-E+: Single-tree canonical URLs (?lang=<code>) and zero ekovoz.html / ekovoz.org/<lang>/ 404s
-    if index_html.contains("ekovoz.html") || sitemap_xml.contains("ekovoz.org/") {
+    // D5-E+: Single-tree canonical URLs (?lang=<code> or /pdf/<code>/) aligned to seo_origin SSOT
+    let canonical_origin = crate::seo_origin::resolve_canonical_origin(workspace_root);
+    let forbid_ekovoz_org = !crate::seo_origin::has_custom_cname(workspace_root);
+    if index_html.contains("ekovoz.html") || (forbid_ekovoz_org && sitemap_xml.contains("ekovoz.org/")) {
         return Err("D5-E+ violation: dead ekovoz.html or ekovoz.org/<lang>/ URL found in web/index.html or web/sitemap.xml".to_string());
     }
+    let es_param_url = format!("{}/?lang=es", canonical_origin);
+    let es_landing_url = format!("{}/pdf/es/", canonical_origin);
     if !index_html.contains("https://ekovoz.github.io/?lang=es")
-        || !sitemap_xml.contains("https://ekovoz.github.io/?lang=es")
+        || (!sitemap_xml.contains(&es_param_url) && !sitemap_xml.contains(&es_landing_url))
     {
-        return Err("D5-E+ violation: canonical ?lang=es hreflang missing in web/index.html or web/sitemap.xml".to_string());
+        return Err("D5-E+ violation: canonical es entry missing in web/index.html or web/sitemap.xml".to_string());
     }
 
     // D6-E+: WCAG AAA >= 8.35:1 warm paper contrast tokens in web/index.html + web/mostrador.css
@@ -863,19 +867,32 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
             ));
         }
     }
-    // D9-R44 (SLICE-171) + SLICE-V2D-11 (mostrador_viewport_dose1.js seam):
+    // D9-R44 (SLICE-171) + SLICE-V2D-11 (mostrador_viewport_dose1.js seam) + D3-RC (offline_mesh / quine_and_sneakernet seam):
     let viewport_seam_js =
         fs::read_to_string(workspace_root.join("web/mostrador/mostrador_viewport_dose1.js"))
             .unwrap_or_default();
+    let offline_mesh_js =
+        fs::read_to_string(workspace_root.join("web/mostrador/offline_mesh.js"))
+            .unwrap_or_default();
+    let quine_js =
+        fs::read_to_string(workspace_root.join("web/mostrador/quine_and_sneakernet.js"))
+            .unwrap_or_default();
+    let drawer_share_js =
+        fs::read_to_string(workspace_root.join("web/mostrador/drawer_share.js"))
+            .unwrap_or_default();
     let quine_wired = mostrador_js.contains("buildQuineHtml")
         || (hydrators_js.contains("buildQuineHtml(")
+            && mostrador_js.contains("bindShareDrawerActionEvents("))
+        || (quine_js.contains("export function buildQuineHtml")
+            && offline_mesh_js.contains("buildQuineHtml")
+            && (mostrador_js.contains("offline_mesh") || drawer_share_js.contains("offline_mesh"))
             && mostrador_js.contains("bindShareDrawerActionEvents("));
     let inline_subst_suppressed = mostrador_js.contains("includeInlineSubstitutionsDetails: false")
         || (mostrador_js.contains("renderMostradorViewportFromState(")
             && viewport_seam_js.contains("includeInlineSubstitutionsDetails: false"));
     if !quine_wired || !inline_subst_suppressed {
         return Err(
-            "R40 (D3-R40 / D4-R40 / DEB-R40-02 / D9-R44): buildQuineHtml must be wired (web/mostrador.js or drawer_share.js seam) and web/mostrador.js (or mostrador_viewport_dose1.js seam) must pass includeInlineSubstitutionsDetails: false on stage"
+            "R40 (D3-R40 / D4-R40 / DEB-R40-02 / D9-R44): buildQuineHtml must be wired (web/mostrador.js or drawer_share.js/offline_mesh.js seam) and web/mostrador.js (or mostrador_viewport_dose1.js seam) must pass includeInlineSubstitutionsDetails: false on stage"
                 .to_string(),
         );
     }

@@ -39,6 +39,10 @@ pub fn generate_llms_artifacts_with_drafts(
     web_dir: &Path,
     draft_ids: &[&str],
 ) -> Result<(), String> {
+    let origin = web_dir
+        .parent()
+        .map(crate::seo_origin::resolve_canonical_origin)
+        .unwrap_or_else(|| crate::seo_origin::DEFAULT_CANONICAL_ORIGIN.to_string());
     fs::create_dir_all(web_dir).map_err(|e| format!("Error al crear {}: {}", web_dir.display(), e))?;
     let llms_dir = web_dir.join("llms");
     fs::create_dir_all(&llms_dir).map_err(|e| format!("Error al crear {}: {}", llms_dir.display(), e))?;
@@ -62,8 +66,9 @@ pub fn generate_llms_artifacts_with_drafts(
 
     for work in &public_works {
         manifest.push_str(&format!(
-            "- [{}](https://ekovoz.org/llms/{}/): {} plates, class {}, license {}\n",
+            "- [{}]({}/llms/{}/): {} plates, class {}, license {}\n",
             work.title,
+            origin,
             work.id,
             work.total_plates,
             work.manifest.class,
@@ -72,7 +77,10 @@ pub fn generate_llms_artifacts_with_drafts(
     }
 
     manifest.push_str("\n## Full Documentation & Complete Text\n\n");
-    manifest.push_str("- [Full Combined Corpus (llms-full.txt)](https://ekovoz.org/llms-full.txt): Complete textual corpus of all canonical works across all verified languages.\n\n");
+    manifest.push_str(&format!(
+        "- [Full Combined Corpus (llms-full.txt)]({}/llms-full.txt): Complete textual corpus of all canonical works across all verified languages.\n\n",
+        origin
+    ));
 
     manifest.push_str("## Multilingual Partitions (Zero Token Bloat)\n\n");
     for work in &public_works {
@@ -84,7 +92,7 @@ pub fn generate_llms_artifacts_with_drafts(
             let lang_name = langs.get(&trans.lang).map(|p| p.name.as_str()).unwrap_or(trans.lang.as_str());
             let autonym = langs.get(&trans.lang).map(|p| p.autonym.as_str()).unwrap_or(trans.lang.as_str());
             manifest.push_str(&format!(
-                "- [{lang_name} - {autonym}](https://ekovoz.org/llms/{}/{}.md): {} ({}) in raw clean Markdown.\n",
+                "- [{lang_name} - {autonym}]({origin}/llms/{}/{}.md): {} ({}) in raw clean Markdown.\n",
                 work.id, trans.lang, work.title, trans.lang
             ));
         }
@@ -92,7 +100,7 @@ pub fn generate_llms_artifacts_with_drafts(
     }
 
     manifest.push('\n');
-    manifest.push_str(&generate_hierarchical_bible_llms_index(12, 7164));
+    manifest.push_str(&generate_hierarchical_bible_llms_index_with_origin(12, 7164, &origin));
 
     let llms_txt_path = web_dir.join("llms.txt");
     fs::write(&llms_txt_path, &manifest)
@@ -138,7 +146,11 @@ pub fn generate_llms_artifacts_with_drafts(
             partition.push_str(&format!("direction: {}\n", dir_str));
             partition.push_str(&format!("total_plates: {}\n", work.total_plates));
             partition.push_str("license: CC-BY-SA-4.0\n");
-            partition.push_str(&format!("canonical_url: https://ekovoz.org/{}/\n", if lang == "es" { "".to_string() } else { format!("{}/", lang) }));
+            partition.push_str(&format!(
+                "canonical_url: {}/{}\n",
+                origin,
+                if lang == "es" { String::new() } else { format!("{}/", lang) }
+            ));
             partition.push_str("---\n\n");
             partition.push_str(&format!("# {} ({})\n\n", work.title, lang_name));
 
@@ -176,14 +188,194 @@ pub fn generate_llms_artifacts_with_drafts(
 }
 
 /// Genera el índice jerárquico para agentes IA (`Decisiones 38C y 41C`) manteniendo el Plano de Control < 15 MB.
-pub fn generate_hierarchical_bible_llms_index(region_count: usize, total_languages: usize) -> String {
+pub fn generate_hierarchical_bible_llms_index_with_origin(
+    region_count: usize,
+    total_languages: usize,
+    origin: &str,
+) -> String {
+    let base = origin.trim_end_matches('/');
     let mut out = String::new();
     out.push_str("# Ekovoz Polyglot Bible — Hierarchical AI Index (< 15 MB Control Plane)\n");
     out.push_str(&format!("total_languages: {}\nregions: {}\n", total_languages, region_count));
     for r in 1..=region_count {
-        out.push_str(&format!("- region_{:02}: https://ekovoz.org/shards/region_{:02}.json (repo: ekovoz-b{:02})\n", r, r, r));
+        out.push_str(&format!(
+            "- region_{:02}: {}/shards/region_{:02}.json (repo: ekovoz-b{:02})\n",
+            r, base, r, r
+        ));
     }
     out
+}
+
+pub fn generate_hierarchical_bible_llms_index(region_count: usize, total_languages: usize) -> String {
+    generate_hierarchical_bible_llms_index_with_origin(
+        region_count,
+        total_languages,
+        crate::seo_origin::DEFAULT_CANONICAL_ORIGIN,
+    )
+}
+
+/// Emite `web/llms/biblia.md` (`<= 120 KB`, `242/242` Biblias ordenadas por impacto) y `web/llms.txt`
+/// usando `crate::seo_origin` (`D10-SEO`).
+pub fn emit_polyglot_bible_llms_files(
+    workspace_root: &Path,
+    web_dir: &Path,
+) -> Result<usize, String> {
+    let origin = crate::seo_origin::resolve_canonical_origin(workspace_root);
+    let manifest_path = workspace_root.join("packs/packs_manifest.json");
+    let raw = fs::read_to_string(&manifest_path)
+        .map_err(|e| format!("Error leyendo {}: {}", manifest_path.display(), e))?;
+    let val: serde_json::Value = serde_json::from_str(&raw)
+        .map_err(|e| format!("JSON inválido en {}: {}", manifest_path.display(), e))?;
+    let packs = val["packs"]
+        .as_array()
+        .ok_or_else(|| "packs_manifest.json sin arreglo 'packs'".to_string())?;
+
+    let mut reg_map = std::collections::HashMap::new();
+    if workspace_root.join("obras/biblia/corpora_registry.toml").is_file() {
+        let reg = crate::web_data::corpora_registry::load_and_validate_corpora_registry(workspace_root)?;
+        for e in reg.corpus {
+            if e.status == "active" && e.tier <= 3 && e.lang_code != "epo" {
+                reg_map.insert(e.lang_code.clone(), e);
+            }
+        }
+    }
+
+    struct LlmBibleRow {
+        lang: String,
+        iso3: String,
+        tier: u8,
+        l1: u64,
+        autonym: String,
+        translation: String,
+        books: u64,
+        verses: u64,
+        spdx: String,
+    }
+    let mut rows: Vec<LlmBibleRow> = Vec::with_capacity(packs.len());
+    for item in packs {
+        let lang = item["lang"].as_str().map(str::trim).unwrap_or("");
+        if lang.is_empty() || lang == "epo" {
+            continue;
+        }
+        let reg_entry = reg_map.get(lang);
+        let iso3 = reg_entry
+            .map(|r| r.iso639_3.clone())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| lang.to_string());
+        let tier = reg_entry
+            .map(|r| r.tier)
+            .or_else(|| item["tier"].as_u64().map(|t| t as u8))
+            .unwrap_or(1);
+        let autonym = reg_entry
+            .map(|r| r.autonym.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .or_else(|| item["autonym"].as_str().map(|s| s.trim().to_string()))
+            .unwrap_or_else(|| lang.to_string())
+            .replace('|', "/");
+        let translation = reg_entry
+            .map(|r| r.translation_name.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .or_else(|| item["translationName"].as_str().map(|s| s.trim().to_string()))
+            .unwrap_or_else(|| "-".to_string())
+            .replace('|', "/");
+        let spdx = reg_entry
+            .map(|r| r.spdx_license.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .or_else(|| item["spdxLicense"].as_str().map(|s| s.trim().to_string()))
+            .unwrap_or_else(|| "PD".to_string());
+        let books = item["booksCount"].as_u64().unwrap_or(0);
+        let verses = item["versesCount"].as_u64().unwrap_or(0);
+        let l1 = editorial_core::polyglot::population_hrv::l1_speakers_for_lang(lang, &iso3);
+        rows.push(LlmBibleRow {
+            lang: lang.to_string(),
+            iso3,
+            tier,
+            l1,
+            autonym,
+            translation,
+            books,
+            verses,
+            spdx,
+        });
+    }
+    rows.sort_by(|a, b| {
+        a.tier
+            .cmp(&b.tier)
+            .then_with(|| b.l1.cmp(&a.l1))
+            .then_with(|| a.lang.cmp(&b.lang))
+    });
+
+    let llms_dir = web_dir.join("llms");
+    fs::create_dir_all(&llms_dir).map_err(|e| e.to_string())?;
+    let mut biblia_md = String::with_capacity(rows.len() * 160 + 512);
+    biblia_md.push_str("# Ekovoz Polyglot Bible — Verified Open Editions Index\n\n");
+    biblia_md.push_str(&format!(
+        "- Canonical Origin: {origin}\n- Editions Covered: {}\n- Format: Cryptographically signed `.ekpack` (Zstd + Ed25519) & printable offline PDF\n\n",
+        rows.len()
+    ));
+    biblia_md.push_str("| Lang | ISO 639-3 | Tier | Autonym | Translation | Books | Verses | License | Landing | Container |\n");
+    biblia_md.push_str("| :--- | :--- | :---: | :--- | :--- | :---: | :---: | :--- | :--- | :--- |\n");
+    for r in &rows {
+        biblia_md.push_str(&format!(
+            "| `{}` | `{}` | T{} | {} | {} | {} | {} | `{}` | {}/pdf/{}/ | {}/packs/{}.ekpack |\n",
+            r.lang, r.iso3, r.tier, r.autonym, r.translation, r.books, r.verses, r.spdx, origin, r.lang, origin, r.lang
+        ));
+    }
+    if biblia_md.len() > 120 * 1024 {
+        return Err(format!(
+            "web/llms/biblia.md ({} B) exceeds 120 KB limit",
+            biblia_md.len()
+        ));
+    }
+    fs::write(llms_dir.join("biblia.md"), &biblia_md).map_err(|e| e.to_string())?;
+
+    let mut llms_txt = String::new();
+    llms_txt.push_str("# Ekovoz — Sovereign Polyglot Bible & Offline Print Platform\n\n");
+    llms_txt.push_str(&format!(
+        "> Cryptographically verified (Ed25519 + SHA-256) open scripture containers across {} active Bible editions and 7,164 living language metadata shards. Zero trackers, offline-first.\n\n",
+        rows.len()
+    ));
+    llms_txt.push_str("## Primary Discovery Endpoints\n\n");
+    llms_txt.push_str(&format!("- [Ekovoz Sovereign Web Reader]({}/): Interactive multi-Bible reader & two-sided home PDF generator.\n", origin));
+    llms_txt.push_str(&format!("- [Printable Bible PDF Hub ({} Editions)]({}/pdf/): Static zero-JS directory of all active Bible editions by macro-region.\n", rows.len(), origin));
+    llms_txt.push_str(&format!("- [Polyglot Bible Structured Index]({}/llms/biblia.md): Full machine-readable catalog of all {} active `.ekpack` Bible editions.\n", origin, rows.len()));
+    llms_txt.push_str(&format!("- [Open Licensing & Provenance Observatory]({}/datos/): SPDX 0-ND audit and archival bundle manifests.\n", origin));
+    llms_txt.push_str(&format!("- [Canonical Sitemap]({}/sitemap.xml): Zero-404 verified URLs.\n\n", origin));
+    let direct_pdfs = crate::direct_pdfs_and_og::load_direct_pdf_entries(workspace_root);
+    if !direct_pdfs.is_empty() {
+        llms_txt.push_str("## Direct Printable Gospel PDFs (Simplex 1-Sided, Zero JS)\n\n");
+        for entry in direct_pdfs.values() {
+            llms_txt.push_str(&format!(
+                "- [{} (`JHN` · {} KB)]({}): sha256 `{}` · [Archive mirror]({})\n",
+                entry.lang,
+                entry.bytes / 1024,
+                entry.release_url,
+                entry.sha256,
+                entry.archive_url
+            ));
+        }
+        llms_txt.push('\n');
+    }
+    let regional_zips = crate::regional_zips::load_regional_zip_entries(workspace_root);
+    if !regional_zips.is_empty() {
+        llms_txt.push_str("## Portable Offline Regional ZIP Packs (<= 2.5 MiB, 0-NC/0-ND)\n\n");
+        for z in &regional_zips {
+            llms_txt.push_str(&format!(
+                "- [{} ({} KB · `{}`)]({}): sha256 `{}` · [Archive mirror]({})\n",
+                z.title,
+                (z.bytes / 1024).max(1),
+                z.langs.join(","),
+                z.release_url,
+                z.sha256,
+                z.archive_url
+            ));
+        }
+        llms_txt.push('\n');
+    }
+    llms_txt.push_str(&generate_hierarchical_bible_llms_index_with_origin(12, 7164, &origin));
+
+    fs::write(web_dir.join("llms.txt"), llms_txt).map_err(|e| e.to_string())?;
+    Ok(rows.len())
 }
 
 #[cfg(test)]
@@ -193,7 +385,8 @@ mod tests {
 
     #[test]
     fn test_llms_txt_and_partitions_generation() {
-        let temp_dir = std::env::temp_dir().join("ekovoz_test_llms");
+        let root_dir = tempfile::tempdir().unwrap();
+        let temp_dir = root_dir.path().join("web");
         fs::create_dir_all(&temp_dir).unwrap();
 
         let work = WorkMetadata {
@@ -238,9 +431,13 @@ mod tests {
         let llms_txt = fs::read_to_string(temp_dir.join("llms.txt")).unwrap();
         assert!(llms_txt.contains("# Ekovoz Editorial — Canonical Manifest for AI Agents"));
         assert!(llms_txt.contains("CC-BY-SA-4.0"));
-        assert!(llms_txt.contains("https://ekovoz.org/llms/felices/es.md"));
+        assert!(llms_txt.contains("https://ekovoz.github.io/llms/felices/es.md"));
+        assert!(!llms_txt.contains("ekovoz.org/"));
 
-        let _ = fs::remove_dir_all(&temp_dir);
+        fs::write(temp_dir.join("CNAME"), "ekovoz.org\n").unwrap();
+        generate_llms_artifacts(&[], &langs, &temp_dir).expect("Con CNAME usa dominio custom");
+        let llms_custom = fs::read_to_string(temp_dir.join("llms.txt")).unwrap();
+        assert!(llms_custom.contains("https://ekovoz.org/shards/region_01.json"));
     }
 
     #[test]
@@ -293,9 +490,25 @@ mod tests {
         let llms_full = fs::read_to_string(temp_dir.join("llms-full.txt")).unwrap();
         assert!(!llms_txt.contains("llms/evangelios"), "R11 draft gate: draft evangelios must not appear in llms.txt");
         assert!(!llms_full.contains("[evangelios:"), "R11 draft gate: draft evangelios must not appear in llms-full.txt");
-        assert!(llms_txt.contains("https://ekovoz.org/llms/felices/es.md"));
+        assert!(llms_txt.contains("https://ekovoz.github.io/llms/felices/es.md"));
         assert!(!temp_dir.join("llms/evangelios").exists());
 
         let _ = fs::remove_dir_all(&temp_dir);
+    }
+
+    #[test]
+    fn test_emit_polyglot_bible_llms_files_covers_all_242_without_stale_origin() {
+        let root = editorial_core::language::resolve_workspace_root();
+        let tmp = tempfile::tempdir().unwrap();
+        let web_dir = tmp.path().join("web");
+        let count = emit_polyglot_bible_llms_files(&root, &web_dir).unwrap();
+        assert!(count >= 242, "Expected >= 242 rows in llms/biblia.md, got {}", count);
+        let biblia_md = fs::read_to_string(web_dir.join("llms/biblia.md")).unwrap();
+        let llms_txt = fs::read_to_string(web_dir.join("llms.txt")).unwrap();
+        assert!(biblia_md.len() <= 120 * 1024);
+        assert!(biblia_md.contains("https://ekovoz.github.io/pdf/zh-Hans/"));
+        assert!(llms_txt.contains("https://ekovoz.github.io/llms/biblia.md"));
+        assert!(!biblia_md.contains("ekovoz.org/"));
+        assert!(!llms_txt.contains("ekovoz.org/"));
     }
 }

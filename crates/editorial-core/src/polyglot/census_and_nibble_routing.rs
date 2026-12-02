@@ -540,12 +540,12 @@ pub fn fold_crdt_wal_and_build_master_census(
         census.crdt_wal_patches_folded
     ));
     if let Some(ref tc) = tier_completeness {
-        md.push_str("## Plenitud por Tier en 3 Ejes Ortogonales (`D8-TIER` + `B08`)\n\n");
-        md.push_str("| Tier | Activas | En Cola | Cuarentena | % Abierto (`0 -ND`) | % Planeta (`7,164`) | Familias | % Canon Humano | Graduables |\n");
-        md.push_str("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n");
+        md.push_str("## Plenitud por Tier en 3 Ejes Ortogonales + L1 (`D8-TIER` + `D3-HRV`)\n\n");
+        md.push_str("| Tier | Activas | En Cola | Cuarentena | % Abierto (`0 -ND`) | % Planeta (`7,164`) | % Mundo L1 | Equiv. Canon (L1) | Familias | % Canon Humano | Graduables |\n");
+        md.push_str("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n");
         for t in &tc.tiers {
             md.push_str(&format!(
-                "| `{}` | `{}` | `{}` | `{}` | `{:.2}%` (`{}/{}`) | `{:.2}%` (`{}/{}`) | `{}/{}` (`{:.1}%`) | `{:.2}%` ({}/{}) | `{}` |\n",
+                "| `{}` | `{}` | `{}` | `{}` | `{:.2}%` (`{}/{}`) | `{:.2}%` (`{}/{}`) | `{:.2}%` | `{:.1}M` | `{}/{}` (`{:.1}%`) | `{:.2}%` ({}/{}) | `{}` |\n",
                 t.tier,
                 t.active_count,
                 t.queued_count,
@@ -556,6 +556,8 @@ pub fn fold_crdt_wal_and_build_master_census(
                 t.pct_planetary_langs,
                 t.active_count,
                 t.planetary_target,
+                t.pct_world_l1,
+                (t.canon_weighted_l1_speakers as f64) / 1_000_000.0,
                 t.families_covered,
                 t.families_total,
                 t.pct_families,
@@ -564,6 +566,106 @@ pub fn fold_crdt_wal_and_build_master_census(
                 t.canonical_verses_target,
                 t.graduation_ready_count
             ));
+        }
+        if let Some(ref wf) = tc.hrv_waterfall {
+            md.push_str(&format!(
+                "\n### Cascada Poblacional HRV (`Equiv. Canon: {:.2}%` · `{:.1}M / {:.0}M L1`)\n\n",
+                wf.pct_world_canon_equivalent_l1,
+                (wf.canon_equivalent_l1_total as f64) / 1_000_000.0,
+                (wf.world_l1_total as f64) / 1_000_000.0
+            ));
+            md.push_str("| Cubeta HRV | Hablantes L1 | % Mundo L1 | Lenguas |\n");
+            md.push_str("| :--- | :---: | :---: | :---: |\n");
+            for b in &wf.buckets {
+                md.push_str(&format!(
+                    "| {} | `{}` | `{:.2}%` | `{}` |\n",
+                    b.label, b.l1_speakers, b.pct_world_l1, b.language_count
+                ));
+            }
+            if !wf.top_bottlenecks.is_empty() {
+                md.push_str("\n**Top Cuellos Accionables HRV (`sqrt(L1) / cost_lane`):**\n");
+                for (i, item) in wf.top_bottlenecks.iter().take(10).enumerate() {
+                    md.push_str(&format!(
+                        "{}. `{}` (`T{}` · carril `{}` · costo `{:.1}` · `{:.2}M L1`): {}\n",
+                        i + 1,
+                        item.lang_code,
+                        item.tier,
+                        item.lane,
+                        item.cost_lane,
+                        (item.l1_speakers as f64) / 1_000_000.0,
+                        item.reason
+                    ));
+                }
+            }
+            if !wf.next_best_actions.is_empty() {
+                md.push_str("\n#### Siguientes Mejores Jugadas Ejecutables (`ROI` 3 Carriles · `HRV-4`)\n\n");
+                md.push_str("| # | ISO | Tier | Carril | `ROI` | `P_cal` | `Cost` | L1 | País | Fuente / Motivo |\n");
+                md.push_str("| :---: | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |\n");
+                for (i, mv) in wf.next_best_actions.iter().take(15).enumerate() {
+                    md.push_str(&format!(
+                        "| {} | `{}` | `T{}` | `{}` | `{:.1}` | `{:.2}` | `{:.1}` | `{:.2}M` | {} | `{}` · {} |\n",
+                        i + 1,
+                        mv.iso639_3,
+                        mv.tier,
+                        mv.track,
+                        mv.roi_score,
+                        mv.p_quality,
+                        mv.cost_exec,
+                        (mv.l1_speakers as f64) / 1_000_000.0,
+                        if mv.unlocks_country { "`+PAÍS`" } else { "—" },
+                        mv.source_id,
+                        mv.reason
+                    ));
+                }
+            }
+        }
+        if let Some(ref geo) = tc.country_noahs_ark {
+            md.push_str(&format!(
+                "\n### Arca de Noé por País (`{} Países/Territorios ISO 3166-1` · `T1 L1 #1: {}/{} [{:.2}%]` · `T1 Co-Nac: {}/{}` · `Activa T1–T3: {}/{} [{:.2}%]`)\n\n",
+                geo.total_countries,
+                geo.t1_majority_countries,
+                geo.total_countries,
+                geo.pct_t1_majority_countries,
+                geo.t1_co_national_countries,
+                geo.total_countries,
+                geo.active_native_countries,
+                geo.total_countries,
+                geo.pct_active_native_countries
+            ));
+            md.push_str("| Estado País | Países | % Países | Población | % Mundo |\n");
+            md.push_str("| :--- | :---: | :---: | :---: | :---: |\n");
+            for b in &geo.buckets {
+                md.push_str(&format!(
+                    "| {} | `{}` | `{:.2}%` | `{}` | `{:.2}%` |\n",
+                    b.label, b.country_count, b.pct_countries, b.population, b.pct_population
+                ));
+            }
+            md.push_str(&super::country_noahs_ark::format_gap_cause_markdown_section(geo));
+            let t1_l1_speakers = tc.tiers.get(1).map(|t| t.l1_speakers).unwrap_or(0);
+            md.push_str(&super::country_noahs_ark::format_macro_regions_markdown_section(
+                geo,
+                t1_l1_speakers,
+            ));
+            if !geo.top_priority_gaps.is_empty() {
+                md.push_str("\n**Top 10 Países Prioritarios en Brecha (Arca de Noé `ISO 3166-1`):**\n");
+                for (i, c) in geo.top_priority_gaps.iter().take(10).enumerate() {
+                    let bridge_info = c
+                        .matched_bridge_iso3
+                        .as_deref()
+                        .map(|b| format!(" · puente T1 `{}`", b))
+                        .unwrap_or_default();
+                    md.push_str(&format!(
+                        "{}. `{}` ({}) — `{:.2}M hab` (`R{:02}`, `L1: {}`{})\n",
+                        i + 1,
+                        c.iso2,
+                        c.name_es,
+                        (c.population as f64) / 1_000_000.0,
+                        c.macro_region_id,
+                        c.primary_l1_iso3.join(", "),
+                        bridge_info
+                    ));
+                }
+            }
         }
         md.push('\n');
     }

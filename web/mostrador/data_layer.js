@@ -13,6 +13,7 @@ import { CANONICAL_BOOK_ORDER } from "./canonical_versification.js";
 import {
   MATRIX_ROW_COLUMNS,
   allocWasmBuffer,
+  assertPlayerWasmAbiVersion,
   computeProsodyAndSyllableAlignmentInWasm,
   decodeBookFrameTsvBytesInPlayerWasm,
   decodeRlzBookTsvBytesInPlayerWasm,
@@ -320,8 +321,10 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
       source?.isFetchNetworkSource &&
       Array.isArray(availLangs) &&
       availLangs.length > 0 &&
-      !availLangs.includes(baseLang) &&
-      !availLangs.includes(baseLang.toLowerCase())
+      !availLangs.some((a) => {
+        const s = String(a || "").trim().toLowerCase();
+        return s === baseLang.toLowerCase();
+      })
     ) {
       return [];
     }
@@ -750,7 +753,9 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     if (bookResult.status !== STATUS.READY) {
       return { status: STATUS.UNAVAILABLE, key, lang, verses: [], reason: bookResult.reason };
     }
-    const raw = Number.isInteger(ch) && ch >= 1 ? bookResult.data.chapters[ch - 1] : undefined;
+    const chapters = bookResult.data.chapters || [];
+    const chIdx = Number.isInteger(ch) && ch >= 1 ? ch - 1 : -1;
+    const raw = chIdx >= 0 ? chapters[chIdx] : undefined;
     if (!Array.isArray(raw) || raw.length === 0) {
       return {
         status: STATUS.UNAVAILABLE,
@@ -776,6 +781,54 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
       provenance: bookResult.provenance,
       corpusRev: bookResult.data.corpus_rev,
     };
+  }
+
+  /** Lista de códigos USFM de los libros realmente presentes dentro del `.ekpack` de `lang`. */
+  async function getPackBooks(lang) {
+    const reqLang = String(lang || "").trim();
+    if (!LANG_RE.test(reqLang)) return [];
+    const baseLang = reqLang.toLowerCase() === "es-1909" ? "es" : reqLang;
+    const hdrInfo = await resolvePackHeaderInfo(baseLang);
+    if (!hdrInfo || hdrInfo.ed25519Invalid) return [];
+    return (hdrInfo.hdr.books || []).map((b) => String(b.usfm_id || "").trim().toUpperCase()).filter(Boolean);
+  }
+
+  /**
+   * Localiza el primer `(book, chapter)` con versículos reales dentro del `.ekpack` de `lang`,
+   * priorizando `preferredBook` y luego evangelios/libros ancla para evitar pantallas vacías en packs T2/T3.
+   */
+  async function findFirstAvailableChapter(lang, preferredBook = "") {
+    const reqLang = String(lang || "").trim();
+    if (!LANG_RE.test(reqLang)) return null;
+    const packBooks = await getPackBooks(reqLang);
+    if (packBooks.length === 0) return null;
+    const packBookSet = new Set(packBooks);
+    const orderedCandidates = [];
+    for (const bk of [
+      String(preferredBook || "").trim().toUpperCase(),
+      "JHN",
+      "MAT",
+      "MRK",
+      "LUK",
+      "GEN",
+      "PSA",
+      "ACT",
+      "ROM",
+      ...packBooks,
+    ]) {
+      if (bk && packBookSet.has(bk) && !orderedCandidates.includes(bk)) {
+        orderedCandidates.push(bk);
+      }
+    }
+    for (const bk of orderedCandidates) {
+      const bkRes = await loadBookText(reqLang, bk);
+      if (bkRes.status !== STATUS.READY || !Array.isArray(bkRes.data?.chapters)) continue;
+      const idx = bkRes.data.chapters.findIndex((c) => Array.isArray(c) && c.length > 0);
+      if (idx >= 0) {
+        return { book: bk, chapter: idx + 1, availableBooks: packBooks };
+      }
+    }
+    return null;
   }
 
   function decodeBase64ToBytesJs(b64) {
@@ -1188,13 +1241,21 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     const safeLang = LANG_RE.test(String(lang || "").trim())
       ? String(lang).trim().toLowerCase()
       : "stp";
-    const cat = await loadCatalog().catch(() => null);
-    if (Array.isArray(cat?.workshop_langs) && !cat.workshop_langs.includes(safeLang)) {
-      return null;
+    const val = await getJson(`data/field_workshop_${safeLang}.json`).catch(() => null);
+    if (val) {
+      hydratedFieldWorkshopData = val;
+      return val;
     }
-    const val = await getJson(`data/field_workshop_${safeLang}.json`);
-    if (val) hydratedFieldWorkshopData = val;
-    return val;
+    const zstBytes = await loadBytes(`packs/taller/${safeLang}.json.zst`).catch(() => null);
+    if (!zstBytes || !(zstBytes instanceof Uint8Array) || zstBytes.byteLength === 0) return null;
+    const wasmMod = await ensurePlayerWasmLoaded().catch(() => null);
+    const raw = wasmMod && wasmMod.status === STATUS.READY
+      ? decodeZstdFrameInPlayerWasm(wasmMod, zstBytes, 4 * 1024 * 1024)
+      : decodeRfc8878RawZstdFrameJs(zstBytes, 4 * 1024 * 1024);
+    if (!raw || raw.byteLength === 0) return null;
+    const parsed = JSON.parse(new TextDecoder("utf-8").decode(raw));
+    if (parsed) hydratedFieldWorkshopData = parsed;
+    return parsed;
   }
 
   async function loadMasterCensusSummary() {
@@ -1204,10 +1265,11 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
   }
 
   async function loadOfflinePacksCatalog() {
-    const [catalogDoc, packsManifest] = await Promise.all([
-      getJson("data/offline_packs_catalog.json"),
-      getJson("data/packs/packs_manifest.json"),
-    ]);
+    const catalogDoc = await getJson("data/offline_packs_catalog.json").catch(() => null);
+    const packsManifest =
+      catalogDoc && Array.isArray(catalogDoc.packs) && catalogDoc.packs.length > 0
+        ? catalogDoc
+        : await getJson("packs/packs_manifest.json").catch(() => null);
     const manifestPacks = Array.isArray(packsManifest?.packs) ? packsManifest.packs : [];
     const verifiedTier1 = manifestPacks
       .filter((p) => Number(p?.tier) <= 1 && p?.lang)
@@ -1259,9 +1321,11 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     }
     const instantiated = await WebAssembly.instantiate(bytes, imports);
     const instance = instantiated.instance || instantiated;
+    const abiVersion = assertPlayerWasmAbiVersion(instance.exports, 25);
     const modResult = {
       status: STATUS.READY,
       moduleName,
+      abiVersion,
       sha256: actualSha256,
       bytes: bytes.byteLength,
       instance,
@@ -1368,6 +1432,8 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     loadBookText,
     loadBookFromEkpackRange,
     loadVerseFromEkpackO1,
+    getPackBooks,
+    findFirstAvailableChapter,
     loadChapter,
     loadChapterMatrix,
     loadMatrixChapter: loadChapterMatrix,

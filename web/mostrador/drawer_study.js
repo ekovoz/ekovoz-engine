@@ -778,21 +778,6 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
     }
   }
 
-  const proBovedaStudyBtn = getEl("btnOpenProBovedaFromStudy", targetDoc);
-  if (proBovedaStudyBtn && typeof proBovedaStudyBtn.addEventListener === "function" && !proBovedaStudyBtn._proVaultBound) {
-    proBovedaStudyBtn._proVaultBound = true;
-    proBovedaStudyBtn.addEventListener("click", async () => {
-      patchStoreState(ctx, { activeSubtabBySheet: { ...(state.activeSubtabBySheet || {}), share: "graphics" } }, "sheet");
-      await transitionSheet?.("share", targetDoc, { fromUser: true });
-      const authCard = getEl("shareAuthenticityUnifiedCard", targetDoc);
-      if (authCard) {
-        authCard.removeAttribute?.("hidden");
-        authCard.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
-        authCard.focus?.();
-      }
-    });
-  }
-
   // Bóveda Pro Lazy (SLICE-EKO-HIG13-16 · DEB-HIG13-07): WFST ortográfico arriba; métricas I+D promovidas fuera de acordeón anidado.
   const wfstHost = getEl("wfstAndScriptioContinuaHost", targetDoc);
   const strataChipsBar = getEl("studyStrataChipsBar", targetDoc);
@@ -819,6 +804,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
           const panel = getEl(sId, targetDoc);
           if (!panel) continue;
           const openThis = sId === targetId;
+          panel.hidden = !openThis;
           if ("open" in panel) panel.open = openThis;
           panel.setAttribute?.("data-active-stratum", openThis ? "true" : "false");
         }
