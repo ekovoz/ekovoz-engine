@@ -362,3 +362,54 @@ test("S_SEO2_hub_hreflang_clean_sitemap_hat_vehicular_and_uncut_verses", () => {
   }
 });
 
+test("S_CLIR_BCP47_01_diglossic_bcp47_star_bridge_hub_spokes_and_decimal_budget", () => {
+  const hatHtml = fs.readFileSync(path.join(webDir, "pdf", "hat", "index.html"), "utf8");
+  assert.match(hatHtml, /^<!DOCTYPE html>\s*<html lang="ht" dir="ltr">/);
+  assert.match(hatHtml, /Haitian Creole/);
+  assert.match(hatHtml, /Jean 3:16/);
+  assert.equal(hatHtml.includes(">JHN.3.16<"), false);
+
+  const polHtml = fs.readFileSync(path.join(webDir, "pdf", "pol", "index.html"), "utf8");
+  assert.match(polHtml, /^<!DOCTYPE html>\s*<html lang="pl" dir="ltr">/);
+  assert.match(polHtml, /data-osis="JHN\.3\.16"/);
+
+  const stpHtml = fs.readFileSync(path.join(webDir, "pdf", "stp", "index.html"), "utf8");
+  assert.match(stpHtml, /^<!DOCTYPE html>\s*<html lang="es" dir="ltr">/);
+  assert.match(stpHtml, /<blockquote class="qt" lang="stp" dir="ltr" data-osis="JHN\.3\.16">/);
+  assert.match(stpHtml, /Juan 3:16/);
+  assert.match(stpHtml, /"inLanguage":\["stp","es"\]/);
+  assert.match(stpHtml, /"isRelatedTo":\{"@id":"https:\/\/ekovoz\.github\.io\/pdf\/es\/#doc"\}/);
+
+  for (const hub of ["es", "fr"]) {
+    const hubHtml = fs.readFileSync(path.join(webDir, "pdf", hub, "index.html"), "utf8");
+    assert.match(hubHtml, /id="hubSpokes"/, `/pdf/${hub}/ must embed Hub->Spokes nav`);
+  }
+
+  for (const rtlSlug of ["ar", "uig", "ckb", "mey"]) {
+    const rtlHtml = fs.readFileSync(path.join(webDir, "pdf", rtlSlug, "index.html"), "utf8");
+    assert.match(rtlHtml, /dir="rtl"/, `${rtlSlug} must preserve dir="rtl"`);
+  }
+
+  const sitemap = fs.readFileSync(path.join(webDir, "sitemap.xml"), "utf8");
+  assert.equal(sitemap.includes("<changefreq>"), false);
+  assert.equal(sitemap.includes("<priority>"), false);
+  assert.match(sitemap, /<xhtml:link rel="alternate" hreflang="ht" href="https:\/\/ekovoz\.github\.io\/pdf\/hat\/" \/>/);
+  const stpUrlBlock = sitemap.split("<url>").find((b) => b.includes("/pdf/stp/</loc>")) || "";
+  assert.equal(stpUrlBlock.includes("xhtml:link"), false, "Class C stp must not receive hreflang alternates");
+
+  const robots = fs.readFileSync(path.join(webDir, "robots.txt"), "utf8");
+  assert.match(robots, /Sitemap:\s*https:\/\/ekovoz\.github\.io\/sitemap\.xml/);
+
+  let totalWebBytes = 0;
+  const walkBytes = (dir) => {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) walkBytes(full);
+      else totalWebBytes += fs.statSync(full).size;
+    }
+  };
+  walkBytes(webDir);
+  assert.ok(totalWebBytes <= 30_000_000, `web/ (${totalWebBytes} B) exceeds 30,000,000 B decimal ceiling`);
+  assert.equal(fs.existsSync(path.join(webDir, ".ortho")), false, "web/.ortho orphan cache must not exist");
+});
+

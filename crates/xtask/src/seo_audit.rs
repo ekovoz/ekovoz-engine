@@ -37,6 +37,16 @@ pub struct SeoAuditReport {
     pub snapshot_path: String,
     pub audit_overdue: bool,
     pub live_failures: Vec<String>,
+    pub iso3_in_class_ab_html_lang: usize,
+    pub sitemap_hreflang_reciprocity_errors: usize,
+    pub invalid_or_duplicate_hreflang: usize,
+    pub class_c_missing_diglossic_markup: usize,
+    pub rtl_missing_dir_or_bdi: usize,
+    pub raw_osis_visible_count: usize,
+    pub simhash_zero_count: usize,
+    pub simhash_near_duplicate_pairs: usize,
+    pub web_total_bytes: u64,
+    pub web_orphan_ortho_present: bool,
 }
 
 fn extract_anchor_hrefs(html: &str) -> Vec<String> {
@@ -204,6 +214,23 @@ pub fn run_seo_audit(workspace_root: &Path, offline: bool) -> Result<SeoAuditRep
     let (snapshot_path, snap) = ensure_indexing_health_snapshot(workspace_root, sitemap_urls.len())?;
     let audit_overdue = snap.last_operator_audit_at.is_none();
 
+    let (
+        iso3_in_class_ab_html_lang,
+        sitemap_hreflang_reciprocity_errors,
+        invalid_or_duplicate_hreflang,
+        class_c_missing_diglossic_markup,
+        rtl_missing_dir_or_bdi,
+        raw_osis_visible_count,
+        simhash_zero_count,
+        simhash_near_duplicate_pairs,
+        web_total_bytes,
+        web_orphan_ortho_present,
+        gate_failure,
+    ) = evaluate_clir_fail_closed_gates(&web_dir, &sitemap_raw);
+    if let Some(err) = gate_failure {
+        return Err(err);
+    }
+
     let mut live_failures = Vec::new();
     if !offline {
         let client = reqwest::blocking::Client::builder()
@@ -236,7 +263,238 @@ pub fn run_seo_audit(workspace_root: &Path, offline: bool) -> Result<SeoAuditRep
         snapshot_path: snapshot_path.display().to_string(),
         audit_overdue,
         live_failures,
+        iso3_in_class_ab_html_lang,
+        sitemap_hreflang_reciprocity_errors,
+        invalid_or_duplicate_hreflang,
+        class_c_missing_diglossic_markup,
+        rtl_missing_dir_or_bdi,
+        raw_osis_visible_count,
+        simhash_zero_count,
+        simhash_near_duplicate_pairs,
+        web_total_bytes,
+        web_orphan_ortho_present,
     })
+}
+
+fn dir_size_bytes_audit(dir: &Path) -> u64 {
+    let mut total = 0u64;
+    if let Ok(entries) = fs::read_dir(dir) {
+        for e in entries.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                total = total.saturating_add(dir_size_bytes_audit(&p));
+            } else if let Ok(m) = e.metadata() {
+                total = total.saturating_add(m.len());
+            }
+        }
+    }
+    total
+}
+
+fn evaluate_clir_fail_closed_gates(
+    web_dir: &Path,
+    sitemap_xml: &str,
+) -> (usize, usize, usize, usize, usize, usize, usize, usize, u64, bool, Option<String>) {
+    use std::collections::{BTreeMap, HashMap};
+
+    let web_total_bytes = dir_size_bytes_audit(web_dir);
+    let web_orphan_ortho_present = web_dir.join(".ortho").exists();
+
+    // 1. Validar grafo xhtml:link en sitemap.xml: cero duplicados, cero hreflang en Clase C y 100% reciprocidad
+    let mut links_by_loc: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+    let mut invalid_or_duplicate_hreflang = 0usize;
+    let mut first_sitemap_err: Option<String> = None;
+
+    for block in sitemap_xml.split("<url>").skip(1) {
+        let Some(end_u) = block.find("</url>") else { continue };
+        let body = &block[..end_u];
+        let Some(ls) = body.find("<loc>") else { continue };
+        let Some(le) = body[ls + 5..].find("</loc>") else { continue };
+        let loc = body[ls + 5..ls + 5 + le].trim().to_string();
+        let mut seen_hl = BTreeSet::new();
+        let mut pairs = Vec::new();
+        let mut cur = body;
+        while let Some(pos) = cur.find("hreflang=\"") {
+            let rest = &cur[pos + 10..];
+            let Some(q1) = rest.find('"') else { break };
+            let hl = rest[..q1].trim().to_string();
+            let after_hl = &rest[q1 + 1..];
+            let href = if let Some(hp) = after_hl.find("href=\"") {
+                let hrest = &after_hl[hp + 6..];
+                hrest.find('"').map(|q2| hrest[..q2].trim().to_string()).unwrap_or_default()
+            } else {
+                String::new()
+            };
+            if hl.is_empty() || href.is_empty() || (hl != "x-default" && hl.len() == 3 && !hl.contains('-')) {
+                invalid_or_duplicate_hreflang += 1;
+                first_sitemap_err.get_or_insert_with(|| format!("Invalid hreflang '{}' on {}", hl, loc));
+            }
+            if !seen_hl.insert(hl.clone()) {
+                invalid_or_duplicate_hreflang += 1;
+                first_sitemap_err.get_or_insert_with(|| format!("Duplicate hreflang '{}' on {}", hl, loc));
+            }
+            pairs.push((hl, href));
+            cur = after_hl;
+        }
+        links_by_loc.insert(loc, pairs);
+    }
+
+    let mut sitemap_hreflang_reciprocity_errors = 0usize;
+    for (loc, edges) in &links_by_loc {
+        for (hl, target) in edges {
+            if target == loc {
+                continue;
+            }
+            let reciprocal_ok = links_by_loc
+                .get(target)
+                .is_some_and(|t_edges| t_edges.iter().any(|(_, back)| back == loc));
+            if !reciprocal_ok {
+                sitemap_hreflang_reciprocity_errors += 1;
+                first_sitemap_err.get_or_insert_with(|| {
+                    format!("Non-reciprocal hreflang '{}' ({} -> {})", hl, loc, target)
+                });
+            }
+        }
+    }
+
+    // 2. Validar cápsulas web/pdf/<slug>/index.html generadas completas
+    let mut iso3_in_class_ab_html_lang = 0usize;
+    let mut class_c_missing_diglossic_markup = 0usize;
+    let mut rtl_missing_dir_or_bdi = 0usize;
+    let mut raw_osis_visible_count = 0usize;
+    let mut simhash_zero_count = 0usize;
+    let mut simhash_near_duplicate_pairs = 0usize;
+    let mut failure_msg: Option<String> = first_sitemap_err;
+
+    let mut by_bridge_simhash: HashMap<String, Vec<(String, u64)>> = HashMap::new();
+    let pdf_root = web_dir.join("pdf");
+    if let Ok(entries) = fs::read_dir(&pdf_root) {
+        let mut slug_paths: Vec<(String, PathBuf)> = entries
+            .flatten()
+            .filter_map(|e| {
+                let p = e.path();
+                if p.is_dir() && p.join("index.html").is_file() {
+                    p.file_name()
+                        .and_then(|s| s.to_str())
+                        .map(|s| (s.to_string(), p.join("index.html")))
+                } else {
+                    None
+                }
+            })
+            .collect();
+        slug_paths.sort_by(|a, b| a.0.cmp(&b.0));
+
+        for (slug, path) in slug_paths {
+            let Ok(html) = fs::read_to_string(&path) else { continue };
+            // Saltar stubs mínimos de tests unitarios que no son cápsulas renderizadas
+            if !html.contains("<meta name=\"description\"") {
+                continue;
+            }
+            if html.len() > crate::seo_landings::MAX_SINGLE_LANDING_BYTES {
+                failure_msg.get_or_insert_with(|| {
+                    format!("{} exceeds {} B", path.display(), crate::seo_landings::MAX_SINGLE_LANDING_BYTES)
+                });
+            }
+            for osis_tok in [">JHN.", ">PSA.", ">GEN.", ">MAT.", ">MRK.", ">ROM."] {
+                if html.contains(osis_tok) {
+                    raw_osis_visible_count += 1;
+                    failure_msg.get_or_insert_with(|| format!("Raw OSIS '{}' visible in {}", osis_tok, path.display()));
+                }
+            }
+            if matches!(slug.as_str(), "ar" | "fa" | "ur" | "he" | "uig" | "ckb" | "mey")
+                && !html.contains("dir=\"rtl\"")
+            {
+                rtl_missing_dir_or_bdi += 1;
+                failure_msg.get_or_insert_with(|| format!("RTL dir=rtl missing in {}", path.display()));
+            }
+
+            let root_lang = html
+                .find("<html lang=\"")
+                .and_then(|i| {
+                    let r = &html[i + 12..];
+                    r.find('"').map(|e| r[..e].to_string())
+                })
+                .unwrap_or_default();
+            let bcp = editorial_core::language_iso639_3_table::iso639_3_to_bcp47(&slug);
+            let is_core = crate::seo_clir_graph::HREFLANG_CORE_24_SLUGS
+                .iter()
+                .any(|(s, _)| *s == slug);
+            if is_core && root_lang.len() == 3 && !root_lang.contains('-') && !bcp.is_empty() {
+                iso3_in_class_ab_html_lang += 1;
+                failure_msg.get_or_insert_with(|| format!("Core slug '{}' emitted ISO3 lang '{}'", slug, root_lang));
+            }
+            if !is_core && bcp.len() == 2 && !crate::seo_clir_graph::HREFLANG_CORE_24_SLUGS.iter().any(|(_, cb)| *cb == bcp) {
+                // Clase B congruente (o degradada si masa insuficiente): nunca puede emitir el slug ISO-3 en root_lang
+                if root_lang == slug && slug.len() == 3 {
+                    iso3_in_class_ab_html_lang += 1;
+                    failure_msg.get_or_insert_with(|| format!("Class B '{}' leaked ISO3 '{}' in <html lang>", slug, root_lang));
+                }
+            }
+            if !is_core && bcp.is_empty() {
+                let has_bq_lang = html.contains(&format!("lang=\"{}\"", slug));
+                let has_dual = html.contains("\"inLanguage\":[") && html.contains("\"isRelatedTo\"");
+                if !has_bq_lang || !has_dual {
+                    class_c_missing_diglossic_markup += 1;
+                    failure_msg.get_or_insert_with(|| format!("Class C '{}' missing diglossic blockquote lang or dual JSON-LD", slug));
+                }
+            }
+
+            let visible = crate::seo_clir_graph::strip_html_to_main_content_text(&html);
+            match crate::seo_clir_graph::simhash_64_unicode(&visible) {
+                None | Some(0) => {
+                    simhash_zero_count += 1;
+                    failure_msg.get_or_insert_with(|| format!("Zero/insufficient SimHash in {}", slug));
+                }
+                Some(fp) => {
+                    by_bridge_simhash.entry(root_lang).or_default().push((slug, fp));
+                }
+            }
+        }
+    }
+
+    for (_group, items) in by_bridge_simhash {
+        for i in 0..items.len() {
+            for j in (i + 1)..items.len() {
+                let d_h = crate::seo_clir_graph::hamming_distance_64(items[i].1, items[j].1);
+                if d_h <= 3 {
+                    simhash_near_duplicate_pairs += 1;
+                    failure_msg.get_or_insert_with(|| {
+                        format!(
+                            "Near-duplicate SimHash collision (d_H={} <= 3) between {} and {}",
+                            d_h, items[i].0, items[j].0
+                        )
+                    });
+                }
+            }
+        }
+    }
+
+    if web_orphan_ortho_present {
+        failure_msg.get_or_insert_with(|| "Orphan cache web/.ortho present inside web/".to_string());
+    }
+    if web_total_bytes > crate::seo_landings::MAX_WEB_TREE_BYTES {
+        failure_msg.get_or_insert_with(|| {
+            format!(
+                "web/ ({} B) exceeds MAX_WEB_TREE_BYTES ({} B)",
+                web_total_bytes,
+                crate::seo_landings::MAX_WEB_TREE_BYTES
+            )
+        });
+    }
+
+    (
+        iso3_in_class_ab_html_lang,
+        sitemap_hreflang_reciprocity_errors,
+        invalid_or_duplicate_hreflang,
+        class_c_missing_diglossic_markup,
+        rtl_missing_dir_or_bdi,
+        raw_osis_visible_count,
+        simhash_zero_count,
+        simhash_near_duplicate_pairs,
+        web_total_bytes,
+        web_orphan_ortho_present,
+        failure_msg,
+    )
 }
 
 #[cfg(test)]
@@ -281,5 +539,26 @@ mod tests {
             serde_json::from_str(&fs::read_to_string(&snap_path).unwrap()).unwrap();
         assert_eq!(snap2.gsc_indexed_of_total.as_deref(), Some("12/271"));
         assert!(!rep2.audit_overdue);
+    }
+
+    #[test]
+    fn clir_gates_fail_closed_on_osis_rtl_and_reciprocity_violations() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let web = root.join("web");
+        fs::create_dir_all(web.join("pdf/stp")).unwrap();
+        fs::create_dir_all(web.join("pdf/ar")).unwrap();
+        fs::write(web.join("index.html"), "<a href=\"pdf/\">PDF</a>").unwrap();
+        fs::write(web.join("pdf/index.html"), "<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://ekovoz.github.io/pdf/\"><link rel=\"alternate\" hreflang=\"es\" href=\"https://ekovoz.github.io/pdf/es/\"><a href=\"./stp/\">stp</a><a href=\"./ar/\">ar</a>").unwrap();
+        // Caso inválido: OSIS visible >JHN.3.16< + sin dir=rtl en ar
+        fs::write(web.join("pdf/stp/index.html"), "<!DOCTYPE html><html lang=\"es\"><head><meta name=\"description\" content=\"ok\"><script type=\"application/ld+json\">{\"inLanguage\":[\"stp\",\"es\"],\"isRelatedTo\":{\"@id\":\"x\"}}</script></head><body><blockquote lang=\"stp\">Texto suficientemente largo para simhash unicode en tepehuan. <cite>>JHN.3.16<</cite></blockquote></body></html>").unwrap();
+        fs::write(web.join("pdf/ar/index.html"), "<!DOCTYPE html><html lang=\"ar\" dir=\"ltr\"><head><meta name=\"description\" content=\"ok\"></head><body><blockquote>نص عربي طويل بما يكفي للاختبار</blockquote></body></html>").unwrap();
+        fs::write(
+            web.join("sitemap.xml"),
+            "<urlset><url><loc>https://ekovoz.github.io/pdf/</loc><xhtml:link rel=\"alternate\" hreflang=\"ht\" href=\"https://ekovoz.github.io/pdf/hat/\" /></url></urlset>",
+        ).unwrap();
+
+        let err = run_seo_audit(root, true).unwrap_err();
+        assert!(err.contains("Non-reciprocal") || err.contains("OSIS") || err.contains("RTL"));
     }
 }

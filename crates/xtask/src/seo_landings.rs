@@ -7,7 +7,7 @@ use std::path::Path;
 
 pub const MAX_SEO_LANDINGS_TOTAL_BYTES: usize = 4 * 1024 * 1024;
 pub const MAX_SINGLE_LANDING_BYTES: usize = 12 * 1024;
-pub const MAX_WEB_TREE_BYTES: u64 = 30 * 1024 * 1024;
+pub const MAX_WEB_TREE_BYTES: u64 = 30_000_000;
 
 #[derive(Debug, Clone, serde::Deserialize, PartialEq, Eq)]
 pub struct ArchiveFullEditionEntry {
@@ -272,7 +272,7 @@ fn extract_pack_anchors(pack_bytes: &[u8]) -> Result<(EkpackFrame0Header, String
     Ok((hdr, first_book, first_chapter, excerpts))
 }
 
-fn collect_active_landing_specs(workspace_root: &Path) -> Result<Vec<LandingSpec>, String> {
+pub(crate) fn collect_active_landing_specs(workspace_root: &Path) -> Result<Vec<LandingSpec>, String> {
     let manifest_path = workspace_root.join("packs/packs_manifest.json");
     let raw = fs::read_to_string(&manifest_path)
         .map_err(|e| format!("Failed reading {}: {e}", manifest_path.display()))?;
@@ -416,27 +416,8 @@ fn collect_active_landing_specs(workspace_root: &Path) -> Result<Vec<LandingSpec
     Ok(specs)
 }
 
-fn pick_regional_neighbors<'a>(spec: &LandingSpec, all: &'a [LandingSpec]) -> Vec<&'a LandingSpec> {
-    let mut out: Vec<&'a LandingSpec> = all
-        .iter()
-        .filter(|s| s.lang != spec.lang && s.macro_region_id == spec.macro_region_id)
-        .take(6)
-        .collect();
-    if out.len() < 5 {
-        for cand in all {
-            if out.len() >= 6 {
-                break;
-            }
-            if cand.lang != spec.lang && !out.iter().any(|x| x.lang == cand.lang) {
-                out.push(cand);
-            }
-        }
-    }
-    out
-}
-
 /// Emite el hub estático cero-JS `web/pdf/index.html` y cápsulas ricas CLIR/GEO/OG/JSON-LD
-/// para el 100% (`242/242`) de las Biblias activas ordenadas por `(tier ASC, l1_speakers DESC)` bajo techo `4 MiB` (`D3-SEO..D7-SEO`).
+/// para el 100% (`262/262`) de las Biblias activas ordenadas por `(tier ASC, l1_speakers DESC)` bajo techo `4 MiB` (`D3-SEO..D7-SEO`).
 pub fn emit_verified_pdf_landing_pages(
     workspace_root: &Path,
     web_dir: &Path,
@@ -475,7 +456,7 @@ pub fn emit_verified_pdf_landing_pages(
 
     let total_editions = specs.len();
     for spec in &specs {
-        let neighbors = pick_regional_neighbors(spec, &specs);
+        let neighbors = crate::seo_clir_graph::rank_neighbors_for_capsule(spec, &specs);
         let raw_html = crate::seo_landings_html::render_capsule_html_with_evangelios(
             spec,
             &origin,
@@ -896,9 +877,12 @@ pub fn verify_seo_parity(workspace_root: &Path) -> Result<SeoParityReport, Strin
     if pdf_total_bytes > MAX_SEO_LANDINGS_TOTAL_BYTES as u64 {
         return Err(format!("D3-SEO budget violation: web/pdf ({} B) > 4 MiB", pdf_total_bytes));
     }
+    if web_dir.join(".ortho").exists() {
+        return Err("D03-CLIR budget violation: orphan cache web/.ortho found inside web/ — remove it before parity check".to_string());
+    }
     let web_total_bytes = dir_size_bytes(&web_dir);
     if web_total_bytes > MAX_WEB_TREE_BYTES {
-        return Err(format!("D1-SEO budget violation: web/ ({} B) > 30 MiB", web_total_bytes));
+        return Err(format!("D1-SEO budget violation: web/ ({} B) > {} B", web_total_bytes, MAX_WEB_TREE_BYTES));
     }
 
     let sub_pack = json!({
@@ -944,7 +928,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn emits_all_242_rich_capsules_under_4mb_with_real_verses_og_jsonld_and_hub() {
+    fn emits_all_262_rich_capsules_under_4mb_with_real_verses_og_jsonld_and_hub() {
+        assert_eq!(MAX_WEB_TREE_BYTES, 30_000_000);
         let root = editorial_core::language::resolve_workspace_root();
         let tmp = tempfile::tempdir().unwrap();
         let tmp_web = tmp.path().join("web");

@@ -257,7 +257,7 @@ fn localize_rtl_osis(ui_hint: &str, osis: &str) -> String {
     {
         return format!("{} {}:{}", name, ch, vs);
     }
-    osis.to_string()
+    crate::seo_landings_i18n::format_human_verse_ref(ui_hint, osis)
 }
 
 pub fn render_capsule_html_with_evangelios(
@@ -271,17 +271,18 @@ pub fn render_capsule_html_with_evangelios(
 ) -> String {
     let css = crate::seo_portal_theme::PDF_CAPSULE_CSS;
 
-    let dir_attr = if is_rtl_language(&spec.lang, &spec.script) {
-        "rtl"
-    } else {
-        "ltr"
-    };
     let canonical = format!("{}/pdf/{}/", origin, spec.lang);
     let pack_kb = ((spec.pack_bytes as f64) / 1024.0).round() as usize;
     let ui_hint = crate::seo_landings_i18n::resolve_ui_hint(&spec.lang, &spec.iso3, spec.macro_region_id);
     let ui_s = crate::seo_landings_i18n::landing_strings(ui_hint);
+    let clir_profile = crate::seo_clir_graph::resolve_clir_profile(spec, ui_hint);
+    let dir_attr = clir_profile.root_dir;
     let clean_en = if ui_hint == "es" {
-        spec.english_name.trim().to_string()
+        if clir_profile.vehicular_exonym.is_empty() {
+            spec.english_name.trim().to_string()
+        } else {
+            clir_profile.vehicular_exonym.clone()
+        }
     } else {
         crate::seo_landings_meta::canonical_english_language_name(&spec.lang, &spec.iso3, &spec.english_name)
     };
@@ -291,11 +292,13 @@ pub fn render_capsule_html_with_evangelios(
     } else {
         format!("{} · {} ({})", spec.autonym, clean_en, spec.lang)
     };
-    let seo_meta = crate::seo_landings_meta::build_localized_seo_meta(
-        &clir_name,
+    let seo_meta = crate::seo_landings_meta::build_localized_seo_meta_with_clir(
+        &spec.autonym,
+        &clean_en,
+        &spec.lang,
+        &clir_profile,
         &spec.translation_name,
         &spec.spdx_license,
-        spec.tier,
         spec.books_count,
         spec.verses_count,
         pack_kb,
@@ -312,15 +315,44 @@ pub fn render_capsule_html_with_evangelios(
     let stage3 = format!("{}&intent=print&dose=3", app_href);
     let vault = format!("{}&intent=vault", app_href);
 
-    let alt_name_json = if clean_en.is_empty() {
-        format!("[\"{}\",\"{}\"]", json_escape_inner(&spec.autonym), json_escape_inner(&spec.lang))
+    let mut alt_candidates: Vec<String> = Vec::with_capacity(4);
+    for cand in [
+        spec.autonym.as_str(),
+        clean_en.as_str(),
+        clir_profile.vehicular_exonym.as_str(),
+        clir_profile.colloquial_aliases.first().map(String::as_str).unwrap_or(""),
+        spec.lang.as_str(),
+    ] {
+        let t = cand.trim();
+        if !t.is_empty() && !alt_candidates.iter().any(|x| x.eq_ignore_ascii_case(t)) && alt_candidates.len() < 4 {
+            alt_candidates.push(t.to_string());
+        }
+    }
+    let alt_name_json = format!(
+        "[{}]",
+        alt_candidates
+            .iter()
+            .map(|v| format!("\"{}\"", json_escape_inner(v)))
+            .collect::<Vec<_>>()
+            .join(",")
+    );
+    let in_language_json = if clir_profile.native_bcp47.eq_ignore_ascii_case(&clir_profile.vehicular_bcp47) {
+        format!("[\"{}\"]", json_escape_inner(&clir_profile.native_bcp47))
     } else {
         format!(
-            "[\"{}\",\"{}\",\"{}\"]",
-            json_escape_inner(&spec.autonym),
-            json_escape_inner(&clean_en),
-            json_escape_inner(&spec.lang)
+            "[\"{}\",\"{}\"]",
+            json_escape_inner(&clir_profile.native_bcp47),
+            json_escape_inner(&clir_profile.vehicular_bcp47)
         )
+    };
+    let is_related_json = if clir_profile.vehicular_slug != spec.lang {
+        format!(
+            ",\"isRelatedTo\":{{\"@id\":\"{}/pdf/{}/#doc\"}}",
+            json_escape_inner(origin),
+            json_escape_inner(&clir_profile.vehicular_slug)
+        )
+    } else {
+        String::new()
     };
 
     let mut dist_entries: Vec<String> = Vec::new();
@@ -353,28 +385,20 @@ pub fn render_capsule_html_with_evangelios(
     };
 
     let ld_json = format!(
-        "{{\"@context\":\"https://schema.org\",\"@graph\":[{{\"@type\":\"DigitalDocument\",\"@id\":\"{can}#doc\",\"name\":\"{t}\",\"description\":\"{d}\",\"inLanguage\":\"{l}\",\"license\":\"{lic}\",\"isAccessibleForFree\":true,\"url\":\"{can}\"{dist}}},{{\"@type\":\"Book\",\"name\":\"{clir}\",\"alternateName\":{altn},\"inLanguage\":\"{l}\",\"bookFormat\":\"https://schema.org/EBook\",\"isAccessibleForFree\":true,\"url\":\"{can}\"}},{{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Ekovoz\",\"item\":\"{ori}/\"}},{{\"@type\":\"ListItem\",\"position\":2,\"name\":\"PDF\",\"item\":\"{ori}/pdf/\"}},{{\"@type\":\"ListItem\",\"position\":3,\"name\":\"{l}\",\"item\":\"{can}\"}}]}}]}}",
+        "{{\"@context\":\"https://schema.org\",\"@graph\":[{{\"@type\":\"DigitalDocument\",\"@id\":\"{can}#doc\",\"name\":\"{t}\",\"description\":\"{d}\",\"inLanguage\":{inlang},\"license\":\"{lic}\",\"isAccessibleForFree\":true,\"url\":\"{can}\"{rel}{dist}}},{{\"@type\":\"Book\",\"name\":\"{clir}\",\"alternateName\":{altn},\"inLanguage\":{inlang},\"bookFormat\":\"https://schema.org/EBook\",\"isAccessibleForFree\":true,\"url\":\"{can}\"}},{{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Ekovoz\",\"item\":\"{ori}/\"}},{{\"@type\":\"ListItem\",\"position\":2,\"name\":\"PDF\",\"item\":\"{ori}/pdf/\"}},{{\"@type\":\"ListItem\",\"position\":3,\"name\":\"{l}\",\"item\":\"{can}\"}}]}}]}}",
         can = json_escape_inner(&canonical),
         t = json_escape_inner(&seo_meta.title),
         d = json_escape_inner(&seo_meta.description),
-        l = json_escape_inner(&spec.lang),
+        inlang = in_language_json,
         lic = json_escape_inner(&spec.spdx_license),
+        rel = is_related_json,
         dist = distribution_json,
         clir = json_escape_inner(&clir_name),
         altn = alt_name_json,
         ori = json_escape_inner(origin),
+        l = json_escape_inner(&clir_profile.native_bcp47),
     );
 
-    let mut quotes_html = String::new();
-    for (osis, txt) in &spec.excerpts {
-        quotes_html.push_str(&format!(
-            "<blockquote class=\"qt\"><cite>{}</cite>{}</blockquote>",
-            escape_html(osis),
-            escape_html(txt)
-        ));
-    }
-
-    let _ = quotes_html;
     let first_book_label = if dir_attr == "rtl" {
         localize_rtl_book_name(ui_hint, &spec.first_book)
             .unwrap_or_else(|| crate::seo_landings_i18n::localize_book_name(ui_hint, &spec.first_book))
@@ -394,13 +418,13 @@ pub fn render_capsule_html_with_evangelios(
             }
         })
         .collect();
-    let books_preview = if book_list_items.len() <= 16 {
+    let books_preview = if book_list_items.len() <= 6 {
         book_list_items.join(" · ")
     } else {
         format!(
             "{} … (+{} {} · {})",
-            book_list_items[..10].join(" · "),
-            book_list_items.len() - 10,
+            book_list_items[..3].join(" · "),
+            book_list_items.len() - 3,
             ui_s.more_word,
             book_list_items.len(),
         )
@@ -479,14 +503,14 @@ pub fn render_capsule_html_with_evangelios(
         let sha8: String = dp.sha256.chars().take(8).collect();
         if !primary_pdf_taken {
             primary_btns.push_str(&format!(
-                "<a class=\"btn p\" href=\"{}\" rel=\"noopener\">PDF (<bdi dir=\"ltr\">JHN · {} KB</bdi>)</a>",
+                "<a class=\"btn p\" href=\"{}\" rel=\"noopener\">PDF (<bdi dir=\"ltr\">{} KB</bdi>)</a>",
                 escape_html(&dp.release_url),
                 (dp.bytes / 1024).max(1),
             ));
             primary_pdf_taken = true;
         } else {
             secondary_btns.push_str(&format!(
-                "<a class=\"btn\" href=\"{}\" rel=\"noopener\">PDF (<bdi dir=\"ltr\">JHN · {} KB</bdi>)</a>",
+                "<a class=\"btn\" href=\"{}\" rel=\"noopener\">PDF (<bdi dir=\"ltr\">{} KB</bdi>)</a>",
                 escape_html(&dp.release_url),
                 (dp.bytes / 1024).max(1),
             ));
@@ -524,9 +548,9 @@ pub fn render_capsule_html_with_evangelios(
             if let Some(ev) = eva_map.get(bk) {
                 let tag = if ev.is_portion { "*" } else { "" };
                 secondary_btns.push_str(&format!(
-                    "<a class=\"btn\" href=\"{}\">Eva {}{} (<bdi dir=\"ltr\">{}p</bdi>)</a>",
+                    "<a class=\"btn\" href=\"{}\">{}{} (<bdi dir=\"ltr\">{}p</bdi>)</a>",
                     escape_html(&ev.archive_pdf_url),
-                    escape_html(bk),
+                    escape_html(crate::seo_landings_i18n::localize_book_name(ui_hint, bk)),
                     tag,
                     ev.total_pages,
                 ));
@@ -545,15 +569,8 @@ pub fn render_capsule_html_with_evangelios(
         escape_html(&spec.sha256_prefix),
     ));
     let more_prints_lbl = ui_s.more_pdf_formats;
-    let core_note_html = if has_any_pdf {
-        format!(
-            "<p class=\"meta\">{} (<bdi dir=\"ltr\">{}</bdi>)</p>\n",
-            escape_html(ui_s.print_freedom_note),
-            escape_html(&spec.spdx_license),
-        )
-    } else {
-        String::new()
-    };
+    let _ = has_any_pdf;
+    let core_note_html = String::new();
     let l_contact_btn = match ui_hint.split(['-', '_']).next().unwrap_or("") {
         "es" => "Contacto / Reportar",
         "ar" => "تواصل / إبلاغ",
@@ -566,6 +583,10 @@ pub fn render_capsule_html_with_evangelios(
     };
 
     let mut desc_html = escape_html(&seo_meta.description);
+    let fam_clean = clir_profile.family.replace('_', " ");
+    if !fam_clean.is_empty() && fam_clean != "Unclassified" && fam_clean != "Papunesia" {
+        desc_html.push_str(&format!(" ({})", escape_html(&fam_clean)));
+    }
     let tr_trimmed = spec.translation_name.trim();
     if dir_attr == "rtl" && !tr_trimmed.is_empty() && tr_trimmed.is_ascii() {
         let esc_tr = escape_html(tr_trimmed);
@@ -581,27 +602,69 @@ pub fn render_capsule_html_with_evangelios(
     } else {
         escape_html(&clir_name)
     };
-    let title_suffix = if dir_attr == "rtl" { "ltr" } else { "auto" };
     let mut quotes_bdi = String::new();
     for (osis, txt) in &spec.excerpts {
-        let ref_display = if dir_attr == "rtl" {
+        let ref_display = if clir_profile.native_dir == "rtl" {
             localize_rtl_osis(ui_hint, osis)
         } else {
-            osis.clone()
+            crate::seo_landings_i18n::format_human_verse_ref(ui_hint, osis)
         };
         quotes_bdi.push_str(&format!(
-            "<blockquote class=\"qt\"><cite><bdi dir=\"auto\">{}</bdi></cite>{}</blockquote>",
-            escape_html(&ref_display),
-            escape_html(txt)
+            "<blockquote class=\"qt\" lang=\"{nlang}\" dir=\"{ndir}\" data-osis=\"{osis}\"><cite><bdi dir=\"auto\">{href}</bdi></cite>{qtxt}</blockquote>",
+            nlang = escape_html(&clir_profile.native_bcp47),
+            ndir = clir_profile.native_dir,
+            osis = escape_html(osis),
+            href = escape_html(&ref_display),
+            qtxt = escape_html(txt)
         ));
     }
-    quotes_html = quotes_bdi;
-    let _ = title_suffix;
+    let quotes_html = quotes_bdi;
+    let veh_section_attr = if clir_profile.class != crate::seo_clir_graph::PortalLangClass::CoreA {
+        format!(" lang=\"{}\"", escape_html(&clir_profile.vehicular_bcp47))
+    } else {
+        String::new()
+    };
 
-    let _ = spec.tier;
+    let mut hub_spokes_list = crate::seo_clir_graph::collect_spokes_for_hub(&spec.lang, 14);
+    let related_summary = match ui_hint.split(['-', '_']).next().unwrap_or("") {
+        "es" => "Lenguas hermanas conectadas",
+        "fr" => "Langues apparentées",
+        "pt" => "Línguas relacionadas",
+        "id" => "Bahasa terkait",
+        "ar" => "لغات شقيقة متصلة",
+        "hi" => "संबद्ध भाषाएँ",
+        "sw" => "Lugha zinazohusiana",
+        _ => "Related languages",
+    };
+    let render_spokes_block = |spokes: &[(String, String)]| -> String {
+        if spokes.is_empty() {
+            return String::new();
+        }
+        let links: String = spokes
+            .iter()
+            .map(|(slug, auto)| {
+                format!(
+                    "<a href=\"../{}/\">{} ({})</a>",
+                    escape_html(slug),
+                    escape_html(auto),
+                    escape_html(slug)
+                )
+            })
+            .collect();
+        format!(
+            "<details class=\"reg-group\" id=\"hubSpokes\"><summary>{} ({})</summary><nav class=\"tags\" aria-label=\"{}\">{}</nav></details>\n",
+            escape_html(related_summary),
+            spokes.len(),
+            escape_html(related_summary),
+            links,
+        )
+    };
+    let hub_spokes_html = render_spokes_block(&hub_spokes_list);
+
     let html_out = format!(
-        "<!DOCTYPE html>\n<html lang=\"{lang}\" dir=\"{dir}\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n{sec}<title>{title}</title>\n<meta name=\"description\" content=\"{desc}\">\n<link rel=\"canonical\" href=\"{can}\">\n{hreflangs}<meta property=\"og:type\" content=\"book\">\n<meta property=\"og:title\" content=\"{og_title}\">\n<meta property=\"og:description\" content=\"{og_desc}\">\n<meta property=\"og:url\" content=\"{can}\">\n<meta property=\"og:image\" content=\"{og_img}\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<script type=\"application/ld+json\">{ld}</script>\n<style>{css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a class=\"btn\" href=\"../\">← Ekovoz · {total} {bnoun}</a><span class=\"bdg\"><bdi dir=\"ltr\">{iso} · {kb} KB</bdi></span></header>\n<h1>{clir}</h1>\n<p class=\"meta\">{desc_html}</p>\n{core_note}<nav class=\"grid\" aria-label=\"Primary PDF & Reader Actions\">{pbtns}</nav>\n<details class=\"reg-group\"><summary>{more_lbl}</summary><div class=\"grid\">{sbtns}</div></details>\n<h2>{l_sample}</h2>\n{quotes}\n<h2>{l_books} ({bcount}) · <bdi dir=\"ltr\">{lic}</bdi></h2>\n<p class=\"meta\"><bdi dir=\"auto\">{books}</bdi></p>\n<h2>{l_reg}</h2>\n<section class=\"tags\" aria-label=\"Regional neighbors\"><a href=\"../\">{l_idx} ({total})</a>{nbrs}<a href=\"../../?work=biblia&amp;lang={lang}&amp;modal=support\">{l_contact}</a></section>\n</main>\n</body>\n</html>\n",
-        lang = escape_html(&spec.lang),
+        "<!DOCTYPE html>\n<html lang=\"{lang}\" dir=\"{dir}\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n{sec}<title>{title}</title>\n<meta name=\"description\" content=\"{desc}\">\n<link rel=\"canonical\" href=\"{can}\">\n{hreflangs}<meta property=\"og:type\" content=\"book\">\n<meta property=\"og:title\" content=\"{og_title}\">\n<meta property=\"og:description\" content=\"{og_desc}\">\n<meta property=\"og:url\" content=\"{can}\">\n<meta property=\"og:image\" content=\"{og_img}\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<script type=\"application/ld+json\">{ld}</script>\n<style>{css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a class=\"btn\" href=\"../\">← Ekovoz · {total} {bnoun}</a><span class=\"bdg\"><bdi dir=\"ltr\">{iso} · {kb} KB</bdi></span></header>\n<h1>{clir}</h1>\n<p class=\"meta\"{veh_attr}>{desc_html}</p>\n{core_note}<nav class=\"grid\" aria-label=\"Primary PDF & Reader Actions\">{pbtns}</nav>\n<details class=\"reg-group\"><summary>{more_lbl}</summary><div class=\"grid\">{sbtns}</div></details>\n<h2>{autonym_lbl} — {l_sample}</h2>\n{quotes}\n<h2>{autonym_lbl} — {l_books} ({bcount}) · <bdi dir=\"ltr\">{lic}</bdi></h2>\n<p class=\"meta\"><bdi dir=\"auto\">{books}</bdi></p>\n<h2>{l_reg}</h2>\n<section class=\"tags\"{veh_attr} aria-label=\"Regional neighbors\"><a href=\"../\">{l_idx} ({total})</a>{nbrs}<a href=\"../../?work=biblia&amp;lang={raw_lang}&amp;modal=support\">{l_contact}</a></section>\n{hub_spokes}</main>\n</body>\n</html>\n",
+        lang = escape_html(&clir_profile.root_html_lang),
+        raw_lang = escape_html(&spec.lang),
         dir = dir_attr,
         sec = render_static_security_meta_tags(),
         title = escape_html(&seo_meta.title),
@@ -618,6 +681,8 @@ pub fn render_capsule_html_with_evangelios(
         iso = escape_html(&spec.iso3),
         kb = pack_kb.max(1),
         clir = clir_html,
+        autonym_lbl = escape_html(&spec.autonym),
+        veh_attr = veh_section_attr,
         core_note = core_note_html,
         pbtns = primary_btns,
         more_lbl = escape_html(more_prints_lbl),
@@ -633,9 +698,21 @@ pub fn render_capsule_html_with_evangelios(
         nbrs = nbr_html,
         l_contact = escape_html(l_contact_btn),
         total = total_editions,
+        hub_spokes = hub_spokes_html,
     );
     let max_bytes = crate::seo_landings::MAX_SINGLE_LANDING_BYTES;
     let mut compact = html_out;
+    let soft_limit = if dir_attr == "rtl" { 11_100 } else { max_bytes };
+    while compact.len() > soft_limit && hub_spokes_list.len() > 3 {
+        let prev_block = render_spokes_block(&hub_spokes_list);
+        hub_spokes_list.pop();
+        let next_block = render_spokes_block(&hub_spokes_list);
+        compact = compact.replace(&prev_block, &next_block);
+    }
+    if compact.len() > soft_limit && !hub_spokes_list.is_empty() {
+        let prev_block = render_spokes_block(&hub_spokes_list);
+        compact = compact.replace(&prev_block, "");
+    }
     if compact.len() > max_bytes
         && let Some(eva_map) = archive_evangelios_v2
         && !eva_map.is_empty()
@@ -645,9 +722,9 @@ pub fn render_capsule_html_with_evangelios(
             if let Some(ev) = eva_map.get(bk) {
                 let tag = if ev.is_portion { "*" } else { "" };
                 compact_eva.push_str(&format!(
-                    "<a class=\"btn\" href=\"{}\">Eva {}{} ({}p)</a>",
+                    "<a class=\"btn\" href=\"{}\">{}{} (<bdi dir=\"ltr\">{}p</bdi>)</a>",
                     escape_html(&ev.archive_pdf_url),
-                    escape_html(bk),
+                    escape_html(crate::seo_landings_i18n::localize_book_name(ui_hint, bk)),
                     tag,
                     ev.total_pages,
                 ));
@@ -655,7 +732,7 @@ pub fn render_capsule_html_with_evangelios(
         }
         if !compact_eva.is_empty() {
             let item_link = format!(
-                "<a class=\"btn\" href=\"https://archive.org/details/ekovoz-evangelios-{}\">Evangelios PDF (MRK-JHN)</a>",
+                "<a class=\"btn\" href=\"https://archive.org/details/ekovoz-evangelios-{}\">Evangelios PDF</a>",
                 escape_html(&spec.lang),
             );
             compact = compact.replace(&compact_eva, &item_link);
@@ -684,13 +761,16 @@ pub fn render_capsule_html_with_evangelios(
     if compact.len() > max_bytes
         && let Some((osis, txt)) = spec.excerpts.first()
     {
-        let ref_display = if dir_attr == "rtl" {
+        let ref_display = if clir_profile.native_dir == "rtl" {
             localize_rtl_osis(ui_hint, osis)
         } else {
-            osis.clone()
+            crate::seo_landings_i18n::format_human_verse_ref(ui_hint, osis)
         };
         let short_quote = format!(
-            "<blockquote class=\"qt\"><cite><bdi dir=\"auto\">{}</bdi></cite>{}</blockquote>",
+            "<blockquote class=\"qt\" lang=\"{}\" dir=\"{}\" data-osis=\"{}\"><cite><bdi dir=\"auto\">{}</bdi></cite>{}</blockquote>",
+            escape_html(&clir_profile.native_bcp47),
+            clir_profile.native_dir,
+            escape_html(osis),
             escape_html(&ref_display),
             escape_html(&truncate_chars(txt, 80))
         );

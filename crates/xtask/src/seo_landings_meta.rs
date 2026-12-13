@@ -326,6 +326,175 @@ pub fn build_localized_seo_meta(
     }
 }
 
+fn localized_scope_phrase(ui_locale: &str, books_count: usize) -> String {
+    let base = ui_locale.trim().to_ascii_lowercase();
+    let short = base.split(['-', '_']).next().unwrap_or("en");
+    match short {
+        "es" => {
+            if books_count >= 66 {
+                "Biblia completa".to_string()
+            } else if books_count == 27 {
+                "Nuevo Testamento".to_string()
+            } else {
+                format!("Escrituras ({} libros)", books_count)
+            }
+        }
+        "fr" => {
+            if books_count >= 66 {
+                "Bible complète".to_string()
+            } else if books_count == 27 {
+                "Nouveau Testament".to_string()
+            } else {
+                format!("Écritures ({} livres)", books_count)
+            }
+        }
+        "pt" => {
+            if books_count >= 66 {
+                "Bíblia completa".to_string()
+            } else if books_count == 27 {
+                "Novo Testamento".to_string()
+            } else {
+                format!("Escrituras ({} livros)", books_count)
+            }
+        }
+        "id" => {
+            if books_count >= 66 {
+                "Alkitab lengkap".to_string()
+            } else if books_count == 27 {
+                "Perjanjian Baru".to_string()
+            } else {
+                format!("Kitab Suci ({} buku)", books_count)
+            }
+        }
+        _ => {
+            if books_count >= 66 {
+                "Complete Bible".to_string()
+            } else if books_count == 27 {
+                "New Testament".to_string()
+            } else {
+                format!("Scriptures ({} books)", books_count)
+            }
+        }
+    }
+}
+
+fn localized_natural_summary(
+    display_lang: &str,
+    alias: Option<&str>,
+    country: &str,
+    scope: &str,
+    clean_trans: &str,
+    books_count: usize,
+    verses_count: usize,
+    spdx_license: &str,
+    ui_locale: &str,
+) -> String {
+    let short = ui_locale.trim().to_ascii_lowercase();
+    let short = short.split(['-', '_']).next().unwrap_or("en");
+    let alias_note = alias
+        .filter(|a| !a.is_empty() && !display_lang.to_lowercase().contains(&a.to_lowercase()))
+        .map(|a| format!(" / {}", a))
+        .unwrap_or_default();
+    let trans_note = if clean_trans.is_empty() {
+        String::new()
+    } else {
+        format!(" ({})", clean_trans)
+    };
+    match short {
+        "es" => format!(
+            "Descarga o imprime gratis {}{} en {}{} ({}), {} libros y {} versículos ({}), sin anuncios ni registro.",
+            scope, trans_note, display_lang, alias_note, country, books_count, verses_count, spdx_license
+        ),
+        "fr" => format!(
+            "Téléchargez ou imprimez gratuitement {} en {}{} ({}) : {} livres, {} versets ({}), sans publicité.",
+            scope, display_lang, alias_note, country, books_count, verses_count, spdx_license
+        ),
+        "pt" => format!(
+            "Baixe ou imprima grátis {}{} em {}{} ({}), {} livros e {} versículos ({}), sem anúncios.",
+            scope, trans_note, display_lang, alias_note, country, books_count, verses_count, spdx_license
+        ),
+        _ => format!(
+            "Read or print the {}{} in {}{} ({}) free offline: {} books, {} verses ({}), no ads.",
+            scope, trans_note, display_lang, alias_note, country, books_count, verses_count, spdx_license
+        ),
+    }
+}
+
+/// Construye metadatos CLIR de triple ancla (`Autónimo · Exónimo · Alias + País`)
+/// con descripción factual libre de jerga técnica y podando boilerplate repetido (`D06`, `D08`, `ARB-EKOVOZ-160`).
+pub fn build_localized_seo_meta_with_clir(
+    autonym: &str,
+    clean_english_name: &str,
+    lang_slug: &str,
+    profile: &crate::seo_clir_graph::ClirLangProfile,
+    translation_name: &str,
+    spdx_license: &str,
+    books_count: usize,
+    verses_count: usize,
+    _pack_kb: usize,
+    ui_locale: &str,
+    _ui_strings: &LandingUiStrings,
+) -> LocalizedSeoMeta {
+    let tmpl = meta_template(ui_locale);
+    let clean_trans = translation_name.trim();
+    let short_ui = ui_locale.trim().to_ascii_lowercase();
+    let is_es = short_ui.starts_with("es");
+    let country = if is_es {
+        profile.primary_country_es.as_str()
+    } else {
+        profile.primary_country_en.as_str()
+    };
+
+    let exonym = if !clean_english_name.is_empty() && !clean_english_name.eq_ignore_ascii_case(autonym) {
+        clean_english_name
+    } else if !profile.vehicular_exonym.is_empty() && !profile.vehicular_exonym.eq_ignore_ascii_case(autonym) {
+        profile.vehicular_exonym.as_str()
+    } else {
+        ""
+    };
+
+    let anchor_pair = if exonym.is_empty() {
+        format!("{} ({})", autonym, lang_slug)
+    } else {
+        format!("{} · {} ({})", autonym, exonym, lang_slug)
+    };
+    let short_bible = if is_es {
+        "Biblia PDF Gratis"
+    } else if short_ui.starts_with("fr") {
+        "Bible PDF Gratuite"
+    } else {
+        "Free Bible PDF"
+    };
+    let scope = localized_scope_phrase(ui_locale, books_count);
+    let first_alias = profile.colloquial_aliases.first().map(String::as_str);
+    let description = localized_natural_summary(
+        autonym,
+        first_alias,
+        country,
+        &scope,
+        clean_trans,
+        books_count,
+        verses_count,
+        spdx_license,
+        ui_locale,
+    );
+    let title = format!("{} — {} · {} · Ekovoz", anchor_pair, short_bible, country);
+    let og_title = if clean_trans.is_empty() {
+        format!("{} — {} ({})", anchor_pair, tmpl.bible_label, country)
+    } else {
+        format!("{} — {} ({})", anchor_pair, clean_trans, tmpl.bible_label)
+    };
+
+    LocalizedSeoMeta {
+        title,
+        og_title,
+        og_description: description.clone(),
+        description,
+        print_shop_label: tmpl.print_shop_label,
+        bilingual_btn_prefix: tmpl.bilingual_btn_prefix,
+    }
+}
+
 /// Normaliza el exónimo en inglés evitando filtración de nombres en español (`Árabe`, etc.) en portales no-`es`.
 pub fn canonical_english_language_name(lang: &str, iso3: &str, raw_name: &str) -> String {
     let l = lang.trim().to_ascii_lowercase();
@@ -508,5 +677,38 @@ mod tests {
         assert_eq!(resolve_diglossic_bridge_pair("ar", "arb", "ar"), Some("en"));
         assert_eq!(resolve_diglossic_bridge_pair("en", "eng", "en"), Some("fr"));
         assert_eq!(resolve_diglossic_bridge_pair("es", "spa", "es"), None);
+
+        let hat_profile = crate::seo_clir_graph::ClirLangProfile {
+            class: crate::seo_clir_graph::PortalLangClass::CongruentIso1B,
+            root_html_lang: "ht".to_string(),
+            root_dir: "ltr",
+            native_bcp47: "ht".to_string(),
+            native_dir: "ltr",
+            vehicular_bcp47: "fr".to_string(),
+            vehicular_slug: "fr".to_string(),
+            primary_country_iso2: "HT".to_string(),
+            primary_country_es: "Haití".to_string(),
+            primary_country_en: "Haiti".to_string(),
+            family: "Indo-European".to_string(),
+            vehicular_exonym: "Créole haïtien".to_string(),
+            colloquial_aliases: vec!["Kreyol ayisyen".to_string(), "Haitian Creole".to_string()],
+            is_class_b_hreflang_eligible: true,
+        };
+        let m_hat = build_localized_seo_meta_with_clir(
+            "Kreyòl ayisyen",
+            "Haitian Creole",
+            "hat",
+            &hat_profile,
+            "Open Creole Bible",
+            "CC0-1.0",
+            66,
+            31102,
+            820,
+            "fr",
+            landing_strings("fr"),
+        );
+        assert!(m_hat.title.contains("Kreyòl ayisyen") && m_hat.title.contains("Haitian Creole") && m_hat.title.contains("Haiti"));
+        assert!(!m_hat.description.contains("Tier") && !m_hat.description.contains(".ekpack"));
+        assert!(m_hat.description.contains("Haiti") && m_hat.description.contains("66"));
     }
 }

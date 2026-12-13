@@ -13,6 +13,7 @@ pub mod regional_zips;
 pub mod releases;
 pub mod scale_cli;
 pub mod seo_audit;
+pub mod seo_clir_graph;
 pub mod seo_landings;
 pub mod seo_landings_html;
 pub mod seo_landings_i18n;

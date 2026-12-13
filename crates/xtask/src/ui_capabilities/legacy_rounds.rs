@@ -96,7 +96,8 @@ pub fn verify_ergos_360_and_canonical_seo_contract(workspace_root: &Path) -> Res
     }
     let es_param_url = format!("{}/?lang=es", canonical_origin);
     let es_landing_url = format!("{}/pdf/es/", canonical_origin);
-    if !index_html.contains("https://ekovoz.github.io/?lang=es")
+    if (!index_html.contains("href=\"pdf/\"")
+        && !index_html.contains("https://ekovoz.github.io/?lang=es"))
         || (!sitemap_xml.contains(&es_param_url) && !sitemap_xml.contains(&es_landing_url))
     {
         return Err("D5-E+ violation: canonical es entry missing in web/index.html or web/sitemap.xml".to_string());

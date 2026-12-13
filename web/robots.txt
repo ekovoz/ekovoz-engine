@@ -43,4 +43,4 @@ User-agent: CCBot
 Allow: /
 
 Sitemap: https://ekovoz.github.io/sitemap_index.xml
-
+Sitemap: https://ekovoz.github.io/sitemap.xml
