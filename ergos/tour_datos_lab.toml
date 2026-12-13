@@ -1,0 +1,43 @@
+# ergos/tour_datos_lab.toml — Suite Canónica /datos/ y Subportales (<= 6 actos, 0 overrides DOM)
+project              = "ekovoz"
+default_persona      = "ingeniero_apple_mac"
+auto_discover_routes = false
+
+[[acts]]
+id            = "l01_datos_home"
+name          = "Laboratorio /datos/ · Plano L2 y retorno simétrico al lector"
+smoke         = true
+path_or_hash  = "/datos/"
+action_js     = "(() => { const back = document.querySelector('a[href^=\"../\"], a[data-intent=\"back-to-reader\"]'); return Boolean(document.querySelector('main') && back); })()"
+wait_selector = "main"
+
+[[acts]]
+id            = "l02_datos_validador"
+name          = "Laboratorio /datos/#validador · Sede única de validación USFM/DOCX"
+path_or_hash  = "/datos/#validador"
+wait_selector = "main"
+
+[[acts]]
+id            = "l03_datos_autenticidad"
+name          = "Laboratorio /datos/#autenticidad · Manifiestos, Berne 15.3 e Inspector"
+path_or_hash  = "/datos/#autenticidad"
+wait_selector = "main"
+
+[[acts]]
+id            = "l04_studio_lens_redirect"
+name          = "Lente PutGet · ?layer=studio redirige limpiamente a /datos/"
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=GEN.1.1&layer=studio&tab=observatory"
+wait_selector = "main"
+
+[[acts]]
+id            = "l05_pdf_ar_bidi"
+name          = "Subportal /pdf/ar/ · Aislamiento BiDi <bdi> y unidades coherentes"
+smoke         = true
+path_or_hash  = "/pdf/ar/"
+wait_selector = "main"
+
+[[acts]]
+id            = "l06_lector_offline_es"
+name          = "Puente /obras/biblia/packs/es/lector_offline_es.html · Etiquetado honesto"
+path_or_hash  = "/obras/biblia/packs/es/lector_offline_es.html"
+wait_selector = "main"

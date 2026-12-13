@@ -1,0 +1,64 @@
+# ergos/tour_reader_desktop.toml — Suite Canónica Desktop L1 (<= 8 actos, 0 overrides DOM)
+project              = "ekovoz"
+default_persona      = "ingeniero_apple_mac"
+auto_discover_routes = false
+
+[[acts]]
+id            = "d01_lectura_escritorio"
+name          = "Escritorio · Cabecera limpia, Genesis 1:1 y señal data-ekovoz-ready"
+smoke         = true
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=GEN.1.1"
+wait_selector = "html[data-ekovoz-ready='true']"
+
+[[acts]]
+id            = "d02_aa_apariencia"
+name          = "Escritorio · Popover Aa Sepia y registro lingüístico"
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=JHN.1.1"
+action_js     = "(() => { const trig = document.getElementById('btnAppearanceMenu'); const pop = document.getElementById('appearancePopover'); if (pop && pop.hidden && trig) trig.click(); return Boolean(pop && !pop.hidden); })()"
+wait_selector = "#appearancePopover"
+
+[[acts]]
+id            = "d03_estudio_pasaje"
+name          = "Escritorio · Gaveta Estudiar ligada al pasaje"
+smoke         = true
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=ROM.8.28&sheet=study&subtab=words"
+action_js     = "(() => { const p = document.getElementById('bibleEasyDrawerPanel'); const b = document.getElementById('bibleEasyDrawer'); if (p && p.hidden && b) b.click(); return Boolean(p && !p.hidden); })()"
+wait_selector = "#bibleEasyDrawerPanel"
+
+[[acts]]
+id            = "d04_imprimir_2pasos"
+name          = "Escritorio · Gaveta Imprimir 2 pasos y Archive.org único"
+smoke         = true
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=JHN.3.16&sheet=print&subtab=doses"
+action_js     = "(() => { const s = document.getElementById('biblePrintEditionsSheet'); const b = document.getElementById('btnOpenPrintEditionsSheet'); if (s && s.hidden && b) b.click(); return Boolean(s && !s.hidden); })()"
+wait_selector = "#biblePrintEditionsSheet"
+
+[[acts]]
+id            = "d05_offline_limpio"
+name          = "Escritorio · Hoja Biblioteca sin Conexión aislada"
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=GEN.1.28&sheet=offline"
+action_js     = "(() => { const s = document.getElementById('bibleOfflineLibrarySheet'); const b = document.getElementById('btnOpenOfflineLibrarySheet'); if (s && s.hidden && b) b.click(); return Boolean(s && !s.hidden); })()"
+wait_selector = "#bibleOfflineLibrarySheet"
+
+[[acts]]
+id            = "d06_felices_nativo"
+name          = "Escritorio · Obra Los Felices PDFs directos 1-clic"
+smoke         = true
+path_or_hash  = "/index.html?work=felices&lang=es&ui=es&plate=24"
+action_click  = "#tabWorkFelices"
+wait_selector = "#felicesSovereignSection"
+
+[[acts]]
+id            = "d07_evangelios_nativo"
+name          = "Escritorio · Obra Evangelios V2 Estante y Print WASM"
+smoke         = true
+path_or_hash  = "/index.html?work=evangelios&lang=es&ui=es"
+action_click  = "#tabWorkEvangelios"
+wait_selector = "#evangeliosV2Host"
+
+[[acts]]
+id            = "d08_menu_mas_y_autenticidad"
+name          = "Escritorio · Menú Más y Modal Autenticidad CC0 + Ed25519"
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=JHN.1.1"
+action_js     = "(() => { const moreBtn = document.getElementById('btnMoreWorkActions'); const pop = document.getElementById('moreWorkActionsPopover'); if (moreBtn && pop && pop.hidden) moreBtn.click(); return Boolean(pop && !pop.hidden); })()"
+wait_selector = "#moreWorkActionsPopover"

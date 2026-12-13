@@ -1,0 +1,53 @@
+# ergos/tour_reader_mobile.toml — Suite Canónica Móvil 360x740 (<= 8 actos, 0 overrides DOM)
+project              = "ekovoz"
+default_persona      = "tepehuana"
+auto_discover_routes = false
+
+[[acts]]
+id            = "m01_lectura_movil"
+name          = "Móvil 360x740 · Barra identidad <= 52 px + Génesis 1:1 visible"
+smoke         = true
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=GEN.1.1"
+wait_selector = "html[data-ekovoz-ready='true']"
+
+[[acts]]
+id            = "m02_imprimir_movil"
+name          = "Móvil · Hoja Imprimir modal y dock pulgar oculto"
+smoke         = true
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=ROM.8.28&sheet=print&subtab=doses"
+action_js     = "(() => { const s = document.getElementById('biblePrintEditionsSheet'); const b = document.getElementById('btnOpenPrintEditionsSheet'); if (s && s.hidden && b) b.click(); return Boolean(s && !s.hidden && document.body.getAttribute('data-overlay-open') === 'true'); })()"
+wait_selector = "#biblePrintEditionsSheet"
+
+[[acts]]
+id            = "m03_offline_movil"
+name          = "Móvil · Hoja Offline sin desbordamiento de insignia"
+smoke         = true
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=GEN.1.28&sheet=offline"
+action_js     = "(() => { const s = document.getElementById('bibleOfflineLibrarySheet'); const b = document.getElementById('btnOpenOfflineLibrarySheet'); if (s && s.hidden && b) b.click(); return Boolean(s && !s.hidden); })()"
+wait_selector = "#bibleOfflineLibrarySheet"
+
+[[acts]]
+id            = "m04_idiomas_embudo"
+name          = "Móvil · Embudo de idiomas cero-tecleo"
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=JHN.3.16"
+action_js     = "(() => { const d = document.getElementById('bibleLanguageAndRegisterDrawer'); const b = document.getElementById('sovereignCorpusLangBtn'); if (d && !d.open && b) b.click(); return Boolean(d && d.open); })()"
+wait_selector = "#bibleLanguageAndRegisterDrawer"
+
+[[acts]]
+id            = "m05_felices_persa_rtl"
+name          = "Móvil · Los Felices RTL Persa sin fugas de español"
+path_or_hash  = "/index.html?work=felices&lang=fa&ui=fa&plate=1"
+wait_selector = "#felicesSovereignSection"
+
+[[acts]]
+id            = "m06_evangelios_movil"
+name          = "Móvil · Evangelios V2 legible en 360px"
+path_or_hash  = "/index.html?work=evangelios&lang=es&ui=es"
+wait_selector = "#evangeliosV2Host"
+
+[[acts]]
+id            = "m07_footer_sin_oclusion"
+name          = "Móvil · Pie de página sin oclusión de dock"
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=PSA.119.1"
+action_js     = "(() => { const f = document.getElementById('siteGlobalFooter'); if (f) f.scrollIntoView({ block: 'end' }); return Boolean(f); })()"
+wait_selector = "#siteGlobalFooter"
