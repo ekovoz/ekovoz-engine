@@ -116,8 +116,8 @@ test("SLICE_R11_05: Arranque alinea uiLocale con el corpus inicial por defecto s
   const explicitMix = parseInitialRouteAndLocale({ search: "?ui=en&lang=es" });
   assert.deepEqual([explicitMix.ui, explicitMix.lang], ["en", "es"]);
 
-  const mkMockWin = (navigatorLanguages) => {
-    const attrs = { lang: "en" };
+  const mkMockWin = (navigatorLanguages, htmlLang = "es") => {
+    const attrs = { lang: htmlLang };
     const doc = {
       documentElement: { setAttribute(k, v) { attrs[k] = v; }, getAttribute(k) { return attrs[k] ?? null; } },
       body: { setAttribute() {}, getAttribute() { return null; }, dataset: {} },
@@ -146,6 +146,22 @@ test("SLICE_R11_05: Arranque alinea uiLocale con el corpus inicial por defecto s
   assert.deepEqual([ctrlEn.state.uiLocale, ctrlEn.state.lang], ["en", "en"]);
   const ctrlEs = await bootBrowserMostrador(mkMockWin(["es-MX", "es"]), { source: diskSource });
   assert.deepEqual([ctrlEs.state.uiLocale, ctrlEs.state.lang], ["es", "es"]);
+  for (const unsupported of [["de-DE", "de"], ["pl-PL"], ["zh-TW"]]) {
+    const ctrlFallback = await bootBrowserMostrador(mkMockWin(unsupported, "es"), { source: diskSource });
+    assert.deepEqual([ctrlFallback.state.uiLocale, ctrlFallback.state.lang], ["en", "en"], `Fallback must be en for ${unsupported.join(",")}`);
+  }
+  for (const [navTags, expected] of [
+    [["vi-VN"], "vie"],
+    [["my-MM"], "mya"],
+    [["ne-NP"], "npi"],
+    [["lo-LA"], "lao"],
+    [["ha-NG"], "hau"],
+  ]) {
+    const ctrlIso1 = await bootBrowserMostrador(mkMockWin(navTags, "es"), { source: diskSource });
+    assert.deepEqual([ctrlIso1.state.uiLocale, ctrlIso1.state.lang], [expected, expected], `Browser ${navTags[0]} must map to ${expected}`);
+  }
+  const routeVi = parseInitialRouteAndLocale({ search: "?ui=vi" });
+  assert.deepEqual([routeVi.ui, routeVi.lang], ["vie", "vie"]);
 });
 
 test("SLICE_R11_04: SW sirve artefactos Evangelios V2 cache-first sin /data/evangelios/corpus.json", async () => {

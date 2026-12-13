@@ -12,6 +12,16 @@
 
 export const DEFAULT_LOCALE = "en";
 
+/** Alias ISO 639-1 (navegador) -> catálogo ISO 639-3 (o viceversa) en web/i18n/. */
+export const UI_CATALOG_LANGUAGE_ALIASES = Object.freeze({
+  vi: "vie",
+  my: "mya",
+  ne: "npi",
+  lo: "lao",
+  ha: "hau",
+  swh: "sw",
+});
+
 /** Subetiquetas probables (CLDR likelySubtags) para idiomas cuya escritura decide el texto. */
 const LIKELY_SCRIPT_BY_LANGUAGE = {
   zh: "Hans",
@@ -20,6 +30,7 @@ const LIKELY_SCRIPT_BY_LANGUAGE = {
   uz: "Latn",
   az: "Latn",
   ha: "Latn",
+  hau: "Latn",
   mn: "Cyrl",
 };
 
@@ -128,7 +139,9 @@ export function negotiate(requested, available, fallback = DEFAULT_LOCALE) {
   for (const tag of wanted) {
     const wantedScript = effectiveScript(tag);
     for (const candidate of lookupChain(tag)) {
-      const hit = byCanonical.get(candidate.toLowerCase());
+      const key = candidate.toLowerCase();
+      const aliased = UI_CATALOG_LANGUAGE_ALIASES[key];
+      const hit = byCanonical.get(key) || (aliased ? byCanonical.get(aliased) : undefined);
       if (!hit) continue;
       const candidateScript = effectiveScript(hit);
       if (wantedScript && candidateScript && wantedScript !== candidateScript) continue;

@@ -263,3 +263,15 @@ test("SLICE_EV2LB_08_kan_mal_and_persian_assamese_localized_numerals", () => {
   assert.equal(formatLocalizedNumeralWeb(12, "asm"), "১২");
   assert.equal(formatLocalizedNumeralWeb(12, "beng"), "১২");
 });
+
+test("negotiate_iso639_1_browser_tags_resolve_iso639_3_catalogs_and_fallback_en", () => {
+  assert.equal(negotiate(["vi-VN"], available), "vie");
+  assert.equal(negotiate(["my-MM"], available), "mya");
+  assert.equal(negotiate(["ne-NP"], available), "npi");
+  assert.equal(negotiate(["lo-LA"], available), "lao");
+  assert.equal(negotiate(["ha-NG"], available), "hau");
+  assert.equal(negotiate(["swh"], available), "sw");
+  assert.equal(negotiate(["ha-SD"], available), "en");
+  assert.equal(negotiate(["de-DE"], available), "en");
+  assert.equal(negotiate(["pl-PL"], available), "en");
+});

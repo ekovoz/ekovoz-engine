@@ -7,7 +7,7 @@ import { setActivePlateIndex } from "../i18n_ui.js";
 import { projectCrossWorkCoordinate } from "./bridge_and_chapter.js";
 import { resolveCapabilityIntentLayer } from "./dom_projection_contracts.js";
 import { SINGLE_OWNER_CAPABILITY_MAP } from "./projection_contract.js";
-import { negotiate, requestedUiLocales } from "./i18n.js";
+import { DEFAULT_LOCALE, negotiate, requestedUiLocales } from "./i18n.js";
 import { ensureVaultHydrated } from "./offline_mesh.js";
 import { parseBiblicalCoordinateReference } from "./reference.js";
 import { applyInitialSurfaceModeFromUrl } from "./surface_compositor.js";
@@ -65,7 +65,7 @@ export function createMostradorBootstrap({ createMostradorController }) {
     const negotiatedUi = negotiate(
       requestedUiLocales({ search: win.location?.search || "", savedPreference: savedUi, navigatorLanguages: navLangs }),
       INITIAL_UI_LOCALES,
-      doc.documentElement.getAttribute("lang") || "en",
+      DEFAULT_LOCALE,
     );
     const route = parseInitialRouteAndLocale({
       search: win.location?.search || "",

@@ -443,6 +443,7 @@ test("SLICE_R4_14_explicit_plate_query_stays_on_plate_1_without_quotient_overrid
   const fakeWin = {
     document: fakeDoc,
     location: { search: "?work=felices&plate=1", pathname: "/", href: "http://127.0.0.1/?work=felices&plate=1" },
+    navigator: { languages: ["es"], language: "es" },
     history: { replaceState() { }, pushState() { } },
     addEventListener() { },
   };

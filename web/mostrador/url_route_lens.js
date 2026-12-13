@@ -4,6 +4,7 @@
 // bilingual bridge pair, print profile, and R11 draft preview gate (`GOLD-634`).
 // ============================================================================
 
+import { UI_CATALOG_LANGUAGE_ALIASES } from "./i18n.js";
 import { isWorkVisible, parsePreviewWorksParam, resolveStudioTabFromSearch, WORK_LIFECYCLE } from "./projection_contract.js";
 
 const FELICES_N = 27;
@@ -181,7 +182,9 @@ export function parseInitialRouteAndLocale({
   const rR = g("ref");
   const bookParamRef = rR ? "" : buildCoordinateFromQueryParts(g("book"), g("chapter"), g("verse"));
   const resolvedRef = rR || bookParamRef;
-  const ui = g("ui") || defaultUi || "en";
+  const rawUi = g("ui");
+  const normUi = rawUi ? (UI_CATALOG_LANGUAGE_ALIASES[rawUi.toLowerCase()] || rawUi) : "";
+  const ui = normUi || defaultUi || "en";
   const lang = g("lang") || defaultLang || resolveDefaultCorpusLangForUi(ui);
   const rawIntentParam = g("intent").toLowerCase();
   const rawLayerParam = g("layer").toLowerCase();
