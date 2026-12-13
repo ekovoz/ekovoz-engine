@@ -18,8 +18,8 @@ import {
   simulateKanungoSauvolaGeneration,
 } from "./drawer_print.js";
 import {
-  HAREL_DOSIS_SUBTABS,
   applyStaticChromeTranslations as applyStaticChromeTranslationsImpl,
+  HAREL_DOSIS_SUBTABS,
   hydrateShareAndAuditDrawerPanel as hydrateShareAndAuditDrawerPanelImpl,
 } from "./drawer_share.js";
 import {

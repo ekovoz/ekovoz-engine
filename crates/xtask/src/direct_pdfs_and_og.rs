@@ -159,21 +159,7 @@ pub fn emit_8_og_script_cards(web_dir: &Path) -> Result<usize, String> {
 }
 
 fn normalize_typeset_script(raw_script: &str, lang: &str) -> String {
-    let s = raw_script.trim();
-    match (s, lang) {
-        ("Hang", _) | (_, "ko") => "Kore".to_string(),
-        ("", "ru") => "Cyrl".to_string(),
-        ("", "zh-Hans") => "Hans".to_string(),
-        ("", "zh-Hant") => "Hant".to_string(),
-        ("", "ja") => "Jpan".to_string(),
-        ("", "hi" | "npi") => "Deva".to_string(),
-        ("", "bn") => "Beng".to_string(),
-        ("", "ar" | "fa" | "ur") => "Arab".to_string(),
-        ("", "mya") => "Mymr".to_string(),
-        ("", "lao") => "Laoo".to_string(),
-        ("", _) => "Latn".to_string(),
-        _ => s.to_string(),
-    }
+    editorial_core::language::normalize_iso15924_script(raw_script, lang).to_string()
 }
 
 fn parse_jhn_verse_spans(pairs: &[(String, String)]) -> Vec<VerseSpan> {
@@ -358,6 +344,30 @@ pub fn load_direct_pdf_entries(workspace_root: &Path) -> BTreeMap<String, Direct
         .collect()
 }
 
+/// Emite el resumen compacto y perezoso `web/data/distribution_mirrors.json` (~3 KB, 0 B en arranque frío)
+/// exponiendo los 7 ZIPs regionales de diáspora y los 24 PDFs Simplex directos (GitHub Releases + Archive.org).
+pub fn emit_distribution_mirrors_json(workspace_root: &Path, web_dir: &Path) -> Result<usize, String> {
+    let regional_zips = crate::regional_zips::load_regional_zip_entries(workspace_root);
+    let direct_entries: Vec<DirectPdfEntry> = load_direct_pdf_entries(workspace_root).into_values().collect();
+    let payload = serde_json::json!({
+        "schema_version": "1.0.0",
+        "release_tag": DIRECT_PDF_RELEASE_TAG,
+        "archive_item_id": ARCHIVE_ITEM_ID,
+        "archive_collection_url": format!("https://archive.org/details/{}", ARCHIVE_ITEM_ID),
+        "regional_zips": regional_zips,
+        "direct_simplex_pdfs": direct_entries,
+    });
+    let data_dir = web_dir.join("data");
+    fs::create_dir_all(&data_dir).map_err(|e| format!("Error creando {}: {e}", data_dir.display()))?;
+    let out_path = data_dir.join("distribution_mirrors.json");
+    fs::write(
+        &out_path,
+        serde_json::to_string_pretty(&payload).map_err(|e| e.to_string())? + "\n",
+    )
+    .map_err(|e| format!("Error escribiendo {}: {e}", out_path.display()))?;
+    Ok(payload["regional_zips"].as_array().map(|a| a.len()).unwrap_or(0))
+}
+
 /// Compila los Top-24 Evangelios de Juan (Imprenta Simplex 1 cara) fuera de `web/` y emite
 /// `direct_pdfs_manifest.json` + `archive_bundle.json` + `SHA256SUMS.txt` + `8` tarjetas `web/og/*.png`.
 pub fn build_direct_pdfs_24_and_manifests(
@@ -416,10 +426,12 @@ pub fn build_direct_pdfs_24_and_manifests(
         }
         let raw_script = script_by_lang.get(*lang).map(String::as_str).unwrap_or("");
         let script = normalize_typeset_script(raw_script, lang);
-        let is_rtl = matches!(*lang, "ar" | "ur" | "fa");
+        let is_rtl = matches!(script.as_str(), "Arab" | "Aran" | "Hebr" | "Syrc" | "Thaa");
+        let jhn_title =
+            editorial_typeset::editorial_pdf_spec::resolve_book_title_3_tier(workspace_root, lang, "JHN");
 
         let req = StreamingTandaRequest {
-            tanda_id: "DIRECT-JHN-SIMPLEX",
+            tanda_id: &jhn_title,
             lang_code: lang,
             script_iso15924: &script,
             is_rtl,

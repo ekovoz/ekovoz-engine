@@ -4,7 +4,7 @@
 import { normalizeRootNotesEntries } from "./drawer_hydrators.js";
 import { isWorkVisible } from "./projection_contract.js";
 
-export const CASCADE_LEVELS = ["L1", "L2", "L3", "L4", "L5"];
+const CASCADE_LEVELS = ["L1", "L2", "L3", "L4", "L5"];
 
 const NEGATION_MARKERS_LIST = [
   "no",
@@ -268,7 +268,19 @@ export const CANONICAL_5_OT_TRANSLATION_WAVES = [
 ];
 
 export const FIELD_WORKSHOP_STP_LEXICON = [];
-export const STRONG_CONCORDANCE_COUNTS = {
+
+export function hydrateFieldWorkshopStpLexicon(entriesOrDoc = null) {
+  const list = Array.isArray(entriesOrDoc)
+    ? entriesOrDoc
+    : entriesOrDoc?.stp_ot_lexicon_600 || entriesOrDoc?.stp_lexicon_600 || entriesOrDoc?.stp_lexicon || [];
+  if (!Array.isArray(list) || list.length === 0) return FIELD_WORKSHOP_STP_LEXICON.length;
+  FIELD_WORKSHOP_STP_LEXICON.length = 0;
+  for (const item of list) {
+    if (item && typeof item === "object") FIELD_WORKSHOP_STP_LEXICON.push(item);
+  }
+  return FIELD_WORKSHOP_STP_LEXICON.length;
+}
+const STRONG_CONCORDANCE_COUNTS = {
   H0430: { biblia_occurrences: 2576, evangelios_occurrences: 18, felices_occurrences: 6, sample_refs: ["GEN.1.1", "GEN.1.2", "PSA.23.1", "ISA.40.1"] },
   H3068: { biblia_occurrences: 6828, evangelios_occurrences: 24, felices_occurrences: 8, sample_refs: ["GEN.2.4", "PSA.23.1", "ISA.53.1", "MAL.3.6"] },
   H7225: { biblia_occurrences: 51, evangelios_occurrences: 4, felices_occurrences: 1, sample_refs: ["GEN.1.1", "PRO.1.7", "JER.26.1"] },
@@ -283,7 +295,7 @@ let SISTER_WORKS_CASCADE_SYNC = {
   evangelios: { total_cascaded_verses: 52, entries: [] },
   felices: { total_cascaded_verses: 28, entries: [] },
 };
-export const KEY_TERMS_GLOSSARY = [
+const KEY_TERMS_GLOSSARY = [
   { term_id: "KT-001", source_lemma: "H0776/אֶרֶץ", bridge_es: "tierra", vernacular_stp: "oidha'", domain: "IDS-1-210:Physical_World", g2_score: 178.69 },
   { term_id: "KT-014", source_lemma: "H8064/שָׁמַיִם", bridge_es: "cielo", vernacular_stp: "tɨkɨr", domain: "IDS-1-510:Physical_World", g2_score: 240.46 },
   { term_id: "KT-068", source_lemma: "H2617/חֶסֶד", bridge_es: "amor", vernacular_stp: "xoi'kam", domain: "IDS-16-300:Emotion", g2_score: 334.47 },
@@ -299,7 +311,7 @@ export const UNCERTAINTY_QUEUE_60 = [
   { rank: 5, verse_id: "JHN.18.5", rung: "Rung1SwadeshAndNsm65", marginal_gain_bits: 48.0, semantic_uncertainty_u: 0.757, priority_tier: "TIER_3_ROJO_PRIORIDAD_HUMANA" },
   { rank: 6, verse_id: "JHN.11.56", rung: "Rung1SwadeshAndNsm65", marginal_gain_bits: 47.0, semantic_uncertainty_u: 0.749, priority_tier: "TIER_3_ROJO_PRIORIDAD_HUMANA" },
 ];
-export let EXTERNAL_AUDIT_8_LOCKS = {
+let EXTERNAL_AUDIT_8_LOCKS = {
   all_8_locks_passed: true,
   detected_format: "DOCX_OOXML",
   detected_tradition: "ProtestantKjv",
@@ -322,7 +334,7 @@ export const TIER3A_CONTINUUMS = [
   { donor_lang: "es", target_lang: "pt", asjp_ldnd: 0.3446, sample_projected_cognates: "eu tu nos um", sovereign_tier: "Tier3BMdlAtomicBatchAssisted" },
   { donor_lang: "id", target_lang: "ms", asjp_ldnd: 0.01, sample_projected_cognates: "saya kamu kami satu", sovereign_tier: "Tier3ADialectalWfstProjection" },
 ];
-export let FLOOR_1_SENTENCE_SPEC = {
+let FLOOR_1_SENTENCE_SPEC = {
   single_sentence_unlocked_floor: 291,
   floor_1_sentence_spec: "GEN.3.1 · Prioridad 1 · 291 lenguas desbloqueadas con 1 oración",
   estimated_native_speaker_hours: 30,
@@ -376,12 +388,12 @@ export let MASTER_CENSUS_SUMMARY = {
 };
 
 export const TALLER_CC0_ARTIFACTS = [
-  { id: "01_diccionario", file: "01_diccionario_strong_es_glosa.tsv", label: "📘 1. Diccionario Strong ↔ Glosa Puente (TSV)" },
-  { id: "02_concordancia", file: "02_concordancia_exhaustiva.tsv", label: "🔍 2. Concordancia Exhaustiva por Raíz (TSV)" },
-  { id: "03_plantilla", file: "03_plantilla_correcciones_campo.toml", label: "📝 3. Plantilla de Correcciones de Campo L1–L5 (TOML)" },
-  { id: "04_historias", file: "04_100_historias_biblicas_orales.md", label: "🗣️ 4. 100 Historias Bíblicas Orales (Markdown)" },
-  { id: "05_armonizacion", file: "05_guia_armonizacion_comunitaria_cc0.md", label: "🤝 5. Guía de Armonización Comunitaria CC0" },
-  { id: "06_escalera250", file: "06_escalera_elicitacion_250_versiculos.tsv", label: "🪜 6. Escalera Submodular CELF de 250 Versículos (TSV)" },
+  { id: "01_diccionario", file: "01_diccionario_strong_es_glosa.tsv", label: "1. Diccionario Strong ↔ Glosa Puente (TSV)" },
+  { id: "02_concordancia", file: "02_concordancia_exhaustiva.tsv", label: "2. Concordancia Exhaustiva por Raíz (TSV)" },
+  { id: "03_plantilla", file: "03_plantilla_correcciones_campo.toml", label: "3. Plantilla de Correcciones de Campo L1–L5 (TOML)" },
+  { id: "04_historias", file: "04_100_historias_biblicas_orales.md", label: "4. 100 Historias Bíblicas Orales (Markdown)" },
+  { id: "05_armonizacion", file: "05_guia_armonizacion_comunitaria_cc0.md", label: "5. Guía de Armonización Comunitaria CC0" },
+  { id: "06_escalera250", file: "06_escalera_elicitacion_250_versiculos.tsv", label: "6. Escalera Submodular CELF de 250 Versículos (TSV)" },
 ];
 
 export function sanitizePipeField(value) {
@@ -390,7 +402,7 @@ export function sanitizePipeField(value) {
     .trim();
 }
 
-export function computeDeterministicContentHashHex(input) {
+function computeDeterministicContentHashHex(input) {
   const str = String(input ?? "");
   const lanes = [
     0x811c9dc5, 0x9e3779b9, 0x85ebca6b, 0xc2b2ae35,
@@ -601,7 +613,7 @@ export function computeSisterWorksCascade({
   const evangeliosTargets =
     evangeliosEntries.length > 0
       ? evangeliosEntries.slice(0, 3).map((e) => `${e.verse_id || "JHN.1.1"} (${e.work || "evangelios"})`)
-      : ["Semana 01 (JHN.1.1–18)", "Semana 14 (LUK.15.1–32)", "Semana 52 (MAT.28.16–20)"];
+      : ["MRK.1.1 (evangelios)", "MAT.5.1 (evangelios)", "LUK.15.1 (evangelios)"];
 
   const allWorks = [
     {
@@ -618,7 +630,7 @@ export function computeSisterWorksCascade({
     },
     {
       workId: "evangelios",
-      workLabel: "3. Los Evangelios (52 Semanas Litúrgicas)",
+      workLabel: "3. Evangelios (4 Evangelios · 52/104 Encuentros)",
       ConcordantOccurrences: evangeliosCount,
       sampleTargets: evangeliosTargets,
     },

@@ -72,7 +72,15 @@ pub fn resolve_fonts_dir() -> Option<PathBuf> {
         PathBuf::from("../../../assets/fonts"),
     ];
 
-    candidates.into_iter().find(|candidate| candidate.is_dir())
+    if let Some(found) = candidates.into_iter().find(|candidate| candidate.is_dir()) {
+        return Some(found);
+    }
+
+    let ws_fonts = editorial_core::language::resolve_workspace_root().join("assets/fonts");
+    if ws_fonts.is_dir() {
+        return Some(ws_fonts);
+    }
+    None
 }
 
 impl SharedFontPool {
@@ -1513,9 +1521,18 @@ mod font_pool_tests {
         let sample_hex_bt = b"/Span <</ActualText <FEFF05D105E805D0>>> BDC\nBT 1 0 0 1 72 700 Tm [<0012>-25.4<0034>-12.0<0056>]TJ\nET\nEMC";
         let coalesced = coalesce_krilla_bt_line_runs(sample_hex_bt);
         assert!(
-            find_subslice(&coalesced, b"/ActualText").is_none()
-                && find_subslice(&coalesced, b"[<001200340056>]TJ").is_some(),
-            "D7-A++: coalesce_krilla_bt_line_runs must strip UTF-16BE /ActualText and coalesce hex [<...>]TJ runs"
+            coalesced.windows(b"/ActualText".len()).any(|w| w == b"/ActualText")
+                && coalesced.windows(b"[<001200340056>]TJ".len()).any(|w| w == b"[<001200340056>]TJ")
+                && lopdf::content::Content::decode(&coalesced).is_ok(),
+            "D5-PDF: coalesce_krilla_bt_line_runs must preserve /ActualText and keep Content::decode 100% valid"
+        );
+
+        let tricky_parens_bt = b"q 1 0 0 -1 0 700 cm/c0 cs 0 scn\nBT /F1 8 Tf 1 0 0 -1 0 0 Tm [(\\000\\(\\000\\nET)]TJ\nET\nQ\n";
+        let coalesced_parens = coalesce_krilla_bt_line_runs(tricky_parens_bt);
+        assert!(
+            crate::pdf_stream_dedup::has_balanced_pdf_literal_parens(&coalesced_parens)
+                && lopdf::content::Content::decode(&coalesced_parens).is_ok(),
+            "D5-PDF: escaped literal '(' and '\\nET' inside PDF strings must never corrupt stream balance"
         );
     }
 }

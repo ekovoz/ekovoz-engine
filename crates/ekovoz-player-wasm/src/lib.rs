@@ -131,10 +131,20 @@ pub mod streaming_pdf_serializer;
 #[path = "../../editorial-typeset/src/streaming_pdf_shaping.rs"]
 pub mod streaming_pdf_shaping;
 #[cfg(any(not(target_arch = "wasm32"), feature = "typeset-worker"))]
+pub mod evangelios_v2_wasm;
+#[cfg(any(not(target_arch = "wasm32"), feature = "typeset-worker"))]
 pub mod typeset_tanda;
 #[cfg(any(not(target_arch = "wasm32"), feature = "typeset-worker"))]
 #[path = "../../editorial-typeset/src/uax29_kinsoku_and_knuth_plass.rs"]
 pub mod uax29_kinsoku_and_knuth_plass;
+#[cfg(any(not(target_arch = "wasm32"), feature = "typeset-worker"))]
+#[path = "../../editorial-typeset/src/evangelios_v2/mod.rs"]
+pub mod evangelios_v2;
+#[cfg(any(not(target_arch = "wasm32"), feature = "typeset-worker"))]
+pub use evangelios_v2_wasm::{
+    wasm_evangelios_v2_last_error, wasm_evangelios_v2_last_parts_count,
+    wasm_render_evangelios_v2_manual,
+};
 #[cfg(any(not(target_arch = "wasm32"), feature = "typeset-worker"))]
 pub use typeset_tanda::{
     PDF_SESSION_DESC_MAGIC, PdfSessionExportDesc, typeset_tanda_pdf_dual_font_4n_in_place,

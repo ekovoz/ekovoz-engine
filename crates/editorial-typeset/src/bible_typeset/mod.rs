@@ -7,7 +7,6 @@
 //! Recompilación Incremental por Bloque Sucio (`< 80 ms`, `Decisión 24C`),
 //! `Refugio Bíblico de Bolsillo` (`4 hojas`, `Decisión 23C`) y `checklist_80_bloques.pdf` (`Decisión 6C`).
 
-use crate::foliation::format_bidi_safe_alphanumeric_folio;
 use editorial_core::bible::canonical_80_blocks;
 use editorial_core::bible_constants::*;
 use editorial_core::usfm::VerseSpan;
@@ -16,6 +15,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
+pub mod dynamic_edition_assembler;
 pub mod editions_and_blocks;
 pub mod streaming_tanda_pdf;
 pub use editions_and_blocks::{
@@ -645,16 +645,35 @@ pub const UNIVERSAL_FONT_CHAIN: &[&str; 13] = &[
 /// Devuelve la familia tipográfica primaria para la escritura `ISO 15924` (`Decisión 10D` + `Decisión 5R5-A+`).
 pub fn primary_font_for_script(script_iso15924: &str) -> &'static str {
     match script_iso15924 {
-        "Arab" | "Syrc" | "Thaa" => "Noto Naskh Arabic",
-        "Hebr" => "Noto Sans Hebrew",
+        "Arab" | "Syro" => "Noto Naskh Arabic",
         "Aran" => "Noto Nastaliq Urdu",
+        "Syrc" => "Noto Sans Syriac",
+        "Thaa" => "Noto Sans Thaana",
+        "Tfng" => "Noto Sans Tifinagh",
+        "Hebr" => "Noto Sans Hebrew",
         "Deva" => "Noto Sans Devanagari",
         "Beng" => "Noto Sans Bengali",
-        "Hans" | "Hant" => "Noto Sans SC",
+        "Guru" => "Noto Sans Gurmukhi",
+        "Gujr" => "Noto Sans Gujarati",
+        "Orya" => "Noto Sans Oriya",
+        "Taml" => "Noto Sans Tamil",
+        "Telu" => "Noto Sans Telugu",
+        "Knda" => "Noto Sans Kannada",
+        "Mlym" => "Noto Sans Malayalam",
+        "Sinh" => "Noto Sans Sinhala",
+        "Tibt" => "Noto Serif Tibetan",
+        "Thai" => "Noto Sans Thai",
+        "Laoo" => "Noto Sans Lao",
+        "Khmr" => "Noto Sans Khmer",
+        "Mymr" => "Noto Sans Myanmar",
+        "Ethi" => "Noto Sans Ethiopic",
+        "Armn" => "Noto Serif Armenian",
+        "Geor" => "Noto Serif Georgian",
+        "Hans" => "Noto Sans SC",
+        "Hant" => "Noto Sans TC",
         "Jpan" => "Noto Sans JP",
-        "Kore" => "Noto Sans KR",
-        "Ethi" => "Abyssinica SIL",
-        "Mymr" => "Padauk",
+        "Kore" | "Hang" => "Noto Sans KR",
+        "Cyrl" => "Charis SIL",
         _ => "EB Garamond",
     }
 }
@@ -804,19 +823,21 @@ pub fn compose_bible_section_typst_with_options(
     let header_align = if cfg.is_rtl { "left" } else { "right" };
     let localized_title = resolve_localized_book_title_for_spans(&cfg.lang_code, book_title, spans);
     let header_label = format_single_pass_running_header(&localized_title, spans);
-    let folio_template =
-        format_bidi_safe_alphanumeric_folio(block_id, 1, 1, &header_label, cfg.is_rtl);
+    let _ = block_id;
+    let folio_template = if cfg.is_rtl {
+        format!(
+            "\u{2067}{}\u{2069} · \u{2066}#context counter(page).display(\"1 / 1\", both: true)\u{2069}",
+            escape_typst_plain_text(&header_label)
+        )
+    } else {
+        format!(
+            "\u{2066}{}\u{2069} · #context counter(page).display(\"1 / 1\", both: true)",
+            escape_typst_plain_text(&header_label)
+        )
+    };
     let dynamic_folio_header = format!(
         "{}#context {{ let m = query(<eko-v>).filter(el => el.location().page() == here().page()); if m.len() > 0 {{ let f = m.first().value; let l = m.last().value; [ · #(f.ch):#(f.v)–#(l.ch):#(l.v)] }} }}",
-        escape_typst_plain_text(&folio_template)
-            .replace(
-                "P001",
-                "P#context counter(page).display(\"1 / 1\", both: true)"
-            )
-            .replace(
-                "P1/2",
-                "P#context counter(page).display(\"1 / 1\", both: true)"
-            )
+        folio_template
     );
     let first_book_usfm = spans.first().map(|s| s.book_usfm.as_str()).unwrap_or("GEN");
     let footer_label = format_loose_leaf_continuity_footer(&cfg.lang_code, first_book_usfm);

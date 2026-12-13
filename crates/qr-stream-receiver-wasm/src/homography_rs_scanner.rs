@@ -236,8 +236,8 @@ impl HomographyPgl3 {
 /// y escribe el payload verificado en `[out_ptr .. out_ptr + out_cap)`.
 /// # Safety
 /// `luma_ptr` must be valid for reads of `width * height` bytes, and `out_ptr` must be valid for writes of `out_cap` bytes and non-null (>= 64).
-#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
-pub unsafe extern "C" fn scan_luma8_homography_rs_in_place(
+#[cfg(feature = "legacy-optical")]
+pub unsafe fn scan_luma8_homography_rs_in_place(
     luma_ptr: *const u8,
     width: u32,
     height: u32,

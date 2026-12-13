@@ -87,14 +87,16 @@ Rebuild the WASM/pack verifier if you modify the pinned public key, and re-run `
 
 ---
 
-## 4. Publishing Your Independent Portal & Permanent Backups
+## 4. Publishing Your Independent Portal, Continuity & Permanent Backups
 
-1. **Static Hosting (`$0/mo`):** Copy `web/` (plus compiled `dist/` PDFs and `packs/`) to your own GitHub Pages repository (`<your-org>.github.io`), Cloudflare Pages, Codeberg Pages, or any static HTTP server supporting `Range` requests (`HTTP 206`).
-2. **Community Inbox Relay (Optional):** Deploy `workers/inbox-relay/` to Cloudflare Workers pointing `GITHUB_OWNER` and `GITHUB_REPO` in `workers/inbox-relay/wrangler.toml` to your own private triage repo.
-3. **Censorship-Resistant Archiving:**
-   - Mirror your fork to **Codeberg** / **GitLab** as a second Git remote.
-   - Connect your release tags to **Zenodo** (`.zenodo.json` is already included) to mint permanent DOIs.
-   - Submit your public repository URL to **Software Heritage** (`archive.softwareheritage.org`).
+1. **Static Hosting (`$0/mo`, Zero Credit Card):** Host `web/` (plus compiled `dist/` PDFs and `packs/`) on a non-expiring organizational domain such as GitHub Pages (`<your-org>.github.io`) or Codeberg Pages supporting `Range` requests (`HTTP 206`). Avoid annual paid domains tied to personal credit cards so printed booklets never break due to domain expiration or drop-catching.
+2. **Non-Expiring Automation:** When mirroring a private engineering repo to a public OSS repo, use a repository **SSH Deploy Key** (`OSS_MIRROR_DEPLOY_KEY`) instead of an expiring PAT so synchronization never silently stops on a fixed calendar date.
+3. **Institutional Discoverability & Archiving (`$0` Forever):**
+   - **Internet Archive (`archive.org`):** Use for permanent PDF storage/CDN (note: `opensource` community items serve `NOINDEX, NOFOLLOW`, so do not rely on Archive.org alone for Google/Bing search traffic).
+   - **Zenodo (CERN):** Connect public releases of `ekovoz-engine` to Zenodo (`.zenodo.json` is included) to mint an immutable, Google-Scholar-indexed **DOI**.
+   - **Wikimedia Commons + Wikidata + Software Heritage:** Publish CC0 coloring plates to Wikimedia Commons, submit the public repository URL to **Software Heritage** (`archive.softwareheritage.org`), and link the verified DOI/Commons records into **Wikidata** and `sameAs` JSON-LD.
+   - **Search Engines:** Point `robots.txt` to `sitemap_index.xml` and run `xtask push-index` (IndexNow) + `xtask seo-audit` on deployments.
+4. **Community Inbox Relay (Optional):** Deploy `workers/inbox-relay/` to Cloudflare Workers pointing `GITHUB_OWNER` and `GITHUB_REPO` in `workers/inbox-relay/wrangler.toml` to your own triage repo.
 
 ---
 

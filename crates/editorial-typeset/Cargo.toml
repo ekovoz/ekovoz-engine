@@ -8,6 +8,10 @@ autotests = false
 name = "integration"
 path = "tests/integration.rs"
 
+[[test]]
+name = "evangelios_v2_canaries"
+path = "tests/evangelios_v2_canaries.rs"
+
 [features]
 default = ["native-typeset-pool"]
 native-typeset-pool = []

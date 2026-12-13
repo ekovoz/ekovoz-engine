@@ -56,6 +56,16 @@ test("SLICE_R4_17_ssot_zero_hidden_zero_inline_styles_and_zero_erg20_leaks", asy
 
   const indexHtml = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
   assert.doesNotMatch(indexHtml, /Dispensador\s+B[íi]blico\s+Pol[íi]glota/i);
+  assert.doesNotMatch(
+    indexHtml,
+    /<h1[^>]*id="workTitle"[^>]*>\s*The\s+Blessed/i,
+    "web/index.html default static h1 must match lang=es",
+  );
+  assert.match(
+    indexHtml,
+    /<meta\s+name="description"[\s\S]*?imprimir/i,
+    "web/index.html meta description must highlight print-first value",
+  );
 
   const i18nFiles = fs.readdirSync(path.join(WEB_DIR, "i18n")).filter((f) => f.endsWith(".json") && f !== "index.json");
   assert.equal(i18nFiles.length, 24);
@@ -86,6 +96,11 @@ test("SLICE_R4_17_physical_budgets_onomasticon_3657_felices_plate_and_readable_c
   assert.ok(fs.statSync(path.join(WEB_DIR, "i18n_ui.js")).size < 12000, "i18n_ui.js must be < 12,000 B");
   assert.ok(fs.statSync(path.join(ROOT_DIR, "obras", "biblia", "BIBLIA_V2.md")).size <= 25600, "BIBLIA_V2.md must be <= 25,600 B");
   assert.ok(getDirTotalBytes(WEB_DIR) < 30000000, "web/ total must be < 30,000,000 B");
+
+  const ssotMod = await import("../../web/mostrador/catalog_counts_ssot.js");
+  assert.equal(ssotMod.SEED_PACKS_FALLBACK_COUNT, 262, "SLICE-H17A-05: SSOT pack count must be 262");
+  const indexRaw = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
+  assert.doesNotMatch(indexRaw, /263 ediciones|PDFs \(263\)|263 Biblias/i, "SLICE-H17A-06: zero stale 263 literals in index.html");
 
   const dl = createDataLayer({
     source: {

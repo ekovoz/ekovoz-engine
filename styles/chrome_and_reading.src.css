@@ -3,10 +3,10 @@
   .top-bar-shell {
     position: relative;
     width: 100%;
-    max-width: 1240px;
+    max-width: 1360px;
     margin: 0 auto .25rem;
-    padding: .2rem .6rem;
-    min-height: 44px;
+    padding: .2rem .55rem;
+    min-height: 48px;
     border: var(--bd1);
     border-radius: 12px;
     background: var(--cb);
@@ -22,16 +22,15 @@
     flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    gap: .35rem;
+    gap: .25rem;
     width: 100%;
   }
 
   .top-bar-row {
-    min-height: 40px;
+    min-height: 48px;
   }
 
   .spatial-nav-bar {
-    gap: .25rem;
     margin-bottom: .2rem;
     max-width: 700px;
     margin-inline: auto;
@@ -51,18 +50,93 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    gap: .3rem;
-    flex: 1 1 auto;
-    max-width: 640px;
+    gap: .25rem;
+    flex: 0 1 auto;
+    max-width: 420px;
   }
 
-  #sovereignWorkTabs>button {
-    padding: .24rem .55rem;
+  #sovereignWorkActions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .25rem;
+    padding: .15rem .5rem;
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto .2rem;
+    justify-content: center;
+    background: transparent;
+  }
+
+  #sovereignWorkActions[hidden] {
+    display: none;
+  }
+
+  #sovereignWorkActions>button,
+  #btnMoreWorkActions {
+    min-height: 44px;
+    padding: .18rem .5rem;
+    font-size: .78rem;
+    white-space: nowrap;
+  }
+
+  #sovereignWorkActions>button,
+  .more-work-actions-wrap {
+    flex: 0 0 auto;
+  }
+
+  .more-work-actions-wrap {
+    position: relative;
+  }
+
+  @media (min-width:768px) {
+    .top-bar-shell {
+      padding: .1rem .5rem;
+      min-height: 48px;
+      max-height: 56px;
+    }
+    .top-bar-row {
+      min-height: 44px;
+      max-height: 52px;
+    }
+  }
+
+  #moreWorkActionsPopover:not([hidden]) {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 196px;
+    z-index: 98;
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    padding: .5rem;
+    background: var(--cb);
+    border: var(--bd1);
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .18);
+  }
+
+  #moreWorkActionsPopover>button,
+  #moreWorkActionsPopover>a {
+    width: 100%;
+    min-height: 48px;
+    justify-content: flex-start;
+    text-decoration: none;
+  }
+
+  #sovereignWorkTabs>button,
+  .language-region-pill-group>button,
+  .language-region-pill-group>.uls-trigger-btn {
+    padding: .25rem .55rem;
     min-height: 48px;
     font-size: .82rem;
     line-height: 1.65;
-    justify-content: center;
     white-space: nowrap;
+  }
+
+  #sovereignWorkTabs>button {
+    justify-content: center;
     flex: 0 0 auto;
   }
 
@@ -76,11 +150,6 @@
 
   .language-region-pill-group>button,
   .language-region-pill-group>.uls-trigger-btn {
-    padding: .26rem .55rem;
-    min-height: 48px;
-    font-size: .82rem;
-    line-height: 1.65;
-    white-space: nowrap;
     gap: .35rem;
   }
 
@@ -98,13 +167,6 @@
   #felicesSovereignSection,
   #evangeliosSovereignSection {
     padding-bottom: calc(9rem + env(safe-area-inset-bottom, 0));
-  }
-
-  #evangeliosActivePlateCard ol {
-    padding-inline-start: 1.5rem;
-    text-align: left;
-    max-width: 62ch;
-    margin-inline: auto;
   }
 
   .bible-verse-viewport {
@@ -202,7 +264,7 @@
     width: min(100%, 420px);
     max-width: 100%;
     margin: 0 auto;
-    background: var(--cb);
+    background: var(--focal-frame-bg);
     border: 1px solid var(--focal-frame-border);
     border-radius: 16px 16px 0 0;
     overflow: hidden;
@@ -218,7 +280,7 @@
     width: auto;
     max-width: 100%;
     height: auto;
-    max-height: 520px;
+    max-height: min(440px, 46vh);
     object-fit: contain;
     display: block;
     user-select: none;
@@ -247,11 +309,11 @@
     position: static;
     width: min(100%, 420px);
     margin: 0 auto;
-    background: rgba(20, 18, 16, .94);
+    background: var(--sb);
     border: 1px solid var(--focal-frame-border);
     border-top: none;
     border-radius: 0 0 14px 14px;
-    color: #fff;
+    color: var(--tp);
     padding: .7rem 1rem;
     display: flex;
     justify-content: space-between;
@@ -274,7 +336,7 @@
 
   .focal-plate-zoom-hint {
     font-size: .72rem;
-    opacity: .9;
+    color: var(--ts);
     white-space: nowrap;
   }
 
@@ -462,24 +524,6 @@
     margin-inline: auto;
   }
 
-  .felices-pdf-download-group {
-    margin-top: .5rem;
-    padding: .5rem;
-    border-radius: 12px;
-    border: var(--bd1);
-    background: var(--s2);
-    display: grid;
-    gap: .4rem;
-  }
-
-  .felices-wonder-list,
-  .evangelios-questions-list {
-    text-align: left;
-    max-width: 56ch;
-    margin: .45rem auto 0;
-    padding-inline-start: 1.25rem;
-  }
-
   .felices-localized-plate-host:not([hidden])~.focal-plate-overlay .focal-plate-verse,
   #focalPlateFrame:has(.felices-localized-plate-host:not([hidden]))+.focal-plate-overlay {
     display: none;
@@ -540,6 +584,26 @@
     padding: .45rem 0;
     border-bottom: var(--bd1);
     align-items: start;
+  }
+
+  .diglossic-parallel-row > *,
+  .diglossic-gmis-4line,
+  .diglossic-foveal-summary,
+  .diglossic-bridge-21 {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .ek-se-reader-bridge {
+    margin: .5rem 0 .75rem;
+    padding: .55rem .75rem;
+    border-radius: 8px;
+    border: var(--bd1);
+    background: var(--s2);
+    font-size: .88rem;
+    line-height: 1.45;
   }
 
   .diglossic-parallel-row sup {
@@ -646,10 +710,10 @@
     font-size: .92rem;
     flex: 1 1 0%;
     text-align: center;
-    line-height: 1.65;
   }
 
   #epistemicStatusSeal,
+  #activeRegisterModeBadge,
   #bibleChapterPericopesRibbon summary {
     min-height: 48px;
     min-width: 48px;
@@ -688,31 +752,6 @@
     align-items: center;
     gap: .35rem;
     min-height: 48px;
-  }
-
-  .evangelios-passage-blockquote {
-    margin: .6rem 0;
-    padding: .75rem .9rem;
-    border-inline-start: 3px solid var(--accent-amber);
-    background: var(--s2);
-    border-radius: 0 10px 10px 0;
-    font-size: .95rem;
-    line-height: 1.5;
-  }
-
-  #evangeliosQuarterTabs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: .35rem;
-    margin: .45rem 0;
-  }
-
-  .evangelios-reading-body {
-    text-align: left;
-  }
-
-  .evangelios-reading-body .evangelios-stage-card-header {
-    text-align: center;
   }
 
   :root[data-font-family="serif"] #bibleVerseViewport {
@@ -755,90 +794,65 @@
     }
 
     .top-bar-row {
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       overflow: visible;
-      gap: .16rem;
+      gap: .12rem;
     }
 
-    .top-bar-brand {
+    .top-bar-brand, #sovereignWorkActions .ek-ico, #bibleMainHeading { display: none; }
+
+    #sovereignWorkActions {
+      position: fixed;
+      left: 8px;
+      right: 8px;
+      bottom: 0;
+      z-index: 94;
+      width: auto;
+      max-height: 52px;
+      box-sizing: border-box;
+      min-height: 52px;
+      padding: .14rem .2rem calc(.14rem + env(safe-area-inset-bottom, 0));
+      background: var(--cb);
+      border-top: var(--bd1);
+      flex-wrap: nowrap;
+      overflow: visible;
+      justify-content: space-between;
+      gap: .1rem;
+    }
+    body[data-overlay-open="true"] #sovereignWorkActions {
       display: none;
     }
+    #sovereignWorkActions>button, #sovereignWorkActions .more-work-actions-wrap { flex: 1 1 0; min-width: 0; }
+    #sovereignWorkTabs, .top-bar-work-tabs { flex: 1 1 auto; min-width: 0; width: auto; max-width: none; gap: .1rem; overflow: visible; }
+    .language-region-pill-group { width: auto; display: inline-flex; flex-wrap: nowrap; justify-content: flex-end; flex: 0 1 auto; gap: .1rem; min-width: 0; }
+    #sovereignWorkActions>button, #btnMoreWorkActions, #sovereignWorkTabs>button, .language-region-pill-group>button { box-sizing: border-box; }
+    #sovereignWorkActions>button, #btnMoreWorkActions { width: 100%; padding: .12rem .16rem; font-size: .68rem; overflow: hidden; text-overflow: ellipsis; }
+    #moreWorkActionsPopover:not([hidden]) { top: auto; bottom: calc(100% + 6px); right: 0; z-index: 110; }
+    #sovereignWorkTabs>button, .language-region-pill-group>button { padding: .12rem .22rem; font-size: .66rem; white-space: nowrap; }
+    .language-region-pill-group>button { flex-shrink: 0; }
+    #sovereignCorpusLangBtn { flex: 0 1 92px; max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
+    #felicesDichaSelect, #felicesPlateSelect, #bibleBridgeLangSelect { width: 100%; max-width: 100%; }
+    .focal-plate-frame { flex-direction: column; height: auto; aspect-ratio: auto; max-height: none; }
 
-    #sovereignWorkTabs,
-    .top-bar-work-tabs {
-      width: auto;
-      max-width: 100%;
-      display: flex;
-      flex-wrap: nowrap;
-      flex: 1 1 auto;
-      min-width: 0;
-      gap: .14rem;
+    #bibleSovereignSection,
+    #felicesSovereignSection,
+    #evangeliosSovereignSection {
+      padding: .15rem .3rem calc(92px + env(safe-area-inset-bottom, 0px));
     }
 
-    .language-region-pill-group {
-      width: 100%;
-      display: flex;
-      flex-wrap: nowrap;
-      justify-content: space-between;
-      gap: .18rem;
-    }
-
-    #sovereignWorkTabs>button {
-      min-width: 0;
-      min-height: 48px;
-      padding: .12rem .3rem;
-      font-size: .7rem;
-      white-space: nowrap;
-    }
-
-    .language-region-pill-group>button {
-      min-width: 48px;
-      min-height: 48px;
-      padding: .12rem .3rem;
-      font-size: .7rem;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    #sovereignCorpusLangBtn {
-      flex: 1 1 0;
-      min-width: 48px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    #felicesDichaSelect,
-    #felicesPlateSelect {
-      width: 100%;
-      max-width: 100%;
-    }
-
-    .focal-plate-frame {
-      flex-direction: column;
-      height: auto;
-      aspect-ratio: auto;
-      max-height: none;
-    }
-
-    .focal-plate-frame img {
-      height: auto;
-      max-height: 300px;
-    }
-
-    #bibleSovereignSection {
-      padding: .18rem .35rem;
+    #siteGlobalFooter {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     }
 
     #sovereignTopBar {
-      padding: .1rem .3rem;
+      padding: .06rem .2rem;
       min-height: 48px;
+      max-height: 52px;
+      margin-bottom: .1rem;
     }
 
-    #bibleMainHeading {
-      font-size: .9rem;
-      line-height: 1.15;
-      margin: 0;
-    }
+    .stage-heading-row { margin-bottom: .08rem; }
+    #epistemicStatusSeal, #activeRegisterModeBadge { padding: .12rem .4rem; font-size: .7rem; line-height: 1.2; }
 
     #bibleLivePreviewHint {
       display: none;
@@ -853,15 +867,10 @@
       margin-bottom: .2rem;
       scrollbar-width: thin;
     }
-
-    #evangeliosQuarterTabs {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
   @media (max-width:640px) {
 
-    #evangeliosMainHeading,
     #felicesSovereignSection h1 {
       font-size: 1.05rem;
       margin: .15rem 0;
@@ -924,15 +933,24 @@
       width: 100%;
     }
 
-    #evangeliosQuarterTabs,
     #felicesDichasAndPlatesBar {
+      display: grid;
+      grid-template-columns: 1fr;
       gap: .25rem;
       margin-bottom: .3rem;
     }
 
-    #felicesDichasAndPlatesBar {
-      display: grid;
-      grid-template-columns: 1fr;
+    #improveNoteInput,
+    #inputImportSneakernetBundle,
+    #pdfIndexSearchInput {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    #inputImportSneakernetBundle {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     #btnFelicesOpenInBible {
@@ -949,8 +967,7 @@
   }
 
   @media (max-width:640px) {
-    [data-mobile-layout="stacked-verse-pair"],
-    .diglossic-bridge-card[data-mobile-layout="stacked-verse-pair"] {
+    [data-mobile-layout="stacked-verse-pair"] {
       display: flex;
       flex-direction: column;
       gap: .45rem;
@@ -964,18 +981,21 @@
     }
   }
 
+  body[data-work="evangelios"] #evangeliosV2Host [data-eva-control="lang"],
+  body[data-work="evangelios"] #evangeliosV2Host [data-eva-filter="lang"],
+  body[data-work="evangelios"] #evangeliosV2Host #evaV2PrintBtn {
+    display: none;
+  }
+
   @media (min-width:1024px) {
     #bibleVerseViewport:not(.is-bilingual) {
       max-width: 68ch;
       margin-inline: auto;
     }
 
-    #felicesSovereignSection .focal-plate-frame {
-      max-height: 30vh;
-    }
-
-    #felicesSovereignSection .focal-plate-frame img {
-      max-height: 28vh;
-    }
+    #felicesSovereignSection .focal-viewer { margin: .25rem auto .55rem; }
+    #felicesSovereignSection .focal-plate-frame { max-height: 44vh; padding: .5rem; }
+    #felicesSovereignSection .focal-plate-frame img,
+    #felicesSovereignSection .focal-plate-frame[data-plate-cover="true"] img { max-height: min(370px, 40vh); }
   }
 }

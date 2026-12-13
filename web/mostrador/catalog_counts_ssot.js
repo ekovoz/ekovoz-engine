@@ -4,12 +4,16 @@
 // Costura pura L0 (`LCOM4 = 1`, `out_deg = 0`) sin dependencias DOM.
 // ============================================================================
 
-export const SEED_PACKS_FALLBACK_COUNT = 100;
+export const SEED_PACKS_FALLBACK_COUNT = 262;
+export const SEED_ORIGINAL_T0_COUNT = 2;
+export const SEED_FULL_BIBLES_COUNT = 82;
+export const SEED_NEW_TESTAMENTS_COUNT = 104;
+export const SEED_PORTIONS_COUNT = 74;
 export const SEED_FONTS_FALLBACK_COUNT = 34;
-export const SEED_FONTS_FALLBACK_BYTES = 825864;
-export const SEED_TOTAL_ASSETS_FALLBACK_MB = "18.4";
+export const SEED_FONTS_FALLBACK_BYTES = 5716563;
+const SEED_TOTAL_ASSETS_FALLBACK_MB = "18.4";
 
-export function formatBytesHuman(rawBytes = 0) {
+function formatBytesHuman(rawBytes = 0) {
   const n = Number(rawBytes) || 0;
   if (n >= 1024 * 1024) {
     return `${(n / (1024 * 1024)).toFixed(1)} MB`;
@@ -110,6 +114,25 @@ export function formatCanonLabel(rawLabel = "", uiLocale = "es") {
 export function resolvePdfLandingHref(langCode = "es") {
   const clean = String(langCode || "es").trim() || "es";
   return `pdf/${encodeURIComponent(clean)}/`;
+}
+
+export function formatEditionBreakdownLabel(
+  {
+    completeBibles = SEED_FULL_BIBLES_COUNT,
+    newTestaments = SEED_NEW_TESTAMENTS_COUNT,
+    portions = SEED_PORTIONS_COUNT,
+    totalPacks = SEED_PACKS_FALLBACK_COUNT,
+  } = {},
+  uiLocale = "es",
+) {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const full = Number(completeBibles) || SEED_FULL_BIBLES_COUNT;
+  const nt = Number(newTestaments) || SEED_NEW_TESTAMENTS_COUNT;
+  const part = Number(portions) || SEED_PORTIONS_COUNT;
+  const total = Number(totalPacks) || full + nt + part;
+  return isEn
+    ? `${full} Full Bibles · ${nt} NT · ${part} Portions (${total} editions)`
+    : `${full} Biblias completas · ${nt} NT · ${part} Porciones (${total} ediciones)`;
 }
 
 export function formatFontsSummaryLabel(

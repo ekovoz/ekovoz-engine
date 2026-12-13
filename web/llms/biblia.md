@@ -1,16 +1,16 @@
 # Ekovoz Polyglot Bible — Verified Open Editions Index
 
 - Canonical Origin: https://ekovoz.github.io
-- Editions Covered: 263
+- Editions Covered: 262
 - Format: Cryptographically signed `.ekpack` (Zstd + Ed25519) & printable offline PDF
 
 | Lang | ISO 639-3 | Tier | Autonym | Translation | Books | Verses | License | Landing | Container |
 | :--- | :--- | :---: | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
-| `he` | `heb` | T0 | עברית WLC+Delitzsch |  | 0 | 0 | `PD` | https://ekovoz.github.io/pdf/he/ | https://ekovoz.github.io/packs/he.ekpack |
-| `grc` | `grc` | T0 | Ἑλληνική LXX+SRGNT |  | 0 | 0 | `PD` | https://ekovoz.github.io/pdf/grc/ | https://ekovoz.github.io/packs/grc.ekpack |
+| `he` | `heb` | T0 | עברית WLC+Delitzsch | WLC + Delitzsch | 0 | 0 | `PD` | https://ekovoz.github.io/pdf/he/ | https://ekovoz.github.io/packs/he.ekpack |
+| `grc` | `grc` | T0 | Ἑλληνική LXX+SRGNT | LXX + SRGNT | 0 | 0 | `PD` | https://ekovoz.github.io/pdf/grc/ | https://ekovoz.github.io/packs/grc.ekpack |
 | `zh-Hans` | `cmn` | T1 | 简体中文 | Biblica Open Contemporary Chinese (Simplified) | 66 | 30959 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/zh-Hans/ | https://ekovoz.github.io/packs/zh-Hans.ekpack |
 | `zh-Hant` | `cmn` | T1 | 繁體中文 | Biblica Open Contemporary Chinese (Traditional) | 66 | 30959 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/zh-Hant/ | https://ekovoz.github.io/packs/zh-Hant.ekpack |
-| `es` | `spa` | T1 | Español Siglo XXI |  | 0 | 0 | `PD` | https://ekovoz.github.io/pdf/es/ | https://ekovoz.github.io/packs/es.ekpack |
+| `es` | `spa` | T1 | Español Siglo XXI | Español Siglo XXI (Dual-Anchor) | 0 | 0 | `PD` | https://ekovoz.github.io/pdf/es/ | https://ekovoz.github.io/packs/es.ekpack |
 | `en` | `eng` | T1 | English | Berean Standard Bible | 0 | 0 | `PD` | https://ekovoz.github.io/pdf/en/ | https://ekovoz.github.io/packs/en.ekpack |
 | `hi` | `hin` | T1 | हिन्दी |  | 66 | 31102 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/hi/ | https://ekovoz.github.io/packs/hi.ekpack |
 | `bn` | `ben` | T1 | বাংলা |  | 66 | 31094 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/bn/ | https://ekovoz.github.io/packs/bn.ekpack |
@@ -188,11 +188,10 @@
 | `zak` | `zak` | T2 | Zanaki | Zanaki NT | 27 | 7935 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/zak/ | https://ekovoz.github.io/packs/zak.ekpack |
 | `zin` | `zin` | T2 | Zinza | Zinza NT+ | 27 | 7943 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/zin/ | https://ekovoz.github.io/packs/zin.ekpack |
 | `ztp` | `ztp` | T2 | Loxicha Zapotec | Loxicha Zapotec NT | 27 | 7957 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/ztp/ | https://ekovoz.github.io/packs/ztp.ekpack |
-| `stp` | `stp` | T2 | O'dam Tepehuano |  | 0 | 0 | `CC-BY-4.0` | https://ekovoz.github.io/pdf/stp/ | https://ekovoz.github.io/packs/stp.ekpack |
+| `stp` | `stp` | T2 | O'dam Tepehuano | O'dam Tepehuano | 0 | 0 | `CC-BY-4.0` | https://ekovoz.github.io/pdf/stp/ | https://ekovoz.github.io/packs/stp.ekpack |
 | `pon` | `pon` | T2 | Pohnpeian |  | 28 | 10414 | `PD` | https://ekovoz.github.io/pdf/pon/ | https://ekovoz.github.io/packs/pon.ekpack |
 | `wbi` | `wbi` | T2 | Vwanji |  | 27 | 7946 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/wbi/ | https://ekovoz.github.io/packs/wbi.ekpack |
 | `amo` | `amo` | T2 | Amo |  | 27 | 7952 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/amo/ | https://ekovoz.github.io/packs/amo.ekpack |
-| `jid` | `jid` | T2 | Bu |  | 27 | 7951 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/jid/ | https://ekovoz.github.io/packs/jid.ekpack |
 | `dov` | `dov` | T2 | Dombe |  | 27 | 7952 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/dov/ | https://ekovoz.github.io/packs/dov.ekpack |
 | `asj` | `asj` | T2 | Sari | Sari NT+ | 27 | 7948 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/asj/ | https://ekovoz.github.io/packs/asj.ekpack |
 | `lit` | `lit` | T3 | Lietuvių | Open Lithuanian Scriptures | 2 | 2072 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/lit/ | https://ekovoz.github.io/packs/lit.ekpack |

@@ -98,20 +98,6 @@ pub fn synchronize_sister_works_from_bible_corpus(
     let evangelios_dir = workspace_root.join("obras/evangelios");
     fs::create_dir_all(&evangelios_dir).map_err(|e| e.to_string())?;
 
-    let gospels_3779_path = evangelios_dir.join("gospels_3779_verses.json");
-    let gospels_payload = serde_json::json!({
-        "schema_version": "1.0.0",
-        "work_id": "evangelios",
-        "canonical_gospel_verses_count": gospel_verses_count,
-        "books": ["MAT", "MRK", "LUK", "JHN"],
-        "verses": gospels_3779_entries,
-    });
-    fs::write(
-        &gospels_3779_path,
-        serde_json::to_string_pretty(&gospels_payload).map_err(|e| e.to_string())?,
-    )
-    .map_err(|e| e.to_string())?;
-
     let ev_corpus_path = evangelios_dir.join("corpus.json");
     if ev_corpus_path.exists() {
         let raw_ev = fs::read_to_string(&ev_corpus_path).map_err(|e| e.to_string())?;
@@ -122,49 +108,6 @@ pub fn synchronize_sister_works_from_bible_corpus(
                 "canonical_gospel_verses_count".to_string(),
                 serde_json::json!(gospel_verses_count),
             );
-            if let Some(plates) = obj.get_mut("plates").and_then(|p| p.as_array_mut()) {
-                for plate in plates {
-                    let ref_str = plate
-                        .get("reference")
-                        .and_then(|r| r.as_str())
-                        .unwrap_or("")
-                        .to_string();
-                    let parsed = parse_spanish_plate_ref(&ref_str).unwrap_or(("MRK", 1, 16));
-                    let stp_v = gospel_lookup
-                        .get(&(
-                            "stp".to_string(),
-                            parsed.0.to_string(),
-                            parsed.1,
-                            parsed.2,
-                        ))
-                        .cloned()
-                        .unwrap_or_else(|| {
-                            "Guch Xoi'kam Jesús ja'p jum a'ga: Ba' aapi'm jii'ñdha' bhaan in ñi'ook.".to_string()
-                        });
-                    let en_v = gospel_lookup
-                        .get(&("en".to_string(), parsed.0.to_string(), parsed.1, parsed.2))
-                        .cloned()
-                        .unwrap_or_else(|| {
-                            "Follow Me, and I will make you fishers of men.".to_string()
-                        });
-                    if let Some(texts_obj) = plate.get_mut("texts").and_then(|t| t.as_object_mut())
-                    {
-                        texts_obj.insert(
-                            "stp".to_string(),
-                            serde_json::json!({
-                                "text": format!("{} — {}", ref_str, stp_v),
-                                "status": "canonico_comunitario_abierto"
-                            }),
-                        );
-                        texts_obj.entry("en".to_string()).or_insert_with(|| {
-                            serde_json::json!({
-                                "text": format!("{} — {}", ref_str, en_v),
-                                "status": "canonico_dominio_publico"
-                            })
-                        });
-                    }
-                }
-            }
         }
         let next_ev = serde_json::to_string_pretty(&ev_json).map_err(|e| e.to_string())?;
         if next_ev != raw_ev {

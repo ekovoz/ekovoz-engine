@@ -30,14 +30,13 @@ export const ARTIFACT_PROJECTION_SCHEMA = [
     requiredKeys: [
       "chapter_pericopes",
       "cultural_glosses",
-      "evangelios_macro_threads",
       "felices_12_dichas",
       "felices_28_plates",
       "life_trails",
       "masoretic_and_gospel_pericopes",
     ],
-    targetSelectors: ["#bibleEasyDrawer", "#felicesSocraticWonderCard", "#bibleChapterPericopesRibbon"],
-    domSlots: ["#bibleEasyDrawer", "#felicesSocraticWonderCard", "#bibleChapterPericopesRibbon"],
+    targetSelectors: ["#bibleEasyDrawer", "#bibleChapterPericopesRibbon"],
+    domSlots: ["#bibleEasyDrawer", "#bibleChapterPericopesRibbon"],
   },
   {
     intent: "workshop",
@@ -386,11 +385,6 @@ export const SINGLE_OWNER_CAPABILITY_CONTRACTS = Object.freeze({
     forbiddenDuplicateSelectors: ["#authenticityDuplicateBanner"],
     zeroEmptyVisibleHosts: true,
   },
-  optical_qr_rx: {
-    canonicalOwner: "#opticalReceiverRxPanel",
-    forbiddenDuplicateSelectors: [],
-    zeroEmptyVisibleHosts: true,
-  },
   study_philology_roots: {
     canonicalOwner: "#bibleCalibrationAndAuditSheet",
     forbiddenDuplicateSelectors: [],
@@ -419,7 +413,7 @@ export function auditSingleOwnerContract(htmlSource = "") {
 
 export const INTENT_CAPABILITY_CONTRACT = Object.freeze({
   exit_print: { maxHops: 2, sheet: "print", capabilities: ["dose1_sheets_around_verse", "print_unified_options_v3"] },
-  exit_offline: { maxHops: 2, sheet: "share", capabilities: ["offline_quine_usb", "optical_qr_beam"] },
+  exit_offline: { maxHops: 2, sheet: "share", capabilities: ["offline_quine_usb"] },
   language_picker: { maxHops: 1, sheet: null, capabilities: ["reading_language_selector", "polyglot_picker_window_36"] },
   study_context: { maxHops: 2, sheet: "study", capabilities: ["study_14col_drawer", "rosetta_strata"] },
   workshop_collaborator: { maxHops: 2, sheet: "field", capabilities: ["workshop_cascade", "census_7164"] },

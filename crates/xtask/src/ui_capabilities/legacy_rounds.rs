@@ -45,8 +45,8 @@ pub fn verify_ergos_360_and_canonical_seo_contract(workspace_root: &Path) -> Res
         );
     }
 
-    // D2-E+ & D2-A+ (D72): Single global #langSelect in #sovereignTopChrome, single 7-language #evangeliosLangSelect in Evangelios, zero duplicate #paperFormatDrawer
-    for single_id in ["id=\"langSelect\"", "id=\"evangeliosLangSelect\""] {
+    // D2-E+ & D2-A+ (D72): Single global #langSelect in #sovereignTopChrome, zero duplicate #paperFormatDrawer
+    for single_id in ["id=\"langSelect\""] {
         let occurrences = index_html.matches(single_id).count();
         if occurrences != 1 {
             return Err(format!(
@@ -533,14 +533,12 @@ pub fn verify_reactive_router_and_dom_bindings_contract(
         "id=\"subCarta\"",
         "id=\"nameA4\"",
         "id=\"subA4\"",
-        "id=\"evangeliosLangSelect\"",
         "id=\"bibleChapterPericopesRibbon\"",
-        "id=\"felicesSocraticWonderCard\"",
         "id=\"rosettaSearchInput\"",
         "id=\"rosettaExplorerResultsRows\"",
         "id=\"tallerArtifactsCatalog\"",
         "id=\"tallerArtifactsDynamicList\"",
-        "id=\"linkOpenDataPortal\"",
+        "id=\"linkMoreDataPortal\"",
         "id=\"diachronicSubstitutionsDetails\"",
     ] {
         if !index_html.contains(req_dom_id) {
@@ -609,7 +607,8 @@ pub fn verify_reactive_router_and_dom_bindings_contract(
         "id=\"diachronicRegisterAuditPanel\"",
         "id=\"editorialGraphicsPhotocopyHost\"",
         "id=\"workshopHarelSubtabsBar\"",
-        "id=\"dosisHarelSubtabsBar\"",
+        // Wave C SLICE-HIG4-C02 promoted Offline Library to its own dedicated sheet (#bibleOfflineLibrarySheet).
+        "id=\"bibleOfflineLibrarySheet\"",
     ] {
         if !index_html.contains(r32_dom_id) {
             return Err(format!(
@@ -650,10 +649,10 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
     for req_html in [
         "background-color:var(--card-bg);",
         "#bibleLanguageAndRegisterDrawer>summary{display:none;}",
-        "grid-template-columns:repeat(4,minmax(0,1fr))",
-        "data-dosis-subtab-panel=\"mesh\"",
-        "data-dosis-subtab-panel=\"card\"",
-        "data-dosis-subtab-panel=\"graphics\"",
+        "grid-template-columns:repeat(3,minmax(0,1fr))",
+        "id=\"bibleOfflineLibrarySheet\"",
+        "id=\"bibleShareAndAuditSheet\"",
+        "id=\"shareAuthenticityUnifiedCard\"",
         "#bibleVerseViewport[data-inspector-open=\"true\"]{min-height:200px;overflow-y:auto;}",
         "data-work-i18n=\"evangelios\"",
     ] {
@@ -825,7 +824,7 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
         "id=\"printDosisHarelSubtabsBar\"",
         "data-print-subtab-panel=\"doses\"",
         "data-print-subtab-panel=\"imposition\"",
-        "data-print-subtab-panel=\"stationery\"",
+        "data-absorbed-from=\"stationery\"",
         "data-corpus-lang=\"pt\"",
         "data-corpus-lang=\"ar\"",
         "data-corpus-lang=\"hi\"",
@@ -966,7 +965,8 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
 
     // 8. R43 (D1-R43..D4-R43 / ARB-EKOVOZ-80 / DEB-R43-01..05):
     for r43_dom_contract in [
-        "id=\"nsm65StratumCard\" data-study-subtab-panel=\"rosetta\" hidden",
+        "id=\"studyStrataPanelsHost\" data-study-subtab-panel=\"rosetta\" hidden",
+        "id=\"nsm65StratumCard\"",
         "id=\"philologyRosettaStaticHost\" data-study-subtab-panel=\"calibrate\" hidden",
         "<details id=\"diachronicSubstitutionsDetails\" data-study-subtab-panel=\"calibrate\" hidden",
         "<option value=\"zh-Hans\">",

@@ -1,5 +1,7 @@
 pub mod bible_typeset;
 pub mod edition_render_spec;
+pub mod editorial_pdf_spec;
+pub mod evangelios_v2;
 pub mod foliation;
 #[cfg(feature = "native-typeset-pool")]
 pub mod font_closure_zst;
@@ -20,5 +22,7 @@ pub mod uax29_kinsoku_and_knuth_plass;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod hayro_pdf_visual_oracle;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod pdf_differential_oracle;
 #[cfg(test)]
 mod tests;

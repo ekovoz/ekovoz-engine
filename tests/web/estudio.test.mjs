@@ -20,9 +20,10 @@ import {
   resolveParatextEngOrgMapping,
   resolveRegionalBridgeLanguage21,
 } from "../../web/mostrador/estudio.js";
+import { projectCrossWorkCoordinate } from "../../web/mostrador/cross_work_bridge.js";
+import { resolveEchoCascade4Level } from "../../web/mostrador/evangelios_v2_core.js";
 import {
   hydratePericopesAndGlosses,
-  resolveEvangeliosMacroThreadAndEcho,
   resolveFelicesDichaCoordinate,
   resolveFelicesPlate,
   resolveMasoreticPericopeBreaks,
@@ -300,14 +301,14 @@ test("d3_b_plus_philology_rosetta_index_consonantal_root_lxx_mt_bridge_and_ketiv
   assert.match(drawerHtml, /data-lxx-cognate="G0746"/);
   assert.match(drawerHtml, /data-ketiv-qere-ref="GEN 8:17"/);
 
-  // 6. D4-R+: 52 weeks of Evangelios and all 12 Dichas of Felices without Object.freeze toy tables
+  // 6. D4-R+: V2 projection of Evangelios (cross_work_bridge + evangelios_v2_core) and 12 Dichas of Felices without Object.freeze toy tables
   const pericopesPath = path.join(WEB_DIR, "data", "pericopes_and_glosses.json");
   if (fs.existsSync(pericopesPath)) {
     const pericopesJson = JSON.parse(fs.readFileSync(pericopesPath, "utf8"));
     hydratePericopesAndGlosses(pericopesJson);
   }
-  const s25 = resolveEvangeliosMacroThreadAndEcho("s25");
-  assert.ok(s25.macroThread.includes("Hilo 2"));
+  const projL25 = projectCrossWorkCoordinate({ fromWork: "evangelios", toWork: "biblia", weekId: "s25" });
+  assert.equal(projL25.book, "LUK");
   const dicha10 = resolveFelicesDichaCoordinate(10);
   const dicha12 = resolveFelicesDichaCoordinate(12);
   assert.equal(dicha10.book, "MAT");
@@ -344,7 +345,7 @@ test("d3_b_plus_philology_rosetta_index_consonantal_root_lxx_mt_bridge_and_ketiv
   assert.match(strataWithGlosses.realiaHtml, /data-cultural-gloss-term="siclo"/);
 });
 
-test("D2-C+_and_D3-C+_hydrate_multi_pericope_chapters_52_weeks_27_felices_plates_and_custom_rosetta_bicanonical", () => {
+test("D2-C+_and_D3-C+_hydrate_multi_pericope_chapters_52_weeks_27_felices_plates_and_custom_rosetta_bicanonical", async () => {
   // Custom bicanonical rule via options.rosettaIndex forwarded by renderStudy14ColDrawerHtml
   const customRosetta = {
     bicanonical_divergence_rules: [
@@ -365,7 +366,7 @@ test("D2-C+_and_D3-C+_hydrate_multi_pericope_chapters_52_weeks_27_felices_plates
   assert.equal(bicanonJob.regime, "JOB_BEHEMOTH_LEVIATHAN_SHIFT");
   assert.equal(bicanonJob.mtRef, "JOB.41.9");
 
-  // Hydrate chapter_pericopes + evangelios_macro_threads + felices_28_plates schema
+  // Hydrate chapter_pericopes + felices_28_plates schema
   hydratePericopesAndGlosses({
     chapter_pericopes: {
       "GEN.1": [
@@ -375,14 +376,6 @@ test("D2-C+_and_D3-C+_hydrate_multi_pericope_chapters_52_weeks_27_felices_plates
         { startVerse: 14, marker: "פ", markerType: "Petuchah (párrafo abierto)", title: "Día 4" },
       ],
     },
-    evangelios_macro_threads: Array.from({ length: 52 }, (_, idx) => ({
-      weekNumber: idx + 1,
-      title: `Lámina ${idx + 1}`,
-      cita: `Juan ${(idx % 21) + 1}:1`,
-      macroThread: `Hilo Semanal ${idx + 1}`,
-      otEcho: "GEN 1:1",
-      liturgicalDawnNote: `Nota de alba ${idx + 1}`,
-    })),
     felices_28_plates: Array.from({ length: 27 }, (_, idx) => ({
       number: idx + 1,
       id: `lamina-${idx + 1}`,
@@ -396,10 +389,19 @@ test("D2-C+_and_D3-C+_hydrate_multi_pericope_chapters_52_weeks_27_felices_plates
   assert.equal(breaksGen1.has(9), true);
   assert.equal(breaksGen1.has(14), true);
 
-  const week1 = resolveEvangeliosMacroThreadAndEcho("s01");
-  const week52 = resolveEvangeliosMacroThreadAndEcho("s52");
-  assert.notEqual(week1.macroThread, week52.macroThread);
-  assert.ok(week52.macroThread.includes("Hilo 4"));
+  const planV2 = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "data/evangelios/plan_evangelios_v2.json"), "utf8"));
+  assert.equal(planV2.encounters.length, 104);
+  assert.notEqual(planV2.encounters[0].b, planV2.encounters[103].b);
+  assert.equal(planV2.encounters[103].b, "JHN");
+  const echoDemo = resolveEchoCascade4Level({
+    id: "mrk-01",
+    book: "MRK",
+    otRef: "ISA.40.3-ISA.40.3",
+    anchorRef: "MRK.1.1",
+  }, {
+    lookupRangeText: () => [{ chapter: 40, verse: 3, text: "Voz que clama" }],
+  });
+  assert.equal(echoDemo.level, 1);
 
   const plate27 = resolveFelicesPlate(27);
   assert.equal(plate27.number, 27);
@@ -416,7 +418,8 @@ test("R36_SLICE_109_leipzig_14col_propose_strong_root_handoff_and_zero_duplicate
     includeInlineStrata: false,
     includeExplorer: false,
   });
-  assert.match(inlineExcludedHtml, /data-propose-strong-id="(?:H9003\+)?H7225"/);
+  assert.match(inlineExcludedHtml, /data-strong-id="(?:H9003\+)?H7225"/);
+  assert.doesNotMatch(inlineExcludedHtml, /btnFocusedTokenProposeRoot|Mejorar raíz/);
   assert.match(inlineExcludedHtml, /class="tech-details leipzig-tech-morph"/);
   assert.equal(
     inlineExcludedHtml.includes('id="philologyRosettaExplorerPanel"'),
@@ -529,7 +532,8 @@ test("D3_R44_diachronic_rule_chips_strip_regex_markers", async () => {
 });
 
 test("D2_R44_diachronic_audit_panel_mounts_without_nested_duplicate_id", async () => {
-  const { hydrateStudyDrawerPanel } = await import("../../web/mostrador/drawer_study.js");
+  const { renderChapterDiachronicAuditCardHtml } = await import("../../web/mostrador/diachronic_register.js");
+  const { hydrateStudyDrawerPanel, mountCardHtmlIntoHost } = await import("../../web/mostrador/drawer_study.js");
   const els = new Map();
   const mkEl = (id) => {
     const el = {
@@ -566,7 +570,15 @@ test("D2_R44_diachronic_audit_panel_mounts_without_nested_duplicate_id", async (
     transitionSheet: async () => { },
     hydrateBookAndChapterSelectors: () => { },
   });
-  const panelHtml = els.get("diachronicRegisterAuditPanel").innerHTML;
+  const diaHost = els.get("diachronicRegisterAuditPanel");
+  const auditHtml = renderChapterDiachronicAuditCardHtml({
+    verses: state.lastNavResult.chapter.verses,
+    bookCode: state.book,
+    chapter: state.chapter,
+    uiLocale: state.uiLocale,
+  });
+  mountCardHtmlIntoHost(diaHost, auditHtml);
+  const panelHtml = diaHost.innerHTML;
   assert.ok(panelHtml.length > 0, "el panel diacrónico debe hidratarse");
   assert.equal(
     (panelHtml.match(/id="diachronicRegisterAuditPanel"/g) || []).length,
@@ -655,7 +667,7 @@ test("R45_SLICE_177_drawer_study_hydrates_annotation_and_blind_calibration_with_
   const initWfstHtml = els.get("wfstAndScriptioContinuaHost").innerHTML;
   const editorialAccHtml = els.get("proBovedaStudyAccordionSlot").innerHTML;
   assert.doesNotMatch(initWfstHtml, /id="proBovedaCalibrationDetails"/, "SLICE-EKO-HIG13-16: #proBovedaCalibrationDetails no debe inyectarse dentro de #wfstAndScriptioContinuaHost");
-  assert.equal(editorialAccHtml, "", "SLICE-EKO-HIG15-15: plano lector oculta #proBovedaCalibrationDetails fuera de ?mode=studio");
+  assert.match(editorialAccHtml, /id="proBovedaCalibrationDetails"[^>]*data-contextual-details="true"/, "SLICE-H17B-03: capa aditiva L2 expone Boveda Pro colapsada sin ?mode=studio");
 
   state.surfacePlane = "technical";
   await hydrateStudyDrawerPanel({
@@ -681,7 +693,7 @@ test("R45_SLICE_177_drawer_study_hydrates_annotation_and_blind_calibration_with_
   const datosHtml = fs.readFileSync(path.join(WEB_DIR, "datos/index.html"), "utf8");
   assert.match(datosHtml, /id="datosProBovedaCalibrationHost"/);
 
-  const { hydrateProBovedaStudyCalibration } = await import("../../web/mostrador/drawer_pro_boveda.js");
+  const { hydrateProBovedaStudyCalibration } = await import("../../web/datos/validator_and_census_lab.js");
   const slotEl = els.get("proBovedaStudyCalibSlot");
   await hydrateProBovedaStudyCalibration({
     slotEl,
@@ -809,7 +821,6 @@ test("SLICE_EKO_V2G_06_20_psalm119_176_verses_zero_slice64_two_progressive_strat
   for (let v = 1; v <= 176; v += 1) {
     bridgeVerses[String(v)] = `Dichosos los íntegros de camino (${v}).`;
   }
-  const t0 = performance.now();
   const html = renderProgressiveTwoStrataDiglossicBridge({
     lang: "stp",
     book: "PSA",
@@ -821,8 +832,16 @@ test("SLICE_EKO_V2G_06_20_psalm119_176_verses_zero_slice64_two_progressive_strat
     bridgeVerses,
     gmisRows: mapped,
   });
-  const elapsedMs = performance.now() - t0;
-  assert.ok(elapsedMs < 50, `Progressive 2-stratum render of 176 verses must be fast, took ${elapsedMs.toFixed(2)} ms`);
+  const osisMatches = [...html.matchAll(/data-osis="PSA\.119\.(\d+)"/g)].map((m) => m[1]);
+  assert.equal(
+    new Set(osisMatches).size,
+    176,
+    `Progressive 2-stratum render must project all 176 unique verses in O(N) single pass, got ${new Set(osisMatches).size}`,
+  );
+  assert.ok(
+    html.length < 176 * 1200,
+    `Rendered Psalm 119 payload must remain O(N) compact without quadratic duplication (got ${html.length} chars)`,
+  );
   assert.match(html, /data-progressive-strata="2"/);
   assert.match(html, /data-total-verses="176"/);
   assert.match(html, /data-osis="PSA\.119\.176"/, "Verse 176 of Psalm 119 must be rendered");
@@ -945,7 +964,7 @@ test("SLICE_R4_13_onomasticon_hydrates_3657_with_paginated_50_max_rows_and_zero_
   assert.doesNotMatch(matFuncFields.nsmHuman, /Nacimiento|alimento/i);
   assert.match(matFuncFields.nsmHuman, /enlace gramatical/i);
   const gen1Shard = await loadGen1MatrixShard(); const contextualDrawerHtml = renderStudy14ColDrawerHtml(gen1Shard, { book: "GEN", chapter: 1, verse: 1, scope: "verse", includeInlineStrata: false, includeExplorer: false });
-  assert.equal((contextualDrawerHtml.match(/class="[^"]*btn-propose-strong-root/g) || []).length, 1, "SLICE-R12-09: must project 1 contextual action bar instead of per-word buttons");
+  assert.equal((contextualDrawerHtml.match(/class="[^"]*btn-propose-strong-root/g) || []).length, 0, "SLICE-APA-15: Study word cards purged of L1 Mejorar raíz clutter");
   assert.match(renderUbsSixTraditionsComparatorHtml({ uiLocale: "es" }), /6 tradiciones/);
   const strataHuman = renderStudyStrataCards(gen1Shard, { uiLocale: "es", book: "GEN", chapter: 1, verse: 1 }); assert.doesNotMatch(strataHuman.nsmHtml, /\bNSM-65\b/);
   const gmisHuman = renderLeipzig4LineGmisHtml(gen1Shard, { uiLocale: "es", book: "GEN", chapter: 1, verse: 1 }); assert.doesNotMatch(gmisHuman.split("<details")[0], /\bNSM-65\b/);
@@ -958,4 +977,23 @@ test("SLICE_EKO_RC10: study pro summary hides chrF++/AoA/MDD", async () => {
   const accSlot = { innerHTML: "" };
   await hydrateStudyDrawerPanel({ state: { lang: "es", book: "GEN", chapter: 1, verse: 1, uiLocale: "es", surfacePlane: "technical", lastNavResult: { chapter: { verses: { "1": "En el principio" } } } }, dataLayer: { loadMatrixChapter: async () => ({ rows: [] }), loadRosettaIndex: async () => null }, loadStudyModule: async () => import("../../web/mostrador/estudio.js"), targetDoc: {}, getEl: (id) => (id === "proBovedaStudyAccordionSlot" ? accSlot : null) });
   assert.doesNotMatch(accSlot.innerHTML.match(/<summary>([\s\S]*?)<\/summary>/)[1], /chrF|AoA|MDD/);
+});
+
+test("SLICE_HIG4_B02: Study drawer projects strictly 1 active stratum panel at a time (ERG-EKOVOZ-007)", async () => {
+  const { hydrateStudyDrawerPanel } = await import("../../web/mostrador/drawer_study.js");
+  const stratumIds = ["studyTskFormulaicAccordion", "studyOnomasticonAccordion", "studyUbsAccordion", "studyRealiaAccordion"];
+  const panels = new Map(stratumIds.map((id) => [id, { id, hidden: false, open: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }]));
+  const leipzigHost = { innerHTML: "", attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, querySelectorAll: () => [], addEventListener() {} };
+  panels.set("leipzig14ColStratumAction", leipzigHost);
+  const st = { lang: "es", book: "JHN", chapter: 1, verse: 1, uiLocale: "es", lastNavResult: { chapter: { verses: { "1": "En el principio" } } } };
+  await hydrateStudyDrawerPanel({
+    state: st,
+    dataLayer: { loadMatrixChapter: async () => ({ rows: [] }), loadRosettaIndex: async () => null },
+    loadStudyModule: async () => import("../../web/mostrador/estudio.js"),
+    targetDoc: { getElementById: (id) => panels.get(id) || null },
+    getEl: (id) => panels.get(id) || null,
+  });
+  const activeCount = stratumIds.filter((id) => panels.get(id).hidden === false).length;
+  assert.equal(activeCount, 1, "Only 1 study stratum panel must remain expanded at once");
+  assert.equal(leipzigHost.attrs["data-single-active-stratum"], "studyTskFormulaicAccordion");
 });

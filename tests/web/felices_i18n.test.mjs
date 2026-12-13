@@ -181,6 +181,11 @@ test("quotient_lens_preserves_even_plate_fibers_and_dicha_format_url_roundtrip",
     "D63/2B+: even plate 10 (MAT 5:6) must not collapse to plate 9"
   );
   assert.equal(
+    resolvePlateForBibleCoordinate("MAT", 5, 6, 12),
+    12,
+    "SLICE-MA-A07: canonical plate 12 also aligns with MAT 5:6"
+  );
+  assert.equal(
     resolvePlateForBibleCoordinate("MAT", 5, 12, 24),
     24,
     "D63/2B+: plate 24 (MAT 5:12) must not collapse to plate 21"
@@ -255,11 +260,17 @@ test("corpusWorkLanguagesBar_in_index_html_has_exact_1_to_1_bijection_with_18_la
   const shard01 = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "shards", "region_01.json"), "utf8"));
   const regionIdx = indexRegionShards([shard01], { languages: [] });
   assert.ok(regionIdx.totalUniqueIso > 100 && listLanguagesInCountry(regionIdx, 1).length > 50, "SLICE-EKO-RC-06: region_01.json shard loads and indexes live languages");
+  const expectedByLang = {
+    en: /Offline Pack Installer/,
+    es: /Instalador \/ Puente de Paquete Offline/,
+    he: /התקנה וגשר לחבילת אופליין/,
+    grc: /Γέφυρα Πακέτου Ἐκτὸς Δικτύου/,
+    stp: /Instalador \/ Puente Offline/,
+  };
   for (const l of ["es", "en", "he", "grc", "stp"]) {
     const readerHtml = fs.readFileSync(path.join(WEB_DIR, "obras", "biblia", "packs", l, `lector_offline_${l}.html`), "utf8");
-    const expectedHeading = l === "en" ? /Offline Bible Pack & Portable Copy/ : /Paquete Offline y Lector Portátil/;
-    assert.match(readerHtml, expectedHeading);
-    assert.match(readerHtml, new RegExp(`\\?work=biblia&ui=${l}&lang=${l}&intent=vault`));
+    assert.match(readerHtml, expectedByLang[l]);
+    assert.match(readerHtml, new RegExp(`\\?work=biblia&ui=${l}&lang=${l}&intent=offline`));
   }
 });
 
@@ -340,16 +351,13 @@ test("SLICE_EKO_V2G_23_felices_corpus_27_unique_plates_and_3nf_master_census_dis
 });
 
 
-test("SLICE_EKO_V3UX_16_felices_27_plates_plate24_dicha11_evangelios_print_and_overlay", async () => {
+test("SLICE_EKO_V3UX_16_felices_27_plates_plate24_dicha11_evangelios_v2_and_overlay", async () => {
   const {
     hydratePericopesAndGlosses,
     resolveFelicesPlate,
     renderFelicesSocraticWonderCardHtml,
-    renderEvangeliosPlateActionsHtml,
   } = await import("../../web/mostrador/evangelios.js");
-  const { renderEvangeliosStageCardHtml } = await import(
-    "../../web/mostrador/sister_works_controller.js"
-  );
+  const { renderEvangeliosShelfHtml } = await import("../../web/mostrador/evangelios_v2_stage.js");
   const pg = JSON.parse(
     fs.readFileSync(path.join(WEB_DIR, "data/pericopes_and_glosses.json"), "utf8"),
   );
@@ -369,41 +377,23 @@ test("SLICE_EKO_V3UX_16_felices_27_plates_plate24_dicha11_evangelios_print_and_o
   const wonderEn = renderFelicesSocraticWonderCardHtml(1, "en");
   assert.doesNotMatch(wonderEn, /Jesús sube al Monte/, "English UI must not bleed Spanish title");
 
-  const dupHtml = renderEvangeliosPlateActionsHtml({
-    weekId: "s01",
-    passageRef: "MRK.1.16",
+  const shelfHtml = renderEvangeliosShelfHtml({
     lang: "es",
     uiLocale: "es",
-    gestureText: "Redes en la arena. Vengan.",
+    guarda: { rtl: false },
+    shelf: { productMode: "full_series", books: [{ book: "MRK", encounterCount: 18, firstEncounterId: "mrk-01", totalVerses: 678, isPortion: false }] },
+    printOpen: false,
   });
-  const pericopeSection = dupHtml.slice(
-    dupHtml.indexOf('id="evangeliosPericopeBlocksList"'),
-    dupHtml.indexOf('id="evangeliosQuestionsList"'),
-  );
-  const gestureMatches = pericopeSection.match(/Redes en la arena/g) || [];
-  assert.equal(gestureMatches.length, 0, "Pericope chips must suppress exact duplicate of liturgical gesture");
-
-  const stageHtml = renderEvangeliosStageCardHtml(
-    {
-      id: "s01",
-      week: 1,
-      quarter: "T1",
-      plate_id: "s01",
-      reference: "MRK.1.16",
-      gesture: "Redes en la arena",
-      texts: { es: { text: "Pasando junto al mar..." } },
-    },
-    "es",
-    "es",
-  );
-  assert.match(stageHtml, /id="btnPrintEvangeliosPlate"/);
-  assert.match(stageHtml, /data-action="evangelios-print-pdf"/);
+  assert.match(shelfHtml, /data-eva-screen="shelf"/);
+  assert.match(shelfHtml, /id="evaV2PrintBtn"/);
 
   const indexHtml = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
   const cssRaw = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
-  assert.match(indexHtml, /<select id="evangeliosLangSelect"[^>]*\bhidden\b/);
+  assert.doesNotMatch(indexHtml, /id="evangeliosLangSelect"/);
+  assert.doesNotMatch(indexHtml, /id="evangeliosMainHeading"/);
+  assert.match(indexHtml, /<div id="evangeliosV2Host"><\/div>/);
   assert.doesNotMatch(indexHtml, /id="felicesLangSelect"/);
-  assert.match(cssRaw, /\.focal-plate-overlay\s*\{[^}]*rgba\(20,\s*18,\s*16,\s*(?:0)?\.94\)/);
+  assert.match(cssRaw, /\.focal-plate-overlay\s*\{[^}]*background:var\(--sb\)[^}]*color:var\(--tp\)/);
 });
 
 test("SLICE_R3_03_04_bn_bd_localized_svg_plate_spanish_label_and_dicha_consistency", async () => {
@@ -476,16 +466,16 @@ test("SLICE_R4_14_explicit_plate_query_stays_on_plate_1_without_quotient_overrid
   const bnHost = { innerHTML: "", hidden: true };
   const bnDoc = { getElementById: (id) => (id === "focalPlateImg" ? bnImg : id === "focalPlateLocalizedArt" ? bnHost : null) };
   updateFocalPlate(bnDoc, "bn-BD", false, "bn-BD", ctrl.state);
-  assert.equal(bnImg.hidden, false, "SLICE-EKO-HIG15-22: plate 01.jpg stays visible alongside localized caption in non-ES");
-  assert.equal(bnHost.hidden, true);
+  assert.equal(bnImg.hidden, true, "ARB-EKOVOZ-142: plate 01.jpg spanish calligraphy is replaced by localized cover card in non-ES");
+  assert.equal(bnHost.hidden, false);
   setActivePlateIndex(24, bnDoc);
   updateFocalPlate(bnDoc, "bn-BD", false, "bn-BD", { ...ctrl.state, activePlateIndex: 24 });
-  assert.equal(bnImg.hidden, false, "SLICE-EKO-HIG15-22: plates 01..27 remain visible for all 18 languages");
+  assert.equal(bnImg.hidden, false, "ARB-EKOVOZ-142: mute Paivio plates 02..27 remain visible for all languages");
   assert.equal(bnHost.hidden, true);
 
   // SLICE-EKO-HIG3-02: Reconstrucción idempotente 10x del selector de láminas (0 puntos acumulados) + barra inferior localizada en 18 idiomas
   const opt24 = { value: "24", textContent: "Lámina 24 / 27 (Mt 5:12)", attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
-  const opt25 = { value: "25", textContent: "Lámina 25 / 27 (Mt 5:1a)", attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
+  const opt25 = { value: "25", textContent: "Lámina 25 / 27 (Mt 5:1)", attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
   const plateSel = { value: "24", options: [opt24, opt25] };
   const verseOverlay = { textContent: "", hidden: false, setAttribute() { } };
   const idomDoc = {
@@ -496,7 +486,7 @@ test("SLICE_R4_14_explicit_plate_query_stays_on_plate_1_without_quotient_overrid
     updateFocalPlate(idomDoc, "es", false, "es", ctrl.state);
   }
   assert.equal(opt24.textContent, "Lám. 24/27 · Mt 5:12");
-  assert.equal(opt25.textContent, "Lám. 25/27 · Mt 5:1a");
+  assert.equal(opt25.textContent, "Lám. 25/27 · Mt 5:1");
   assert.equal(opt24.attrs["data-plate-num"], "24");
   assert.equal(verseOverlay.hidden, false, "es muestra verso debajo de lámina JPG");
   updateFocalPlate(idomDoc, "bn-BD", false, "en", ctrl.state);
@@ -508,7 +498,6 @@ test("SLICE_R4_14_explicit_plate_query_stays_on_plate_1_without_quotient_overrid
   const cssSrc = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
   assert.match(stageSrc, /for\s*\(const dlId of \["linkSheets", "linkBooklet"\]\)/);
   assert.match(cssSrc, /#focalPlateFrame:has\(\.felices-localized-plate-host:not\(\[hidden\]\)\)\+\.focal-plate-overlay\s*\{\s*display:\s*none;?\s*\}/);
-  assert.match(cssSrc, /\.felices-wonder-list(?:,\.evangelios-questions-list)?\{text-align:left;/);
 });
 
 test("SLICE_EKO_HIG11_07: ortogonalidad estricta appLocale vs textLang al abrir persa (fa) sobre UI en espanol", async () => {
@@ -541,4 +530,131 @@ test("SLICE_EKO_HIG11_07: ortogonalidad estricta appLocale vs textLang al abrir 
   assert.match(plateLabel, /^Lámina\b/, "Etiquetas UI deben conservar español en lugar de degradarse a inglés");
   const verseEl = fakeDoc.getElementById("focalPlateVerse");
   assert.equal(verseEl.getAttribute("dir"), "rtl", "La dirección RTL se aplica localmente al verso persa");
+});
+
+test("SLICE_H17A_04_bn_bd_plate_1_replaces_spanish_cover_and_preserves_mute_plates_2_27", async () => {
+  const { bindFelicesStageEvents } = await import("../../web/mostrador/felices_stage_controller.js");
+  const attrsMap = new Map();
+  const elements = new Map();
+  const ensure = (id) => {
+    if (!elements.has(id)) {
+      const attrs = {};
+      attrsMap.set(id, attrs);
+      elements.set(id, {
+        id,
+        hidden: id === "focalPlateImg" || id === "felicesSovereignSection" || id === "focalPlateLocalizedArt",
+        src: "",
+        alt: "",
+        textContent: "",
+        innerHTML: "",
+        classList: { toggle() {}, add() {}, remove() {} },
+        setAttribute(k, v) { attrs[k] = String(v); if (k === "hidden") this.hidden = true; },
+        getAttribute(k) { return attrs[k] ?? null; },
+        removeAttribute(k) {
+          delete attrs[k];
+          if (k === "hidden") this.hidden = false;
+        },
+        addEventListener() {},
+      });
+    }
+    return elements.get(id);
+  };
+  const fakeDoc = { getElementById: (id) => ensure(id) };
+  ensure("focalPlateImg");
+  ensure("focalPlateFrame");
+  ensure("focalPlateLocalizedArt");
+  ensure("felicesSovereignSection");
+  const ctxBase = {
+    targetDoc: fakeDoc,
+    getEl: (id, d) => d.getElementById(id),
+    navigate: async () => {},
+    switchWork: async () => {},
+    transitionSheet: async () => {},
+    hydrateBookAndChapterSelectors: () => {},
+    updateCompassTriggerDom: () => {},
+    syncLifeTrailsActiveState: () => {},
+    syncUrlFromState: () => {},
+    hydrateStudyDrawer: async () => {},
+    hydrateImproveDrawer: async () => {},
+    hydratePrintDrawerPanels: () => {},
+    hydrateShareAndAuditDrawer: () => {},
+  };
+  bindFelicesStageEvents({
+    ...ctxBase,
+    state: { activeWork: "felices", lang: "bn-BD", uiLocale: "en", activePlateIndex: 1 },
+  });
+  assert.equal(ensure("felicesSovereignSection").hidden, false);
+  assert.equal(ensure("focalPlateFrame").hidden, false);
+  assert.equal(ensure("focalPlateImg").hidden, true, "Plate 01 Spanish calligraphy must stay hidden for bn-BD");
+  assert.equal(ensure("focalPlateLocalizedArt").hidden, false);
+  assert.match(ensure("focalPlateLocalizedArt").innerHTML, /data-localized-plate="1"/);
+
+  bindFelicesStageEvents({
+    ...ctxBase,
+    state: { activeWork: "felices", lang: "bn-BD", uiLocale: "en", activePlateIndex: 2 },
+  });
+  assert.equal(ensure("focalPlateImg").hidden, false, "Mute Paivio plate 02.jpg stays visible for bn-BD");
+  assert.equal(ensure("focalPlateImg").src, "assets/felices/plates/02.jpg");
+  assert.equal(ensure("focalPlateLocalizedArt").hidden, true);
+});
+
+test("SLICE_HIG4_A12: Felices standalone linkSheets uses local plate print without redirecting to Bible drawer", async () => {
+  const { bindFelicesStageEvents } = await import("../../web/mostrador/felices_stage_controller.js");
+  const handlers = new Map();
+  let printCount = 0;
+  let sheetTransitions = 0;
+  const linkEls = new Map();
+  const fakeDoc = {
+    getElementById(id) {
+      if (!linkEls.has(id)) {
+        linkEls.set(id, {
+          id,
+          hidden: false,
+          attributes: { href: id === "linkSheets" ? "dist/es/v1/mostrador/felices-es-v1-sheets.pdf" : "" },
+          getAttribute(k) { return this.attributes[k] || ""; },
+          addEventListener(ev, fn) { handlers.set(`${id}:${ev}`, fn); },
+          classList: { add() {}, toggle() {}, remove() {} },
+        });
+      }
+      return linkEls.get(id);
+    },
+  };
+  const origWin = globalThis.window;
+  const origFetch = globalThis.fetch;
+  globalThis.window = { print: () => { printCount += 1; } };
+  globalThis.fetch = async () => ({ ok: false, status: 404 });
+  try {
+    bindFelicesStageEvents({
+      state: { activeWork: "felices", lang: "es", uiLocale: "es", activePlateIndex: 24 },
+      targetDoc: fakeDoc,
+      getEl: (id, d) => d.getElementById(id),
+      transitionSheet: async () => { sheetTransitions += 1; },
+      syncUrlFromState: () => {},
+    });
+    const clickFn = handlers.get("linkSheets:click");
+    assert.equal(typeof clickFn, "function");
+    await clickFn({ preventDefault() {} });
+    assert.equal(printCount, 1);
+    assert.equal(sheetTransitions, 0);
+  } finally {
+    globalThis.window = origWin;
+    globalThis.fetch = origFetch;
+  }
+});
+
+test("SLICE-HIG17B-03: fa.json and ar.json have zero English/Spanish placeholders or BiDi overrides", () => {
+  const esMsgs = JSON.parse(fs.readFileSync(path.join(I18N_DIR, "es.json"), "utf8")).messages || {};
+  for (const rtlLang of ["fa", "ar"]) {
+    const msgs = JSON.parse(fs.readFileSync(path.join(I18N_DIR, `${rtlLang}.json`), "utf8")).messages || {};
+    for (const [k, v] of Object.entries(msgs)) {
+      const val = String(v || "").trim();
+      assert.ok(val.length > 0, `${rtlLang}.json key '${k}' must not be empty`);
+      assert.doesNotMatch(val, /[\u202A-\u202E]/, `${rtlLang}.json key '${k}' must avoid BiDi override chars`);
+      if (/^(?:felices|mostrador|nav|top)\./.test(k) && k !== "felices.contactEmailPlaceholder" && val.length > 3) {
+        assert.notEqual(val, esMsgs[k], `${rtlLang}.json key '${k}' must not retain Spanish fallback`);
+        const stripped = val.replace(/\{[^}]+\}|PDF|PNG|SVG|USB|CC0|SHA-256|SIL|HTML|Letter|Aa/g, "");
+        assert.doesNotMatch(stripped, /\b[a-zA-Z]{4,}\b/, `${rtlLang}.json key '${k}' retains untranslated Latin: ${val}`);
+      }
+    }
+  }
 });

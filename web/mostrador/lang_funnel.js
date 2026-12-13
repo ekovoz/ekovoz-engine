@@ -2,6 +2,8 @@
 // Embudo soberano de 7,164 idiomas (Glottolog 4.8 / ISO 639-3) — Ekovoz Mostrador Ronda 20.
 // Cero dependencias de Node.js. Opera en navegador sobre shards/region_01..12.json y data/catalog.json.
 
+import { resolveCanonicalIso3Candidates } from "./se_bridge_core.js";
+
 const ISO1_TO_ISO3 = Object.freeze({
   es: "spa",
   en: "eng",
@@ -17,6 +19,7 @@ const ISO1_TO_ISO3 = Object.freeze({
   ru: "rus",
   zh: "cmn",
   "zh-hans": "cmn",
+  "zh-hant": "cmn",
   ko: "kor",
   id: "ind",
   it: "ita",
@@ -126,10 +129,11 @@ export function resolveMacroRegionId(regionCodeOrId) {
     return regionCodeOrId;
   }
   const str = String(regionCodeOrId || "").trim().toLowerCase();
+  if (!str) return null;
   if (REGION_SLUG_TO_ID[str]) return REGION_SLUG_TO_ID[str];
   const m = str.match(/^(?:region[_-]?)?0?([1-9]|1[0-2])$/);
   if (m) return Number(m[1]);
-  return 1;
+  return null;
 }
 
 function normalizeLangSearchToken(input) {
@@ -215,7 +219,7 @@ function formatBilingualLangLabel(record) {
   return `${primary} (${iso})`;
 }
 
-function enrichLanguageTuple(tuple, macroRegionId, catalogLookup) {
+function enrichLanguageTuple(tuple, macroRegionId, catalogLookup, altNamesList = []) {
   if (!Array.isArray(tuple) || tuple.length < 3) {
     return null;
   }
@@ -253,12 +257,14 @@ function enrichLanguageTuple(tuple, macroRegionId, catalogLookup) {
         ? "TIER_2_FIELD_DRAFT"
         : "TIER_1_CANONICAL";
 
+  const altNames = Array.isArray(altNamesList) ? altNamesList.filter(Boolean) : [];
   const record = {
     iso639_3,
     code,
     exonym: catEntry?.exonym && exonym === iso639_3 ? catEntry.exonym : exonym,
     autonym: catEntry?.autonym && autonym.startsWith(exonym) ? catEntry.autonym : autonym,
     subregions,
+    altNames,
     macroRegionId: Number(macroRegionId) || 1,
     hasText,
     hasBlocks,
@@ -269,7 +275,7 @@ function enrichLanguageTuple(tuple, macroRegionId, catalogLookup) {
   };
   record.displayLabel = formatBilingualLangLabel(record);
   record._searchText = normalizeLangSearchToken(
-    `${record.iso639_3} ${record.code} ${record.autonym} ${record.exonym} ${record.subregions.join(" ")}`,
+    `${record.iso639_3} ${record.code} ${record.autonym} ${record.exonym} ${record.subregions.join(" ")} ${altNames.join(" ")}`,
   );
   return record;
 }
@@ -278,11 +284,13 @@ function enrichRegionShard(shard, catalog) {
   const lookup = buildCatalogLookup(catalog);
   const macroRegionId = Number(shard?.macro_region_id) || 1;
   const tuples = Array.isArray(shard?.featured_languages) ? shard.featured_languages : [];
+  const altByIso = shard?.alt_names && typeof shard.alt_names === "object" ? shard.alt_names : {};
   const languages = [];
   const subregionMap = new Map();
 
   for (const tuple of tuples) {
-    const rec = enrichLanguageTuple(tuple, macroRegionId, lookup);
+    const rawIso = String(tuple?.[0] || "").trim().toLowerCase();
+    const rec = enrichLanguageTuple(tuple, macroRegionId, lookup, altByIso[rawIso] || []);
     if (!rec) continue;
     languages.push(rec);
     const tags = rec.subregions.length > 0 ? rec.subregions : ["General"];
@@ -366,6 +374,7 @@ export function indexRegionShards(shards, catalog = { languages: [] }) {
     }
 
     const queryTokens = normQuery.split(/\s+/).filter(Boolean);
+    const macroCandidates = resolveCanonicalIso3Candidates(normQuery);
     const aliasIso = ISO1_TO_ISO3[normQuery] || normQuery;
     const scored = [];
 
@@ -373,8 +382,8 @@ export function indexRegionShards(shards, catalog = { languages: [] }) {
       const hay = rec._searchText;
       let matchesAll = true;
       for (const tok of queryTokens) {
-        const tokAlias = ISO1_TO_ISO3[tok] || tok;
-        if (!hay.includes(tok) && !hay.includes(tokAlias)) {
+        const tokCands = [tok, ISO1_TO_ISO3[tok] || tok, ...resolveCanonicalIso3Candidates(tok)];
+        if (!tokCands.some((c) => hay.includes(c))) {
           matchesAll = false;
           break;
         }
@@ -383,7 +392,7 @@ export function indexRegionShards(shards, catalog = { languages: [] }) {
 
       let score = 0;
       if (rec.hasText) score += 1000;
-      if (rec.iso639_3 === normQuery || rec.code === normQuery || rec.iso639_3 === aliasIso) {
+      if (rec.iso639_3 === normQuery || rec.code === normQuery || rec.iso639_3 === aliasIso || macroCandidates.includes(rec.iso639_3)) {
         score += 500;
       } else if (
         normalizeLangSearchToken(rec.autonym).startsWith(normQuery) ||
@@ -404,7 +413,7 @@ export function indexRegionShards(shards, catalog = { languages: [] }) {
 
   function listSubregions(macroRegionId) {
     const resolvedId = resolveMacroRegionId(macroRegionId);
-    const region = byRegion.get(resolvedId);
+    const region = resolvedId ? byRegion.get(resolvedId) : null;
     if (!region) return [];
     return region.subregions
       .slice()
@@ -413,7 +422,7 @@ export function indexRegionShards(shards, catalog = { languages: [] }) {
 
   function listByRegion(macroRegionId, subregionName = "") {
     const resolvedId = resolveMacroRegionId(macroRegionId);
-    const region = byRegion.get(resolvedId);
+    const region = resolvedId ? byRegion.get(resolvedId) : null;
     if (!region) return [];
     if (!subregionName) {
       return region.languages
@@ -518,4 +527,43 @@ export function listLanguagesWindow(indexOrShards, { query = "", macroRegionId =
     ? idx.search(query, { macroRegionId: macroRegionId || undefined, limit: cleanOffset + safeCap })
     : idx.listByRegion(macroRegionId || 1, subregionName);
   return (Array.isArray(full) ? full : []).slice(cleanOffset, cleanOffset + safeCap);
+}
+
+/**
+ * Embudo cero-tecleo de 3 capas (`SLICE-HIG17B-06`):
+ * Capa 0: estante local (`navigator.languages` + `Intl` timezone).
+ * Capa 1: 8-12 macro-regiones 3NF (sin wildcard Oceania).
+ * Capa 2: lenguas de la obra activa + enlace directo a `datos/#censo` para 7,164 lenguas.
+ */
+export function buildZeroTyping3LayerFunnel(indexOrShards, {
+  navigatorLanguages = [],
+  timeZone = "",
+  activeWork = "biblia",
+  selectedMacroRegionId = null,
+  subregionName = "",
+  limit = 24,
+  i18n = null,
+} = {}) {
+  const idx = indexOrShards && typeof indexOrShards.suggestLayer0 === "function"
+    ? indexOrShards
+    : indexRegionShards(Array.isArray(indexOrShards) ? indexOrShards : []);
+  const layer0LocalShelf = idx.suggestLayer0({ navigatorLanguages, timeZone }).slice(0, 8);
+  const layer1MacroRegions = listMacroRegions(i18n).map((r) => ({
+    ...r,
+    subregionCount: idx.listSubregions(r.id).length,
+    activeCount: (idx.byRegion?.get?.(r.id)?.languages || []).filter((l) => l.hasText).length,
+  }));
+  const resolvedReg = selectedMacroRegionId ? resolveMacroRegionId(selectedMacroRegionId) : null;
+  const layer2Pool = resolvedReg
+    ? idx.listByRegion(resolvedReg, subregionName)
+    : Array.from(idx.byIso?.values?.() || []).filter((l) => l.hasText);
+  return {
+    layers: 3,
+    requiresTyping: false,
+    activeWork: String(activeWork || "biblia").toLowerCase(),
+    layer0LocalShelf,
+    layer1MacroRegions,
+    layer2WorkLanguages: layer2Pool.slice(0, Math.max(1, Math.min(36, Number(limit) || 24))),
+    censusHref: "datos/#censo",
+  };
 }

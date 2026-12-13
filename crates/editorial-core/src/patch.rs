@@ -377,7 +377,6 @@ pub fn apply_patch_and_cascade_to_corpus(
         "obras/biblia/ledger/crdt_patches.wal.jsonl".to_string(),
         format!("obras/biblia/corpus/{}_rosetta.json", patch.lang_code),
         format!("obras/biblia/ledger/root_notes_{}.json", patch.lang_code),
-        "obras/evangelios/gospels_3779_verses.json".to_string(),
         "obras/evangelios/corpus.json".to_string(),
         format!(
             "obras/evangelios/cascade/{}_cascade_sync.json",

@@ -9,6 +9,89 @@ pub const MAX_SEO_LANDINGS_TOTAL_BYTES: usize = 4 * 1024 * 1024;
 pub const MAX_SINGLE_LANDING_BYTES: usize = 12 * 1024;
 pub const MAX_WEB_TREE_BYTES: u64 = 30 * 1024 * 1024;
 
+#[derive(Debug, Clone, serde::Deserialize, PartialEq, Eq)]
+pub struct ArchiveFullEditionEntry {
+    pub lang: String,
+    pub identifier: String,
+    pub archive_item_url: String,
+    pub archive_pdf_url: String,
+    pub bytes: usize,
+    pub sha256: String,
+    pub total_pages: usize,
+    #[serde(default)]
+    pub scope: String,
+    #[serde(default)]
+    pub scope_es: String,
+    #[serde(default)]
+    pub spdx_license: String,
+}
+
+#[derive(Debug, serde::Deserialize)]
+struct ArchiveFullEditionsFile {
+    #[serde(default)]
+    editions: std::collections::BTreeMap<String, ArchiveFullEditionEntry>,
+}
+
+fn default_engine_rev_1() -> u32 {
+    1
+}
+
+#[derive(Debug, Clone, serde::Deserialize, PartialEq, Eq)]
+pub struct ArchiveEvangeliosV2Entry {
+    pub book: String,
+    pub identifier: String,
+    pub archive_item_url: String,
+    pub archive_pdf_url: String,
+    pub bytes: usize,
+    pub sha256: String,
+    pub total_pages: usize,
+    #[serde(default)]
+    pub is_portion: bool,
+    #[serde(default = "default_engine_rev_1")]
+    pub engine_rev: u32,
+}
+
+#[derive(Debug, serde::Deserialize)]
+struct ArchiveEvangeliosV2File {
+    #[serde(default)]
+    languages: std::collections::BTreeMap<String, std::collections::BTreeMap<String, ArchiveEvangeliosV2Entry>>,
+}
+
+pub fn load_archive_evangelios_v2(
+    workspace_root: &Path,
+) -> std::collections::BTreeMap<String, std::collections::BTreeMap<String, ArchiveEvangeliosV2Entry>> {
+    let p = workspace_root.join("web/data/archive_evangelios_v2.json");
+    let Ok(raw) = fs::read_to_string(&p) else {
+        return std::collections::BTreeMap::new();
+    };
+    let Ok(file) = serde_json::from_str::<ArchiveEvangeliosV2File>(&raw) else {
+        return std::collections::BTreeMap::new();
+    };
+    let mut out = std::collections::BTreeMap::new();
+    for (lang, books) in file.languages {
+        let filtered: std::collections::BTreeMap<String, ArchiveEvangeliosV2Entry> = books
+            .into_iter()
+            .filter(|(_, entry)| entry.engine_rev >= 2)
+            .collect();
+        if !filtered.is_empty() {
+            out.insert(lang, filtered);
+        }
+    }
+    out
+}
+
+pub fn load_archive_full_editions(
+    workspace_root: &Path,
+) -> std::collections::BTreeMap<String, ArchiveFullEditionEntry> {
+    let p = workspace_root.join("web/data/archive_full_editions.json");
+    let Ok(raw) = fs::read_to_string(&p) else {
+        return std::collections::BTreeMap::new();
+    };
+    serde_json::from_str::<ArchiveFullEditionsFile>(&raw)
+        .map(|f| f.editions)
+        .unwrap_or_default()
+}
+
 #[derive(Debug, Clone)]
 pub struct LandingSpec {
     pub(crate) lang: String,
@@ -145,7 +228,7 @@ fn extract_pack_anchors(pack_bytes: &[u8]) -> Result<(EkpackFrame0Header, String
             decode_book_cached(pack_bytes, &hdr, preamble.codec_id, &book_map, &mut decoded_cache, bk)
             && let Some((osis, txt)) = verses.iter().find(|(o, t)| o == target_osis && !t.trim().is_empty())
         {
-            excerpts.push((osis.clone(), crate::seo_landings_html::truncate_chars(txt, 175)));
+            excerpts.push((osis.clone(), crate::seo_landings_html::truncate_chars(txt, 260)));
         }
     }
 
@@ -156,7 +239,7 @@ fn extract_pack_anchors(pack_bytes: &[u8]) -> Result<(EkpackFrame0Header, String
         {
             for (osis, txt) in verses {
                 if !txt.trim().is_empty() && !excerpts.iter().any(|(o, _)| o == osis) {
-                    excerpts.push((osis.clone(), crate::seo_landings_html::truncate_chars(txt, 175)));
+                    excerpts.push((osis.clone(), crate::seo_landings_html::truncate_chars(txt, 260)));
                 }
                 if excerpts.len() >= 3 {
                     break;
@@ -176,7 +259,7 @@ fn extract_pack_anchors(pack_bytes: &[u8]) -> Result<(EkpackFrame0Header, String
             {
                 for (osis, txt) in verses {
                     if !txt.trim().is_empty() && !excerpts.iter().any(|(o, _)| o == osis) {
-                        excerpts.push((osis.clone(), crate::seo_landings_html::truncate_chars(txt, 175)));
+                        excerpts.push((osis.clone(), crate::seo_landings_html::truncate_chars(txt, 260)));
                     }
                     if excerpts.len() >= 3 {
                         break;
@@ -246,9 +329,22 @@ fn collect_active_landing_specs(workspace_root: &Path) -> Result<Vec<LandingSpec
             .map(|r| r.tier)
             .or_else(|| item["tier"].as_u64().map(|t| t as u8))
             .unwrap_or(1);
-        let macro_region_id = reg_entry
-            .map(|r| r.macro_region_id.clamp(1, 12))
-            .unwrap_or(1);
+        let iso_lookup = if !iso3.is_empty() && iso3 != lang {
+            iso3.as_str()
+        } else {
+            lang
+        };
+        let norm_iso = editorial_core::language_iso639_3_table::normalize_to_iso639_3_key(lang);
+        let key_for_table = if !norm_iso.is_empty() { norm_iso } else { iso_lookup };
+        let table_region = editorial_core::language_iso639_3_table::classify_by_iso639_3_primary_key(key_for_table).0.clamp(1, 12);
+        let reg_region = reg_entry.map(|r| r.macro_region_id).unwrap_or(0);
+        let macro_region_id = if table_region != 12 {
+            table_region
+        } else if (1..=11).contains(&reg_region) {
+            reg_region
+        } else {
+            editorial_core::language_iso639_3_table::classify_by_iso639_3_primary_key(&iso3).0.clamp(1, 12)
+        };
         let autonym = reg_entry
             .map(|r| r.autonym.trim().to_string())
             .filter(|s| !s.is_empty())
@@ -354,7 +450,11 @@ pub fn emit_verified_pdf_landing_pages(
     let mut cumulative_bytes: usize = 0;
 
     let _ = crate::direct_pdfs_and_og::emit_8_og_script_cards(web_dir)?;
+    let _ = crate::direct_pdfs_and_og::emit_distribution_mirrors_json(workspace_root, web_dir)?;
+    let _ = crate::web_data::manifest_sync::emit_ooni_reachability_snapshot_json(workspace_root, web_dir)?;
     let direct_pdfs = crate::direct_pdfs_and_og::load_direct_pdf_entries(workspace_root);
+    let archive_full_editions = load_archive_full_editions(workspace_root);
+    let archive_evangelios_v2 = load_archive_evangelios_v2(workspace_root);
     let regional_zips: Vec<crate::seo_landings_html::HubRegionalZipLink> =
         crate::regional_zips::load_regional_zip_entries(workspace_root)
             .into_iter()
@@ -376,13 +476,23 @@ pub fn emit_verified_pdf_landing_pages(
     let total_editions = specs.len();
     for spec in &specs {
         let neighbors = pick_regional_neighbors(spec, &specs);
-        let html = crate::seo_landings_html::render_capsule_html(
+        let raw_html = crate::seo_landings_html::render_capsule_html_with_evangelios(
             spec,
             &origin,
             &neighbors,
             total_editions,
             direct_pdfs.get(&spec.lang),
+            archive_full_editions.get(&spec.lang),
+            archive_evangelios_v2.get(&spec.lang),
         );
+        let html = if raw_html.contains("dir=\"rtl\"") {
+            collapse_and_cap_rtl_capsule(
+                isolate_bidi_inline_html(&raw_html),
+                MAX_SINGLE_LANDING_BYTES,
+            )
+        } else {
+            raw_html
+        };
         if html.len() > MAX_SINGLE_LANDING_BYTES {
             return Err(format!(
                 "Generated SEO page web/pdf/{}/index.html ({} B) exceeds {} B budget",
@@ -414,6 +524,8 @@ pub fn emit_verified_pdf_landing_pages(
         }
     }
 
+    let _ = crate::seo_work_landings_html::emit_verified_work_landing_pages(workspace_root, web_dir)?;
+
     Ok(emitted_langs)
 }
 
@@ -430,6 +542,199 @@ fn dir_size_bytes(dir: &Path) -> u64 {
         }
     }
     total
+}
+
+/// Aísla magnitudes latinas/numéricas (`KB`, `MB`, `PDF`) y rangos entre paréntesis
+/// con `<bdi dir="ltr">...</bdi>` en cápsulas RTL sin usar caracteres BiDi override
+/// (`BidiLens` + reglas `UnisolatedLatin` / `NumberAdjacency` / `UnbalancedIsolates` / `bidilint`).
+pub fn isolate_bidi_inline_text(text: &str) -> String {
+    let cleaned: String = text
+        .chars()
+        .filter(|c| !matches!(*c, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}'))
+        .collect();
+    let mut out = String::with_capacity(cleaned.len() + 32);
+    let bytes = cleaned.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'('
+            && let Some(rel_end) = cleaned[i + 1..].find(')')
+            && rel_end <= 48
+        {
+            let inner = &cleaned[i + 1..i + 1 + rel_end];
+            if !inner.contains('<')
+                && inner.chars().any(|c| c.is_ascii_uppercase())
+                && inner.is_ascii()
+            {
+                let norm = normalize_bidi_size_units(inner);
+                out.push_str("<bdi dir=\"ltr\">(");
+                out.push_str(&norm);
+                out.push_str(")</bdi>");
+                i += 1 + rel_end + 1;
+                continue;
+            }
+        }
+        if bytes[i].is_ascii_digit() {
+            let mut j = i;
+            while j < bytes.len() && (bytes[j].is_ascii_digit() || bytes[j] == b'.') {
+                j += 1;
+            }
+            if j + 3 <= bytes.len() && bytes[j] == b' ' {
+                let unit = &cleaned[j + 1..];
+                let unit_len = if unit.starts_with("KB") || unit.starts_with("MB") {
+                    2
+                } else if unit.starts_with("pp.") {
+                    3
+                } else {
+                    0
+                };
+                if unit_len > 0 {
+                    let after_idx = j + 1 + unit_len;
+                    let boundary_ok = after_idx == bytes.len()
+                        || !bytes[after_idx].is_ascii_alphanumeric();
+                    if boundary_ok {
+                        let span = &cleaned[i..after_idx];
+                        out.push_str("<bdi dir=\"ltr\">");
+                        out.push_str(&normalize_bidi_size_units(span));
+                        out.push_str("</bdi>");
+                        i = after_idx;
+                        continue;
+                    }
+                }
+            }
+        }
+        if cleaned[i..].starts_with("PDF") {
+            let prev_ok = i == 0 || !bytes[i - 1].is_ascii_alphanumeric();
+            let after_idx = i + 3;
+            let next_ok = after_idx == bytes.len() || !bytes[after_idx].is_ascii_alphanumeric();
+            if prev_ok && next_ok {
+                out.push_str("<bdi dir=\"ltr\">PDF</bdi>");
+                i = after_idx;
+                continue;
+            }
+        }
+        let ch = cleaned[i..].chars().next().unwrap();
+        out.push(ch);
+        i += ch.len_utf8();
+    }
+    out
+}
+
+fn normalize_bidi_size_units(span: &str) -> String {
+    if let Some(kb_idx) = span.rfind(" KB") {
+        let before = &span[..kb_idx];
+        let num_start = before
+            .rfind(|c: char| !c.is_ascii_digit() && c != '.')
+            .map(|p| p + 1)
+            .unwrap_or(0);
+        if num_start < before.len()
+            && let Ok(kb) = before[num_start..].parse::<f64>()
+            && kb >= 1024.0
+        {
+            return format!("{}{:.1} MB{}", &before[..num_start], kb / 1024.0, &span[kb_idx + 3..]);
+        }
+    }
+    span.to_string()
+}
+
+pub fn isolate_bidi_inline_html(html: &str) -> String {
+    let mut out = String::with_capacity(html.len() + 128);
+    let mut i = 0;
+    let mut bdi_depth: usize = 0;
+    let mut raw_depth: usize = 0;
+    while i < html.len() {
+        if let Some(rel_lt) = html[i..].find('<') {
+            let text_chunk = &html[i..i + rel_lt];
+            if !text_chunk.is_empty() {
+                if raw_depth == 0 && bdi_depth == 0 {
+                    out.push_str(&isolate_bidi_inline_text(text_chunk));
+                } else {
+                    out.push_str(text_chunk);
+                }
+            }
+            let tag_start = i + rel_lt;
+            let Some(rel_gt) = html[tag_start..].find('>') else {
+                out.push_str(&html[tag_start..]);
+                break;
+            };
+            let tag = &html[tag_start..=tag_start + rel_gt];
+            let low = tag.to_ascii_lowercase();
+            if low.starts_with("<bdi") {
+                bdi_depth += 1;
+            } else if low.starts_with("</bdi") {
+                bdi_depth = bdi_depth.saturating_sub(1);
+            } else if low.starts_with("<style") || low.starts_with("<script") || low.starts_with("<title") {
+                raw_depth += 1;
+            } else if low.starts_with("</style") || low.starts_with("</script") || low.starts_with("</title") {
+                raw_depth = raw_depth.saturating_sub(1);
+            }
+            out.push_str(tag);
+            i = tag_start + rel_gt + 1;
+        } else {
+            let rem = &html[i..];
+            if raw_depth == 0 && bdi_depth == 0 {
+                out.push_str(&isolate_bidi_inline_text(rem));
+            } else {
+                out.push_str(rem);
+            }
+            break;
+        }
+    }
+    out
+}
+
+fn collapse_and_cap_rtl_capsule(mut html: String, max_bytes: usize) -> String {
+    html = html.replace("<bdi dir=\"ltr\">PDF</bdi> (<bdi dir=\"ltr\">", "<bdi dir=\"ltr\">PDF (");
+    if let Some(bdg_s) = html.find("<span class=\"bdg\"><bdi dir=\"ltr\">")
+        && let Some(bdg_e_rel) = html[bdg_s..].find("</bdi></span>")
+    {
+        let inner_s = bdg_s + "<span class=\"bdg\"><bdi dir=\"ltr\">".len();
+        let inner_e = bdg_s + bdg_e_rel;
+        let norm_bdg = normalize_bidi_size_units(&html[inner_s..inner_e]);
+        if norm_bdg != html[inner_s..inner_e] {
+            html = format!("{}{}{}", &html[..inner_s], norm_bdg, &html[inner_e..]);
+        }
+    }
+    if html.len() <= max_bytes {
+        return html;
+    }
+    if let Some(first_pos) = html.find("<bdi dir=\"ltr\">") {
+        let split_at = first_pos + "<bdi dir=\"ltr\">".len();
+        html = format!(
+            "{}{}",
+            &html[..split_at],
+            html[split_at..].replace("<bdi dir=\"ltr\">", "<bdi>")
+        );
+    }
+    if html.len() <= max_bytes {
+        return html;
+    }
+    if let Some(sec_s) = html.find("<section class=\"tags\"")
+        && let Some(sec_e_rel) = html[sec_s..].find("</section>")
+    {
+        let sec_e = sec_s + sec_e_rel;
+        let block = &html[sec_s..sec_e];
+        if let Some(sup_rel) = block.rfind("<a href=\"../../") {
+            let head_and_links = &block[..sup_rel];
+            let sup_tail = &block[sup_rel..];
+            let mut kept = String::new();
+            let mut cursor = 0usize;
+            let mut count = 0usize;
+            while let Some(a_rel) = head_and_links[cursor..].find("<a ") {
+                let a_s = cursor + a_rel;
+                kept.push_str(&head_and_links[cursor..a_s]);
+                let Some(end_rel) = head_and_links[a_s..].find("</a>") else { break };
+                let a_e = a_s + end_rel + 4;
+                if count < 4 {
+                    kept.push_str(&head_and_links[a_s..a_e]);
+                    count += 1;
+                }
+                cursor = a_e;
+            }
+            kept.push_str(&head_and_links[cursor..]);
+            html = format!("{}{}{}{}", &html[..sec_s], kept, sup_tail, &html[sec_e..]);
+        }
+    }
+    html
 }
 
 /// Auditoría fail-closed de paridad SEO/GEO/CLIR y generación de `obras/biblia/build/seo_submission_pack.json` (`D12-SEO`).
@@ -487,6 +792,9 @@ pub fn verify_seo_parity(workspace_root: &Path) -> Result<SeoParityReport, Strin
         .filter_map(|p| p["lang"].as_str().map(str::trim).map(String::from))
         .filter(|s| !s.is_empty() && s != "epo")
         .collect();
+    if pack_langs.len() != 262 {
+        return Err(format!("SLICE-PM parity violation: expected 262 active packs in packs_manifest.json, found {}", pack_langs.len()));
+    }
 
     let hub_path = web_dir.join("pdf/index.html");
     let hub_html = fs::read_to_string(&hub_path)
@@ -494,8 +802,27 @@ pub fn verify_seo_parity(workspace_root: &Path) -> Result<SeoParityReport, Strin
     if forbid_ekovoz_org && hub_html.contains("ekovoz.org") {
         return Err("D2-SEO violation: web/pdf/index.html contains ekovoz.org without web/CNAME".to_string());
     }
+    for req_hreflang in ["hreflang=\"x-default\"", "hreflang=\"es\""] {
+        if !hub_html.contains(req_hreflang) {
+            return Err(format!("SLICE-SEO2-04 violation: web/pdf/index.html missing {}", req_hreflang));
+        }
+    }
+
+    let root_index_path = web_dir.join("index.html");
+    let root_index_html = fs::read_to_string(&root_index_path)
+        .map_err(|e| format!("Missing {}: {e}", root_index_path.display()))?;
+    if root_index_html.contains("?lang=") && root_index_html.lines().any(|l| l.contains("hreflang=") && l.contains("?lang=")) {
+        return Err("SLICE-SEO2-06 violation: web/index.html still emits ?lang= hreflang alternates".to_string());
+    }
+    for req_link in ["href=\"pdf/\"", "href=\"evangelios/es/\"", "href=\"felices/es/\""] {
+        if !root_index_html.contains(req_link) {
+            return Err(format!("SLICE-SEO2-06 violation: web/index.html missing visible link {}", req_link));
+        }
+    }
 
     let direct_pdfs = crate::direct_pdfs_and_og::load_direct_pdf_entries(workspace_root);
+    let archive_full_editions = load_archive_full_editions(workspace_root);
+    let archive_evangelios_v2 = load_archive_evangelios_v2(workspace_root);
     for lang in &pack_langs {
         let cap_path = web_dir.join("pdf").join(lang).join("index.html");
         let cap_html = fs::read_to_string(&cap_path)
@@ -503,15 +830,25 @@ pub fn verify_seo_parity(workspace_root: &Path) -> Result<SeoParityReport, Strin
         if cap_html.len() > MAX_SINGLE_LANDING_BYTES {
             return Err(format!("D3-SEO violation: {} exceeds {} B", cap_path.display(), MAX_SINGLE_LANDING_BYTES));
         }
-        for needle in ["<blockquote", "property=\"og:title\"", "application/ld+json", "rel=\"canonical\""] {
+        for needle in ["<blockquote", "property=\"og:title\"", "application/ld+json", "rel=\"canonical\"", "Content-Security-Policy", "name=\"referrer\" content=\"no-referrer\""] {
             if !cap_html.contains(needle) {
                 return Err(format!("D4-D6-SEO violation: {} missing '{}'", cap_path.display(), needle));
             }
+        }
+        if let Some(af) = archive_full_editions.get(lang)
+            && !cap_html.contains(&af.archive_pdf_url)
+        {
+            return Err(format!("D13-PDF violation: {} missing full Archive.org PDF link '{}'", cap_path.display(), af.archive_pdf_url));
         }
         if let Some(dp) = direct_pdfs.get(lang)
             && !cap_html.contains(&dp.archive_url)
         {
             return Err(format!("D1-C77C violation: {} missing visible archive_url '{}'", cap_path.display(), dp.archive_url));
+        }
+        if archive_evangelios_v2.get(lang).is_some_and(|m| !m.is_empty())
+            && !cap_html.contains(&format!("ekovoz-evangelios-{}", lang))
+        {
+            return Err(format!("D1-EVA-V2 violation: {} missing Evangelios V2 Archive link for {}", cap_path.display(), lang));
         }
         if forbid_ekovoz_org && cap_html.contains("ekovoz.org") {
             return Err(format!("D2-SEO violation: {} contains ekovoz.org without web/CNAME", cap_path.display()));
@@ -522,6 +859,27 @@ pub fn verify_seo_parity(workspace_root: &Path) -> Result<SeoParityReport, Strin
         let expected_loc = format!("{}/pdf/{}/", origin, lang);
         if !sitemap_urls.iter().any(|u| u == &expected_loc) {
             return Err(format!("D8-SEO violation: web/sitemap.xml missing {}", expected_loc));
+        }
+    }
+
+    for work_rel in ["evangelios/", "evangelios/es/", "evangelios/en/", "felices/", "felices/es/", "felices/en/"] {
+        let wp = web_dir.join(work_rel).join("index.html");
+        let whtml = fs::read_to_string(&wp)
+            .map_err(|e| format!("SLICE-PM-06 violation: missing {}: {e}", wp.display()))?;
+        if whtml.len() > crate::seo_work_landings_html::MAX_WORK_LANDING_BYTES {
+            return Err(format!("SLICE-PM-06 violation: {} exceeds {} B", wp.display(), crate::seo_work_landings_html::MAX_WORK_LANDING_BYTES));
+        }
+        for needle in ["Content-Security-Policy", "name=\"referrer\" content=\"no-referrer\"", "application/ld+json", "rel=\"canonical\""] {
+            if !whtml.contains(needle) {
+                return Err(format!("SLICE-PM-06 violation: {} missing '{}'", wp.display(), needle));
+            }
+        }
+        if forbid_ekovoz_org && whtml.contains("ekovoz.org") {
+            return Err(format!("D2-SEO violation: {} contains ekovoz.org without web/CNAME", wp.display()));
+        }
+        let expected_work_loc = format!("{}/{}", origin, work_rel);
+        if !sitemap_urls.iter().any(|u| u == &expected_work_loc) {
+            return Err(format!("SLICE-PM-07 violation: web/sitemap.xml missing {}", expected_work_loc));
         }
     }
 
@@ -558,9 +916,9 @@ pub fn verify_seo_parity(workspace_root: &Path) -> Result<SeoParityReport, Strin
         "pdf_total_bytes": pdf_total_bytes,
         "web_total_bytes": web_total_bytes,
         "consoles": [
-            { "name": "Google Search Console", "submit": format!("{}/sitemap.xml", origin), "url": "https://search.google.com/search-console" },
-            { "name": "Bing Webmaster Tools", "submit": format!("{}/sitemap.xml", origin), "url": "https://www.bing.com/webmasters" },
-            { "name": "Yandex Webmaster", "submit": format!("{}/sitemap.xml", origin), "url": "https://webmaster.yandex.com/" },
+            { "name": "Google Search Console", "submit": format!("{}/sitemap_index.xml", origin), "url": "https://search.google.com/search-console" },
+            { "name": "Bing Webmaster Tools", "submit": format!("{}/sitemap_index.xml", origin), "url": "https://www.bing.com/webmasters" },
+            { "name": "Yandex Webmaster", "submit": format!("{}/sitemap_index.xml", origin), "url": "https://webmaster.yandex.com/" },
             { "name": "IndexNow API", "command": "scripts/run_xtask.ps1 push-index", "endpoint": "https://api.indexnow.org/indexnow" }
         ]
     });
@@ -597,8 +955,9 @@ mod tests {
         }
 
         let langs = emit_verified_pdf_landing_pages(&root, &tmp_web)
-            .expect("emit_verified_pdf_landing_pages must emit all 242 rich capsules");
-        assert!(langs.len() >= 242, "Expected >= 242 capsules, got {}", langs.len());
+            .expect("emit_verified_pdf_landing_pages must emit all 262 rich capsules");
+        assert_eq!(langs.len(), 262, "Expected exact 262 capsules, got {}", langs.len());
+        assert!(!langs.iter().any(|l| l == "jid"), "Quarantined jid must remain absent");
         assert!(!tmp_web.join("pdf/tlh").exists() && !tmp_web.join("pdf/epo").exists());
 
         let total_pdf = dir_size_bytes(&tmp_web.join("pdf"));
@@ -617,11 +976,147 @@ mod tests {
             assert!(cap.contains("<blockquote"), "{} missing real verse quote", required);
             assert!(cap.contains("property=\"og:title\""), "{} missing og:title", required);
             assert!(cap.contains("@graph"), "{} missing JSON-LD @graph", required);
+            assert!(cap.contains("Content-Security-Policy"), "{} missing meta-CSP", required);
+            assert!(cap.contains("name=\"referrer\" content=\"no-referrer\""), "{} missing referrer policy", required);
+            let nav_start = cap.find("<nav class=\"grid\"").expect("primary nav");
+            let nav_end = cap[nav_start..].find("</nav>").expect("close nav") + nav_start;
+            let primary_cta_count = cap[nav_start..nav_end].matches("class=\"btn").count();
+            assert!(primary_cta_count <= 2, "{} above-the-fold nav has {} > 2 CTAs", required, primary_cta_count);
             assert!(!cap.contains("ekovoz.org/"), "{} leaked ekovoz.org without CNAME", required);
+        }
+        for work_rel in ["evangelios/index.html", "evangelios/es/index.html", "evangelios/en/index.html", "felices/index.html", "felices/es/index.html", "felices/en/index.html"] {
+            let wp = tmp_web.join(work_rel);
+            assert!(wp.is_file(), "Missing {}", work_rel);
+            let whtml = fs::read_to_string(&wp).unwrap();
+            assert!(whtml.len() <= crate::seo_work_landings_html::MAX_WORK_LANDING_BYTES);
+            assert!(whtml.contains("Content-Security-Policy"));
+            assert!(whtml.contains("name=\"referrer\" content=\"no-referrer\""));
         }
 
         let ar_cap = fs::read_to_string(tmp_web.join("pdf/ar/index.html")).unwrap();
         assert!(ar_cap.contains("<html lang=\"ar\" dir=\"rtl\">"));
+        assert!(ar_cap.contains("border-inline-start:"));
+        assert!(!ar_cap.contains("border-left:"));
+        assert!(ar_cap.contains("<bdi dir=\"ltr\">"));
         assert!(ar_cap.contains("https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_ar_simplex.pdf"));
+        if load_archive_full_editions(&root).contains_key("es") {
+            let es_cap = fs::read_to_string(tmp_web.join("pdf/es/index.html")).unwrap();
+            assert!(es_cap.contains("https://archive.org/download/ekovoz-bible-es/ekovoz-bible-es.pdf"));
+        }
+        assert!(tmp_web.join("data/distribution_mirrors.json").is_file());
+        // S-HIG17-A10: Verifica clasificación 3NF ISO 639-3 sin comodín Oceanía (12) para pol/hun/ukr/tel/tam/zh-Hant
+        for (code, forbidden_region) in [("pol", 12u8), ("hun", 12), ("ukr", 12), ("tel", 12), ("tam", 12), ("zh-Hant", 12)] {
+            let norm = editorial_core::language_iso639_3_table::normalize_to_iso639_3_key(code);
+            let k = if norm.is_empty() { code } else { norm };
+            let r = editorial_core::language_iso639_3_table::classify_by_iso639_3_primary_key(k).0;
+            assert_ne!(r, forbidden_region, "{} fell back to Oceania region 12", code);
+        }
+
+        // SLICE-HIG17B-12: BiDi <bdi> isolation, unit unification (>= 1024 KB -> MB), zero override chars
+        let mixed = "<p>تحميل PDF بحجم 1154 KB أو (39.5 MB) · (MAT 5:1-12)</p>";
+        let iso = isolate_bidi_inline_html(mixed);
+        assert!(iso.contains("<bdi dir=\"ltr\">PDF</bdi>"));
+        assert!(iso.contains("<bdi dir=\"ltr\">1.1 MB</bdi>"));
+        assert!(iso.contains("<bdi dir=\"ltr\">(39.5 MB)</bdi>"));
+        assert!(iso.contains("<bdi dir=\"ltr\">(MAT 5:1-12)</bdi>"));
+        assert!(!iso.chars().any(|c| matches!(c, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')));
+    }
+
+    #[test]
+    fn test_archive_evangelios_v2_filters_engine_rev_1() {
+        let tmp = tempfile::tempdir().unwrap();
+        let data_dir = tmp.path().join("web/data");
+        fs::create_dir_all(&data_dir).unwrap();
+        fs::write(
+            data_dir.join("archive_evangelios_v2.json"),
+            r#"{
+              "languages": {
+                "es": {
+                  "MRK": {
+                    "book": "MRK",
+                    "identifier": "old-v1",
+                    "archive_item_url": "https://archive.org/details/old-v1",
+                    "archive_pdf_url": "https://archive.org/download/old-v1/old.pdf",
+                    "bytes": 1000,
+                    "sha256": "aaa",
+                    "total_pages": 10,
+                    "engine_rev": 1
+                  },
+                  "MAT": {
+                    "book": "MAT",
+                    "identifier": "omitted-rev",
+                    "archive_item_url": "https://archive.org/details/omitted",
+                    "archive_pdf_url": "https://archive.org/download/omitted/omitted.pdf",
+                    "bytes": 1000,
+                    "sha256": "bbb",
+                    "total_pages": 12
+                  },
+                  "LUK": {
+                    "book": "LUK",
+                    "identifier": "v2-ok",
+                    "archive_item_url": "https://archive.org/details/v2-ok",
+                    "archive_pdf_url": "https://archive.org/download/v2-ok/v2.pdf",
+                    "bytes": 2000,
+                    "sha256": "ccc",
+                    "total_pages": 20,
+                    "engine_rev": 2
+                  }
+                },
+                "en": {
+                  "MRK": {
+                    "book": "MRK",
+                    "identifier": "en-v1-only",
+                    "archive_item_url": "https://archive.org/details/en-v1",
+                    "archive_pdf_url": "https://archive.org/download/en-v1/en.pdf",
+                    "bytes": 1000,
+                    "sha256": "ddd",
+                    "total_pages": 10,
+                    "engine_rev": 1
+                  }
+                }
+              }
+            }"#,
+        )
+        .unwrap();
+
+        let filtered = load_archive_evangelios_v2(tmp.path());
+        assert!(!filtered.contains_key("en"), "lang with only engine_rev=1 must be dropped");
+        let es = filtered.get("es").expect("es with engine_rev=2 must remain");
+        assert!(!es.contains_key("MRK"));
+        assert!(!es.contains_key("MAT"));
+        assert_eq!(es.get("LUK").expect("LUK v2").engine_rev, 2);
+    }
+
+    #[test]
+    fn test_evangelios_v2_archive_prefix_matches_canonical_slug() {
+        let root = editorial_core::language::resolve_workspace_root();
+        let specs = collect_active_landing_specs(&root).expect("active specs");
+        let es_spec = specs.iter().find(|s| s.lang == "es").expect("es spec");
+        let mut eva = std::collections::BTreeMap::new();
+        eva.insert(
+            "MRK".to_string(),
+            ArchiveEvangeliosV2Entry {
+                book: "MRK".to_string(),
+                identifier: "ekovoz-evangelios-es".to_string(),
+                archive_item_url: "https://archive.org/details/ekovoz-evangelios-es".to_string(),
+                archive_pdf_url: "https://archive.org/download/ekovoz-evangelios-es/ekovoz_evangelios_es_mrk_a4.pdf".to_string(),
+                bytes: 120_000,
+                sha256: "abc".to_string(),
+                total_pages: 34,
+                is_portion: false,
+                engine_rev: 2,
+            },
+        );
+        let html = crate::seo_landings_html::render_capsule_html_with_evangelios(
+            es_spec,
+            "https://ekovoz.github.io",
+            &[],
+            specs.len(),
+            None,
+            None,
+            Some(&eva),
+        );
+        assert!(html.contains("ekovoz-evangelios-es"), "Debe incluir identificador canónico ekovoz-evangelios-es");
+        assert!(!html.contains("ekovoz-evangelios-v2-"), "No debe emitir prefijo obsoleto ekovoz-evangelios-v2-");
     }
 }

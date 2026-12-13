@@ -1,5 +1,6 @@
 // Modernizador Diacrónico en 3 Capas (Tier 1/2/3) y Termómetro Analítico (Decisión D2-B+).
 import { formatHumanMetricLabel } from "./human_labels.js";
+import { svgIcon } from "./svg_icons.js";
 
 const TIER_1_ARCHAIC_LEXICON = [
   ["Jehová", "el Señor"],
@@ -779,7 +780,7 @@ export function summarizeChapterDiachronicTransformations(
 /**
  * Renderiza la lista de testigos diacrónicos por versículo (`1909 ↔ 2026`, `Delta AoA`, `Delta MDD`) del capítulo activo (`D7-B+` / `SLICE-96`).
  */
-export function renderChapterDiachronicWitnessesHtml({
+function renderChapterDiachronicWitnessesHtml({
   verses = [],
   bookCode = "GEN",
   chapter = 1,
@@ -881,7 +882,7 @@ export function renderAnalyticalThermometerHtml({
     `data-core-rules-max-aoa="${maxAoaRule}" ` +
     `data-total-verses-audited="${totalAudited}">` +
     `<div>` +
-    `<strong>🌡️ ${isEn ? "Clarity & Reading Flow" : "Claridad de Lectura"} (${summary.bookCode} · ${metrics.passesAllGates ? (isEn ? "✅ Clear" : "✅ Clara") : (isEn ? "⚠️ Review" : "⚠️ Revisión")})</strong> ` +
+    `<strong>${svgIcon("study", { size: 14 })} ${isEn ? "Clarity & Reading Flow" : "Claridad de Lectura"} (${summary.bookCode} · ${metrics.passesAllGates ? (isEn ? "Clear" : "Clara") : (isEn ? "Review" : "Revisión")})</strong> ` +
     `<span class="ek-text-secondary">${readingSummary}</span>` +
     `</div>` +
     (nonZeroTierBadges ? `<div class="ek-flex-wrap-inline">${nonZeroTierBadges}</div>` : "") +
@@ -965,7 +966,7 @@ export function renderChapterDiachronicAuditCardHtml({
     `data-delta-aoa="${summary.deltaAoaChapter}" ` +
     `data-delta-mdd="${summary.deltaMddChapter}" ` +
     `data-catalog-total="${catalog.length}">` +
-    `<strong>📊 Auditoría Diacrónica (${summary.bookCode} ${Number(chapter) || 1} · ${summary.versesInspected} vv. · ${summary.totalTransformations} transformaciones 1909→2026 · edad natural ${summary.deltaAoaChapter}a · cercanía ${summary.deltaMddChapter})</strong>` +
+    `<strong>${svgIcon("sliders", { size: 14 })} Auditoría Diacrónica (${summary.bookCode} ${Number(chapter) || 1} · ${summary.versesInspected} vv. · ${summary.totalTransformations} transformaciones 1909→2026 · edad natural ${summary.deltaAoaChapter}a · cercanía ${summary.deltaMddChapter})</strong>` +
     `<div class="ek-flex-wrap-inline">` +
     `<span class="uls-badge" data-audit-tier="1">Tier 1 Léxico: ${summary.tier1LexicalCount}/${summary.tierCatalogSizes.tier1Rules}</span>` +
     `<span class="uls-badge" data-audit-tier="2">Tier 2 Morfología: ${summary.tier2MorphologicalCount}/${summary.tierCatalogSizes.tier2Rules}</span>` +
@@ -974,7 +975,7 @@ export function renderChapterDiachronicAuditCardHtml({
     `</div>` +
     `<div class="ek-w-full ek-mt-xs">${witnessesHtml}</div>` +
     `<div class="tech-details ek-mt-xs" data-diachronic-provenance="true" data-classic-stratum="${DIACHRONIC_PROVENANCE_META.classic_stratum_preserved}" data-modernization-tier="${DIACHRONIC_PROVENANCE_META.modernization_tier}" data-source-provenance="${DIACHRONIC_PROVENANCE_META.source_provenance}" data-max-batch-verses="${Number(DIACHRONIC_PROVENANCE_META.max_batch_verses) || 20}">` +
-    `<strong class="ek-title-sm">🧾 Registro y trazabilidad diacrónica (${DIACHRONIC_PROVENANCE_META.classic_stratum_preserved} → ${DIACHRONIC_PROVENANCE_META.modernization_tier})</strong>` +
+    `<strong class="ek-title-sm">${svgIcon("shield", { size: 14 })} Registro y trazabilidad diacrónica (${DIACHRONIC_PROVENANCE_META.classic_stratum_preserved} → ${DIACHRONIC_PROVENANCE_META.modernization_tier})</strong>` +
     `<div class="ek-row-wrap ek-meta ek-mt-xs">` +
     `<span>Origen: <code>${DIACHRONIC_PROVENANCE_META.source_provenance}</code></span> · ` +
     `<span>Lote máx: <code>${Number(DIACHRONIC_PROVENANCE_META.max_batch_verses) || 20} vv.</code></span> · ` +
@@ -983,7 +984,7 @@ export function renderChapterDiachronicAuditCardHtml({
     `<span>Ledger corpus: <code>${DIACHRONIC_PROVENANCE_META.dual_anchor_ledger_path}</code></span>` +
     `</div></div>` +
     `<div id="diachronicAll156RulesExplorer">` +
-    `<strong class="ek-title-sm">🔎 Explorar catálogo completo de reglas diacrónicas (${catalog.length} sustituciones FST en 3 capas)</strong>` +
+    `<strong class="ek-title-sm">${svgIcon("search", { size: 14 })} Explorar catálogo completo de reglas diacrónicas (${catalog.length} sustituciones FST en 3 capas)</strong>` +
     `<div class="ek-row-wrap ek-mt-sm">` +
     `<input type="search" id="diachronicSubstitutionsSearchInput" class="ek-search-pill" placeholder="Buscar término 1909 o Siglo XXI..." value="${searchQuery}">` +
     `<select id="diachronicTierFilterSelect" class="ek-select-pill" aria-label="Filtrar por capa diacrónica">` +

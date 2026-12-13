@@ -13,7 +13,6 @@ test("SLICE_R9_06_07: drawer_print < 1000 LOC, SSOT A4/Letter, Sauvola unified, 
   assert.ok(lineCount < 1000, `drawer_print.js must be < 1000 LOC, got ${lineCount}`);
 
   const {
-    formatStandardPaperBadge,
     normalizeStandardPaperFormat,
     renderCompactTypologySelectorHtml,
     renderFieldRefugeAndChecklistHtml,
@@ -26,7 +25,6 @@ test("SLICE_R9_06_07: drawer_print < 1000 LOC, SSOT A4/Letter, Sauvola unified, 
   );
 
   assert.equal(normalizeStandardPaperFormat("US-LETTER"), "letter");
-  assert.equal(formatStandardPaperBadge("letter"), "US-LETTER");
   assert.equal(resolveDuplexFlipEdge("portrait", "saddle_stitch", "es").labelEs, "borde corto");
   assert.equal(resolveDuplexFlipEdge("landscape", "single_sheet_20mm", "es").labelEs, "borde corto");
   assert.equal(resolveDuplexFlipEdge("portrait", "single_sheet_20mm", "es").labelEs, "borde largo");
@@ -79,7 +77,7 @@ test("SLICE_R9_08_09: Share Vault promoted above accordions, Workshop audit move
 
   assert.match(
     INDEX_HTML,
-    /<section id="shareAuthenticityUnifiedCard"[^>]*data-dosis-subtab-panel="graphics"[\s\S]*id="btnVerifyEd25519Signature"[\s\S]*id="editorialAuditStatusPanel"[\s\S]*id="editorialProvenanceCardHost"/,
+    /<dialog id="authenticityAuditDialog"[\s\S]*<section id="shareAuthenticityUnifiedCard"[^>]*data-unified-authenticity-card="true"[\s\S]*id="btnVerifyEd25519Signature"[\s\S]*id="editorialAuditStatusPanel"[\s\S]*id="editorialProvenanceCardHost"/,
   );
 
   const idxWorkshopAudit = INDEX_HTML.indexOf('id="tallerArtifactsCatalog"');
@@ -108,11 +106,60 @@ test("SLICE_R9_08_09: Share Vault promoted above accordions, Workshop audit move
 test("SLICE_EKO_HIG3_09: shareAuthenticityUnifiedCard acts as single unified Editorial Certificate card", async () => {
   assert.match(INDEX_HTML, /id="shareAuthenticityUnifiedCard"[^>]*data-unified-authenticity-card="true"/);
   assert.match(INDEX_HTML, /share\.auth\.unifiedTitle/);
+  const { renderAuthenticityAndLicenseSheetHtml } = await import("../../web/mostrador/authenticity_sheet.js");
   const { renderEditorialAuditAttestationHtml, renderEditorialProvenanceCardHtml } = await import(
-    "../../web/mostrador/provenance_and_support_panel.js"
+    "../../web/datos/authenticity_lab.js"
   );
+  const l1Html = renderAuthenticityAndLicenseSheetHtml({ uiLocale: "es" });
   const attHtml = renderEditorialAuditAttestationHtml({ uiLocale: "es" });
   const provHtml = renderEditorialProvenanceCardHtml(null, "es");
+  assert.doesNotMatch(l1Html, /llms\.txt|downloads_manifest|bernePreimageInput/);
+  assert.doesNotMatch(INDEX_HTML.match(/<dialog id="authenticityAuditDialog"[\s\S]*?<\/dialog>/)?.[0] || "", /href="llms\.txt"|href="downloads_manifest\.json"/);
   assert.doesNotMatch(attHtml, /class="editorial-attestation-receipt ek-card/);
   assert.match(provHtml, /<details class="tech-details/);
+
+  // SLICE-HIG4-A13: share link writes in-situ receipt with 0 writes to #editorialAuditStatusPanel
+  const { bindShareDrawerActionEvents } = await import("../../web/mostrador/drawer_share.js");
+  const handlers = new Map();
+  const auditPanel = { innerHTML: "", attrs: {}, hidden: true, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { if (k === "hidden") this.hidden = false; } };
+  const parentContainer = { children: [], appendChild(c) { this.children.push(c); return c; }, insertBefore(c) { this.children.push(c); return c; } };
+  const copyBtn = { id: "btnCopyDirectShareLink", parentNode: parentContainer, nextSibling: null, addEventListener(e, fn) { handlers.set(`copy:${e}`, fn); }, setAttribute() {} };
+  const mockEls = new Map([["editorialAuditStatusPanel", auditPanel], ["btnCopyDirectShareLink", copyBtn]]);
+  const mockDoc = {
+    getElementById: (id) => mockEls.get(id) || null,
+    createElement: (tag) => { const el = { tagName: tag.toUpperCase(), id: "", innerHTML: "", attrs: {}, setAttribute(k, v) { this.attrs[k] = v; if (k === "id") mockEls.set(v, el); }, removeAttribute(k) { if (k === "hidden") this.hidden = false; } }; return el; },
+  };
+  const origSetId = Object.getOwnPropertyDescriptor;
+  const runAction = bindShareDrawerActionEvents({
+    state: { lang: "es", uiLocale: "es", book: "JHN", chapter: 1, verse: 1 },
+    dataLayer: {},
+    targetDoc: mockDoc,
+    getEl: (id) => mockEls.get(id) || parentContainer.children.find((c) => c.id === id) || null,
+    hydrateShareAndAuditDrawer: () => {},
+  });
+  await runAction("btnCopyDirectShareLink");
+  assert.equal(auditPanel.innerHTML, "", "Copy link receipt must NOT pollute #editorialAuditStatusPanel");
+  const inSituReceipt = parentContainer.children.find((c) => c.id === "shareCardDirectLinkReceipt");
+  assert.ok(inSituReceipt && inSituReceipt.innerHTML.includes("data-share-url="), "Share receipt must render in-situ");
+
+  const { renderPrintActiveWorkBannerHtml, mountOrUpdatePrintActiveWorkBanner } = await import(
+    "../../web/mostrador/print_work_and_photocopy.js"
+  );
+  const sheetMock = {
+    attrs: {},
+    firstChild: null,
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    insertBefore(node) { this.firstChild = node; },
+  };
+  const bannerNode = { id: "printActiveWorkBanner", className: "", hidden: false, innerHTML: "", attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); } };
+  const docMock = {
+    getElementById: (id) => (id === "printActiveWorkBanner" ? bannerNode : null),
+    createElement: () => bannerNode,
+  };
+  mountOrUpdatePrintActiveWorkBanner(sheetMock, docMock, { activeWork: "felices", activePlateIndex: 3, uiLocale: "es", showBibleAnchorPrint: false });
+  assert.equal(sheetMock.attrs["data-print-work-mode"], "felices");
+  assert.equal(sheetMock.attrs["data-show-bible-anchor"], "false");
+  assert.match(renderPrintActiveWorkBannerHtml({ activeWork: "evangelios", uiLocale: "en" }), /data-work-print-toggle-bible="true"/);
+  mountOrUpdatePrintActiveWorkBanner(sheetMock, docMock, { activeWork: "biblia", uiLocale: "es" });
+  assert.equal(sheetMock.attrs["data-print-work-mode"], "biblia");
 });

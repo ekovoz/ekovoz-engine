@@ -18,7 +18,6 @@ import {
   resolvePlateForBibleCoordinate,
   setActivePlateIndex,
   setSlide,
-  shareResource,
   syncFelicesWithCorpusLang,
   updateDownloadLinks,
   updateFocalPlate,
@@ -92,8 +91,30 @@ export function bindFelicesStageEvents(ctx = {}) {
     const plateIdx = Number(coordPlateIndex ?? state.activePlateIndex ?? 1);
     const baseLang = String(state.lang || "es").split("-")[0].toLowerCase();
     const isCoverPlate = plateIdx === 1 && baseLang === "es";
+    const hideSpanishCoverImg = plateIdx === 1 && baseLang !== "es";
+    const felicesSec = getEl("felicesSovereignSection", targetDoc);
+    if (felicesSec && state.activeWork === "felices") {
+      felicesSec.hidden = false;
+      felicesSec.removeAttribute?.("hidden");
+    }
     const frame = getEl("focalPlateFrame", targetDoc);
     const img = getEl("focalPlateImg", targetDoc);
+    const locArt = getEl("focalPlateLocalizedArt", targetDoc);
+    const locCard = getEl("focalLocalizedPlateCard", targetDoc);
+    if (frame) {
+      frame.hidden = false;
+      frame.removeAttribute?.("hidden");
+    }
+    if (img) {
+      if (hideSpanishCoverImg) {
+        img.hidden = true;
+        img.setAttribute?.("hidden", "");
+      } else {
+        img.hidden = false;
+        img.removeAttribute?.("hidden");
+        img.src = `assets/felices/plates/${String(plateIdx).padStart(2, "0")}.jpg`;
+      }
+    }
     for (const el of [frame, img]) {
       if (!el?.setAttribute || !el?.removeAttribute) continue;
       if (isCoverPlate) el.setAttribute("data-plate-cover", "true");
@@ -102,14 +123,27 @@ export function bindFelicesStageEvents(ctx = {}) {
     for (const dlId of ["linkSheets", "linkBooklet"]) {
       getEl(dlId, targetDoc)?.setAttribute?.("data-cta-balanced", "true");
     }
-    const locCard = getEl("focalLocalizedPlateCard", targetDoc);
-    if (locCard && baseLang !== "es" && !String(locCard.innerHTML || "").trim()) {
-      locCard.innerHTML = renderLocalizedFelicesPlateCardHtml({
-        plateIndex: plateIdx,
-        totalPlates: Number(BIBLE_CONSTANTS?.FELICES_PLATES_COUNT) || 27,
-        lang: state.lang || baseLang,
-        uiLocale: state.uiLocale || baseLang,
-      });
+    const targetLocHost = locArt || locCard;
+    if (targetLocHost) {
+      if (hideSpanishCoverImg) {
+        const dir = /^(ar|fa|ur|he|syc)$/i.test(baseLang) ? "rtl" : "ltr";
+        targetLocHost.innerHTML = renderLocalizedFelicesPlateCardHtml({
+          plateIndex: plateIdx,
+          totalPlates: Number(BIBLE_CONSTANTS?.FELICES_PLATES_COUNT) || 27,
+          lang: state.lang || baseLang,
+          uiLocale: state.uiLocale || baseLang,
+          dir,
+        });
+        targetLocHost.hidden = false;
+        targetLocHost.removeAttribute?.("hidden");
+      } else {
+        targetLocHost.hidden = true;
+        targetLocHost.setAttribute?.("hidden", "");
+      }
+    }
+    if (locCard && locArt && locCard !== targetLocHost) {
+      locCard.hidden = true;
+      locCard.setAttribute?.("hidden", "");
     }
     const drawersHost = getEl("sovereignGlobalDrawersHost", targetDoc);
     if (drawersHost?.setAttribute && drawersHost?.removeAttribute) {
@@ -121,6 +155,13 @@ export function bindFelicesStageEvents(ctx = {}) {
   if (felicesSec) {
     felicesSec.setAttribute?.("data-desktop-fold-compact", "true");
     felicesSec.setAttribute?.("data-pdf-above-fold", "true");
+    felicesSec.removeAttribute?.("data-pdf-routed-to-print");
+  }
+  const pdfGrp = felicesSec?.querySelector?.(".felices-pdf-download-group");
+  if (pdfGrp) {
+    pdfGrp.hidden = false;
+    pdfGrp.removeAttribute?.("hidden");
+    pdfGrp.removeAttribute?.("data-routed-to-print");
   }
   syncFelicesCoverAndCtaContext(state.activePlateIndex);
 
@@ -195,17 +236,9 @@ export function bindFelicesStageEvents(ctx = {}) {
             : "Modo web autónomo: abriendo vista local de impresión";
           toastEl.classList?.add?.("show");
         }
-        if (typeof transitionSheet === "function") {
-          await transitionSheet("print", targetDoc);
-        } else {
-          printActivePlate();
-        }
+        printActivePlate();
       });
     }
-  }
-  const btnShareW = getEl("btnShareWork", targetDoc);
-  if (btnShareW && typeof btnShareW.addEventListener === "function") {
-    btnShareW.addEventListener("click", () => shareResource(targetDoc, state));
   }
   const foldTrig = getEl("foldGuideTrigger", targetDoc);
   if (foldTrig && typeof foldTrig.addEventListener === "function") {

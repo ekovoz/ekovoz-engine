@@ -49,11 +49,11 @@ test("S_C77_02_mapa_v2_bijection_zero_vanity_ui_and_63_olt_audit", () => {
   }
 
   const audit = mapa.summary.readiness_summary.missing_heart_langs_audit;
-  assert.equal(audit.total_unique, 63);
+  assert.equal(audit.total_unique, 62);
   assert.ok(audit.nd_legal_barrier_top10_count >= 8);
   assert.ok(mapa.summary.readiness_summary.diglossic_ready_count >= 41);
   assert.equal(mapa.summary.readiness_summary.direct_pdfs_24_count, 24);
-  assert.equal(mapa.summary.readiness_summary.indexing_health.total_portals, 263);
+  assert.equal(mapa.summary.readiness_summary.indexing_health.total_portals, 262);
 
   const md = fs.readFileSync(MAPA_MD_PATH, "utf8");
   assert.doesNotMatch(md, /sembrado_verificado|outreach_status/);
@@ -79,6 +79,7 @@ test("S_C77C_08_10_multi_channel_ooni_zips_freshness_and_top20_bridge_table", ()
   for (const cc of Object.keys(R3_TO_R5_TERRITORIES)) {
     const row = snap.territories[cc];
     assert.ok(row.channels && "archive_org" in row.channels, `${cc} missing 3-channel breakdown`);
+    assert.ok("scriptureearth_org" in row.channels, `${cc} missing 4th OONI channel scriptureearth_org`);
     assert.ok(
       ["both_reachable", "github_only", "archive_only", "both_blocked", "no_sample"].includes(row.channel_redundancy),
       `${cc} invalid channel_redundancy`
@@ -92,6 +93,11 @@ test("S_C77C_08_10_multi_channel_ooni_zips_freshness_and_top20_bridge_table", ()
   assert.ok(rs.next_wave_gate && rs.next_wave_gate.window_days === 28 && rs.next_wave_gate.freeze_speculative_features === true);
   assert.equal(rs.missing_heart_langs_audit.heart_langs_51_classification.total_classified, 51);
   assert.equal(rs.missing_heart_langs_audit.heart_langs_51_classification.with_active_bridge_count, 51);
+  assert.ok(rs.scriptureearth_bridge_summary && rs.scriptureearth_bridge_summary.total_se_isos >= 3900);
+  assert.equal(rs.scriptureearth_bridge_summary.scott_reciprocal_offer_lote1_count, 22);
+  assert.ok(Array.isArray(rs.scriptureearth_bridge_summary.true_absolute_deserts));
+  assert.equal(rs.scriptureearth_bridge_summary.true_absolute_deserts.includes("pus"), false);
+  assert.equal(rs.scriptureearth_bridge_summary.true_absolute_deserts.includes("ful"), false);
 
   const zips = JSON.parse(fs.readFileSync(path.join(ROOT, "obras/biblia/campo/regional_zips_manifest.json"), "utf8"));
   assert.equal(zips.packs.length, 7);
@@ -101,4 +107,5 @@ test("S_C77C_08_10_multi_channel_ooni_zips_freshness_and_top20_bridge_table", ()
 
   const md = fs.readFileSync(MAPA_MD_PATH, "utf8");
   assert.match(md, /Top-20 `Tier 1` Sin Suministro/);
+  assert.match(md, /Ekovoz ↔ ScriptureEarth/);
 });

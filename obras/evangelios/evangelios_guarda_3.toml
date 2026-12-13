@@ -1,0 +1,547 @@
+# ==============================================================================
+# EVANGELIOS V2 — SEMILLA DE GUARDA DE MESA (~15 PALABRAS) Y TÍTULOS DE LIBROS
+# Proyectada por `cargo xtask compile-evangelios-v2` a `guarda_3_v2.json <= 8 KB`
+# Decisiones D47, D50, D59, D61 (ARB-EVA-28..29)
+# ==============================================================================
+
+schema = "ekovoz.evangelios.guarda3.v2"
+max_words_per_locale = 15
+max_compiled_json_bytes = 8192
+book_order = ["1KI", "1SA", "2KI", "DAN", "DEU", "EXO", "EZK", "GEN", "HOS", "ISA", "JER", "JHN", "JOB", "JOL", "LEV", "LUK", "MAT", "MIC", "MRK", "NUM", "PRO", "PSA", "ZEC"]
+bridges = [
+  ["es", "en"],
+  ["es", "en"],
+  ["es", "en"],
+  ["fr", "en"],
+  ["ru", "en"],
+  ["ar", "en"],
+  ["fr", "en"],
+  ["en", "sw"],
+  ["hi", "en"],
+  ["zh-Hans", "en"],
+  ["id", "en"],
+  ["en", "fr"],
+  ["pt", "es"],
+  ["pt", "fr"],
+  ["pt", "en"],
+]
+
+# ------------------------------------------------------------------------------
+# 1. 25 Locales Base (`web/i18n/` + puente `stp` sin MT, ARB-EVA-21)
+# ------------------------------------------------------------------------------
+[locales."ar"]
+script = "Arab"
+rtl = true
+native = true
+marks = ["★", "؟", "←"]
+retell = "أعد سرد النص جماعياً"
+shine = "ما أضاء لي"
+question = "سؤالي"
+step = "خطوتي هذا الأسبوع"
+
+[locales."bn"]
+script = "Beng"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "একসাথে গল্পটি বলুন"
+shine = "যা উজ্জ্বল হলো"
+question = "আমার প্রশ্ন"
+step = "এই সপ্তাহে আমার পদক্ষেপ"
+
+[locales."bn-BD"]
+script = "Beng"
+rtl = false
+native = true
+alias_of = "bn"
+marks = ["★", "?", "→"]
+retell = "একসাথে গল্পটি বলুন"
+shine = "যা উজ্জ্বল হলো"
+question = "আমার প্রশ্ন"
+step = "এই সপ্তাহে আমার পদক্ষেপ"
+
+[locales."bn-IN"]
+script = "Beng"
+rtl = false
+native = true
+alias_of = "bn"
+marks = ["★", "?", "→"]
+retell = "একসাথে গল্পটি বলুন"
+shine = "যা উজ্জ্বল হলো"
+question = "আমার প্রশ্ন"
+step = "এই সপ্তাহে আমার পদক্ষেপ"
+
+[locales."en"]
+script = "Latn"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "Retell together aloud"
+shine = "What shone"
+question = "My question"
+step = "My step this week"
+
+[locales."es"]
+script = "Latn"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "Recontar juntos en voz alta"
+shine = "Lo que brilló"
+question = "Mi pregunta"
+step = "Mi paso esta semana"
+
+[locales."fa"]
+script = "Arab"
+rtl = true
+native = true
+marks = ["★", "؟", "←"]
+retell = "با هم بازگویی کنید"
+shine = "آنچه درخشید"
+question = "پرسش من"
+step = "گام این هفته من"
+
+[locales."fr"]
+script = "Latn"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "Raconter ensemble à voix haute"
+shine = "Ce qui brille"
+question = "Ma question"
+step = "Mon pas cette semaine"
+
+[locales."hau"]
+script = "Latn"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "Ku sake ba da labarin tare"
+shine = "Abin da ya haskaka"
+question = "Tambayata"
+step = "Matakina wannan makon"
+
+[locales."hi"]
+script = "Deva"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "सब मिलकर पाठ दोहराएँ"
+shine = "जो चमका"
+question = "मेरा प्रश्न"
+step = "इस सप्ताह मेरा कदम"
+
+[locales."mag"]
+script = "Deva"
+rtl = false
+native = true
+alias_of = "hi"
+marks = ["★", "?", "→"]
+retell = "सब मिलकर पाठ दोहराएँ"
+shine = "जो चमका"
+question = "मेरा प्रश्न"
+step = "इस सप्ताह मेरा कदम"
+
+[locales."mai"]
+script = "Deva"
+rtl = false
+native = true
+alias_of = "hi"
+marks = ["★", "?", "→"]
+retell = "सब मिलकर पाठ दोहराएँ"
+shine = "जो चमका"
+question = "मेरा प्रश्न"
+step = "इस सप्ताह मेरा कदम"
+
+[locales."id"]
+script = "Latn"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "Ceritakan ulang bersama"
+shine = "Yang bersinar"
+question = "Pertanyaanku"
+step = "Langkahku minggu ini"
+
+[locales."it"]
+script = "Latn"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "Raccontiamo insieme a voce alta"
+shine = "Ciò che brilla"
+question = "La mia domanda"
+step = "Il mio passo"
+
+[locales."ja"]
+script = "Jpan"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "声に出して一緒に語り直す"
+shine = "心に残った点"
+question = "私の疑問"
+step = "今週の一歩"
+
+[locales."ko"]
+script = "Hang"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "함께 소리 내어 다시 말하기"
+shine = "빛난 말씀"
+question = "나의 질문"
+step = "이번 주 실천"
+
+[locales."lao"]
+script = "Laoo"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "ເລົ່າເລື່ອງຄືນນຳກັນ"
+shine = "ສິ່ງທີ່ສະຫວ່າງ"
+question = "ຄຳຖາມຂອງຂ້ອຍ"
+step = "ບາດກ້າວອາທິດນີ້"
+
+[locales."mya"]
+script = "Mymr"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "အတူတူပြန်ပြောပြပါ"
+shine = "လင်းလက်သောအရာ"
+question = "ကျွန်ုပ်၏မေးခွန်း"
+step = "ယခုအပတ်ခြေလှမ်း"
+
+[locales."npi"]
+script = "Deva"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "सबै मिलेर कथा दोहोर्याऔँ"
+shine = "जे चम्कियो"
+question = "मेरो प्रश्न"
+step = "यस हप्ता मेरो कदम"
+
+[locales."pt"]
+script = "Latn"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "Recontar juntos em voz alta"
+shine = "O que brilhou"
+question = "Minha pergunta"
+step = "Meu passo esta semana"
+
+[locales."ru"]
+script = "Cyrl"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "Пересказать вместе вслух"
+shine = "Что осветилось"
+question = "Мой вопрос"
+step = "Мой шаг сейчас"
+
+[locales."stp"]
+script = "Latn"
+rtl = false
+native = false
+alias_of = "es"
+bridge = "es"
+marks = ["★", "?", "→"]
+retell = "Recontar juntos en voz alta"
+shine = "Lo que brilló"
+question = "Mi pregunta"
+step = "Mi paso esta semana"
+
+[locales."sw"]
+script = "Latn"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "Simulieni pamoja kwa sauti"
+shine = "Kilichong'aa"
+question = "Swali langu"
+step = "Hatua yangu wiki hii"
+
+[locales."tr"]
+script = "Latn"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "Birlikte yüksek sesle anlatın"
+shine = "Parlayan nokta"
+question = "Sorum"
+step = "Bu haftaki adımım"
+
+[locales."ur"]
+script = "Arab"
+rtl = true
+native = true
+marks = ["★", "؟", "←"]
+retell = "مل کر دوبارہ بیان کریں"
+shine = "جو روشن ہوا"
+question = "میرا سوال"
+step = "اس ہفتے میرا قدم"
+
+[locales."vie"]
+script = "Latn"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "Cùng kể lại thành tiếng"
+shine = "Điều tỏa sáng"
+question = "Câu hỏi"
+step = "Bước đi tuần này"
+
+[locales."zh-Hans"]
+script = "Hans"
+rtl = false
+native = true
+marks = ["★", "?", "→"]
+retell = "大家一起复述经文"
+shine = "亮光之处"
+question = "我的疑问"
+step = "本周行动"
+
+# ------------------------------------------------------------------------------
+# 2. Títulos de los 23 Libros del Seed para las 9 lenguas faltantes en
+#    `web/data/book_names/` + las 2 faltantes globales (`mag`, `mai` · D50)
+# ------------------------------------------------------------------------------
+[book_titles."hau"]
+"1KI" = "1 Sarakuna"
+"1SA" = "1 Sama’ila"
+"2KI" = "2 Sarakuna"
+"DAN" = "Daniyel"
+"DEU" = "Maimaitawar Shari’a"
+"EXO" = "Fitowa"
+"EZK" = "Ezekiyel"
+"GEN" = "Farawa"
+"HOS" = "Hosiya"
+"ISA" = "Ishaya"
+"JER" = "Irmiya"
+"JHN" = "Yohanna"
+"JOB" = "Ayuba"
+"JOL" = "Yowel"
+"LEV" = "Firistoci"
+"LUK" = "Luka"
+"MAT" = "Mattiyu"
+"MIC" = "Mika"
+"MRK" = "Markus"
+"NUM" = "Ƙidaya"
+"PRO" = "Karin Magana"
+"PSA" = "Zabura"
+"ZEC" = "Zakariya"
+
+[book_titles."it"]
+"1KI" = "1 Re"
+"1SA" = "1 Samuele"
+"2KI" = "2 Re"
+"DAN" = "Daniele"
+"DEU" = "Deuteronomio"
+"EXO" = "Esodo"
+"EZK" = "Ezechiele"
+"GEN" = "Genesi"
+"HOS" = "Osea"
+"ISA" = "Isaia"
+"JER" = "Geremia"
+"JHN" = "Giovanni"
+"JOB" = "Giobbe"
+"JOL" = "Gioele"
+"LEV" = "Levitico"
+"LUK" = "Luca"
+"MAT" = "Matteo"
+"MIC" = "Michea"
+"MRK" = "Marco"
+"NUM" = "Numeri"
+"PRO" = "Proverbi"
+"PSA" = "Salmi"
+"ZEC" = "Zaccaria"
+
+[book_titles."ko"]
+"1KI" = "열왕기상"
+"1SA" = "사무엘상"
+"2KI" = "열왕기하"
+"DAN" = "다니엘"
+"DEU" = "신명기"
+"EXO" = "출애굽기"
+"EZK" = "에스겔"
+"GEN" = "창세기"
+"HOS" = "호세아"
+"ISA" = "이사야"
+"JER" = "예레미야"
+"JHN" = "요한복음"
+"JOB" = "욥기"
+"JOL" = "요엘"
+"LEV" = "레위기"
+"LUK" = "누가복음"
+"MAT" = "마태복음"
+"MIC" = "미가"
+"MRK" = "마가복음"
+"NUM" = "민수기"
+"PRO" = "잠언"
+"PSA" = "시편"
+"ZEC" = "스가랴"
+
+[book_titles."lao"]
+"1KI" = "1 ກະສັດ"
+"1SA" = "1 ຊາມູເອນ"
+"2KI" = "2 ກະສັດ"
+"DAN" = "ດານີເອນ"
+"DEU" = "ພຣະບັນຍັດສອງ"
+"EXO" = "ອົບພະຍົບ"
+"EZK" = "ເອເຊກຽນ"
+"GEN" = "ປະຖົມມະການ"
+"HOS" = "ໂຮເສອາ"
+"ISA" = "ເອຊາຢາ"
+"JER" = "ເຢເຣມີຢາ"
+"JHN" = "ໂຢຮັນ"
+"JOB" = "ໂຢບ"
+"JOL" = "ໂຢເອນ"
+"LEV" = "ລະບຽບພວກເລວີ"
+"LUK" = "ລູກາ"
+"MAT" = "ມັດທາຍ"
+"MIC" = "ມີກາ"
+"MRK" = "ມາຣະໂກ"
+"NUM" = "ຈົດບັນຊີ"
+"PRO" = "ສຸພາສິດ"
+"PSA" = "ເພງສັນລະເສີນ"
+"ZEC" = "ເຊກາຣີຢາ"
+
+[book_titles."mya"]
+"1KI" = "၃ ရာ"
+"1SA" = "၁ ရာ"
+"2KI" = "၄ ရာ"
+"DAN" = "ဒံယေလ"
+"DEU" = "တရားဟော"
+"EXO" = "ထွက်မြောက်"
+"EZK" = "ယေဇကျေလ"
+"GEN" = "ကမ္ဘာဦး"
+"HOS" = "ဟောရှေ"
+"ISA" = "ဟေရှာယ"
+"JER" = "ယေရမိ"
+"JHN" = "ရှင်ယောဟန်"
+"JOB" = "ယောဘဝတ္တု"
+"JOL" = "ယောလ"
+"LEV" = "ဝတ်ပြု"
+"LUK" = "လုကာ"
+"MAT" = "မဿဲ"
+"MIC" = "မိက္ခာ"
+"MRK" = "ရှင်မာကု"
+"NUM" = "တောလည်"
+"PRO" = "သုတ္တံကျမ်း"
+"PSA" = "ဆာလံ"
+"ZEC" = "ဇာခရိ"
+
+[book_titles."npi"]
+"1KI" = "१ राजाहरू"
+"1SA" = "१ शमूएल"
+"2KI" = "२ राजाहरू"
+"DAN" = "दानिएल"
+"DEU" = "व्यवस्था"
+"EXO" = "प्रस्थान"
+"EZK" = "इजकिएल"
+"GEN" = "उत्पत्ति"
+"HOS" = "होशे"
+"ISA" = "यशैया"
+"JER" = "यर्मिया"
+"JHN" = "यूहन्‍ना"
+"JOB" = "अय्यूब"
+"JOL" = "योएल"
+"LEV" = "लेवीहरू"
+"LUK" = "लुका"
+"MAT" = "मत्ती"
+"MIC" = "मिका"
+"MRK" = "मर्कूस"
+"NUM" = "गन्ती"
+"PRO" = "हितोपदेश"
+"PSA" = "भजनसंग्रह"
+"ZEC" = "जकरिया"
+
+[book_titles."sw"]
+"1KI" = "1 Wafalme"
+"1SA" = "1 Samweli"
+"2KI" = "2 Wafalme"
+"DAN" = "Danieli"
+"DEU" = "Torati"
+"EXO" = "Kutoka"
+"EZK" = "Ezekieli"
+"GEN" = "Mwanzo"
+"HOS" = "Hosea"
+"ISA" = "Isaya"
+"JER" = "Yeremia"
+"JHN" = "Yohana"
+"JOB" = "Ayubu"
+"JOL" = "Joeli"
+"LEV" = "Mambo ya Walawi"
+"LUK" = "Luka"
+"MAT" = "Mathayo"
+"MIC" = "Mika"
+"MRK" = "Marko"
+"NUM" = "Hesabu"
+"PRO" = "Mithali"
+"PSA" = "Zaburi"
+"ZEC" = "Zekaria"
+
+[book_titles."tr"]
+"1KI" = "1. Krallar"
+"1SA" = "1. Samuel"
+"2KI" = "2. Krallar"
+"DAN" = "Daniel"
+"DEU" = "Yasa'nın Tekrarı"
+"EXO" = "Çıkış"
+"EZK" = "Hezekiel"
+"GEN" = "Yaratılış"
+"HOS" = "Hoşea"
+"ISA" = "Yeşaya"
+"JER" = "Yeremya"
+"JHN" = "Yuhanna"
+"JOB" = "Eyüp"
+"JOL" = "Yoel"
+"LEV" = "Levililer"
+"LUK" = "Luka"
+"MAT" = "Matta"
+"MIC" = "Mika"
+"MRK" = "Markos"
+"NUM" = "Çölde Sayım"
+"PRO" = "Özdeyişler"
+"PSA" = "Mezmurlar"
+"ZEC" = "Zekeriya"
+
+[book_titles."vie"]
+"1KI" = "1 Các Vua"
+"1SA" = "1 Sa-mu-ên"
+"2KI" = "2 Các Vua"
+"DAN" = "Đa-ni-ên"
+"DEU" = "Phục-truyền Luật-lệ Ký"
+"EXO" = "Xuất Ê-díp-tô Ký"
+"EZK" = "Ê-xê-chi-ên"
+"GEN" = "Sáng-thế Ký"
+"HOS" = "Ô-sê"
+"ISA" = "Ê-sai"
+"JER" = "Giê-rê-mi"
+"JHN" = "Giăng"
+"JOB" = "Gióp"
+"JOL" = "Giô-ên"
+"LEV" = "Lê-vi Ký"
+"LUK" = "Lu-ca"
+"MAT" = "Ma-thi-ơ"
+"MIC" = "Mi-chê"
+"MRK" = "Mác"
+"NUM" = "Dân-số Ký"
+"PRO" = "Châm-ngôn"
+"PSA" = "Thi-thiên"
+"ZEC" = "Xa-cha-ri"
+
+[book_titles."mag"]
+alias_of = "hi"
+
+[book_titles."mai"]
+alias_of = "hi"
+
+[book_titles_extra."stp"]
+MRK = "Markos"
+MAT = "Mateo"
+LUK = "Lukas"
+JHN = "Juan"

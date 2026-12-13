@@ -161,21 +161,19 @@ test("D62_to_D69_ARB_EKOVOZ_65_reactive_router_quotient_lens_focus_preservation_
   assert.equal(bootedCtrl.state.activeWork, "evangelios");
   assert.equal(bootedCtrl.state.evangeliosWeekId, "s27");
   assert.equal(bootedCtrl.state.book, "LUK");
-  assert.equal(bootedCtrl.state.chapter, 15);
+  assert.equal(bootedCtrl.state.chapter, 4);
   assert.equal(bootedCtrl.state.paperFormat, "letter");
   assert.match(bootedCtrl.state.lastSerializedUrl, /work=evangelios/);
   assert.match(bootedCtrl.state.lastSerializedUrl, /week=s27/);
   assert.match(bootedCtrl.state.lastSerializedUrl, /format=letter/);
   assert.ok(historyLog.length >= 1, "Router must synchronize URL via history API");
 
-  // Changing Evangelios week updates state.book/chapter/verse, compass trigger, and URL
-  const weekSel = mockDoc.getElementById("evangeliosWeekSelect");
-  weekSel.value = "s40";
-  await weekSel.listeners.change({ target: { value: "s40" } });
-  assert.equal(bootedCtrl.state.evangeliosWeekId, "s40");
+  // Evangelios V2 host mounts cleanly without deprecated #evangeliosWeekSelect
+  const v2Host = mockDoc.getElementById("evangeliosV2Host");
+  assert.match(String(v2Host.innerHTML || ""), /data-eva-screen="reader"/);
+  await bootedCtrl.navigate({ book: "JHN", chapter: 20, verse: 1 }, mockDoc);
   assert.equal(bootedCtrl.state.book, "JHN");
   assert.equal(bootedCtrl.state.chapter, 20);
-  assert.match(bootedCtrl.state.lastSerializedUrl, /week=s40/);
 
   // 3. D63 (2B+) & D68 (7B+): Unified Paper Format (A4 <-> Letter) & Preview Carousel Modal
   const toggleA4 = mockDoc.getElementById("toggleA4");
@@ -250,7 +248,7 @@ test("D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_
 
   // 1. D1-A+ (D71) & D1-B++..D4-B++ (GOLD-647): Algebraic Triple Provenance Closure N[X] \ {0} over all 8 compiled artifacts
   const wsh1DomBindings = Object.fromEntries(
-    Object.entries(MOSTRADOR_DOM_BINDINGS).filter(([sel]) => sel !== "#stpLexiconSearchInput"),
+    Object.entries(MOSTRADOR_DOM_BINDINGS).filter(([sel]) => sel !== "#stpLexiconSearchInput" && sel !== "#felicesSocraticWonderCard"),
   );
   const closure = verifyArtifactProjectionClosure({
     htmlSource: indexHtml,
@@ -264,13 +262,13 @@ test("D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_
   );
   assert.equal(ARTIFACT_PROJECTION_SCHEMA.length, 14);
 
-  // 2. D2-A+ (D72) & D8-A+ (D78): Restored #toggleA4, #toggleCarta, #evangeliosLangSelect (7 langs), and zero .slice(0, 140)
-  for (const id of ["toggleA4", "toggleCarta", "nameCarta", "subCarta", "nameA4", "subA4", "evangeliosLangSelect", "bibleChapterPericopesRibbon", "felicesSocraticWonderCard"]) {
+  // 2. D2-A+ (D72) & D8-A+ (D78) & Ola F: Restored #toggleA4, #toggleCarta, #evangeliosV2Host, and pruned dead #evangeliosLangSelect/#felicesSocraticWonderCard
+  for (const id of ["toggleA4", "toggleCarta", "nameCarta", "subCarta", "nameA4", "subA4", "evangeliosSovereignSection", "evangeliosV2Host", "bibleChapterPericopesRibbon", "focalLocalizedPlateCard"]) {
     assert.ok(indexHtml.includes(`id="${id}"`), `index.html must contain id="${id}"`);
   }
-  for (const code of ["es", "en", "pt", "fr", "quc", "gn", "stp"]) {
-    assert.match(indexHtml, new RegExp(`<option value="${code}">`));
-  }
+  assert.equal(indexHtml.includes('id="felicesSocraticWonderCard"'), false, "DEBRIS-RC-05: dead #felicesSocraticWonderCard must be purged");
+  assert.equal(indexHtml.includes('id="evangeliosLangSelect"'), false, "D-F14: dead #evangeliosLangSelect must be pruned from index.html");
+  assert.equal(indexHtml.includes('id="evangeliosMainHeading"'), false, "D-F14: dead #evangeliosMainHeading must be pruned from index.html");
   const mostradorSrc = fs.readFileSync(path.join(WEB_DIR, "mostrador.js"), "utf8");
   assert.equal(mostradorSrc.includes("verseText.slice(0, 140)"), false, "DEBRIS-EKV-01: verseText.slice(0, 140) truncation must be purged");
 
@@ -323,12 +321,12 @@ test("D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_
   assert.ok(renderChapterPericopesRibbonHtml("JHN", 1, "es").includes("data-pericope-verse"));
 
   // D1-A++ / D2-A++ / D3-A++ / D6-A++ (SLICE-75 & SLICE-77):
-  // Verify #evangeliosLangSelect PutGet for any of the 7,164 languages (e.g. 'usp')
+  // Verify evangeliosLang state PutGet for any of the 7,164 languages (e.g. 'usp')
   await ctrl.navigate({ lang: "usp", book: "JHN", chapter: 1, verse: 1 }, mockDoc);
   assert.equal(
-    mockDoc.getElementById("evangeliosLangSelect").value,
+    ctrl.state.evangeliosLang,
     "usp",
-    "D3-A++: evangeliosLangSelect must satisfy PutGet for arbitrary ISO-639-3 language 'usp'",
+    "D3-A++: ctrl.state.evangeliosLang must satisfy PutGet for arbitrary ISO-639-3 language 'usp'",
   );
   // Verify #bibleEasyDrawer aria-pressed synchronization (D2-A++)
   await ctrl.transitionSheet("study", mockDoc);
@@ -533,7 +531,7 @@ test("D1_to_D12_R32_ARB_EKOVOZ_69_GOLD_648_eco_decoder_census_7164_crdt_wal_rose
     macro_regions_12: [],
   });
   assert.match(censusHtml, /7,164 Lenguas/);
-  assert.match(censusHtml, /380 subclados Glottolog/);
+  assert.match(censusHtml, /380 (?:subclados Glottolog|ramas lingüísticas)/);
 
   // 3. WSH1 Workshop queue + ephemeral submission tray without private CRDT/WAL overlays
   const workshopArtifact = JSON.parse(
@@ -599,7 +597,7 @@ test("D1_to_D12_R32_ARB_EKOVOZ_69_GOLD_648_eco_decoder_census_7164_crdt_wal_rose
 
   // 7. D7-R32 (7B+) & D10-R32 (10B+) & DEBRIS-R32-03..06: Harel XOR subtabs & index.html CSS guards
   assert.deepEqual(HAREL_WORKSHOP_SUBTABS, ["patch", "ladder", "audit"]);
-  assert.deepEqual(HAREL_DOSIS_SUBTABS, ["card", "mesh", "graphics"]);
+  assert.deepEqual(HAREL_DOSIS_SUBTABS, ["card"]);
   const mockSubtabDoc = {
     querySelectorAll(sel) {
       if (sel.includes("btn")) return [];
@@ -631,7 +629,7 @@ test("D1_to_D12_R32_ARB_EKOVOZ_69_GOLD_648_eco_decoder_census_7164_crdt_wal_rose
     "DEBRIS-R32-04: .chapter-pericope-ribbon-chip must enforce flex-shrink:0 and white-space:nowrap",
   );
   assert.match(indexHtml, /id="workshopHarelSubtabsBar"/);
-  assert.match(indexHtml, /id="dosisHarelSubtabsBar"/);
+  assert.match(indexHtml, /id="bibleOfflineLibrarySheet"/);
   assert.match(indexHtml, /id="diachronicRegisterAuditPanel"/);
   assert.match(indexHtml, /id="editorialGraphicsPhotocopyHost"/);
 });
@@ -838,13 +836,12 @@ test("SLICE_EKO_V2I_23_ed25519_key_pinning_ekpack_v2_manifest_and_http206_book_s
 });
 
 test("SLICE_R2_B07_B08_provenance_integrity_card_and_support_contact_honeypot_dialog", async () => {
-  const { renderEditorialProvenanceCardHtml, bindSupportContactDialog } = await import(
-    "../../web/mostrador/provenance_and_support_panel.js"
-  );
+  const { renderEditorialProvenanceCardHtml } = await import("../../web/datos/authenticity_lab.js");
+  const { bindSupportContactDialog } = await import("../../web/mostrador/authenticity_sheet.js");
   const provJson = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "data", "editorial_provenance.json"), "utf8"));
   const cardHtml = renderEditorialProvenanceCardHtml(provJson, "es");
   assert.match(cardHtml, /id="editorialProvenanceIntegrityCard"/);
-  assert.match(cardHtml, /Berna Art\. 15\.3/);
+  assert.match(cardHtml, /Compromiso de Autoría/);
   assert.doesNotMatch(cardHtml, /10\.5281\/zenodo\.ekovoz/);
   assert.match(cardHtml, /Local Cryptographic Verification \(Ed25519 \+ SHA-256 Merkle\)/);
   assert.match(cardHtml, /OpenTimestamps/);
@@ -852,27 +849,69 @@ test("SLICE_R2_B07_B08_provenance_integrity_card_and_support_contact_honeypot_di
 
   const listeners = new Map();
   const makeNode = (id) => ({
-    id, value: "", href: "", open: false, innerHTML: "", textContent: "", attrs: {},
+    id, value: "", href: "", disabled: false, open: false, innerHTML: "", textContent: "", attrs: {},
     setAttribute(k, v) { this.attrs[k] = String(v); },
     removeAttribute() { },
     addEventListener(ev, fn) { listeners.set(`${id}:${ev}`, fn); },
     showModal() { this.open = true; },
     close() { this.open = false; },
   });
-  const nodes = new Map(["footerContactBtn", "supportContactDialog", "supportContactDialogBody", "btnCloseSupportDialog", "supportHoneypotInput", "supportMessageInput", "supportTopicSelect", "supportProtonFallbackLink", "supportReportStatus"].map((id) => [id, makeNode(id)]));
-  const state = { uiLocale: "es", activeModal: null };
-  assert.equal(bindSupportContactDialog({ state, doc: { getElementById: (id) => nodes.get(id) || null }, getEl: (id) => nodes.get(id) || null }), true);
+  const nodes = new Map([
+    "footerContactBtn", "supportContactDialog", "supportContactDialogBody", "btnCloseSupportDialog",
+    "supportHoneypotInput", "supportMessageInput", "supportTopicSelect", "supportReplyContactInput",
+    "btnSubmitSupportReport", "supportCopyReportBtn", "supportReportStatus",
+  ].map((id) => [id, makeNode(id)]));
+  const state = { uiLocale: "es", activeModal: null, activeWork: "biblia", lang: "es", book: "JHN", chapter: 1, verse: 1 };
+  let capturedBody = null;
+  let nowCounter = 1000000;
+  let copiedReport = "";
+  const ok = bindSupportContactDialog({
+    state,
+    doc: { getElementById: (id) => nodes.get(id) || null },
+    getEl: (id) => nodes.get(id) || null,
+    endpoint: "https://ekovoz-inbox.example.workers.dev",
+    nowMs: () => nowCounter,
+    clipboardImpl: { async writeText(txt) { copiedReport = txt; } },
+    fetchImpl: async (_url, opts) => {
+      capturedBody = JSON.parse(opts.body);
+      return { status: 201, json: async () => ({ ok: true, channel: "email", email_id: "em_1" }) };
+    },
+  });
+  assert.equal(ok, true);
+  assert.doesNotMatch(nodes.get("supportContactDialogBody").innerHTML, /proton\.me/i);
+  assert.doesNotMatch(nodes.get("supportContactDialogBody").innerHTML, /mailto:/i);
+
   listeners.get("footerContactBtn:click")();
   assert.equal(nodes.get("supportContactDialog").open, true);
   assert.equal(state.activeModal, "support");
 
   nodes.get("supportHoneypotInput").value = "spam-bot";
-  listeners.get("supportContactDialogBody:submit")({ preventDefault() { } });
+  await listeners.get("supportContactDialogBody:submit")({ preventDefault() { } });
   assert.equal(nodes.get("supportReportStatus").attrs["data-honeypot-blocked"], "true");
 
+  nowCounter += 2500;
   nodes.get("supportHoneypotInput").value = "";
-  nodes.get("supportMessageInput").value = "Reporte JHN 1:1";
-  listeners.get("supportContactDialogBody:submit")({ preventDefault() { } });
+  nodes.get("supportTopicSelect").value = "translation";
+  nodes.get("supportMessageInput").value = "Reporte JHN 1:1 https://scriptureearth.org/data/stp/";
+  nodes.get("supportReplyContactInput").value = "@pastor_durango";
+  await listeners.get("supportContactDialogBody:submit")({ preventDefault() { } });
   assert.equal(nodes.get("supportReportStatus").attrs["data-honeypot-blocked"], "false");
-  assert.match(nodes.get("supportProtonFallbackLink").href, /^mailto:ekovoz-support@proton\.me/);
+  assert.equal(nodes.get("supportReportStatus").attrs["data-delivery-mode"], "email");
+  assert.equal(capturedBody.version, "ekovoz-contact-v1");
+  assert.equal(capturedBody.reply_contact, "@pastor_durango");
+  assert.ok(capturedBody.pow && Number.isInteger(capturedBody.pow.nonce));
+
+  nodes.get("supportMessageInput").value = "Respaldo manual JHN 1:1";
+  await listeners.get("supportContactDialogBody:click")({ target: { id: "supportCopyReportBtn" } });
+  assert.match(copiedReport, /"version": "ekovoz-contact-v1"/);
+});
+
+test("D4_PDF_H10_stage_oss_mirror_blocks_archive_org_s3_keys_fail_closed", () => {
+  const mirrorSrc = fs.readFileSync(
+    path.join(path.dirname(WEB_DIR), "scripts", "stage_oss_mirror.mjs"),
+    "utf8",
+  );
+  assert.match(mirrorSrc, /ia-s3-env-key/);
+  assert.match(mirrorSrc, /ia-s3-ini-creds/);
+  assert.match(mirrorSrc, /ia-s3-low-auth-header/);
 });

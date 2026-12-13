@@ -5,7 +5,7 @@ language: ko
 direction: ltr
 total_plates: 27
 license: CC-BY-SA-4.0
-canonical_url: https://ekovoz.org/ko//
+canonical_url: https://ekovoz.github.io/ko/
 ---
 
 # Los Felices del Señor Jesús (Coreano)

@@ -6,5 +6,7 @@ mod bible_typeset_legacy_suite;
 mod foliation_imposition_tests;
 #[path = "suite/imposition_creep_inglis_tests.rs"]
 mod imposition_creep_inglis_tests;
+#[path = "suite/evangelios_v2_matrix.rs"]
+mod evangelios_v2_matrix;
 #[path = "suite/streaming_tanda_14mb_tests.rs"]
 mod streaming_tanda_14mb_tests;

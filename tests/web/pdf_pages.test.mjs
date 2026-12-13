@@ -24,6 +24,11 @@ const samples = [
     : []),
 ];
 
+test("pdf_hub_flex_gap_prevents_bdi_glued_parentheses", () => {
+  const pdfHub = fs.readFileSync(path.join(webDir, "pdf/index.html"), "utf8");
+  assert.match(pdfHub, /a\{[^}]*display:flex;align-items:center;gap:\.3rem/);
+});
+
 test("extract_returns_requested_page_count", () => {
   for (const relPath of samples) {
     const src = repoPdf(relPath);
@@ -138,11 +143,20 @@ test("SLICE_EKO_HIG5_16_lector_offline_and_pdf_landing_apple_papyrus_parity", ()
     assert.equal(fs.existsSync(p), true, `Missing ${p}`);
     const html = fs.readFileSync(p, "utf8");
     assert.match(html, new RegExp(`href="\\.\\.\\/\\.\\.\\/\\.\\.\\/\\.\\.\\/index\\.html\\?lang=${lang}"`));
-    assert.match(html, new RegExp(`href="\\.\\.\\/\\.\\.\\/\\.\\.\\/\\.\\.\\/\\?work=biblia&ui=${lang}&lang=${lang}&intent=vault"`));
+    assert.match(html, new RegExp(`href="\\.\\.\\/\\.\\.\\/\\.\\.\\/\\.\\.\\/\\?work=biblia&ui=${lang}&lang=${lang}&intent=(?:vault|offline)"`));
     assert.match(html, new RegExp(`href="\\.\\.\\/\\.\\.\\/\\.\\.\\/\\.\\.\\/packs\\/${lang}\\.ekpack"`));
     if (lang === "stp") {
       assert.doesNotMatch(html, /66 libros/);
-      assert.match(html, /27 libros del Nuevo Testamento en O'dam \+ ayuda en español/);
+      assert.match(html, /27 libros (?:NT O'dam|Nuevo Testamento O'dam \+ español)/);
+    }
+    if (lang === "grc") {
+      assert.doesNotMatch(html, /Paquete bíblico verificado sin conexión/);
+      assert.match(html, /Γέφυρα Πακέτου Ἐκτὸς Δικτύου|Βιβλίον ἐκτὸς δικτύου/);
+    }
+    if (lang === "he") {
+      assert.match(html, /<html lang="he" dir="rtl">/);
+      assert.doesNotMatch(html, /Paquete bíblico verificado sin conexión/);
+      assert.match(html, /התקנה וגשר לחבילת אופליין|מאגר מקרא לא־מקוון/);
     }
     assert.match(html, /#f8f5f0/);
     assert.doesNotMatch(html, /#0d1117|Ã|ðŸ/);
@@ -282,5 +296,69 @@ test("S_C77C_01_02_archive_mirror_link_native_enrichment_and_hub_diaspora_zips",
   const hubHtml = fs.readFileSync(path.join(pdfRoot, "index.html"), "utf8");
   assert.match(hubHtml, /Paquetes Portátiles para Compartir Offline \/ Diáspora/);
   assert.match(hubHtml, /ekovoz_jhn_mena_arab_fa_ur\.zip/);
+});
+
+test("S_HIG17_A10_A11_3nf_hub_search_regions_and_bidi_isolated", () => {
+  const pdfRoot = path.join(webDir, "pdf");
+  const hubHtml = fs.readFileSync(path.join(pdfRoot, "index.html"), "utf8");
+  assert.match(hubHtml, /id="pdfIndexSearchInput"/);
+  assert.match(hubHtml, /id="pdfFeaturedAccess"/);
+  assert.match(hubHtml, /id="pdfAllRegionsDirectory"/);
+  const regMatches = [...hubHtml.matchAll(/<details class="reg-group" data-region-id="(\d+)"/g)].map((m) => Number(m[1]));
+  assert.ok(regMatches.length >= 11 && regMatches.includes(1) && regMatches.includes(12), `Expected populated region groups 1..12 in /pdf/index.html, got ${regMatches.join(",")}`);
+  const oceaniaMatch = hubHtml.match(/<details class="reg-group" data-region-id="12"[\s\S]*?<\/details>/);
+  assert.ok(oceaniaMatch, "Oceania region block (data-region-id=12) must exist");
+  for (const nonOceania of ["pol", "hun", "ukr", "tel", "tam"]) {
+    assert.equal(oceaniaMatch[0].includes(`./${nonOceania}/`), false, `Non-Oceania ${nonOceania} leaked into region 12`);
+  }
+  const specLinks = hubHtml.match(/href="\.\/[^/]+\/"/g) || [];
+  assert.ok(specLinks.length >= 260, `Expected >= 260 SEO language links in /pdf/index.html, got ${specLinks.length}`);
+  assert.doesNotMatch(hubHtml, /242 Editions/);
+
+  const arHtml = fs.readFileSync(path.join(pdfRoot, "ar", "index.html"), "utf8");
+  assert.match(arHtml, /<bdi dir="ltr">/);
+  assert.doesNotMatch(arHtml, /[\u202A-\u202E\u2066-\u2069]/);
+  assert.match(arHtml, /\.tags a,\.tags span\{min-height:48px;min-width:48px;display:inline-flex/);
+  for (const movedSlug of ["pol", "hun", "ukr", "tel", "tam"]) {
+    const html = fs.readFileSync(path.join(pdfRoot, movedSlug, "index.html"), "utf8");
+    assert.match(html, /min-height:48px/);
+  }
+});
+
+test("S_SEO2_hub_hreflang_clean_sitemap_hat_vehicular_and_uncut_verses", () => {
+  const hubHtml = fs.readFileSync(path.join(webDir, "pdf", "index.html"), "utf8");
+  assert.match(hubHtml, /<link rel="alternate" hreflang="x-default" href="https:\/\/ekovoz\.github\.io\/pdf\/">/);
+  assert.match(hubHtml, /<link rel="alternate" hreflang="es" href="https:\/\/ekovoz\.github\.io\/pdf\/es\/">/);
+  assert.match(hubHtml, /<section id="pdfFeaturedAccess"/);
+  assert.match(hubHtml, /href="\.\.\/evangelios\/es\/"/);
+  assert.match(hubHtml, /href="\.\.\/felices\/es\/"/);
+
+  const sitemap = fs.readFileSync(path.join(webDir, "sitemap.xml"), "utf8");
+  assert.equal(sitemap.includes("/llms.txt"), false, "sitemap.xml must not include /llms.txt");
+  assert.equal(sitemap.includes("/llms/biblia.md"), false, "sitemap.xml must not include /llms/biblia.md");
+  assert.equal(sitemap.includes("?lang="), false, "sitemap.xml must not contain ?lang= URLs");
+
+  const hatHtml = fs.readFileSync(path.join(webDir, "pdf", "hat", "index.html"), "utf8");
+  assert.match(hatHtml, /Haitian Creole/);
+  assert.match(hatHtml, /(?:[?&]|&amp;)ui=fr(?:&|&amp;)lang=hat/);
+  assert.match(hatHtml, /(?:[?&]|&amp;)bridge=fr/);
+
+  const esHtml = fs.readFileSync(path.join(webDir, "pdf", "es", "index.html"), "utf8");
+  assert.match(esHtml, /no se pierda, pero tenga vida eterna/);
+
+  for (const workPath of [
+    "evangelios/index.html",
+    "evangelios/es/index.html",
+    "evangelios/en/index.html",
+    "felices/index.html",
+    "felices/es/index.html",
+    "felices/en/index.html",
+  ]) {
+    const raw = fs.readFileSync(path.join(webDir, workPath), "utf8");
+    const plain = raw.replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
+    const words = plain.trim().split(/\s+/).filter(Boolean);
+    assert.ok(words.length >= 200, `${workPath} must have >= 200 words of crawlable prose, got ${words.length}`);
+    assert.match(raw, /\/pdf\//);
+  }
 });
 

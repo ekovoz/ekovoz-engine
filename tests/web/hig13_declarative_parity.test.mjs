@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 
 import {
   EXCLUSIVE_VISIBILITY_SLOTS,
@@ -17,6 +18,7 @@ import {
 import { renderPolyglotRecycledWindow } from "../../web/mostrador/polyglot_picker_view.js";
 import { renderDecoupledLanguageSelectorHtml } from "../../web/mostrador/language_selector_view.js";
 import { renderCompactPdfPortalsSelectHtml } from "../../web/mostrador/print_work_and_photocopy.js";
+import { assertRegisterSelectorContract } from "./intent_contract_helper.mjs";
 import { renderStaticPdfPortalsHtml } from "../../web/mostrador/dosis.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -36,13 +38,16 @@ test("SLICE_EKO_HIG13_01_03: CSS 4 modular sources, zero !important/unlayered, <
   assert.equal(fs.existsSync(path.join(REPO_ROOT, "styles/studio_and_modals.src.css")), false, "DEB-HIG13-01 legacy CSS purged");
 
   const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
-  assert.ok(Buffer.byteLength(css, "utf8") <= 52000, `CSS budget <= 52000 B, got ${Buffer.byteLength(css, "utf8")}`);
+  const cssGzip = gzipSync(Buffer.from(css, "utf8"), { level: 9 }).length;
+  assert.ok(cssGzip <= 12288, `CSS Gzip-9 budget <= 12288 B, got ${cssGzip}`);
+  assert.equal(fs.existsSync(path.join(WEB_DIR, "mostrador/studio_layer.css")), false, "OPT-B01 studio_layer.css purged");
+  assert.equal(fs.existsSync(path.join(WEB_DIR, "mostrador/studio_layer_controller.js")), false, "OPT-B01 studio_layer_controller.js purged");
   assert.equal(/!important/i.test(css), false);
-  assert.match(css, /@layer visibility\{[^}]*\[hidden\]\{display:none\}/);
+  assert.match(css, /@layer visibility\{[^}]*\[hidden\]\{display:none;?\}/);
   assert.doesNotMatch(css, /\.hig-pro-exit-pill/);
   assert.ok(Object.keys(SURFACE_SLOT_MANIFEST).length >= 10);
   assert.equal(EXCLUSIVE_VISIBILITY_SLOTS.bibleEasyDrawerPanel?.owner, "surface_compositor");
-  assert.equal(EXCLUSIVE_VISIBILITY_SLOTS.shareAuthenticityUnifiedCard?.owner, "surface_compositor");
+  assert.equal(EXCLUSIVE_VISIBILITY_SLOTS.bibleOfflineLibrarySheet?.owner, "surface_compositor");
 
   const mkEl = (hidden) => ({ hidden });
   const domMap = new Map([
@@ -115,10 +120,11 @@ test("SLICE_EKO_HIG13_08_11: Purified Aa, decoupled App Lang & Register, R11 no 
   assert.doesNotMatch(html, /<option value="aud">/);
   assert.doesNotMatch(html, /<option value="kgv">/);
 
-  const popSlice = html.slice(html.indexOf('id="appearancePopover"'), html.indexOf('id="bibleLanguageAndRegisterDrawer"'));
-  assert.match(popSlice, /id="ulsTriggerBtn"/);
-  assert.doesNotMatch(popSlice, /id="bibleRegisterSelector"/);
-  assert.match(html, /id="desktopContextActionsBar"/);
+  assert.equal((html.match(/id="ulsTriggerBtn"/g) || []).length, 1, "Unico selector ULS de idioma app");
+  assertRegisterSelectorContract(html);
+  assert.doesNotMatch(html, /id="desktopContextActionsBar"/);
+  assert.match(html, /id="bibleEasyDrawer"/);
+  assert.match(html, /<main id="bibleSovereignSection"/);
   assert.ok((html.match(/<details\b/g) || []).length <= 18);
 
   const doseSlice = html.slice(html.indexOf('id="doseScopeSelect"'), html.indexOf("</select>", html.indexOf('id="doseScopeSelect"')));

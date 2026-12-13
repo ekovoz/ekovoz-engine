@@ -13,6 +13,7 @@ pub struct LocalizedSeoMeta {
     pub bilingual_btn_prefix: &'static str,
 }
 
+#[allow(dead_code)]
 #[derive(Debug, Clone, Copy)]
 struct MetaTemplate {
     bible_label: &'static str,
@@ -279,7 +280,7 @@ pub fn build_localized_seo_meta(
     clir_name: &str,
     translation_name: &str,
     spdx_license: &str,
-    tier: u8,
+    _tier: u8,
     books_count: usize,
     verses_count: usize,
     pack_kb: usize,
@@ -304,17 +305,15 @@ pub fn build_localized_seo_meta(
         format!("{} · ", clean_trans)
     };
     let description = format!(
-        "{} — {}{} {} · {} {} · {} {} · {} KB .ekpack ({}). {}",
+        "{} — {}{} {} · {} {} · PDF ({}, {} KB). {}",
         clir_name,
         trans_part,
-        tmpl.tier_word,
-        tier,
         books_count,
         tmpl.books_word,
         verses_count,
         tmpl.verses_word,
-        pack_kb.max(1),
         spdx_license,
+        pack_kb.max(1),
         tmpl.free_print_tail,
     );
     LocalizedSeoMeta {
@@ -401,6 +400,8 @@ pub fn canonical_english_language_name(lang: &str, iso3: &str, raw_name: &str) -
         ("tdx", _) | (_, "tdx") => Some("Tandroy Malagasy"),
         ("mey", _) | (_, "mey") => Some("Hassaniyya Arabic"),
         ("nld", _) | ("nl", _) | (_, "nld") => Some("Dutch"),
+        ("hat", _) | (_, "hat") => Some("Haitian Creole"),
+        ("ydd", _) | (_, "ydd") => Some("Eastern Yiddish"),
         ("quc", _) | (_, "quc") => Some("K'iche'"),
         ("ztp", _) | (_, "ztp") => Some("Loxicha Zapotec"),
         _ => None,
@@ -490,6 +491,10 @@ mod tests {
                 !meta.description.contains("Read and print PDF stages offline at zero cost"),
                 "{loc} leaked English boilerplate in description"
             );
+            assert!(!meta.description.contains(".ekpack"), "{loc} leaked .ekpack jargon");
+            assert!(!meta.title.contains(".ekpack"), "{loc} leaked .ekpack in title");
+            assert!(!meta.description.contains("Tier 1") && !meta.description.contains("Nivel 1"), "{loc} leaked Tier jargon");
+            assert!(!meta.description.contains("Dual-Anchor") && !meta.title.contains("Dual-Anchor"), "{loc} leaked Dual-Anchor jargon");
             assert!(meta.og_title.contains("Open Bible"), "{loc} missing translation trust anchor");
             assert!(!meta.print_shop_label.is_empty());
             assert!(!meta.bilingual_btn_prefix.is_empty());

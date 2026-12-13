@@ -164,126 +164,6 @@ pub fn emit_pericopes_and_glosses_artifact(workspace_root: &Path) -> Result<Valu
         }
     }
 
-    let ev_corpus_raw =
-        fs::read_to_string(workspace_root.join("obras/evangelios/corpus.json")).unwrap_or_default();
-    let ev_corpus_val: Value = serde_json::from_str(&ev_corpus_raw).unwrap_or_else(|_| json!({}));
-    let ev_plates = ev_corpus_val
-        .get("plates")
-        .and_then(|v| v.as_array())
-        .cloned()
-        .unwrap_or_default();
-
-    let mut evangelios_macro_threads = serde_json::Map::new();
-    for w in 1..=52usize {
-        let code = format!("s{:02}", w);
-        let plate_opt = ev_plates.get(w - 1);
-        let plate_id = plate_opt
-            .and_then(|p| p.get("plate_id"))
-            .and_then(|v| v.as_str())
-            .unwrap_or("");
-        let plate_cita = plate_opt
-            .and_then(|p| p.get("reference"))
-            .and_then(|v| v.as_str())
-            .map(gospel_reference_to_osis_display)
-            .unwrap_or_else(|| "JHN 1:1".to_string());
-        let plate_cita_es = gospel_osis_to_localized_es(&plate_cita);
-        let plate_title: String = plate_opt
-            .and_then(|p| p.pointer("/texts/es/text"))
-            .and_then(|v| v.as_str())
-            .and_then(|t| t.split_once(" — ").map(|(_, rest)| rest.trim().to_string()))
-            .filter(|t| !t.is_empty())
-            .unwrap_or_else(|| "Evangelio Semanal".to_string());
-        let plate_gesture = plate_opt
-            .and_then(|p| p.get("gesture"))
-            .and_then(|v| v.as_str())
-            .unwrap_or("")
-            .trim()
-            .to_string();
-        let plate_questions: Vec<String> = plate_opt
-            .and_then(|p| p.pointer("/preguntas/es").or_else(|| p.get("questions")))
-            .and_then(|v| v.as_array())
-            .map(|arr| {
-                arr.iter()
-                    .filter_map(|x| x.as_str().map(|s| s.to_string()))
-                    .collect()
-            })
-            .unwrap_or_default();
-
-        let (quarter_prefix, default_echo) = match w {
-            1 => (
-                "Hilo 1 · Del Principio Creador al Verbo Encarnado",
-                "GEN 1:1–5 · EXO 33:18–23 · PRO 8:22–31",
-            ),
-            14 => (
-                "Hilo 2 · La Misericordia del Padre que Sale al Encuentro",
-                "JER 31:18–20 · HOS 11:8–9 · EZE 34:11–16",
-            ),
-            52 => (
-                "Hilo 4 · La Gran Comisión y la Presencia Emanuel hasta el Fin",
-                "GEN 12:1–3 · DAN 7:13–14 · ISA 49:6",
-            ),
-            _ if w <= 13 => (
-                "Hilo 1 · Epifanía del Verbo y Llamado del Reino",
-                "ISA 9:1–2 · ISA 40:3–5 · MAL 3:1",
-            ),
-            _ if w <= 26 => (
-                "Hilo 2 · Parábolas de Gracia, Sanidad y Mesa Abierta",
-                "PSA 103:1–13 · ISA 55:1–3 · EZE 34:11–16",
-            ),
-            _ if w <= 39 => (
-                "Hilo 3 · El Camino de la Cruz y el Siervo Sufriente",
-                "ISA 53:1–12 · ZEC 9:9 · PSA 22:1–31",
-            ),
-            _ => (
-                "Hilo 4 · Resurrección, Espíritu Santo y Misión",
-                "JOE 2:28–32 · ISA 49:6 · HAB 2:14",
-            ),
-        };
-
-        // D6-R3: Sin repeticion de plate_title ni prefijos geograficos locales globales ni codigos OSIS crudos.
-        let thread_str = quarter_prefix.to_string();
-        let dawn_body = plate_questions
-            .first()
-            .map(|s| s.as_str())
-            .filter(|s| !s.trim().is_empty())
-            .or_else(|| (!plate_gesture.is_empty()).then_some(plate_gesture.as_str()))
-            .unwrap_or("Contemplación comunitaria del Evangelio.");
-        let dawn_str = format!("Lectura matutina · Semana {:02}: {}", w, dawn_body);
-        let blocks_vec: Vec<String> = if plate_questions.len() >= 2 {
-            plate_questions
-                .iter()
-                .take(3)
-                .enumerate()
-                .map(|(qi, q)| format!("{}. {}", qi + 1, q))
-                .collect()
-        } else {
-            let mut blocks = vec![format!("1. Lectura en comunidad ({})", plate_cita_es)];
-            if !plate_gesture.is_empty() {
-                blocks.push(format!("2. Gesto: {}", plate_gesture));
-            }
-            blocks.push(format!("{}. Aplicación comunitaria", blocks.len() + 1));
-            blocks
-        };
-
-        evangelios_macro_threads.insert(
-            code,
-            json!({
-                "weekNumber": w,
-                "plateId": plate_id,
-                "title": plate_title,
-                "cita": plate_cita,
-                "cita_es": plate_cita_es,
-                "anchorOsis": gospel_display_to_anchor_osis(&plate_cita),
-                "gesture": plate_gesture,
-                "questions": plate_questions,
-                "macroThread": thread_str,
-                "otEcho": default_echo,
-                "liturgicalDawnNote": dawn_str,
-                "pericopeBlocks": blocks_vec,
-            }),
-        );
-    }
-
     let fel_corpus_raw =
         fs::read_to_string(workspace_root.join("obras/felices/corpus.json")).unwrap_or_default();
     let fel_corpus_val: Value = serde_json::from_str(&fel_corpus_raw).unwrap_or_else(|_| json!({}));
@@ -392,7 +272,6 @@ pub fn emit_pericopes_and_glosses_artifact(workspace_root: &Path) -> Result<Valu
         "life_trails": pericopes_val.get("life_trails").cloned().unwrap_or_else(|| json!([])),
         "chapter_pericopes": chapter_pericopes,
         "cultural_glosses": cultural_glosses,
-        "evangelios_macro_threads": evangelios_macro_threads,
         "felices_12_dichas": felices_12_dichas,
         "felices_28_plates": felices_28_plates,
         "felices_plates_count": editorial_core::bible_constants::FELICES_PLATES_COUNT,
@@ -441,29 +320,9 @@ mod tests {
         assert_eq!(artifact["felices_12_dichas"]["11"]["ref"].as_str(), Some("MAT.5.12"));
         assert_eq!(artifact["felices_28_plates"][0]["cita_es"].as_str(), Some("MAT.5.1"));
         assert_eq!(artifact["felices_28_plates"][23]["dicha_index"].as_u64(), Some(11));
-
-        let threads = artifact["evangelios_macro_threads"]
-            .as_object()
-            .expect("52-week object");
-        assert_eq!(threads.len(), 52);
-        let mut citas = std::collections::BTreeSet::new();
-        for w in 1..=52usize {
-            let entry = &threads[&format!("s{:02}", w)];
-            let cita = entry["cita"].as_str().unwrap_or_default();
-            let title = entry["title"].as_str().unwrap_or_default();
-            let macro_thread = entry["macroThread"].as_str().unwrap_or_default();
-            let dawn_note = entry["liturgicalDawnNote"].as_str().unwrap_or_default();
-            assert_ne!(cita, "JHN 1:1", "s{:02}: cita genérica", w);
-            assert!(entry["plateId"].as_str().unwrap_or_default().contains('-'));
-            assert_ne!(title, "Evangelio Semanal");
-            assert!(macro_thread.starts_with("Hilo "));
-            assert!(!macro_thread.contains(title), "s{:02}: macroThread no debe repetir title", w);
-            assert!(!dawn_note.contains(title), "s{:02}: liturgicalDawnNote no debe repetir title", w);
-            citas.insert(cita.to_string());
-        }
-        assert_eq!(citas.len(), 52);
-        assert_eq!(threads["s01"]["plateId"].as_str(), Some("mc-01-redes"));
-        assert_eq!(threads["s01"]["anchorOsis"].as_str(), Some("MRK.1.16"));
-        assert_eq!(threads["s01"]["cita_es"].as_str(), Some("Mc 1:16–20"));
+        assert!(
+            artifact.get("evangelios_macro_threads").is_none(),
+            "DEBRIS-M08: V1 evangelios_macro_threads (s01..s52) must stay purged"
+        );
     }
 }

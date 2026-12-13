@@ -20,10 +20,10 @@ codegen-units = 16
 strip = "symbols"
 
 [profile.dev.package.editorial-core]
-opt-level = 2
+opt-level = 1
 
 [profile.dev.package.editorial-typeset]
-opt-level = 2
+opt-level = 1
 
 [profile.dev.package.zstd-safe]
 opt-level = 2

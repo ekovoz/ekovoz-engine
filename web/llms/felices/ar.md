@@ -5,7 +5,7 @@ language: ar
 direction: rtl
 total_plates: 27
 license: CC-BY-SA-4.0
-canonical_url: https://ekovoz.org/ar//
+canonical_url: https://ekovoz.github.io/ar/
 ---
 
 # Los Felices del Señor Jesús (Árabe)

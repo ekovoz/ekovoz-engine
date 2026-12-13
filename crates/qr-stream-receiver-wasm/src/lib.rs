@@ -26,6 +26,7 @@ pub const OCC_NYQUIST_MAX_FPS: f64 = 7.5;
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub struct BitSet512([u64; 8]);
 
+#[cfg_attr(not(feature = "legacy-optical"), allow(dead_code))]
 impl BitSet512 {
     #[inline]
     pub(crate) const fn new() -> Self {
@@ -627,6 +628,7 @@ pub struct QrStreamDecoder {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+#[cfg_attr(not(feature = "legacy-optical"), allow(dead_code))]
 impl QrStreamDecoder {
     pub(crate) fn new(transfer_id: u64, total_frames: u16) -> Self {
         let k = total_frames.max(1) as usize;
@@ -817,6 +819,7 @@ struct OpticalSessionAccumulator {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+#[cfg_attr(not(feature = "legacy-optical"), allow(dead_code))]
 impl OpticalSessionAccumulator {
     fn get_or_insert(&mut self, transfer_id: u64, k: u16) -> &mut QrStreamDecoder {
         if let Some(pos) = self.sessions.iter().position(|(id, _)| *id == transfer_id) {
@@ -831,6 +834,7 @@ impl OpticalSessionAccumulator {
         &mut self.sessions[last].1
     }
 
+    #[cfg_attr(not(feature = "legacy-optical"), allow(dead_code))]
     fn reset_session(&mut self, transfer_id: u64, k: u16) {
         if let Some(pos) = self.sessions.iter().position(|(id, _)| *id == transfer_id) {
             self.sessions[pos].1 = QrStreamDecoder::new(transfer_id, k);
@@ -851,9 +855,11 @@ impl OpticalSessionAccumulator {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+#[cfg_attr(not(feature = "legacy-optical"), allow(dead_code))]
 static GLOBAL_OPTICAL_ACCUMULATOR: OnceLock<Mutex<OpticalSessionAccumulator>> = OnceLock::new();
 
 #[cfg(not(target_arch = "wasm32"))]
+#[cfg_attr(not(feature = "legacy-optical"), allow(dead_code))]
 fn with_accumulator<R, F: FnOnce(&mut OpticalSessionAccumulator) -> R>(f: F) -> Option<R> {
     let mtx =
         GLOBAL_OPTICAL_ACCUMULATOR.get_or_init(|| Mutex::new(OpticalSessionAccumulator::default()));
@@ -905,8 +911,8 @@ pub extern "C" fn alloc_frame_buffer(cap: usize) -> *mut u8 {
 
 /// # Safety
 /// `ptr` must be null or previously returned by `alloc_frame_buffer(cap)`.
-#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
-pub unsafe extern "C" fn free_frame_buffer(ptr: *mut u8, cap: usize) {
+#[cfg(feature = "legacy-optical")]
+pub unsafe fn free_frame_buffer(ptr: *mut u8, cap: usize) {
     unsafe { wasm_free(ptr, cap) };
 }
 
@@ -914,8 +920,8 @@ pub unsafe extern "C" fn free_frame_buffer(ptr: *mut u8, cap: usize) {
 ///
 /// # Safety
 /// `ptr` must point to at least `len` readable bytes when non-null.
-#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
-pub unsafe extern "C" fn decode_optical_frame_in_place(
+#[cfg(feature = "legacy-optical")]
+pub unsafe fn decode_optical_frame_in_place(
     ptr: *const u8,
     len: usize,
     expected_drop_idx: u32,
@@ -946,8 +952,8 @@ pub unsafe extern "C" fn decode_optical_frame_in_place(
 ///
 /// # Safety
 /// `ptr` must point to at least `len` readable bytes when non-null.
-#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
-pub unsafe extern "C" fn verify_raptorq_esi_block_in_place(
+#[cfg(feature = "legacy-optical")]
+pub unsafe fn verify_raptorq_esi_block_in_place(
     ptr: *const u8,
     len: usize,
     expected_k: u32,
@@ -967,8 +973,8 @@ pub unsafe extern "C" fn verify_raptorq_esi_block_in_place(
 }
 
 /// Calcula la cadencia máxima segura en FPS bajo muestreo Nyquist anti-rolling-shutter (`Decisión 51C`).
-#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
-pub extern "C" fn compute_nyquist_safe_fps(shutter_us: f64, rolling_readout_ms: f64) -> f64 {
+#[cfg(feature = "legacy-optical")]
+pub fn compute_nyquist_safe_fps(shutter_us: f64, rolling_readout_ms: f64) -> f64 {
     let exposure_ms = shutter_us.max(100.0) * 0.001;
     let total_frame_window_ms = exposure_ms + rolling_readout_ms.max(4.0) * 2.0;
     let raw_nyquist_fps = 500.0 / total_frame_window_ms;
@@ -990,8 +996,8 @@ pub extern "C" fn ekovoz_wasm_abi_version() -> u32 {
 // Capa física L0 extraída a `homography_rs_scanner.rs` (SLICE-EKO-V2H-01, ∂(C)=0).
 
 /// Reinicia una sesión Fountain LT/RaptorQ (`K <= 50` bloques por tanda/libro, `GOLD-611` `qrbeam`).
-#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
-pub extern "C" fn reset_lt_fountain_session(transfer_id: u64, k_source_blocks: u32) -> i32 {
+#[cfg(feature = "legacy-optical")]
+pub fn reset_lt_fountain_session(transfer_id: u64, k_source_blocks: u32) -> i32 {
     let k = k_source_blocks.clamp(1, 256);
     #[cfg(target_arch = "wasm32")]
     {
@@ -1016,8 +1022,8 @@ pub extern "C" fn reset_lt_fountain_session(transfer_id: u64, k_source_blocks: u
 ///
 /// # Safety
 /// `xor_ptr` must be valid for `xor_len` readable bytes and `out_ptr` valid for `out_cap` writable bytes.
-#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
-pub unsafe extern "C" fn peel_lt_fountain_packet_in_place(
+#[cfg(feature = "legacy-optical")]
+pub unsafe fn peel_lt_fountain_packet_in_place(
     transfer_id: u64,
     packet_id: u32,
     k_source_blocks: u32,
@@ -1079,9 +1085,10 @@ pub unsafe extern "C" fn peel_lt_fountain_packet_in_place(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::homography_rs_scanner::{
-        rs_gf256_compute_parity4, scan_luma8_homography_rs_in_place,
-    };
+    #[cfg(feature = "legacy-optical")]
+    use crate::homography_rs_scanner::rs_gf256_compute_parity4;
+    #[cfg(feature = "legacy-optical")]
+    use crate::homography_rs_scanner::scan_luma8_homography_rs_in_place;
 
     fn extract_corner_toggle_bit(image_data: &[u8]) -> u8 {
         match image_data.first() {
@@ -1142,6 +1149,7 @@ mod tests {
         None
     }
 
+    #[cfg(feature = "legacy-optical")]
     impl HomographyPgl3 {
         fn from_unit_square_to_quad(quad: [(f64, f64); 4]) -> Option<Self> {
             let [(x0, y0), (x1, y1), (x2, y2), (x3, y3)] = quad;
@@ -1221,6 +1229,7 @@ mod tests {
         assert_eq!(recovered.as_slice(), &payload[..]);
     }
 
+    #[cfg(feature = "legacy-optical")]
     #[test]
     fn test_linear_memory_c_abi_optical_and_raptorq_non_zero_jacobian() {
         let ptr = wasm_alloc(96);
@@ -1243,6 +1252,7 @@ mod tests {
         assert!((OCC_NYQUIST_MIN_FPS..=OCC_NYQUIST_MAX_FPS).contains(&fps));
     }
 
+    #[cfg(feature = "legacy-optical")]
     #[test]
     fn test_v2g_d4_pgl3_homography_and_reed_solomon_gf256_recover_tilted_corrupted_luma8_frame() {
         let msg = b"\x01ECO1\x10JHN.1.1:VERBO_OK";
@@ -1393,6 +1403,7 @@ mod tests {
         assert_eq!(bad_ptr_res, -1);
     }
 
+    #[cfg(feature = "legacy-optical")]
     #[test]
     fn test_v2le_a4_splitmix64_fountain_indices_and_wasm_peel_parity() {
         let mut s = 2026u64;

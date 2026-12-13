@@ -152,7 +152,7 @@ export function buildQuineHtml(lang = "es", title = "Ekovoz Offline Quine", opti
     `<header><div><h1 id="quineHeading" class="quine-heading">${safeTitle} (${escapeHtmlBasic(cleanLang.toUpperCase())}) · ${book} ${chapter}</h1>` +
     `<small data-quine-codec="${escapeHtmlBasic(corpusEncoding)}" data-quine-font-hint="${escapeHtmlBasic(fontHint)}">${bookCount} libro(s) · 0 fetch · DecompressionStream("deflate-raw")</small></div>` +
     `<div class="ek-row-wrap"><select id="quineBookSelect" aria-label="Libro"></select><select id="quineChapterSelect" aria-label="Capítulo"></select>` +
-    `<button type="button" id="btnReplicateKleeneQuine" onclick="window.__replicateKleeneQuine()">🔁 Clonar Quine Offline (Punto Fijo de Kleene · 0 red)</button></div></header>` +
+    `<button type="button" id="btnReplicateKleeneQuine" onclick="window.__replicateKleeneQuine()">🔁 Clonar copia portátil sin conexión (0 red)</button></div></header>` +
     `<main id="quineOfflineReader" dir="${dirAttr}">${bodyVersesHtml}</main>` +
     `<script id="quineInitialDomSeed" type="application/json">${seedPayloadJson}</script>` +
     `<script id="ecoCorpusPayload" type="application/octet-stream" data-encoding="${escapeHtmlBasic(corpusEncoding)}">${compressedCorpusB64}</script>` +

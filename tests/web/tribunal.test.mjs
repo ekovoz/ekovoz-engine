@@ -474,7 +474,7 @@ test("study_drawer_populates_3_semantic_strata_and_field_share_drawers_populate"
   await ctrl.transitionSheet("study", mockDoc);
   assert.ok(mockDoc.getElementById("nsm65StratumCard").innerHTML.includes("Sentido básico universal"));
   assert.ok(mockDoc.getElementById("realiaMetrologyStratumCard").innerHTML.includes("Realia"));
-  assert.ok(mockDoc.getElementById("tskCrossRefsStratumCard").innerHTML.includes("TSK"));
+  assert.ok(mockDoc.getElementById("tskCrossRefsStratumCard").innerHTML.includes("Pasajes paralelos AT↔NT"));
 
   await ctrl.transitionSheet("field", mockDoc);
   assert.ok(
@@ -566,7 +566,9 @@ test("d1_to_d9_b_plus_sovereign_parity_wfst_diachronic_rosetta_imposition_pda_ec
   const indexHtml = readIndexHtmlAndCss();
   assert.ok(indexHtml.includes('id="sovereignGlobalDrawersHost"'), "D8-B+: Global Harel drawers host must exist");
   assert.equal(indexHtml.includes('id="paperFormatDrawer"'), false, "D8-B+: Duplicate #paperFormatDrawer must be purged");
-  assert.equal(indexHtml.includes('id="evangeliosLangSelect"'), true, "D2-A+ (D72): 7-language #evangeliosLangSelect must be present in #evangeliosSovereignSection");
+  assert.equal(indexHtml.includes('id="evangeliosV2Host"'), true, "Ola F: #evangeliosV2Host must be mounted inside #evangeliosSovereignSection");
+  assert.equal(indexHtml.includes('id="evangeliosLangSelect"'), false, "D-F14: Dead duplicate #evangeliosLangSelect must be pruned");
+  assert.equal(indexHtml.includes('id="evangeliosMainHeading"'), false, "D-F14: Dead #evangeliosMainHeading must be pruned");
   assert.match(indexHtml.replace(/\s+/g, ""), /button,select,\.uls-chip,\.uls-trigger-btn,summary\{min-height:48px;min-width:48px;?\}/, "D9-B+: summary must enforce 48px tap target");
 
   // 4. Debris Purge Verification
@@ -727,8 +729,8 @@ test("D1_to_D9_S21_plus_ARB_EKOVOZ_63_complete_section_2_1_backend_surface_proje
   await ctrl.transitionSheet("study", mockDoc);
   assert.equal(mockDoc.getElementById("bibleBranchAndTypologyPanel").innerHTML, "", "HIG9: Typology removed from Study (single owner in Print 2. Pliegos)");
   await ctrl.transitionSheet("print", mockDoc);
-  assert.equal(mockDoc.getElementById("bibleEditionsCatalogGrid").getAttribute("data-editions-count"), "15");
-  assert.equal(mockDoc.getElementById("printTypologyBridgeHost").innerHTML.includes('id="printBranchProfileSelect"'), false);
+  assert.match(mockDoc.getElementById("printUnified13Plus2Host")?.innerHTML || "", /printEdition13Plus2Select/);
+  assert.equal(mockDoc.getElementById("printTypologyBridgeHost").innerHTML.includes('id="printBranchProfileSelect"'), true);
   ctrl.state.mode = "studio";
   ctrl.state.surfacePlane = "technical";
   await ctrl.transitionSheet("print", mockDoc, { mode: "open" });
@@ -778,7 +780,6 @@ test("D52_to_D59_ARB_EKOVOZ_64_stage3_apple_hig_and_rosetta_explorer_u7", async 
     serializeMostradorRouteQuery,
     LIFE_TRAILS_ANCHORS,
     parseCanonicalOtEchoRef,
-    renderEvangeliosPlateActionsHtml,
     searchPhilologyRosettaIndex,
     renderPhilologyRosettaExplorerHtml,
   } = await import("../../web/mostrador.js");
@@ -797,17 +798,17 @@ test("D52_to_D59_ARB_EKOVOZ_64_stage3_apple_hig_and_rosetta_explorer_u7", async 
   assert.equal(projObj.toWork, "evangelios");
   assert.equal(projObj.book, "LUK");
   assert.equal(projObj.chapter, 15);
-  assert.equal(projObj.evangeliosWeekId, "s27");
-  assert.equal(projObj.weekId, "s27");
+  assert.equal(projObj.evangeliosWeekId, "s34");
+  assert.equal(projObj.weekId, "s34");
   assert.equal(projObj.evangeliosQuarter, "T3");
 
   const projPos = projectCrossWorkCoordinate("evangelios", "biblia", {
-    evangeliosWeekId: "s40",
+    evangeliosWeekId: "s52",
   });
   assert.equal(projPos.book, "JHN");
   assert.equal(projPos.chapter, 20);
   assert.equal(projPos.verse, 19);
-  assert.equal(projPos.weekId, "s40");
+  assert.equal(projPos.weekId, "s52");
 
   const projDicha = projectCrossWorkCoordinate({
     fromWork: "felices",
@@ -829,12 +830,12 @@ test("D52_to_D59_ARB_EKOVOZ_64_stage3_apple_hig_and_rosetta_explorer_u7", async 
   assert.equal(routeFel.lang, "stp");
   assert.equal(routeFel.ref, "MAT.5.8");
 
-  const routeEvaBlocked = parseInitialRouteAndLocale({
+  const routeEvaPublic = parseInitialRouteAndLocale({
     search: "?work=evangelios&week=27&lang=es",
   });
-  assert.equal(routeEvaBlocked.work, "biblia");
-  assert.equal(routeEvaBlocked.blockedDraftWork, "evangelios");
-  assert.equal(routeEvaBlocked.degradedWeek, "s27");
+  assert.equal(routeEvaPublic.work, "evangelios");
+  assert.equal(routeEvaPublic.blockedDraftWork, null);
+  assert.equal(routeEvaPublic.week, "s27");
 
   const routeEva = parseInitialRouteAndLocale({
     search: "?work=evangelios&preview=1&week=27&lang=es",
@@ -864,11 +865,20 @@ test("D52_to_D59_ARB_EKOVOZ_64_stage3_apple_hig_and_rosetta_explorer_u7", async 
   assert.equal(mockDoc.getElementById("btnTrailFamilia").getAttribute("aria-pressed"), "true");
   assert.equal(mockDoc.getElementById("btnTrailConsuelo").getAttribute("aria-pressed"), "false");
 
-  // 4. D56 (5C+): Evangelios OT Echo Jump, Pericope Blocks & Questions without duplicate drawer buttons
+  // 4. D56 (5C+): OT Echo Jump helper & Evangelios V2 reader surface
   assert.equal(parseCanonicalOtEchoRef("EXO.25.8 (Habitaré entre ellos)").refCode, "EXO.25.8");
-  const evCardHtml = renderEvangeliosPlateActionsHtml({ weekId: "s01", passageRef: "JHN.1.1", lang: "es" });
-  assert.ok(!evCardHtml.includes("evangelios-inspector-actions"), "Duplicate drawer buttons must be removed");
-  for (const pat of [/class="uls-chip ot-echo-jump-chip"/, /data-ot-echo-ref="GEN\.1\.1"/, /id="evangeliosPericopeBlocksList"/, /id="evangeliosQuestionsList"/]) assert.match(evCardHtml, pat);
+  const { renderEvangeliosReaderHtml } = await import("../../web/mostrador/evangelios_v2_stage.js");
+  const { resolveGuardaForLocale } = await import("../../web/mostrador/evangelios_v2_core.js");
+  const evV2Html = renderEvangeliosReaderHtml({
+    lang: "es", uiLocale: "es", guarda: resolveGuardaForLocale(null, "es", "es"),
+    activeEncounter: { id: "mrk-01", book: "MRK", station: 1, symbolId: "sym-boat-net", startRef: "MRK.1.1", endRef: "MRK.1.20" },
+    verses: [{ chapter: 1, verse: 1, text: "Principio del evangelio", isAnchor: true }],
+    echo: { level: 1, label: "ISA.40.3", text: "Voz que clama" },
+    printOpen: false, cfg: { pace: "1y", fontPt: 11.5, diglossic: false, booklet4n: false, paper: "a4" },
+    route: { mode: "wasm-custom" },
+  });
+  assert.match(evV2Html, /data-eva-screen="reader"/);
+  assert.ok(!evV2Html.includes("evangelios-inspector-actions"));
 
   // 5. D57 (6C+): Interactive PHILOLOGY_ROSETTA_DEFAULT_INDEX Explorer (B7 -> U7) & D6-R12 activeRef ranking
   assert.ok(searchPhilologyRosettaIndex("", "all", 25).length >= 15);
@@ -906,7 +916,7 @@ test("SLICE_EKO_V3UX_04_ssot_14_artifacts_bible_constants_27_plates_and_ed13_18p
   const [{ BIBLE_CONSTANTS }, { ARTIFACT_PROJECTION_SCHEMA }, { WORK_LIFECYCLE }] = await Promise.all([import("../../web/bible_constants.js"), import("../../web/mostrador/dom_projection_contracts.js"), import("../../web/mostrador/state_store.js")]);
   const pGl = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/data/pericopes_and_glosses.json"), "utf8"));
   assert.deepEqual([BIBLE_CONSTANTS.FELICES_PLATES_COUNT, BIBLE_CONSTANTS.FELICES_DICHAS_COUNT, BIBLE_CONSTANTS.LOW_VISION_MIN_FONT_PT_X10, BIBLE_CONSTANTS.BILINGUAL_MATERNAL_WIDTH_PCT, ARTIFACT_PROJECTION_SCHEMA.length, pGl.felices_plates_count, pGl.felices_plate_to_dicha?.["24"], pGl.felices_plate_to_dicha?.["27"], typeof pGl.felices_12_dichas?.["1"]?.title_en], [27, 12, 180, 62, 14, 27, 11, 12, "string"]);
-  assert.equal(WORK_LIFECYCLE.evangelios, "draft");
+  assert.equal(WORK_LIFECYCLE.evangelios, "public");
 
   // SLICE-EKO-HIG5-14: Onomasticon pack path points to real web/data/onomasticon_3657.json.zst
   const prov = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/data/editorial_provenance.json"), "utf8"));

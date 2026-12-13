@@ -70,14 +70,20 @@ pub fn generate_canonical_sitemap_from_disk(
     if web_dir.join("pdf/index.html").is_file() {
         urls.push((format!("{}/pdf/", origin), "weekly", "0.9"));
     }
+    for work_rel in [
+        "evangelios/",
+        "evangelios/es/",
+        "evangelios/en/",
+        "felices/",
+        "felices/es/",
+        "felices/en/",
+    ] {
+        if web_dir.join(work_rel).join("index.html").is_file() {
+            urls.push((format!("{}/{}", origin, work_rel), "weekly", "0.9"));
+        }
+    }
     if web_dir.join("datos/index.html").is_file() {
-        urls.push((format!("{}/datos/", origin), "weekly", "0.8"));
-    }
-    if web_dir.join("llms.txt").is_file() {
-        urls.push((format!("{}/llms.txt", origin), "weekly", "0.7"));
-    }
-    if web_dir.join("llms/biblia.md").is_file() {
-        urls.push((format!("{}/llms/biblia.md", origin), "weekly", "0.7"));
+        urls.push((format!("{}/datos/", origin), "weekly", "0.7"));
     }
 
     let mut pdf_langs: Vec<String> = Vec::new();
@@ -96,7 +102,9 @@ pub fn generate_canonical_sitemap_from_disk(
     }
     pdf_langs.sort();
     for lang in &pdf_langs {
-        urls.push((format!("{}/pdf/{}/", origin, lang), "monthly", "0.8"));
+        let is_core = HREFLANG_CORE_24.iter().any(|(slug, _)| slug == lang);
+        let (freq, prio) = if is_core { ("weekly", "0.85") } else { ("monthly", "0.7") };
+        urls.push((format!("{}/pdf/{}/", origin, lang), freq, prio));
     }
 
     let active_hreflang: Vec<(&str, &str)> = HREFLANG_CORE_24
@@ -121,6 +129,24 @@ pub fn generate_canonical_sitemap_from_disk(
                 "    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{}/\" />\n",
                 origin
             ));
+        } else if let Some(work_base) = ["evangelios", "felices"].into_iter().find(|w| {
+            loc == &format!("{}/{}/", origin, w)
+                || loc == &format!("{}/{}/es/", origin, w)
+                || loc == &format!("{}/{}/en/", origin, w)
+        }) {
+            let w_hub = format!("{}/{}/", origin, work_base);
+            xml.push_str(&format!(
+                "    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{}\" />\n",
+                w_hub
+            ));
+            for lang_code in ["es", "en"] {
+                if web_dir.join(work_base).join(lang_code).join("index.html").is_file() {
+                    xml.push_str(&format!(
+                        "    <xhtml:link rel=\"alternate\" hreflang=\"{}\" href=\"{}/{}/{}/\" />\n",
+                        lang_code, origin, work_base, lang_code
+                    ));
+                }
+            }
         } else if loc == &pdf_hub_loc
             || active_hreflang
                 .iter()
@@ -160,143 +186,18 @@ pub fn generate_canonical_sitemap_from_disk(
     Ok(urls.len())
 }
 
-/// Genera `web/sitemap.xml` con hreflang recíproco y delega al motor `0-404` cuando hay árbol real en disco.
+/// Genera `web/sitemap.xml` y `web/sitemap_index.xml` delegando al motor canónico `0-404`.
 pub fn generate_sitemap(
-    langs: &BTreeMap<String, LanguagePack>,
+    _langs: &BTreeMap<String, LanguagePack>,
     web_dir: &Path,
 ) -> Result<usize, String> {
     let root_guess = web_dir.parent().unwrap_or(web_dir);
-    let origin = crate::seo_origin::resolve_canonical_origin(root_guess);
-    let lastmod = if root_guess.join("packs/packs_manifest.json").is_file() {
-        format_utc_yyyy_mm_dd(root_guess)
-    } else {
-        "2026-11-30".to_string()
-    };
-
-    if web_dir.join("pdf/index.html").is_file() {
-        return generate_canonical_sitemap_from_disk(root_guess, web_dir);
-    }
-
-    let mut xml = String::new();
-    xml.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-    xml.push_str("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"\n");
-    xml.push_str("        xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n");
-
-    let mut sorted_codes: Vec<&String> = langs.keys().collect();
-    sorted_codes.sort();
-
-    let mut url_count = 0;
-
-    for code in &sorted_codes {
-        let is_root = *code == "es";
-        let page_url = format!("{}/?lang={}", origin, code);
-
-        xml.push_str("  <url>\n");
-        xml.push_str(&format!("    <loc>{}</loc>\n", page_url));
-        xml.push_str(&format!("    <lastmod>{}</lastmod>\n", lastmod));
-        xml.push_str("    <changefreq>weekly</changefreq>\n");
-        xml.push_str(&format!(
-            "    <priority>{}</priority>\n",
-            if is_root { "1.0" } else { "0.9" }
-        ));
-
-        xml.push_str(&format!(
-            "    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{}/\" />\n",
-            origin
-        ));
-
-        for alt_code in &sorted_codes {
-            let alt_url = format!("{}/?lang={}", origin, alt_code);
-            let hreflang_attr = if *alt_code == "zh-Hans" {
-                "zh"
-            } else {
-                alt_code.as_str()
-            };
-            xml.push_str(&format!(
-                "    <xhtml:link rel=\"alternate\" hreflang=\"{}\" href=\"{}\" />\n",
-                hreflang_attr, alt_url
-            ));
-        }
-
-        xml.push_str("  </url>\n");
-        url_count += 1;
-    }
-
-    xml.push_str("</urlset>\n");
-
-    let sitemap_path = web_dir.join("sitemap.xml");
-    fs::write(&sitemap_path, xml)
-        .map_err(|e| format!("Error al escribir {}: {}", sitemap_path.display(), e))?;
-
-    let phantom_biblia = web_dir.join("sitemap_biblia.xml");
-    if phantom_biblia.exists() {
-        let _ = fs::remove_file(&phantom_biblia);
-    }
-
-    println!(
-        "  [SITEMAP] {} generado con {} URLs sin 404",
-        sitemap_path.display(),
-        url_count
-    );
-    Ok(url_count)
+    generate_canonical_sitemap_from_disk(root_guess, web_dir)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn create_mock_lang(code: &str, locale: &str) -> LanguagePack {
-        LanguagePack {
-            code: code.to_string(),
-            slug: code.to_string(),
-            name: code.to_uppercase(),
-            autonym: code.to_uppercase(),
-            direction: if code == "ar" {
-                "rtl".to_string()
-            } else {
-                "ltr".to_string()
-            },
-            script: "latin".to_string(),
-            font_family: "Noto Sans".to_string(),
-            line_height_scale: 1.0,
-            font_size_scale: 1.0,
-            locale: locale.to_string(),
-            approved: true,
-        }
-    }
-
-    #[test]
-    fn test_generate_sitemap_cartesian_structure() {
-        let mut langs = BTreeMap::new();
-        langs.insert("es".to_string(), create_mock_lang("es", "es_ES"));
-        langs.insert("en".to_string(), create_mock_lang("en", "en_US"));
-        langs.insert("zh-Hans".to_string(), create_mock_lang("zh-Hans", "zh_CN"));
-
-        let temp_dir = std::env::temp_dir().join("ekovoz_test_sitemap");
-        fs::create_dir_all(&temp_dir).unwrap();
-
-        let count = generate_sitemap(&langs, &temp_dir).expect("Debe generar sitemap");
-        assert_eq!(count, 3);
-
-        let content = fs::read_to_string(temp_dir.join("sitemap.xml")).unwrap();
-        assert!(content.starts_with("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"));
-        assert!(content.contains("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\""));
-        assert!(content.contains("xmlns:xhtml=\"http://www.w3.org/1999/xhtml\""));
-
-        // x-default debe estar presente
-        assert!(content.contains("hreflang=\"x-default\" href=\"https://ekovoz.github.io/\""));
-
-        // zh-Hans debe mapearse a "zh"
-        assert!(
-            content.contains("hreflang=\"zh\" href=\"https://ekovoz.github.io/?lang=zh-Hans\"")
-        );
-
-        // Prioridad de es debe ser 1.0, otros 0.9
-        assert!(content.contains("<loc>https://ekovoz.github.io/?lang=es</loc>"));
-        assert!(content.contains("<priority>1.0</priority>"));
-
-        let _ = fs::remove_dir_all(&temp_dir);
-    }
 
     #[test]
     fn test_canonical_sitemap_zero_404_and_no_phantom_biblia_urls() {
@@ -315,7 +216,7 @@ mod tests {
         fs::write(web_dir.join("sitemap_biblia.xml"), "stale").unwrap();
 
         let count = generate_canonical_sitemap_from_disk(root, &web_dir).unwrap();
-        assert_eq!(count, 6);
+        assert_eq!(count, 4);
         assert!(!web_dir.join("sitemap_biblia.xml").exists());
 
         let xml = fs::read_to_string(web_dir.join("sitemap.xml")).unwrap();
@@ -323,10 +224,27 @@ mod tests {
         assert!(xml.contains("https://ekovoz.github.io/pdf/es/"));
         assert!(!xml.contains("ekovoz.org"));
         assert!(!xml.contains("evangelios"));
+        assert!(!xml.contains("llms.txt"));
+        assert!(!xml.contains("biblia.md"));
+        assert!(!xml.contains("?lang="));
+
+        for sub in ["evangelios", "evangelios/es", "evangelios/en", "felices", "felices/es", "felices/en"] {
+            fs::create_dir_all(web_dir.join(sub)).unwrap();
+            fs::write(web_dir.join(sub).join("index.html"), "<html>work</html>").unwrap();
+        }
+        let work_count = generate_canonical_sitemap_from_disk(root, &web_dir).unwrap();
+        assert_eq!(work_count, 10);
+        let work_xml = fs::read_to_string(web_dir.join("sitemap.xml")).unwrap();
+        assert!(work_xml.contains("https://ekovoz.github.io/evangelios/es/"));
+        assert!(work_xml.contains("https://ekovoz.github.io/felices/en/"));
+        assert!(work_xml.contains("href=\"https://ekovoz.github.io/evangelios/en/\""));
 
         let idx_xml = fs::read_to_string(web_dir.join("sitemap_index.xml")).unwrap();
         assert!(idx_xml.contains("https://ekovoz.github.io/sitemap.xml"));
         assert!(!idx_xml.contains("sitemap_biblia.xml"));
+
+        let via_wrapper = generate_sitemap(&BTreeMap::new(), &web_dir).unwrap();
+        assert_eq!(via_wrapper, 10);
 
         let codes: Vec<String> = (0..10).map(|i| format!("https://ekovoz.github.io/pdf/l{}/", i)).collect();
         let batches = crate::indexnow::chunk_indexnow_batches_10000(&codes);

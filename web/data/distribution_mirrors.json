@@ -1,0 +1,358 @@
+{
+  "archive_collection_url": "https://archive.org/details/ekovoz-open-bible-john-simplex-24",
+  "archive_item_id": "ekovoz-open-bible-john-simplex-24",
+  "direct_simplex_pdfs": [
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_ar_simplex.pdf",
+      "bytes": 688121,
+      "filename": "ekovoz_jhn_ar_simplex.pdf",
+      "lang": "ar",
+      "pages": 23,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_ar_simplex.pdf",
+      "sha256": "670a7862e0bb7e90b9375bc081a956664be60bcd319c64899059a993d4bea641",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_bn_simplex.pdf",
+      "bytes": 422397,
+      "filename": "ekovoz_jhn_bn_simplex.pdf",
+      "lang": "bn",
+      "pages": 25,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_bn_simplex.pdf",
+      "sha256": "f1b88c06892420db9d3c2e1322f533e182a1438c48ce2a2c9be63ea7d297af60",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_en_simplex.pdf",
+      "bytes": 233492,
+      "filename": "ekovoz_jhn_en_simplex.pdf",
+      "lang": "en",
+      "pages": 32,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_en_simplex.pdf",
+      "sha256": "c13f6a08c39f2a908199c3b6f4674c323d863f8c95b71dfc4a32eece467a611d",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_es_simplex.pdf",
+      "bytes": 222516,
+      "filename": "ekovoz_jhn_es_simplex.pdf",
+      "lang": "es",
+      "pages": 31,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_es_simplex.pdf",
+      "sha256": "2d2b5d4cdb5629cb9d078a4c4062114aff1f9bbfb0f5a64aabf2dca953be5398",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_fa_simplex.pdf",
+      "bytes": 271853,
+      "filename": "ekovoz_jhn_fa_simplex.pdf",
+      "lang": "fa",
+      "pages": 30,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_fa_simplex.pdf",
+      "sha256": "9a3824b7bf4c58af503c24cecc3e7b190d035da464a66bd8276bdd31ad05c19b",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_fr_simplex.pdf",
+      "bytes": 244818,
+      "filename": "ekovoz_jhn_fr_simplex.pdf",
+      "lang": "fr",
+      "pages": 33,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_fr_simplex.pdf",
+      "sha256": "711bcb6d91fdcd66bc992dd7ff63448878a1f15afd4f802f90aab638d29b852d",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_hau_simplex.pdf",
+      "bytes": 220942,
+      "filename": "ekovoz_jhn_hau_simplex.pdf",
+      "lang": "hau",
+      "pages": 32,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_hau_simplex.pdf",
+      "sha256": "c6d1f982d859b2a1233fdb99c53dbce6f098fc06ce0c5f2224fcc1e9c4c08a8e",
+      "verses": 878
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_hi_simplex.pdf",
+      "bytes": 337733,
+      "filename": "ekovoz_jhn_hi_simplex.pdf",
+      "lang": "hi",
+      "pages": 23,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_hi_simplex.pdf",
+      "sha256": "a0e996113db9c8e9429727dd33c6a7285c8d1e5c6bade59bc579939be7b1923d",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_id_simplex.pdf",
+      "bytes": 267061,
+      "filename": "ekovoz_jhn_id_simplex.pdf",
+      "lang": "id",
+      "pages": 37,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_id_simplex.pdf",
+      "sha256": "c952166b372391d29e0326390946add0e75fb79bd411fb1ba83a2a46242fddff",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_it_simplex.pdf",
+      "bytes": 229858,
+      "filename": "ekovoz_jhn_it_simplex.pdf",
+      "lang": "it",
+      "pages": 32,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_it_simplex.pdf",
+      "sha256": "6b602b54150acdcb147e6064504064e2d81fd168f6edd088c658265f662daff5",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_ja_simplex.pdf",
+      "bytes": 334849,
+      "filename": "ekovoz_jhn_ja_simplex.pdf",
+      "lang": "ja",
+      "pages": 50,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_ja_simplex.pdf",
+      "sha256": "0c3f3063dc0a4551d8bc4f33e85eb4c3607d5a0791592028a1f5b1526ad8a298",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_ko_simplex.pdf",
+      "bytes": 213550,
+      "filename": "ekovoz_jhn_ko_simplex.pdf",
+      "lang": "ko",
+      "pages": 47,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_ko_simplex.pdf",
+      "sha256": "5aede73959e5fc385439d1c154adc862f9e8e3eace499c6d24bbbd128a482dda",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_lao_simplex.pdf",
+      "bytes": 458838,
+      "filename": "ekovoz_jhn_lao_simplex.pdf",
+      "lang": "lao",
+      "pages": 23,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_lao_simplex.pdf",
+      "sha256": "7c5031416c10066b276fabcce813f4cd26b3bfa6feb67e0ad4f10527f1ac6371",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_mya_simplex.pdf",
+      "bytes": 544099,
+      "filename": "ekovoz_jhn_mya_simplex.pdf",
+      "lang": "mya",
+      "pages": 24,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_mya_simplex.pdf",
+      "sha256": "d8ed0a5c6e5b8beb38fdc9ffc93cba1f1b1cb4bfd4abae033d5fd5bbba1f5d77",
+      "verses": 868
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_npi_simplex.pdf",
+      "bytes": 397965,
+      "filename": "ekovoz_jhn_npi_simplex.pdf",
+      "lang": "npi",
+      "pages": 24,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_npi_simplex.pdf",
+      "sha256": "584229459f7a019e1b8dc66541f2288b035cb3d80a67bfcb18a48494ed68fdf5",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_pt_simplex.pdf",
+      "bytes": 226797,
+      "filename": "ekovoz_jhn_pt_simplex.pdf",
+      "lang": "pt",
+      "pages": 31,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_pt_simplex.pdf",
+      "sha256": "3c372082fe148313d922c1961b11811279f8b7dfa8f20b8c6eb4a5904e3d3d0a",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_ru_simplex.pdf",
+      "bytes": 191681,
+      "filename": "ekovoz_jhn_ru_simplex.pdf",
+      "lang": "ru",
+      "pages": 28,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_ru_simplex.pdf",
+      "sha256": "541e42260f8637fbacba88b267b48b0213c91add1ed81c8a2ac80b36992daf08",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_stp_simplex.pdf",
+      "bytes": 391480,
+      "filename": "ekovoz_jhn_stp_simplex.pdf",
+      "lang": "stp",
+      "pages": 50,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_stp_simplex.pdf",
+      "sha256": "b2c58cea50775d912befe61ca8c7352201da57c59bbc94a8d62c462e8c8892da",
+      "verses": 805
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_sw_simplex.pdf",
+      "bytes": 229538,
+      "filename": "ekovoz_jhn_sw_simplex.pdf",
+      "lang": "sw",
+      "pages": 32,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_sw_simplex.pdf",
+      "sha256": "4c7551be14952b6c965960137e3192101e865d4769765b4e7a1ced6778b42705",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_tr_simplex.pdf",
+      "bytes": 225417,
+      "filename": "ekovoz_jhn_tr_simplex.pdf",
+      "lang": "tr",
+      "pages": 31,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_tr_simplex.pdf",
+      "sha256": "1475c554f12e467a08f1b958fb2df8c893c95b21f499972ccd4dfcf901405021",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_ur_simplex.pdf",
+      "bytes": 420503,
+      "filename": "ekovoz_jhn_ur_simplex.pdf",
+      "lang": "ur",
+      "pages": 31,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_ur_simplex.pdf",
+      "sha256": "c76b9f207fdcabe92da2aa181b2c9d747c4b17e88accfa5f208851c8f978e401",
+      "verses": 879
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_vie_simplex.pdf",
+      "bytes": 217315,
+      "filename": "ekovoz_jhn_vie_simplex.pdf",
+      "lang": "vie",
+      "pages": 31,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_vie_simplex.pdf",
+      "sha256": "f9e4a88b67e72ef346d9040f64435037088259e33ef9b62dc1f95e1a5f0a5fb3",
+      "verses": 877
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_zh-Hans_simplex.pdf",
+      "bytes": 362661,
+      "filename": "ekovoz_jhn_zh-Hans_simplex.pdf",
+      "lang": "zh-Hans",
+      "pages": 33,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_zh-Hans_simplex.pdf",
+      "sha256": "29451ba70328444abd99d2fff8b1b48cb6d10782ed4deb7a1d45a84ee9458a92",
+      "verses": 874
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_zh-Hant_simplex.pdf",
+      "bytes": 396661,
+      "filename": "ekovoz_jhn_zh-Hant_simplex.pdf",
+      "lang": "zh-Hant",
+      "pages": 33,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_zh-Hant_simplex.pdf",
+      "sha256": "07df40de43615da05cab9e4f3e87f3c4a578eeece720111e90c302e5520414b1",
+      "verses": 874
+    }
+  ],
+  "regional_zips": [
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_mena_arab_fa_ur.zip",
+      "bytes": 1381891,
+      "filename": "ekovoz_jhn_mena_arab_fa_ur.zip",
+      "id": "mena_arab_fa_ur",
+      "langs": [
+        "ar",
+        "fa",
+        "ur"
+      ],
+      "max_budget_bytes": 2621440,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_mena_arab_fa_ur.zip",
+      "sha256": "000c1a9626c95e349bdba51eae93573addac20746116450949d7924bdc058c0e",
+      "title": "MENA · Arabic, Persian & Urdu"
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_south_asia.zip",
+      "bytes": 1159515,
+      "filename": "ekovoz_jhn_south_asia.zip",
+      "id": "south_asia",
+      "langs": [
+        "hi",
+        "bn",
+        "npi"
+      ],
+      "max_budget_bytes": 2621440,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_south_asia.zip",
+      "sha256": "b52cd9a80c6148c6dabb1c71b7e467961302d9311b1ef72d6ba0c5c7cb917eab",
+      "title": "South Asia · Hindi, Bengali & Nepali"
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_eurasia_cyrl_tr.zip",
+      "bytes": 418288,
+      "filename": "ekovoz_jhn_eurasia_cyrl_tr.zip",
+      "id": "eurasia_cyrl_tr",
+      "langs": [
+        "ru",
+        "tr"
+      ],
+      "max_budget_bytes": 2621440,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_eurasia_cyrl_tr.zip",
+      "sha256": "c254d3b135c22c3b00da8e0e678f7022fe2a46d621f834bdb1b3e826d9c6e579",
+      "title": "Eurasia · Russian & Turkish"
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_se_asia.zip",
+      "bytes": 1488978,
+      "filename": "ekovoz_jhn_se_asia.zip",
+      "id": "se_asia",
+      "langs": [
+        "id",
+        "vie",
+        "mya",
+        "lao"
+      ],
+      "max_budget_bytes": 2621440,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_se_asia.zip",
+      "sha256": "7a4f1b0f047d888d5a6db200319c9b0a5de463aa29ec71f041af1600784d210c",
+      "title": "Southeast Asia · Indonesian, Vietnamese, Burmese & Lao"
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_cjk.zip",
+      "bytes": 1309406,
+      "filename": "ekovoz_jhn_cjk.zip",
+      "id": "cjk",
+      "langs": [
+        "zh-Hans",
+        "zh-Hant",
+        "ja",
+        "ko"
+      ],
+      "max_budget_bytes": 2621440,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_cjk.zip",
+      "sha256": "dbb828c5d0c8a76d4378fd26600fbfd68700871b8ff64b60d0e65a57c1b222e3",
+      "title": "East Asia · Chinese (Simp/Trad), Japanese & Korean"
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_latn_eu_americas.zip",
+      "bytes": 1159377,
+      "filename": "ekovoz_jhn_latn_eu_americas.zip",
+      "id": "latn_eu_americas",
+      "langs": [
+        "en",
+        "es",
+        "fr",
+        "pt",
+        "it"
+      ],
+      "max_budget_bytes": 2621440,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_latn_eu_americas.zip",
+      "sha256": "5c2deaf2cd205be1a618c90cd0ab55e7c1b07b56987a90931c4cdb87acd64628",
+      "title": "Americas & Europe · English, Spanish, French, Portuguese & Italian"
+    },
+    {
+      "archive_url": "https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_africa_indigenous.zip",
+      "bytes": 843408,
+      "filename": "ekovoz_jhn_africa_indigenous.zip",
+      "id": "africa_indigenous",
+      "langs": [
+        "sw",
+        "hau",
+        "stp"
+      ],
+      "max_budget_bytes": 2621440,
+      "release_url": "https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_africa_indigenous.zip",
+      "sha256": "5c2cf2626da8bc5ede73ff85d8bcf0f39bb3467e666e4e20c27a417572b0ff9b",
+      "title": "Africa & Americas Indigenous · Swahili, Hausa & O'dam"
+    }
+  ],
+  "release_tag": "direct-pdfs-jhn-v1",
+  "schema_version": "1.0.0"
+}

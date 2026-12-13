@@ -6,9 +6,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import {
-  buildEvangeliosWeekOptionsHtml,
-  renderChapterPreviewHtml,
-  renderEvangeliosStageCardHtml
+  renderChapterPreviewHtml
 } from "../../web/mostrador.js";
 
 const __dirname = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/mostrador");
@@ -138,12 +136,15 @@ test("R38_SLICE_126_canvas_non_mutilation_word_to_rosetta_workshop_dedup_14_edit
   // 5. D7-R38 (7A): Zero broken dist/en/v1/mostrador/felices-en-v1-a4.pdf links in index.html
   assert.doesNotMatch(indexHtml, /dist\/en\/v1\/mostrador\/felices-en-v1-a4\.pdf/);
 
-  // 6. D8-R38 (8A): buildEvangeliosWeekOptionsHtml and renderEvangeliosStageCardHtml localize to English when activeEvLang="en"
-  const evEnOpts = mostradorMod.buildEvangeliosWeekOptionsHtml([{ id: "s01", week: 1, quarter: "T1", reference: "JHN 1:1", texts: { en: { title: "The Word" } } }], "s01", "en");
-  assert.match(evEnOpts, /Week 1 \(T1\)/);
-  const evEnCard = mostradorMod.renderEvangeliosStageCardHtml({ id: "s01", week: 1, quarter: "T1", reference: "JHN 1:1", gesture: "Light", texts: { en: { title: "The Word", text: "In the beginning" }, es: { text: "En el principio" } } }, "en");
-  assert.match(evEnCard, /Week 1\/52/);
-  assert.match(evEnCard, /Open in The Bible/);
+  // 6. Evangelios V2 island renders English shelf without V1 52-plate copy
+  const enMsgs = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "i18n", "en.json"), "utf8")).messages;
+  const { renderEvangeliosShelfHtml } = await import("../../web/mostrador/evangelios_v2_stage.js");
+  const evEnShelf = renderEvangeliosShelfHtml({
+    lang: "en", uiLocale: "en", guarda: { rtl: false }, t: (k, fb = "") => enMsgs[k] || fb,
+    shelf: { productMode: "full_series", books: [{ book: "MRK", encounterCount: 18, firstEncounterId: "mrk-01", totalVerses: 678, isPortion: false }] },
+    printOpen: false,
+  });
+  assert.match(evEnShelf, /Complete Series \(4 Manuals\)/);
 
   // 7. D10-R38 (10A): web/mostrador.js reduced by > 900 LOC via drawer_hydrators.js seam
   const mostradorLines = mostradorRaw.split("\n").length;
@@ -204,12 +205,13 @@ test("R39_SLICE_127_to_132_split_brain_elimination_dark_mode_contrast_and_100pct
   assert.match(indexHtml, /:root\[data-theme="dark"\]\s*\{[^}]*--bg-secondary:\s*#1c1917/);
   assert.doesNotMatch(indexHtml, /id="btnPrintAroundVerse"/, "DEB-R39-04: duplicate #btnPrintAroundVerse must be removed");
   const idxDoseCards = indexHtml.indexOf('id="mostradorDoseCards"');
-  const idxEditionsGrid = indexHtml.indexOf('id="bibleEditionsCatalogGrid"');
+  const idxUnifiedHost = indexHtml.indexOf('id="printUnified13Plus2Host"');
   const idxKindleCfg = indexHtml.indexOf('id="bibleKindleConfigurator"');
   assert.ok(
-    idxEditionsGrid > idxDoseCards && idxEditionsGrid < idxKindleCfg,
-    "D5-R39: #bibleEditionsCatalogGrid must appear immediately after #mostradorDoseCards and before #bibleKindleConfigurator",
+    idxUnifiedHost > idxDoseCards && idxUnifiedHost < idxKindleCfg,
+    "SLICE-RC-A14: #printUnified13Plus2Host (single linear flow) must appear between #mostradorDoseCards and #bibleKindleConfigurator",
   );
+  assert.doesNotMatch(indexHtml, /id="bibleEditionsCatalogGrid"/, "DEBRIS-RC-03: duplicate #bibleEditionsCatalogGrid must stay removed");
 
   // 4. D3-R39 (3A): Diachronic 156 rules catalog + WFST & Scriptio Continua inspector
   const diaCatalog = diachronicMod.getAll156DiachronicSubstitutionsCatalog();
@@ -233,32 +235,11 @@ test("R39_SLICE_127_to_132_split_brain_elimination_dark_mode_contrast_and_100pct
   assert.notEqual(humanFields.roleHuman, "∅", "DEB-R39-03: empty role must not render raw ∅");
   const glossHits = estudioMod.detectContextualCulturalGlossesForVerse("Y vinieron los fariseos con un siclo de plata");
   assert.ok(glossHits.length >= 2, "detectContextualCulturalGlossesForVerse must detect fariseo and siclo");
-  const evEnActions = evangeliosMod.renderEvangeliosPlateActionsHtml({
-    weekId: "s01",
-    passageRef: "JHN.1.1",
-    lang: "es",
-    uiLocale: "en",
-  });
-  assert.match(evEnActions, /Cultural Context:/);
-  assert.match(evEnActions, /Dawn Reflection Questions:/);
-  const sampleEvEntry = {
-    id: "s01",
-    week: 1,
-    quarter: "T1",
-    reference: "JHN 1:1-18",
-    gesture: "Encender una vela al amanecer",
-    texts: {
-      es: { title: "El Verbo se hizo carne", text: "En el principio era el Verbo." },
-      en: { title: "The Word became flesh", text: "In the beginning was the Word." },
-    },
-  };
-  const evOptsEnUi = buildEvangeliosWeekOptionsHtml([sampleEvEntry], "s01", "es", "en");
-  assert.match(evOptsEnUi, /Week 1 \(T1\) · John 1:1[-–]18/);
-  const evCardEnUi = renderEvangeliosStageCardHtml(sampleEvEntry, "es", "en");
-  assert.match(evCardEnUi, /Week 1\/52 · El Verbo se hizo carne/);
-  assert.match(evCardEnUi, /Open in The Bible: John 1:1[-–]18/);
-  assert.match(evCardEnUi, /Liturgical Gesture:/);
-  assert.match(evCardEnUi, /Cultural Context:/);
+  const { renderEvangeliosShelfHtml } = await import("../../web/mostrador/evangelios_v2_stage.js");
+  assert.match(
+    renderEvangeliosShelfHtml({ lang: "es", uiLocale: "en", guarda: { rtl: false }, t: (k, fb = "") => enCat.messages[k] || fb, shelf: { productMode: "full_series", books: [] }, printOpen: false }),
+    /id="evaV2PrintBtn"[^>]*>Print</,
+  );
 
   // 6. D5-R39 (5A) & D6-R39 (6A): Live Branch/Typology specimen, populated 12 macro-regions, WAL rollback preview
   const branchHtml = dosisMod.renderBranchAndTypologyInspectorHtml({ lang: "stp" });
@@ -309,7 +290,6 @@ test("R40 (D1-R40..D9-R40 / ARB-EKOVOZ-77 / DEB-R40-01..10): Full i18n template 
   const diachronicMod = await import("../../web/mostrador/diachronic_register.js");
   const orthoMod = await import("../../web/mostrador/orthography_wfst.js");
   const hydratorsMod = await import("../../web/mostrador/drawer_hydrators.js");
-  const { renderEvangeliosStageCardHtml } = await import("../../web/mostrador/sister_works_controller.js");
 
   // 1. D1-R40 & DEB-R40-06..08: Dynamic generators honor uiLocale="en" with zero Spanish literal leaks
   const study14En = estudioMod.renderStudy14ColDrawerHtml(
@@ -447,34 +427,26 @@ test("R40 (D1-R40..D9-R40 / ARB-EKOVOZ-77 / DEB-R40-01..10): Full i18n template 
   });
   assert.equal(regionalDefaults.paperFormat, "letter");
   assert.ok(regionalDefaults.recommendedEdition && regionalDefaults.recommendedEdition.slug);
-  assert.deepEqual(hydratorsMod.HAREL_PRINT_SUBTABS, ["doses", "imposition", "stationery"]);
+  assert.deepEqual(hydratorsMod.HAREL_PRINT_SUBTABS, ["doses", "imposition"]);
 
   // 6. D6-R40, D7-R40, D9-R45 & DEB-R40-10: 16 verified Bible corpora in index.html, AAA dark-mode --focal-frame-bg, and conditional Evangelios bridge
   const indexHtml = readIndexHtmlAndCss();
   assert.match(indexHtml, /--focal-frame-bg:\s*#141210/);
   assert.match(indexHtml, /id="wfstAndScriptioContinuaHost"/);
   assert.match(indexHtml, /id="printDosisHarelSubtabsBar"/);
-  for (const code of ["es", "en", "pt", "fr", "stp", "he", "grc", "ar", "fa", "ur", "hi", "bn", "id", "ru", "zh-Hans"]) {
-    assert.match(indexHtml, new RegExp(`data-corpus-lang="${code}"`), `Missing verified pill for ${code}`);
+  for (const code of ["es", "en", "he", "grc", "stp"]) {
+    assert.match(indexHtml, new RegExp(`data-corpus-lang="${code}"`), `Missing verified seed pill for ${code}`);
   }
-  assert.doesNotMatch(indexHtml, /id="quickLangEs1909"/, "HIG9: 1909 belongs exclusively to #btnRegClasica, keeping 24 exact Bible pills");
+  assert.match(indexHtml, /id="corpusTierFilterBar"/);
+  assert.match(indexHtml, /id="verifiedBiblesFilterInput"/);
+  assert.doesNotMatch(indexHtml, /id="quickLangEs1909"/, "HIG9: 1909 belongs exclusively to #btnRegClasica, keeping clean SSR seed pills");
   const { bindStageDomEvents } = await import("../../web/mostrador/stage_dom_bindings.js");
   const quickLangPairs = [
     ["quickLangEs", "es"],
     ["quickLangEn", "en"],
-    ["quickLangPt", "pt"],
-    ["quickLangFr", "fr"],
-    ["quickLangStp", "stp"],
     ["quickLangHe", "he"],
     ["quickLangGrc", "grc"],
-    ["quickLangAr", "ar"],
-    ["quickLangFa", "fa"],
-    ["quickLangUr", "ur"],
-    ["quickLangHi", "hi"],
-    ["quickLangBn", "bn"],
-    ["quickLangId", "id"],
-    ["quickLangRu", "ru"],
-    ["quickLangZhHans", "zh-Hans"],
+    ["quickLangStp", "stp"],
   ];
   const pillDoc = createMockDom();
   for (const [id, code] of quickLangPairs) {
@@ -500,22 +472,8 @@ test("R40 (D1-R40..D9-R40 / ARB-EKOVOZ-77 / DEB-R40-01..10): Full i18n template 
       `${id} register mismatch`,
     );
   }
-  const sampleEvEntry = {
-    id: "s01",
-    week: 1,
-    quarter: "T1",
-    reference: "JHN 1:1-18",
-    gesture: "Encender una vela al amanecer",
-    texts: {
-      es: { title: "El Verbo se hizo carne", text: "En el principio era el Verbo." },
-      en: { title: "The Word became flesh", text: "In the beginning was the Word." },
-      quc: { title: "Ri Tzij xux winaq", text: "Pa ri chapletajik k'o ri Tzij." },
-    },
-  };
-  const evMajorEs = renderEvangeliosStageCardHtml(sampleEvEntry, "es", "es");
-  assert.doesNotMatch(evMajorEs, /<em>Puente:<\/em>/, "DEB-R40-10: major language 'es' must not render redundant English bridge line");
-  const evMinorQuc = renderEvangeliosStageCardHtml(sampleEvEntry, "quc", "es");
-  assert.match(evMinorQuc, /<em>Puente:<\/em> En el principio era el Verbo\./, "DEB-R40-10: indigenous language 'quc' must render Spanish bridge line");
+  const { resolveVehicularBridge3Step } = await import("../../web/mostrador/language_capability_core.js");
+  assert.equal(resolveVehicularBridge3Step("quc", { country: "GT" }), "es");
 });
 
 test("R41 (D1-R41..D10-R41 / ARB-EKOVOZ-78 / GOLD-665): Sovereign Surface & Asset Registry, 4-Drawer Harel Symmetry, 18-Locale Parity & Clean-Seam Modularity", async () => {
@@ -609,7 +567,7 @@ test("R41 (D1-R41..D10-R41 / ARB-EKOVOZ-78 / GOLD-665): Sovereign Surface & Asse
 
   // 5. D2-R41 & D9-R41: index.html sticky drawer bar, Study Harel subtabs, Felices language selector, and sister works drawer isolation
   const indexHtml = readIndexHtmlAndCss();
-  assert.match(indexHtml, /id="bibleProgressiveSheetDoors"[^>]*class="inspector-doors-grid"/);
+  assert.match(indexHtml, /id="sovereignWorkActions"/);
   assert.match(indexHtml, /grid-template-rows:\s*auto(?:\s+auto)?\s+(?:minmax\(0,\s*1fr\)|1fr)/);
   assert.match(indexHtml, /id="studyHarelSubtabsBar"/);
   assert.match(indexHtml, /id="sovereignCorpusLangBtn"/);
@@ -620,9 +578,9 @@ test("R41 (D1-R41..D10-R41 / ARB-EKOVOZ-78 / GOLD-665): Sovereign Surface & Asse
     bibleProgressiveSheetDoors: { hidden: false, style: { display: "" } },
   };
   sisterMod.syncSisterWorksTabsDom("felices", (id) => mockEls[id] || null);
-  assert.equal(mockEls.sovereignGlobalDrawersHost.hidden, true, "Felices uses its own native printer; global drawers stay hidden unless an inspector sheet is explicitly opened");
+  assert.equal(mockEls.sovereignGlobalDrawersHost.hidden, false, "D-MA08: #sovereignGlobalDrawersHost stays unmounted-free across unified works on Felices");
   sisterMod.syncSisterWorksTabsDom("evangelios", (id) => mockEls[id] || null);
-  assert.equal(mockEls.sovereignGlobalDrawersHost.hidden, false, "D3-R8: #sovereignGlobalDrawersHost must stay accessible on Evangelios tab");
+  assert.equal(mockEls.sovereignGlobalDrawersHost.hidden, false, "D-MA08: #sovereignGlobalDrawersHost adapts contextually on Evangelios V2 tab");
   sisterMod.syncSisterWorksTabsDom("biblia", (id) => mockEls[id] || null);
   assert.equal(mockEls.sovereignGlobalDrawersHost.hidden, false, "D3-R8: #sovereignGlobalDrawersHost must be visible on Biblia tab");
 });
@@ -722,11 +680,18 @@ test("R42 (ARB-EKOVOZ-79 / GOLD-666): Zero-Orphan Closure (0 unreferenced JSONs,
     path.join(WEB_DIR, "i18n_ui.js"),
     path.join(WEB_DIR, "mostrador.js"),
     path.join(WEB_DIR, "sw.js"),
-    path.join(WEB_DIR, "datos", "datos.js"),
+    ...fs
+      .readdirSync(path.join(WEB_DIR, "datos"))
+      .filter((f) => f.endsWith(".js") && !f.endsWith(".test.mjs"))
+      .map((f) => path.join(WEB_DIR, "datos", f)),
     ...fs
       .readdirSync(path.join(WEB_DIR, "mostrador"))
       .filter((f) => f.endsWith(".js") && !f.endsWith(".test.mjs"))
       .map((f) => path.join(WEB_DIR, "mostrador", f)),
+    ...fs
+      .readdirSync(path.join(WEB_DIR, "mostrador/plugins"))
+      .filter((f) => f.endsWith(".js"))
+      .map((f) => path.join(WEB_DIR, "mostrador/plugins", f)),
   ];
   const fullProdCorpus = prodFiles.map((p) => fs.readFileSync(p, "utf8")).join("\n");
   const WSH1_COMPAT_EXPORTS = new Set([
@@ -744,6 +709,22 @@ test("R42 (ARB-EKOVOZ-79 / GOLD-666): Zero-Orphan Closure (0 unreferenced JSONs,
     "renderStpLedgerProgressHtml",
     "buildWorkshopCldfCsvAndJson",
     "bindElicitAndModernizeControls",
+    "getInertRegionRefCount",
+    "resetWorkerCachesForTest",
+    "renderFelicesSocraticWonderCardHtml",
+    "listAll14PrintEditionsForLang",
+    "lookupPericopeConstructiveReceipt",
+    "renderUnifiedDiachronicContextHtml",
+    "buildEkpackSigningMessageV2",
+    "formatSourceCorpusLabel",
+    "resolveCliSurfaceKind",
+    "verifyAndStoreEcoPack",
+    "renderStudyBicanonicalAndDiachronicPanelHtml",
+    "summarizeAnnotationIndexTotals",
+    "summarizeDiachronicAndBlindCalibration",
+    "findForbiddenL1Leaks",
+    "validateTwoLayerContract",
+    "renderModernizeRegisterDiffHtml",
   ]);
   for (const filePath of prodFiles) {
     const content = fs.readFileSync(filePath, "utf8");
@@ -752,7 +733,7 @@ test("R42 (ARB-EKOVOZ-79 / GOLD-666): Zero-Orphan Closure (0 unreferenced JSONs,
     while ((m = exportRe.exec(content)) !== null) {
       const fnName = m[1];
       if (WSH1_COMPAT_EXPORTS.has(fnName)) continue;
-      const callRe = new RegExp(`\\b${fnName}\\s*\\(`, "g");
+      const callRe = new RegExp(`(?:\\b${fnName}\\s*\\(|\\.${fnName}\\b)`, "g");
       const matches = fullProdCorpus.match(callRe) || [];
       assert.ok(
         matches.length >= 2,
@@ -893,9 +874,12 @@ test("SLICE_EKO_V2G_17_zero_winansi_iso15924_closure_harel_fsm_and_non_hanging_o
     false,
     "DEBRIS-V2G-11: mapWinAnsiByte must be physically purged",
   );
-  assert.equal(workerMod.resolveScriptIso15924ForLang("amh"), "Ethi");
-  assert.equal(workerMod.resolveScriptIso15924ForLang("khm"), "Khmr");
-  assert.equal(workerMod.resolveScriptIso15924ForLang("kor"), "Hang");
+  assert.equal(workerSrc.includes("ISO639_TO_ISO15924"), false, "DEBRIS-EVA-04: ISO639_TO_ISO15924 purged");
+  assert.equal(workerMod.resolveScriptIso15924ForLang("amh", "", "መጽሐፍ ቅዱስ"), "Ethi");
+  assert.equal(workerMod.resolveScriptIso15924ForLang("khm", "", "ព្រះគម្ពីរ"), "Khmr");
+  assert.equal(workerMod.resolveScriptIso15924ForLang("kor", "", "태초에 말씀이 계시니라"), "Hang");
+  assert.equal(workerMod.resolveScriptIso15924ForLang("ydd", "", "בראשית ברא"), "Hebr");
+  assert.equal(workerMod.resolveScriptIso15924ForLang("uig", "", "ئۇيغۇرچە تىلى"), "Arab");
 
   const fsm = workerMod.createFontLoadingHarelFsm();
   assert.equal(fsm.state, "IDLE");

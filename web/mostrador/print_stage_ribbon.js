@@ -97,7 +97,7 @@ export function resolvePrintStageDescriptorsForTier({
       secondaryAction: {
         id: "btnStagePdfMoreFormats",
         action: "open-print",
-        label: isEn ? "Paper size, Braille & offline copy" : "Tamaño, Braille y copia sin internet",
+        label: isEn ? "Paper size, print options & offline copy" : "Formato de papel, impresión y copia sin internet",
       },
     };
   }

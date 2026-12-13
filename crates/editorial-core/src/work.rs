@@ -1,5 +1,5 @@
 //! @ekovoz-spec[REQ-BIB-002 | Decisión 44C | biblias.md:L64-L68,L1125]
-//! Descubrimiento Dinámico de Obras y Polimorfismo `WorkKind { PlateColoringBook, CanonicalBibleCorpus }`.
+//! Descubrimiento Dinámico de Obras y Polimorfismo `WorkKind { PlateColoringBook, ContinuousEncounterManual, CanonicalBibleCorpus }`.
 
 use std::path::{Path, PathBuf};
 use std::fs;
@@ -11,6 +11,7 @@ use crate::enforces_here;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WorkKind {
     PlateColoringBook,
+    ContinuousEncounterManual,
     CanonicalBibleCorpus,
 }
 
@@ -37,6 +38,8 @@ impl WorkMetadata {
         enforces_here!("REQ-BIB-002", "DEC-44C", "biblias.md:L1125");
         if self.id == "biblia" || self.manifest.is_flow_work() {
             WorkKind::CanonicalBibleCorpus
+        } else if self.manifest.granularity.as_deref() == Some("encounter") {
+            WorkKind::ContinuousEncounterManual
         } else {
             WorkKind::PlateColoringBook
         }
@@ -44,10 +47,12 @@ impl WorkMetadata {
 
     /// Calcula el número exacto de páginas esperadas para el PDF de hojas sueltas:
     /// Para obras de láminas: N láminas + 1 página de diagrama de encuadernado.
+    /// Para `ContinuousEncounterManual`: 104 encuentros canónicos de Evangelios V2.
     /// Para `CanonicalBibleCorpus`: depende del perfil tipográfico; retorna el número de bloques canónicos base (80).
     pub fn expected_sheets_pages(&self) -> usize {
         match self.work_kind() {
             WorkKind::PlateColoringBook => self.total_plates + 1,
+            WorkKind::ContinuousEncounterManual => 104,
             WorkKind::CanonicalBibleCorpus => CANONICAL_BLOCKS_COUNT,
         }
     }

@@ -119,6 +119,11 @@ test("SLICE_EKO_V2I_11_and_12_macro_tandas_cover_all_66_books_braille_brf_and_au
     gospelSub.verses.some((v) => v.ref.startsWith("JHN ") || v.ref.startsWith("MAT ")),
     "10_evangelio_14_pericopas must load Gospels even when activeBook is GEN",
   );
+  const { CANONICAL_12_BRANCH_PROFILES } = await import("../../web/mostrador/dosis_profiles_schema.js");
+  for (const bp of CANONICAL_12_BRANCH_PROFILES) {
+    assert.ok(!String(bp.tomlPath || "").includes("profiles/G_"), `SLICE-H17A-08: dead profiles/G_* path in ${bp.id}: ${bp.tomlPath}`);
+    assert.ok(fs.existsSync(path.join(here, "../../web", bp.tomlPath)), `Missing canonical branch TOML: web/${bp.tomlPath}`);
+  }
 
   const checklistSub = await resolveEditionSubstrateForProfile("16_checklist_80_bloques", {
     curLang: "stp",
@@ -182,7 +187,7 @@ test("SLICE_EKO_V2I_11_and_12_macro_tandas_cover_all_66_books_braille_brf_and_au
   assert.equal(hydratedPlanLen, 16, "Direct click on #linkDose3FullBiblePdf must schedule all 16/16 Macro-Tandas");
   assert.equal(clickState.dose3LastCompletedTandas, 16);
 
-  const gridEl = { innerHTML: "", setAttribute() { }, addEventListener() { } };
+  const unifiedEl = { innerHTML: "", setAttribute() { }, addEventListener() { } };
   const mockState = {
     lang: "es",
     book: "GEN",
@@ -195,7 +200,7 @@ test("SLICE_EKO_V2I_11_and_12_macro_tandas_cover_all_66_books_braille_brf_and_au
   renderPrintDrawerPanelsSyncInDrawer({
     state: mockState,
     targetDoc: {},
-    getEl: (id) => (id === "bibleEditionsCatalogGrid" ? gridEl : null),
+    getEl: (id) => (id === "printUnified13Plus2Host" ? unifiedEl : null),
     hydratePrintDrawerPanels: () => { },
   });
   assert.deepEqual(mockState.editionObjectUrls, {}, "editionObjectUrls must invalidate when active book changes");
@@ -236,8 +241,8 @@ test("SLICE_EKO_V2K_22_dose1_script_fonts_checklist_mode_and_local_manifest", as
   assert.equal(resolveTier0AssetFontFilename("EBGaramond-Regular.ttf"), "EBGaramond-Greek-Biblical.ttf");
   assert.equal(resolveTier0AssetFontFilename("NotoNaskhArabic-Regular.ttf"), null);
 
-  // 1. Dose 1 script-aware font selection: Hebrew/Greek must NOT request CharisSIL-Regular.ttf
-  for (const [langCode, expectedSub] of [["he", "Cardo-Regular"], ["grc", "EBGaramond-Regular"]]) {
+  // 1. Dose 1 script-aware font selection: Hebrew/Greek must request script-matched fonts, never CharisSIL-Regular.ttf
+  for (const [langCode, expectedSub] of [["he", "NotoSansHebrew-Regular"], ["grc", "Cardo-Regular"]]) {
     const requestedPaths = [];
     await dispenseMostradorDose1({
       opts: { sheets: 1, duplex: true },
@@ -388,33 +393,12 @@ test("SLICE_EKO_V2LC_B03_full_bible_filename_zero_double_dose2_and_cold_import_a
 
 test("SLICE_EKO_V3UX_15_stealth_mode_css_paged_media_and_local_dist_fallback", async () => {
   const {
-    resolveLocalPrintArtifactFallback,
     buildCssPagedMediaPrintHtml,
   } = await import("../../web/mostrador/bimodal_tanda_print.js");
-  const { stealthNeutralFilenameWeb, effectiveThreatClassWeb } = await import(
-    "../../web/mostrador/dosis.js"
-  );
+  const { effectiveThreatClassWeb } = await import("../../web/mostrador/dosis.js");
   const { renderPrintDrawerPanelsSyncInDrawer } = await import(
     "../../web/mostrador/drawer_print.js"
   );
-
-  const fallback = resolveLocalPrintArtifactFallback({
-    href: "dist/es/ekovoz-es-2col.pdf",
-    distAvailable: false,
-    lang: "es",
-    book: "GEN",
-    chapter: 1,
-    verse: 1,
-    verses: [{ ref: "GEN 1:1", text: "En el principio creó Dios los cielos y la tierra." }],
-    stealthMode: true,
-    blockNumber: 1,
-    stealthFilename: stealthNeutralFilenameWeb(1, "html"),
-  });
-  assert.equal(fallback.isFallback, true);
-  assert.equal(fallback.mode, "css-paged-media");
-  assert.equal(fallback.filename, "notas_estudio_01.html");
-  assert.match(fallback.href, /^data:text\/html;charset=utf-8,/);
-  assert.match(fallback.printHtml, /@media print/);
 
   const cssHtml = buildCssPagedMediaPrintHtml({
     lang: "es",
@@ -531,8 +515,7 @@ test("SLICE_R2_A10_stealth_100pct_direct_14plus2_grambank_preset_and_opengraph_g
     targetDoc: { getElementById: (id) => nodes.get(id) || null },
     getEl: (id) => nodes.get(id) || null,
   });
-  assert.equal(ogPanel.getAttribute("data-dosis-subtab-panel"), "graphics");
-  assert.equal(ogPanel.hidden, true, "OpenGraph panel must stay hidden until graphics subtab is active");
+  assert.equal(ogPanel.getAttribute("data-slot-order"), "0");
   assert.match(ogPanel.innerHTML, /1200x630/);
   assert.doesNotMatch(ogPanel.innerHTML, /\sstyle="/);
 });

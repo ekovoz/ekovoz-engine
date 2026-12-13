@@ -6,6 +6,7 @@
 import { BIBLE_CONSTANTS } from "../bible_constants.js";
 import { CANONICAL_80_BLOCKS_CATALOG, computeMultiSignatureImposition } from "./dosis_profiles_schema.js";
 import { humanizeUiCopy } from "./human_labels.js";
+import { svgIcon } from "./svg_icons.js";
 
 const CANONICAL_66_USFM = [
   "GEN", "EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT", "1SA", "2SA", "1KI", "2KI", "1CH", "2CH", "EZR", "NEH", "EST", "JOB", "PSA", "PRO", "ECC", "SNG",
@@ -149,12 +150,12 @@ export function renderCanonical16MacroTandasSelectorHtml({
   return (
     `<div id="macroTandas16Dose3Panel" class="macro-tandas-16-card" data-macro-tandas-count="16" data-canonical-blocks-covered="80" data-active-macro-tanda="${activeMt.macroTandaId}" data-max-sheets-signature="${activeMt.maxSheetsPerSignature}" data-creep-mm="${activeMt.maxCreepMm}" data-spreads-4n="${activeMt.spreads4nCount}">` +
     `<div class="ek-row-between ek-mb-sm">` +
-    `<strong>🏛️ ${titleText}</strong>` +
+    `<strong>${svgIcon("book", { size: 14 })} ${titleText}</strong>` +
     `</div>` +
     `<div class="ek-row-wrap">` +
     `<label for="macroTanda16Select" class="ek-semibold">${selectLabel}</label>` +
     `<select id="macroTanda16Select" data-action="select-macro-tanda-16" aria-label="${isEn ? "Select printable section (1 to 16)" : "Seleccionar sección imprimible (1 a 16)"}">${optionsHtml}</select>` +
-    `<button type="button" id="btnGenerateAll16MacroTandas" class="uls-chip eco-action-btn ek-semibold" data-action="generate-sequential-16-macro-tandas" data-lang="${lang}" data-cols="${Number(columns) || 2}" data-font-pt="${Number(fontPt) || 9.5}">⚡ ${isEn ? "Prepare All 16 PDFs" : "Preparar los 16 PDFs"}</button>` +
+    `<button type="button" id="btnGenerateAll16MacroTandas" class="uls-chip eco-action-btn ek-semibold" data-action="generate-sequential-16-macro-tandas" data-lang="${lang}" data-cols="${Number(columns) || 2}" data-font-pt="${Number(fontPt) || 9.5}">${svgIcon("print", { size: 14 })} ${isEn ? "Prepare All 16 PDFs" : "Preparar los 16 PDFs"}</button>` +
     `</div>` +
     `<div class="tech-details ek-mt-xs" data-advanced-audit="true">` +
     `<span class="uls-badge" data-macro-tanda-creep="${activeMt.maxCreepMm}">4N: ${activeMt.spreads4nCount} ${isEn ? "spreads" : "pliegos"} · creep ${activeMt.maxCreepMm} mm · &lt;14 MiB Worker</span>` +
@@ -184,14 +185,14 @@ export function formatUnifiedDoseLinksCopy({
     : `${langUpper} · ${bookUpper}`;
   const rangeStr = activeMacroTanda?.rangeLabel || `${bookUpper}`;
   const dose2Text = isEn
-    ? `📚 2. Download Book PDF (${bookScopeHint})`
-    : `📚 2. Descargar Libro PDF (${bookScopeHint})`;
+    ? `2. Download Book PDF (${bookScopeHint})`
+    : `2. Descargar Libro PDF (${bookScopeHint})`;
   const dose3Text = isFullBible16
     ? isEn
-      ? `🏛️ 3. Download Full Bible PDF (66 books · ${langUpper})`
-      : `🏛️ 3. Descargar Biblia Completa PDF (66 libros · ${langUpper})`
+      ? `3. Download Full Bible PDF (66 books · ${langUpper})`
+      : `3. Descargar Biblia Completa PDF (66 libros · ${langUpper})`
     : isEn
-      ? `🏛️ 3. Download Bible Section ${activeMacroTanda?.macroTandaNumber || 1}/16 (${rangeStr} · ${langUpper})`
-      : `🏛️ 3. Descargar Tomo Bíblico ${activeMacroTanda?.macroTandaNumber || 1}/16 (${rangeStr} · ${langUpper})`;
+      ? `3. Download Bible Section ${activeMacroTanda?.macroTandaNumber || 1}/16 (${rangeStr} · ${langUpper})`
+      : `3. Descargar Tomo Bíblico ${activeMacroTanda?.macroTandaNumber || 1}/16 (${rangeStr} · ${langUpper})`;
   return { dose2Text, dose3Text };
 }

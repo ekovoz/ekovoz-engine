@@ -235,6 +235,63 @@ fn build_pack_entry_from_disk(
     }))
 }
 
+/// Proyecta una versión compacta y perezosa de `obras/biblia/campo/ooni_github_io_snapshot.json`
+/// hacia `web/data/ooni_reachability_snapshot.json` (~2 KB) para hidratar `se_bridge_core.js`.
+pub fn emit_ooni_reachability_snapshot_json(
+    workspace_root: &Path,
+    web_dir: &Path,
+) -> Result<usize, String> {
+    let src_path = workspace_root.join("obras/biblia/campo/ooni_github_io_snapshot.json");
+    let raw = match fs::read_to_string(&src_path) {
+        Ok(s) => s,
+        Err(_) => return Ok(0),
+    };
+    let parsed: Value = serde_json::from_str(&raw).map_err(|e| format!("ooni snapshot JSON: {e}"))?;
+    let mut countries = serde_json::Map::new();
+    let mut blocked_countries: Vec<String> = Vec::new();
+    if let Some(terrs) = parsed.get("territories").and_then(|v| v.as_object()) {
+        let mut keys: Vec<&String> = terrs.keys().collect();
+        keys.sort();
+        for iso in keys {
+            let t = &terrs[iso];
+            let regime = t.get("regime").and_then(|v| v.as_str()).unwrap_or("R1");
+            let status = t.get("status").and_then(|v| v.as_str()).unwrap_or("no_sample");
+            let se_raw = t
+                .get("scriptureearth_status")
+                .and_then(|v| v.as_str())
+                .unwrap_or("no_sample");
+            let se_status = if se_raw == "blocked" { "blocked" } else { "ok" };
+            if se_status == "blocked" || status == "blocked" {
+                blocked_countries.push(iso.clone());
+            }
+            if regime != "R1" || se_status != "ok" || status != "ok" {
+                countries.insert(
+                    iso.clone(),
+                    json!({
+                        "regime": regime,
+                        "status": status,
+                        "se_status": se_status,
+                    }),
+                );
+            }
+        }
+    }
+    let out = json!({
+        "schema_version": "1.0.0",
+        "fetched_at": parsed.get("fetched_at").cloned().unwrap_or_else(|| json!("")),
+        "territories_checked": parsed.get("territories_checked").cloned().unwrap_or_else(|| json!(0)),
+        "status_counts": parsed.get("status_counts").cloned().unwrap_or_else(|| json!({})),
+        "default_regime": "R1",
+        "default_se_status": "ok",
+        "blocked_countries": blocked_countries,
+        "countries": countries,
+    });
+    let data_dir = web_dir.join("data");
+    fs::create_dir_all(&data_dir).map_err(|e| e.to_string())?;
+    write_json(&data_dir.join("ooni_reachability_snapshot.json"), &out)?;
+    Ok(out["countries"].as_object().map(|m| m.len()).unwrap_or(0))
+}
+
 /// Poda determinista de `.ekpack` huérfanos en `packs/` fuera del conjunto `active` (`D2-RC`).
 pub fn prune_orphan_ekpacks(
     packs_dir: &Path,
@@ -393,6 +450,8 @@ pub fn sync_web_manifests_only(workspace_root: &Path) -> Result<ManifestSyncRepo
     let _ = fold_crdt_wal_and_build_master_census(workspace_root)?;
 
     let web_dir = workspace_root.join("web");
+    let _ = crate::direct_pdfs_and_og::emit_distribution_mirrors_json(workspace_root, &web_dir)?;
+    let _ = emit_ooni_reachability_snapshot_json(workspace_root, &web_dir)?;
     let _ = crate::seo_landings::emit_verified_pdf_landing_pages(
         workspace_root,
         &web_dir,
@@ -453,6 +512,99 @@ pub fn sync_web_manifests_only(workspace_root: &Path) -> Result<ManifestSyncRepo
         quarantined_count: q_rep.quarantined.len(),
         pruned_orphan_packs,
     })
+}
+
+/// Verifica en modo Fail-Collect invariantes de paridad entre `packs/packs_manifest.json`,
+/// `web/data/offline_packs_catalog.json`, `web/data/catalog.json` y ausencia de debris en `web/data/packs/`.
+pub fn audit_manifest_sync_parity_fail_collect(workspace_root: &Path) -> Result<(), String> {
+    let mut errors: Vec<String> = Vec::new();
+    let root_manifest_path = workspace_root.join("packs/packs_manifest.json");
+    let slim_catalog_path = workspace_root.join("web/data/offline_packs_catalog.json");
+    let catalog_path = workspace_root.join("web/data/catalog.json");
+
+    let parse_json_file = |p: &Path, label: &str, errs: &mut Vec<String>| -> Option<Value> {
+        match fs::read_to_string(p) {
+            Err(e) => {
+                errs.push(format!("Missing/unreadable {}: {}", label, e));
+                None
+            }
+            Ok(raw) => match serde_json::from_str::<Value>(&raw) {
+                Err(e) => {
+                    errs.push(format!("Invalid JSON in {}: {}", label, e));
+                    None
+                }
+                Ok(v) => Some(v),
+            },
+        }
+    };
+
+    let full_opt = parse_json_file(&root_manifest_path, "packs/packs_manifest.json", &mut errors);
+    let slim_opt = parse_json_file(
+        &slim_catalog_path,
+        "web/data/offline_packs_catalog.json",
+        &mut errors,
+    );
+    let _catalog_opt = parse_json_file(&catalog_path, "web/data/catalog.json", &mut errors);
+
+    if let (Some(full), Some(slim)) = (full_opt, slim_opt) {
+        let full_len = full.get("packs").and_then(|v| v.as_array()).map(|a| a.len());
+        let slim_len = slim.get("packs").and_then(|v| v.as_array()).map(|a| a.len());
+        match (full_len, slim_len) {
+            (Some(fl), Some(sl)) if fl == 0 || sl == 0 => {
+                errors.push(format!(
+                    "Empty packs list in manifests (packs_manifest={}, offline_packs_catalog={})",
+                    fl, sl
+                ));
+            }
+            (Some(fl), Some(sl)) if fl != sl => {
+                errors.push(format!(
+                    "Pack count parity drift: packs_manifest.json has {} vs offline_packs_catalog.json {}",
+                    fl, sl
+                ));
+            }
+            (None, _) | (_, None) => {
+                errors.push("Missing 'packs' array in packs_manifest.json or offline_packs_catalog.json".to_string());
+            }
+            _ => {}
+        }
+        let full_avail = full
+            .get("available_pack_langs")
+            .and_then(|v| v.as_array())
+            .map(|a| a.len())
+            .unwrap_or(0);
+        let slim_avail = slim
+            .get("available_pack_langs")
+            .and_then(|v| v.as_array())
+            .map(|a| a.len())
+            .unwrap_or(0);
+        if full_avail != slim_avail {
+            errors.push(format!(
+                "available_pack_langs count drift: packs_manifest={} vs offline_packs_catalog={}",
+                full_avail, slim_avail
+            ));
+        }
+    }
+
+    let seed_packs = workspace_root.join("web/data/packs");
+    if seed_packs.is_dir()
+        && let Ok(entries) = fs::read_dir(&seed_packs)
+    {
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if name.ends_with(".eco.zst") || name == "es-1909.ekpack" || name == "packs_manifest.json" {
+                errors.push(format!("Obsolete debris artifact in web/data/packs/: {}", name));
+            }
+        }
+    }
+
+    if !errors.is_empty() {
+        return Err(format!(
+            "Manifest sync Fail-Collect ({} defect(s)):\n  - {}",
+            errors.len(),
+            errors.join("\n  - ")
+        ));
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -605,5 +757,31 @@ quarantine_reason="ARB-EKOVOZ-87 Shannon bound exceeded"
         assert!(packs_dir.join("es.ekpack").is_file());
         assert!(packs_dir.join("matrix_tier0.ekpack").is_file());
         assert!(!packs_dir.join("ghost_orphan.ekpack").exists());
+    }
+
+    #[test]
+    fn test_hrv_eko_06_manifest_sync_fail_collect_reports_all_defects() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        std::fs::create_dir_all(root.join("packs")).unwrap();
+        std::fs::create_dir_all(root.join("web/data/packs")).unwrap();
+        std::fs::write(
+            root.join("packs/packs_manifest.json"),
+            r#"{"packs":[{"lang":"es"},{"lang":"en"}],"available_pack_langs":["es","en"]}"#,
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("web/data/offline_packs_catalog.json"),
+            r#"{"packs":[{"lang":"es"}],"available_pack_langs":["es"]}"#,
+        )
+        .unwrap();
+        std::fs::write(root.join("web/data/packs/es-1909.ekpack"), b"stale").unwrap();
+
+        let err = super::audit_manifest_sync_parity_fail_collect(root)
+            .expect_err("Fail-Collect must report all manifest sync defects");
+        assert!(err.contains("web/data/catalog.json"));
+        assert!(err.contains("Pack count parity drift"));
+        assert!(err.contains("available_pack_langs count drift"));
+        assert!(err.contains("es-1909.ekpack"));
     }
 }

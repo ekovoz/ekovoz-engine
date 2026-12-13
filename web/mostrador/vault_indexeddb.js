@@ -8,9 +8,12 @@
 // ============================================================================
 
 const IDB_DB_NAME = "ekovoz_vault_v2";
-const IDB_DB_VERSION = 2;
+const IDB_DB_VERSION = 3;
 export const IDB_STORE_PACKS = "verified_ekpacks";
 export const IDB_STORE_FONTS = "verified_fonts_zst";
+export const IDB_STORE_BOOKS = "cached_books_v1";
+const EV2_BOOKS_LRU_CAP = 24;
+const GOSPEL_BOOK_CODES = new Set(["MRK", "MAT", "LUK", "JHN"]);
 
 let _cachedVaultDb = null;
 let _cachedVaultDbRef = null;
@@ -103,6 +106,12 @@ function openSovereignIndexedDb(idbOverride = null) {
           }
           if (!db.objectStoreNames || !db.objectStoreNames.contains(IDB_STORE_FONTS)) {
             db.createObjectStore(IDB_STORE_FONTS, { keyPath: "fontKey" });
+          }
+          if (!db.objectStoreNames || !db.objectStoreNames.contains(IDB_STORE_BOOKS)) {
+            const bookStore = db.createObjectStore(IDB_STORE_BOOKS, { keyPath: "bookKey" });
+            if (bookStore && typeof bookStore.createIndex === "function" && !bookStore.indexNames?.contains?.("ts")) {
+              bookStore.createIndex("ts", "ts", { unique: false });
+            }
           }
         }
       };
@@ -338,4 +347,91 @@ export async function fetchPackWithChunkProgress(url, { fetchImpl = globalThis.f
     onProgress({ loaded: u8.byteLength, total: u8.byteLength, pct: 100 });
   }
   return u8;
+}
+
+export async function readCachedBookFromVault(lang, book, idbOverride = null) {
+  const cleanLang = String(lang || "").trim();
+  const cleanBook = String(book || "").trim().toUpperCase();
+  if (!cleanLang || !cleanBook) return null;
+  const bookKey = `${cleanLang}:${cleanBook}`;
+  try {
+    const rec = await readRecordFromIndexedDb(IDB_STORE_BOOKS, bookKey, idbOverride);
+    if (!rec || !rec.data) return null;
+    const touched = { ...rec, visited: true, ts: Date.now() };
+    writeRecordToIndexedDb(IDB_STORE_BOOKS, touched, idbOverride).catch(() => {});
+    return touched;
+  } catch {
+    return null;
+  }
+}
+
+export async function writeCachedBookToVaultWithLru(
+  lang,
+  book,
+  data,
+  { maxEntries = EV2_BOOKS_LRU_CAP, idbOverride = null, provenance = null } = {},
+) {
+  const cleanLang = String(lang || "").trim();
+  const cleanBook = String(book || "").trim().toUpperCase();
+  if (!cleanLang || !cleanBook || !data) return false;
+  const cap = Math.max(1, Number(maxEntries) || EV2_BOOKS_LRU_CAP);
+  const bookKey = `${cleanLang}:${cleanBook}`;
+  try {
+    const existing = await listRecordsFromIndexedDb(IDB_STORE_BOOKS, idbOverride);
+    const others = (Array.isArray(existing) ? existing : [])
+      .filter((r) => r && r.bookKey && r.bookKey !== bookKey)
+      .sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+
+    // Política SIEVE (`D-L12`): prioriza conservar Evangelios (`MRK/MAT/LUK/JHN`) sobre libros de eco,
+    // otorgando una segunda oportunidad a registros con `visited === true` antes de expulsarlos.
+    const sieveEvictOne = async () => {
+      if (others.length === 0) return null;
+      for (const passUnvisitedOnly of [true, false]) {
+        for (const isGospelBucket of [false, true]) {
+          for (let i = 0; i < others.length; i += 1) {
+            const cand = others[i];
+            const isGospel = GOSPEL_BOOK_CODES.has(String(cand.book || "").toUpperCase());
+            if (isGospel !== isGospelBucket) continue;
+            if (passUnvisitedOnly && cand.visited === true) {
+              cand.visited = false;
+              await writeRecordToIndexedDb(IDB_STORE_BOOKS, cand, idbOverride).catch(() => {});
+              continue;
+            }
+            others.splice(i, 1);
+            return cand;
+          }
+        }
+      }
+      return others.shift();
+    };
+
+    while (others.length >= cap) {
+      const victim = await sieveEvictOne();
+      if (!victim) break;
+      await deleteRecordFromIndexedDb(IDB_STORE_BOOKS, victim.bookKey, idbOverride);
+    }
+    const record = {
+      bookKey,
+      lang: cleanLang,
+      book: cleanBook,
+      role: GOSPEL_BOOK_CODES.has(cleanBook) ? "gospel" : "echo",
+      visited: false,
+      data,
+      provenance,
+      ts: Date.now(),
+    };
+    let ok = await writeRecordToIndexedDb(IDB_STORE_BOOKS, record, idbOverride);
+    if (!ok && others.length > 0) {
+      const dropCount = Math.max(1, Math.ceil(others.length / 2));
+      for (let d = 0; d < dropCount; d += 1) {
+        const victim = await sieveEvictOne();
+        if (!victim) break;
+        await deleteRecordFromIndexedDb(IDB_STORE_BOOKS, victim.bookKey, idbOverride);
+      }
+      ok = await writeRecordToIndexedDb(IDB_STORE_BOOKS, record, idbOverride);
+    }
+    return Boolean(ok);
+  } catch {
+    return false;
+  }
 }

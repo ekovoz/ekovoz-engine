@@ -40,12 +40,12 @@ function extractSimplePlaceholders(msg = "") {
   return [...new Set(hits)].sort();
 }
 
-test("D7-R7 (SLICE-R7A-13): paridad 18/18, higiene de placeholders, cero paréntesis vacíos/jerga y cota IPF en subtabs", () => {
+test("D7-R7 (SLICE-R7A-13): paridad 24/24, higiene de placeholders, cero paréntesis vacíos/jerga y cota IPF en subtabs", () => {
   const files = fs
     .readdirSync(I18N_DIR)
     .filter((f) => f.endsWith(".json") && f !== "index.json" && !f.startsWith("qps"))
     .sort();
-  assert.equal(files.length, 18, `Deben existir 18 catálogos i18n, encontrados ${files.length}`);
+  assert.equal(files.length, 24, `Deben existir 24 catálogos i18n, encontrados ${files.length}`);
 
   const en = JSON.parse(fs.readFileSync(path.join(I18N_DIR, "en.json"), "utf8")).messages;
   const es = JSON.parse(fs.readFileSync(path.join(I18N_DIR, "es.json"), "utf8")).messages;
@@ -168,7 +168,7 @@ test("SLICE_R8B_02_03_strata_nsm65_sentence_case_and_18_catalog_guided_reading_p
 test("SLICE_R10_02: es.json has zero unintended EN copies and #quickLangFilterInput carries data-i18n-attr", async () => {
   const es = JSON.parse(fs.readFileSync(path.join(I18N_DIR, "es.json"), "utf8")).messages;
   const en = JSON.parse(fs.readFileSync(path.join(I18N_DIR, "en.json"), "utf8")).messages;
-  const allowedShared = new Set(["Braille", "Braille B70", "B70 Braille", "♿ Braille B70", "♿ Braille B70 (.brf)", "MX / US / CA", "📜 Sepia"]);
+  const allowedShared = new Set(["Braille", "Braille B70", "B70 Braille", "♿ Braille B70", "♿ Braille B70 (.brf)", "MX / US / CA", "📜 Sepia", "1..N A4", "4N A4", "{n} PDF"]);
   for (const [k, v] of Object.entries(es)) {
     if (allowedShared.has(String(v))) continue;
     if (String(v).length > 6 && k in en) {
@@ -199,6 +199,66 @@ test("SLICE_R10_02: es.json has zero unintended EN copies and #quickLangFilterIn
   const { formatActiveCorpusBadgeText } = await import("../../web/mostrador/bridge_and_chapter.js");
   assert.equal(formatActiveCorpusBadgeText("bn-BD", 38, "es", { activeWork: "felices" }), "বাংলা (BD) · 18 idiomas");
   assert.equal(formatActiveCorpusBadgeText("bn-BD", 38, "en", { activeWork: "felices" }), "বাংলা (BD) · 18 languages");
+  assert.equal(formatActiveCorpusBadgeText("es", 262, "es", { activeWork: "evangelios" }), "Español · 253 idiomas");
+  assert.equal(formatActiveCorpusBadgeText("es", 262, "en", { activeWork: "evangelios" }), "Español · 253 languages");
   assert.equal(formatActiveCorpusBadgeText("es", 38, "es", { activeWork: "biblia", register: "clasica" }), "Español (1909) · 38 Biblias");
   assert.equal(formatActiveCorpusBadgeText("es", 38, "es", { activeWork: "biblia", register: "bilingue" }), "Español · Bilingüe · 38 Biblias");
+});
+
+test("SLICE_EV2I_07_evangelios_v2_24_locales_new_keys_present", () => {
+  const required = [
+    "evangelios.noWorker",
+    "evangelios.wasmError",
+    "evangelios.pdfCount",
+    "evangelios.versesAbbr",
+    "evangelios.markDoneBtn",
+    "evangelios.markedDoneBtn",
+    "evangelios.shareBtn",
+    "evangelios.copiedLink",
+    "evangelios.retellFallback",
+  ];
+  const files = fs
+    .readdirSync(I18N_DIR)
+    .filter((f) => f.endsWith(".json") && f !== "index.json" && !f.startsWith("qps"))
+    .sort();
+  assert.equal(files.length, 24);
+  for (const file of files) {
+    const msgs = JSON.parse(fs.readFileSync(path.join(I18N_DIR, file), "utf8")).messages;
+    for (const k of required) {
+      assert.ok(String(msgs[k] || "").trim().length > 0, `${file} missing ${k}`);
+    }
+  }
+});
+
+test("SLICE_MA_B06_B07_B08_B09: .uls-badge vs .uls-chip, human L1 es/en keys, clean /datos/ and /pdf/", () => {
+  const esMsgs = JSON.parse(fs.readFileSync(path.join(I18N_DIR, "es.json"), "utf8")).messages;
+  const enMsgs = JSON.parse(fs.readFileSync(path.join(I18N_DIR, "en.json"), "utf8")).messages;
+  assert.doesNotMatch(esMsgs["study.acc.tskFormulaic"], /\bTSK\b/);
+  assert.doesNotMatch(enMsgs["study.acc.tskFormulaic"], /\bTSK\b/);
+  assert.doesNotMatch(esMsgs["about.guides.open_datos"], /llms\.txt/i);
+  assert.doesNotMatch(enMsgs["about.guides.open_datos"], /llms\.txt/i);
+
+  const tokensCss = fs.readFileSync(path.join(WEB_DIR, "../styles/tokens_and_base.src.css"), "utf8");
+  const drawersCss = fs.readFileSync(path.join(WEB_DIR, "../styles/drawers_and_studio.src.css"), "utf8");
+  assert.match(tokensCss, /--badge-radius:\s*6px;/);
+  assert.match(drawersCss, /\.uls-badge\s*\{[\s\S]*pointer-events:\s*none;/);
+  assert.match(drawersCss, /\.md-master-chip\s*\{[\s\S]*max-height:\s*3\.15rem;[\s\S]*overflow:\s*hidden;/);
+
+  const datosHtml = fs.readFileSync(path.join(WEB_DIR, "datos/index.html"), "utf8");
+  const datosJsSrc = fs.readFileSync(path.join(WEB_DIR, "datos/datos.js"), "utf8");
+  const censusFnBody = datosJsSrc.slice(datosJsSrc.indexOf("export function renderCensusCard"), datosJsSrc.indexOf("function renderCc0Links"));
+  assert.match(datosHtml, /id="datosValidatorDetails"/);
+  assert.doesNotMatch(censusFnBody, /workshop-info-badge/);
+  assert.match(censusFnBody, /id="datosCensusBreakdownDetails"/);
+
+  const pdfHubHtml = fs.readFileSync(path.join(WEB_DIR, "pdf/index.html"), "utf8");
+  assert.match(pdfHubHtml, /id="pdfQuickModesDetails"/);
+
+  for (const rtlLang of ["ar", "fa", "ur", "he"]) {
+    const rtlHtml = fs.readFileSync(path.join(WEB_DIR, "pdf", rtlLang, "index.html"), "utf8");
+    assert.doesNotMatch(rtlHtml, /[\u202A-\u202E\u2066-\u2069]/, `pdf/${rtlLang}/ must not use raw BiDi override chars`);
+    const openBdi = (rtlHtml.match(/<bdi\b/g) || []).length;
+    const closeBdi = (rtlHtml.match(/<\/bdi>/g) || []).length;
+    assert.equal(openBdi, closeBdi, `pdf/${rtlLang}/ unbalanced <bdi> isolates`);
+  }
 });

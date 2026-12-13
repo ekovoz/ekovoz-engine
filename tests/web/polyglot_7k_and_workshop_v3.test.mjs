@@ -25,7 +25,7 @@ test("SLICE_V3HIG_10: stage_dom_bindings < 840 LOC, uiLocale en top bar y ventan
   const appBtnIdx = indexHtml.indexOf('id="btnAppearanceMenu"');
   const ulsIdx = indexHtml.indexOf('id="ulsTriggerBtn"');
   const corpusIdx = indexHtml.indexOf('id="bibleLanguageAndRegisterDrawer"');
-  assert.ok(topIdx > 0 && appBtnIdx > topIdx && appBtnIdx < popIdx && ulsIdx > popIdx && ulsIdx < corpusIdx, "Aa·ES button in top bar opens unified #appearancePopover containing #ulsTriggerBtn (D2-HIG15)");
+  assert.ok(topIdx > 0 && appBtnIdx > topIdx && appBtnIdx < popIdx && ulsIdx > popIdx && popIdx < corpusIdx, "Standalone Aa trigger sits in top bar and #ulsTriggerBtn lives inside #appearancePopover (D-AP06)");
   assert.match(indexHtml, /id="bibleBridgeLangSelect"/);
   assert.match(indexHtml, /id="polyglotRecycledListHost"/);
 
@@ -154,7 +154,13 @@ test("SLICE_V3HIG_12: Taller unificado apunta al selector global sin duplicar co
     },
   });
   assert.equal(containerEl.attrs["data-field-workshop-lang"], "ar");
+  assert.equal(containerEl.attrs["data-taller-32-packs"], "32");
+  assert.equal(containerEl.attrs["data-eight-locks"], "8");
   assert.match(dynamicEl.innerHTML, /id="workshopSubmitPanel"/);
+
+  const { renderEditorialAuditAttestationHtml } = await import("../../web/datos/authenticity_lab.js");
+  const attNoFlag = renderEditorialAuditAttestationHtml({ uiLocale: "es" });
+  assert.match(attNoFlag, /id="observatoryAuditTelemetryDetails"/, "Observatory 7K telemetry must render without ?plane=technical");
 });
 
 test("SLICE_R11_UI_LANG_SWAP: clicking #ulsTriggerBtn swaps trigger in place with #langSelect and calls showPicker", () => {
@@ -190,4 +196,92 @@ test("SLICE_R11_UI_LANG_SWAP: clicking #ulsTriggerBtn swaps trigger in place wit
   listeners.get("select:blur")();
   assert.equal(trigger.hidden, false);
   assert.equal(selectEl.hidden, true);
+});
+
+test("S_SE1_08_scriptureearth_bridge_banner_localization_and_r3_filter", async () => {
+  const { renderScriptureEarthBridgeBannerHtml } = await import("../../web/mostrador/polyglot_picker_view.js");
+  const { lookupSeBridgeForIso, SE_CAP_BITS } = await import("../../web/mostrador/se_bridge_core.js");
+  const seIdx = {
+    schema: "se-bridge-v1",
+    items: {
+      tuk: [2104, SE_CAP_BITS.SAB_TEXT | SE_CAP_BITS.APP | SE_CAP_BITS.MULTI_ROD],
+      acm: [625, SE_CAP_BITS.VIDEO | SE_CAP_BITS.YOUVERSION | SE_CAP_BITS.GRN],
+    },
+  };
+  const mTuk = lookupSeBridgeForIso(seIdx, "tuk", { uiLocale: "ru", regime: "R5", ooniSeStatus: "ok" });
+  assert.ok(mTuk && mTuk.url === "https://scriptureearth.org/00rus.php?idx=2104");
+  const html = renderScriptureEarthBridgeBannerHtml(mTuk, { uiLocale: "ru", langLabel: "Türkmen (tuk)" });
+  assert.match(html, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(html, /https:\/\/scriptureearth\.org\/00rus\.php\?idx=2104/);
+  assert.equal(lookupSeBridgeForIso(seIdx, "acm", { uiLocale: "ar", regime: "R3" }), null);
+  assert.equal(renderScriptureEarthBridgeBannerHtml(null), "");
+});
+
+test("SLICE_H17A_01: auth audit dialog hydrates on whitespace-only host and geo selects auto-populate", async () => {
+  const { bindChromeAndPlaneEvents } = await import("../../web/mostrador/chrome_and_plane_bindings.js");
+  const listeners = new Map();
+  const auditSummary = { innerHTML: "" };
+  const auditDialog = { open: false, showModal() { this.open = true; }, close() { this.open = false; } };
+  const auditBtn = { addEventListener(ev, fn) { listeners.set(ev, fn); } };
+  const statusEl = { innerHTML: "   " };
+  const els = new Map([
+    ["btnOpenAboutGuidesVerify", auditBtn],
+    ["authenticityAuditDialog", auditDialog],
+    ["authenticityAuditSummaryNote", auditSummary],
+    ["editorialAuditStatusPanel", statusEl],
+  ]);
+  bindChromeAndPlaneEvents({
+    state: { lang: "es", uiLocale: "es" },
+    targetDoc: { getElementById: (id) => els.get(id) || null, activeElement: null },
+    getEl: (id) => els.get(id) || null,
+    syncUrlFromState: () => {},
+  });
+  listeners.get("click")?.();
+  assert.equal(auditDialog.open, true);
+  assert.match(auditSummary.innerHTML, /Verificación Local|Authenticity/);
+
+  const regSel = { innerHTML: "", value: "", options: [], addEventListener() {} };
+  const countrySel = { innerHTML: "", value: "", options: [], addEventListener() {} };
+  bindCorpusPolyglotAndUiPreferences({
+    state: { lang: "es", uiLocale: "es", regionCode: 1 },
+    dataLayer: {
+      async loadCatalog() { return { languages: [{ code: "es", iso639_3: "spa", macroRegionId: 1, country: "MX" }] }; },
+      async loadAllRegionShards() { return [{ macro_region_id: 1, languages: [{ code: "es", iso639_3: "spa", subregion: "Mexico" }] }]; },
+    },
+    targetDoc: { getElementById: (id) => (id === "bibleSelectRegion" ? regSel : id === "bibleSelectCountry" ? countrySel : null) },
+    getEl: (id) => (id === "bibleSelectRegion" ? regSel : id === "bibleSelectCountry" ? countrySel : null),
+    navigate: async () => {},
+    setUiLocale: async () => {},
+  });
+  await new Promise((r) => setTimeout(r, 15));
+  assert.match(regSel.innerHTML, /<option value="1"/);
+});
+
+test("SLICE_V3HIG_10B: contextual country Noah's Ark card & collapsible geo funnel without nested <details>", async () => {
+  const { renderCountryContextCardHtml } = await import("../../web/mostrador/polyglot_picker_view.js");
+  const cardHtml = renderCountryContextCardHtml({
+    countryEntry: {
+      iso2: "EG",
+      name_es: "Egipto",
+      name_en: "Egypt",
+      population: 116538000,
+      status: "vehicular_only",
+      matched_bridge_iso3: "arb",
+      primary_l1_iso3: ["arz"],
+    },
+    licensingTargets: [{ iso639_3: "arz", l1_speakers: 76000000 }],
+    ooniSeStatus: "blocked",
+    uiLocale: "es",
+  });
+  assert.match(cardHtml, /data-country-context-iso2="EG"/);
+  assert.match(cardHtml, /Solo puente vehicular regional/);
+  assert.match(cardHtml, /Licencia restrictiva: ARZ/);
+  assert.match(cardHtml, /Espejo local recomendado/);
+  assert.doesNotMatch(cardHtml, />OONI:/);
+  assert.match(cardHtml, /datos\/\?territory=EG&amp;ui=es#cobertura/);
+
+  const indexHtml = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
+  assert.match(indexHtml, /id="btnToggleCorpusGeoFunnel"[^>]*aria-expanded="false"/);
+  assert.match(indexHtml, /id="bibleGeoFunnel"[^>]*\bhidden\b/);
+  assert.match(indexHtml, /id="corpusCountryContextCard"[^>]*\bhidden\b/);
 });

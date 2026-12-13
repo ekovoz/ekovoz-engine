@@ -229,7 +229,8 @@ fn is_inherited_or_combining_mark(ch: char) -> bool {
             ch as u32,
             0x0300..=0x036F
                 | 0x0591..=0x05C7
-                | 0x0610..=0x065F
+                | 0x0610..=0x061A
+                | 0x064B..=0x065F
                 | 0x0670
                 | 0x0900..=0x0903
                 | 0x093A..=0x094F
@@ -367,6 +368,96 @@ fn split_cmap_script_runs<'a>(
     out
 }
 
+fn encode_utf16be_hex(text: &str) -> String {
+    let mut hex = String::with_capacity(4 + text.len() * 4);
+    hex.push_str("FEFF");
+    for ch in text.chars() {
+        let mut u16_buf = [0u16; 2];
+        for u in ch.encode_utf16(&mut u16_buf) {
+            hex.push_str(&format!("{:04X}", u));
+        }
+    }
+    hex
+}
+
+fn assign_cluster_tounicode_safely(
+    cid_to_unicode: &mut BTreeMap<u16, String>,
+    cluster_txt: &str,
+    cluster_glyphs: &[(u16, i32)],
+) {
+    if cluster_txt.is_empty() || cluster_glyphs.is_empty() {
+        return;
+    }
+    if cluster_glyphs.len() == 1 {
+        let cid = cluster_glyphs[0].0;
+        let char_count = cluster_txt.chars().count();
+        match cid_to_unicode.get(&cid) {
+            None => {
+                cid_to_unicode.insert(cid, cluster_txt.to_string());
+            }
+            Some(existing) if char_count == 1 && existing.chars().count() > 1 => {
+                // D6-PDF: Exact 1:1 glyph->char wins over accidental ligature/cluster match
+                cid_to_unicode.insert(cid, cluster_txt.to_string());
+            }
+            _ => {}
+        }
+        return;
+    }
+
+    // Clúster multi-glifo (p. ej. base + kasra/fatha/sukun): separa letras base vs marcas combinantes
+    let mut bases: Vec<char> = Vec::new();
+    let mut marks: Vec<char> = Vec::new();
+    for ch in cluster_txt.chars() {
+        if is_inherited_or_combining_mark(ch) {
+            marks.push(ch);
+        } else {
+            bases.push(ch);
+        }
+    }
+
+    let base_cids: Vec<u16> = cluster_glyphs
+        .iter()
+        .filter(|(_, adv)| *adv > 0)
+        .map(|(c, _)| *c)
+        .collect();
+    let mark_cids: Vec<u16> = cluster_glyphs
+        .iter()
+        .filter(|(_, adv)| *adv == 0)
+        .map(|(c, _)| *c)
+        .collect();
+
+    if !base_cids.is_empty() && !mark_cids.is_empty() && bases.len() == base_cids.len() {
+        for (cid, ch) in base_cids.into_iter().zip(bases.into_iter()) {
+            let s = ch.to_string();
+            if cid_to_unicode
+                .get(&cid)
+                .is_none_or(|e| e.chars().count() > 1)
+            {
+                cid_to_unicode.insert(cid, s);
+            }
+        }
+        if marks.len() == mark_cids.len() {
+            for (cid, ch) in mark_cids.into_iter().zip(marks.into_iter()) {
+                let s = ch.to_string();
+                if cid_to_unicode
+                    .get(&cid)
+                    .is_none_or(|e| e.chars().count() > 1)
+                {
+                    cid_to_unicode.insert(cid, s);
+                }
+            }
+        }
+        return;
+    }
+
+    // Ligadura indivisible (p.ej. Lam-Alif لا): asigna todo el texto al primer glifo con avance > 0
+    if let Some(&(first_cid, _)) = cluster_glyphs.iter().find(|(_, adv)| *adv > 0) {
+        cid_to_unicode
+            .entry(first_cid)
+            .or_insert_with(|| cluster_txt.to_string());
+    }
+}
+
 #[inline]
 fn extract_ligature_aware_cluster_str<'a>(
     run_slice: &'a str,
@@ -472,10 +563,10 @@ pub fn shape_bidi_line_and_emit_pdf_bt_justified(
 }
 
 #[inline]
-fn slot_pdf_font_tag(slot: BodyFontSlot, primary_tag: &str) -> &str {
+fn slot_pdf_font_tag<'a>(slot: BodyFontSlot, primary_tag: &'a str, f2_tag: &'a str) -> &'a str {
     match slot {
         BodyFontSlot::F1 => primary_tag,
-        BodyFontSlot::F2 => "F2",
+        BodyFontSlot::F2 => f2_tag,
         BodyFontSlot::F4 => "F4",
     }
 }
@@ -483,6 +574,55 @@ fn slot_pdf_font_tag(slot: BodyFontSlot, primary_tag: &str) -> &str {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn shape_bidi_line_core(
     font_tag: &str,
+    rb_face: &rustybuzz::Face<'_>,
+    ttf_face: &ttf_parser::Face<'_>,
+    state: &mut StreamingFontSubsetState,
+    f2: Option<(
+        &rustybuzz::Face<'_>,
+        &ttf_parser::Face<'_>,
+        &mut StreamingFontSubsetState,
+    )>,
+    f4: Option<(
+        &rustybuzz::Face<'_>,
+        &ttf_parser::Face<'_>,
+        &mut StreamingFontSubsetState,
+    )>,
+    text: &str,
+    is_rtl_para: bool,
+    font_pt: f64,
+    col_x_pt: f64,
+    col_w_pt: f64,
+    y_pt: f64,
+    align_rtl_right: bool,
+    justify_spaces: bool,
+    tc_pt: f64,
+    out_buf: &mut String,
+) {
+    shape_bidi_line_core_with_f2_tag(
+        font_tag,
+        "F2",
+        rb_face,
+        ttf_face,
+        state,
+        f2,
+        f4,
+        text,
+        is_rtl_para,
+        font_pt,
+        col_x_pt,
+        col_w_pt,
+        y_pt,
+        align_rtl_right,
+        justify_spaces,
+        tc_pt,
+        out_buf,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn shape_bidi_line_core_with_f2_tag(
+    font_tag: &str,
+    f2_tag: &str,
     rb_face: &rustybuzz::Face<'_>,
     ttf_face: &ttf_parser::Face<'_>,
     state: &mut StreamingFontSubsetState,
@@ -551,11 +691,14 @@ pub(crate) fn shape_bidi_line_core(
                             && (f2_ttf_opt.is_some_and(|t| t.glyph_index(c).is_some())
                                 || f4_ttf_opt.is_some_and(|t| t.glyph_index(c).is_some()))))
             });
-        let sub_runs: Vec<(&str, BodyFontSlot)> = if needs_split {
+        let mut sub_runs: Vec<(&str, BodyFontSlot)> = if needs_split {
             split_cmap_script_runs(run_slice, ttf_face, f2_ttf_opt, f4_ttf_opt)
         } else {
             vec![(run_slice, BodyFontSlot::F1)]
         };
+        if run_is_rtl && sub_runs.len() > 1 {
+            sub_runs.reverse();
+        }
 
         for (sub_slice, slot) in sub_runs {
             let (act_rb, act_ttf, act_state): (
@@ -584,50 +727,68 @@ pub(crate) fn shape_bidi_line_core(
             let glyph_buf = rustybuzz::shape(act_rb, &[], ubuf);
             let infos = glyph_buf.glyph_infos();
             let positions = glyph_buf.glyph_positions();
-            for (idx, (info, pos)) in infos.iter().zip(positions.iter()).enumerate() {
-                let orig_gid = info.glyph_id as u16;
-                let cid = act_state.remapper.remap(orig_gid);
-                let adv_1000 = ((pos.x_advance as f64) * 1000.0 / act_state.upem).round() as i32;
-                let ttf_default_1000 = act_ttf
-                    .glyph_hor_advance(ttf_parser::GlyphId(orig_gid))
-                    .map(|a| ((a as f64) * 1000.0 / act_state.upem).round() as i32)
-                    .unwrap_or(adv_1000);
-                let default_w_1000 = *act_state
-                    .cid_widths_1000
-                    .entry(cid)
-                    .or_insert(if adv_1000 == 0 { 0 } else { ttf_default_1000 });
+            let mut idx = 0usize;
+            while idx < infos.len() {
+                let cluster_id = infos[idx].cluster;
+                let mut end_idx = idx + 1;
+                while end_idx < infos.len() && infos[end_idx].cluster == cluster_id {
+                    end_idx += 1;
+                }
                 let cluster_txt =
                     extract_ligature_aware_cluster_str(sub_slice, infos, idx, run_is_rtl);
-                let is_word_space = cluster_txt == " ";
-                if is_word_space {
-                    space_glyph_count += 1;
+                let mut cluster_cids_adv: Vec<(u16, i32)> = Vec::with_capacity(end_idx - idx);
+
+                for sub_i in idx..end_idx {
+                    let info = &infos[sub_i];
+                    let pos = &positions[sub_i];
+                    let orig_gid = info.glyph_id as u16;
+                    let cid = act_state.remapper.remap(orig_gid);
+                    let adv_1000 =
+                        ((pos.x_advance as f64) * 1000.0 / act_state.upem).round() as i32;
+                    let ttf_default_1000 = act_ttf
+                        .glyph_hor_advance(ttf_parser::GlyphId(orig_gid))
+                        .map(|a| ((a as f64) * 1000.0 / act_state.upem).round() as i32)
+                        .unwrap_or(adv_1000);
+                    let default_w_1000 = *act_state
+                        .cid_widths_1000
+                        .entry(cid)
+                        .or_insert(if adv_1000 == 0 { 0 } else { ttf_default_1000 });
+                    let is_word_space = cluster_txt == " " && sub_i == idx;
+                    if is_word_space {
+                        space_glyph_count += 1;
+                    }
+                    cluster_cids_adv.push((cid, adv_1000));
+                    total_advance_1000 += adv_1000;
+                    shaped_glyphs.push(ShapedVisualGlyph {
+                        cid,
+                        x_advance_1000: adv_1000,
+                        default_w_1000,
+                        x_offset_pt: ((pos.x_offset as f64) / act_state.upem) * font_pt,
+                        y_offset_pt: ((pos.y_offset as f64) / act_state.upem) * font_pt,
+                        is_word_space,
+                        slot,
+                    });
                 }
-                if !cluster_txt.is_empty()
-                    && act_state
-                        .cid_to_unicode
-                        .get(&cid)
-                        .is_none_or(|e| cluster_txt.chars().count() > e.chars().count())
-                {
-                    act_state
-                        .cid_to_unicode
-                        .insert(cid, cluster_txt.to_string());
-                }
-                total_advance_1000 += adv_1000;
-                shaped_glyphs.push(ShapedVisualGlyph {
-                    cid,
-                    x_advance_1000: adv_1000,
-                    default_w_1000,
-                    x_offset_pt: ((pos.x_offset as f64) / act_state.upem) * font_pt,
-                    y_offset_pt: ((pos.y_offset as f64) / act_state.upem) * font_pt,
-                    is_word_space,
-                    slot,
-                });
+
+                assign_cluster_tounicode_safely(
+                    &mut act_state.cid_to_unicode,
+                    cluster_txt,
+                    &cluster_cids_adv,
+                );
+                idx = end_idx;
             }
         }
     }
 
     if shaped_glyphs.is_empty() {
         return;
+    }
+
+    let has_complex_marks =
+        is_rtl_para || cleaned.chars().any(is_inherited_or_combining_mark);
+    if has_complex_marks {
+        let utf16_hex = encode_utf16be_hex(&cleaned);
+        out_buf.push_str(&format!("/Span << /ActualText <{}> >> BDC\n", utf16_hex));
     }
 
     let has_gpos_offsets = shaped_glyphs
@@ -668,7 +829,7 @@ pub(crate) fn shape_bidi_line_core(
 
     if !has_gpos_offsets {
         let mut cur_slot = shaped_glyphs[0].slot;
-        let first_tag = slot_pdf_font_tag(cur_slot, font_tag);
+        let first_tag = slot_pdf_font_tag(cur_slot, font_tag, f2_tag);
         out_buf.push_str("BT ");
         if tc_active {
             out_buf.push_str(&format!("{:.3} Tc ", tc_pt));
@@ -680,7 +841,7 @@ pub(crate) fn shape_bidi_line_core(
         for g in &shaped_glyphs {
             if g.slot != cur_slot {
                 cur_slot = g.slot;
-                let nxt = slot_pdf_font_tag(cur_slot, font_tag);
+                let nxt = slot_pdf_font_tag(cur_slot, font_tag, f2_tag);
                 out_buf.push_str(&format!("] TJ /{} {:.2} Tf [", nxt, font_pt));
             }
             out_buf.push_str(&format!("<{:04X}>", g.cid));
@@ -711,7 +872,7 @@ pub(crate) fn shape_bidi_line_core(
         for g in &shaped_glyphs {
             if cur_slot != Some(g.slot) {
                 cur_slot = Some(g.slot);
-                let nxt = slot_pdf_font_tag(g.slot, font_tag);
+                let nxt = slot_pdf_font_tag(g.slot, font_tag, f2_tag);
                 out_buf.push_str(&format!("/{} {:.2} Tf ", nxt, font_pt));
             }
             let target_x = expected_x + g.x_offset_pt;
@@ -738,6 +899,9 @@ pub(crate) fn shape_bidi_line_core(
         } else {
             out_buf.push_str("ET\n");
         }
+    }
+    if has_complex_marks {
+        out_buf.push_str("EMC\n");
     }
 }
 
@@ -826,4 +990,71 @@ pub fn supports_latin_f3_bold_subset(text: &str) -> bool {
                 || (0x2010..=0x203A).contains(&cp)
                 || cp == 0x00B7
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_d6_arabic_tounicode_assign_cluster_preserves_diacritics_without_contaminating() {
+        let mut cmap = BTreeMap::new();
+        // Primero aparece "إِ" (alif-hamza-below + kasra): kasra NO debe robar "إِ"
+        assign_cluster_tounicode_safely(&mut cmap, "إِ", &[(2, 0), (1, 250)]);
+        // Luego aparece "بِ" (ba + kasra compartiendo cid=2 para kasra)
+        assign_cluster_tounicode_safely(&mut cmap, "بِ", &[(2, 0), (3, 420)]);
+        assert_eq!(cmap.get(&1).map(String::as_str), Some("إ"));
+        assert_eq!(cmap.get(&2).map(String::as_str), Some("ِ"));
+        assert_eq!(cmap.get(&3).map(String::as_str), Some("ب"));
+        assert!(encode_utf16be_hex("بِالنِّعْمَةِ").starts_with("FEFF06280650"));
+    }
+
+    #[cfg(feature = "native-typeset-pool")]
+    #[test]
+    fn test_rtl_mixed_font_subruns_preserve_visual_order() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let he_zst = std::fs::read(root.join("packs/fonts/NotoSansHebrew-Regular.ttf.zst"))
+            .expect("read NotoSansHebrew-Regular.ttf.zst");
+        let he_bytes = zstd::stream::decode_all(he_zst.as_slice()).expect("decode hebrew zst");
+        let lat_bytes = include_bytes!("../../../web/assets/fonts/CharisSIL-Regular.ttf");
+
+        let he_ttf = ttf_parser::Face::parse(&he_bytes, 0).expect("he ttf");
+        let he_rb = rustybuzz::Face::from_slice(&he_bytes, 0).expect("he rb");
+        let lat_ttf = ttf_parser::Face::parse(lat_bytes, 0).expect("lat ttf");
+        let lat_rb = rustybuzz::Face::from_slice(lat_bytes, 0).expect("lat rb");
+
+        let mut f1_state = StreamingFontSubsetState::new(&he_ttf);
+        let mut f2_state = StreamingFontSubsetState::new(&lat_ttf);
+        let mut out = String::new();
+        shape_bidi_line_core_with_f2_tag(
+            "F1",
+            "F2",
+            &he_rb,
+            &he_ttf,
+            &mut f1_state,
+            Some((&lat_rb, &lat_ttf, &mut f2_state)),
+            None,
+            "דאס/ישוע.",
+            true,
+            11.5,
+            40.0,
+            300.0,
+            700.0,
+            false,
+            false,
+            0.0,
+            &mut out,
+        );
+        // En RTL visual de izq->der, `.` (F2) se emite PRIMERO a la izquierda, luego `ישוע` (F1), `/` (F2) y `דאס` (F1) al final derecho.
+        let dot_f2_pos = out.find("/F2 11.50 Tf").expect("F2 shift for leading left dot/slash");
+        let f1_first_pos = out.find("/F1 11.50 Tf").expect("F1 shift");
+        assert!(
+            dot_f2_pos < f1_first_pos,
+            "Visual left F2 punctuation (.) MUST emit before F1 Hebrew words in RTL: {out}"
+        );
+        assert!(
+            f2_state.cid_to_unicode.values().any(|s| s == "."),
+            "Period glyph must map in F2 ToUnicode"
+        );
+    }
 }

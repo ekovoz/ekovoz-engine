@@ -1056,6 +1056,60 @@ pub fn resolve_workspace_root() -> PathBuf {
     }
 }
 
+/// Normalizador SSOT ISO 15924 (`D1-PDF` / `H03`): unifica alias largos (`Latin`, `Arabic`,
+/// `Malayalam`, `Gurmukhi`, `Tamil`, `Hang`) y entradas vacías por código de lengua.
+pub fn normalize_iso15924_script(raw_script: &str, lang_code: &str) -> &'static str {
+    let trimmed = raw_script.trim();
+    if !trimmed.is_empty() {
+        let lower = trimmed.to_ascii_lowercase();
+        return match lower.as_str() {
+            "latn" | "latin" => "Latn",
+            "arab" | "arabic" => "Arab",
+            "aran" | "nastaliq" => "Aran",
+            "deva" | "devanagari" => "Deva",
+            "cyrl" | "cyrillic" => "Cyrl",
+            "orya" | "odia" | "oriya" => "Orya",
+            "beng" | "bengali" => "Beng",
+            "ethi" | "ethiopic" => "Ethi",
+            "telu" | "telugu" => "Telu",
+            "hans" => "Hans",
+            "hant" => "Hant",
+            "jpan" | "japanese" => "Jpan",
+            "kore" | "hang" | "hangul" | "korean" => "Kore",
+            "mymr" | "myanmar" | "burmese" => "Mymr",
+            "thai" => "Thai",
+            "gujr" | "gujarati" => "Gujr",
+            "mlym" | "malayalam" => "Mlym",
+            "guru" | "gurmukhi" => "Guru",
+            "taml" | "tamil" => "Taml",
+            "knda" | "kannada" => "Knda",
+            "laoo" | "lao" => "Laoo",
+            "hebr" | "hebrew" => "Hebr",
+            "grek" | "greek" => "Grek",
+            "khmr" | "khmer" => "Khmr",
+            "sinh" | "sinhala" => "Sinh",
+            "tibt" | "tibetan" => "Tibt",
+            "armn" | "armenian" => "Armn",
+            "geor" | "georgian" => "Geor",
+            "syrc" | "syriac" => "Syrc",
+            "thaa" | "thaana" => "Thaa",
+            "tfng" | "tifinagh" => "Tfng",
+            "cans" => "Cans",
+            "mtei" => "Mtei",
+            "olck" => "Olck",
+            _ => crate::language_iso639_3_table::resolve_script_iso15924_for_lang(lang_code),
+        };
+    }
+
+    match lang_code.trim().to_ascii_lowercase().as_str() {
+        "he" | "heb" | "ydd" => "Hebr",
+        "grc" | "el" | "ell" => "Grek",
+        "es" | "en" | "stp" => "Latn",
+        "ur" | "urd" => "Aran",
+        _ => crate::language_iso639_3_table::resolve_script_iso15924_for_lang(lang_code),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1300,5 +1354,43 @@ mod tests {
             crate::language_iso639_3_table::resolve_script_iso15924_for_lang("zh-Hant"),
             "Hant"
         );
+    }
+
+    #[test]
+    fn test_normalize_iso15924_script_and_packs_manifest_zero_aliases() {
+        assert_eq!(normalize_iso15924_script("Latin", "beo"), "Latn");
+        assert_eq!(normalize_iso15924_script("Arabic", "ckb"), "Arab");
+        assert_eq!(normalize_iso15924_script("Hang", "ko"), "Kore");
+        assert_eq!(normalize_iso15924_script("Malayalam", "mal"), "Mlym");
+        assert_eq!(normalize_iso15924_script("Gurmukhi", "pan"), "Guru");
+        assert_eq!(normalize_iso15924_script("Tamil", "tam"), "Taml");
+        assert_eq!(normalize_iso15924_script("", "he"), "Hebr");
+        assert_eq!(normalize_iso15924_script("", "grc"), "Grek");
+        assert_eq!(normalize_iso15924_script("", "es"), "Latn");
+        assert_eq!(normalize_iso15924_script("", "en"), "Latn");
+        assert_eq!(normalize_iso15924_script("", "stp"), "Latn");
+
+        let root = resolve_workspace_root();
+        let manifest_path = root.join("packs/packs_manifest.json");
+        let raw = fs::read_to_string(&manifest_path).expect("read packs_manifest.json");
+        let json: serde_json::Value = serde_json::from_str(&raw).expect("parse packs_manifest.json");
+        let packs = json["packs"].as_array().expect("packs array");
+        assert_eq!(packs.len(), 262, "262 active packs parity after SLICE-PM-01 jid quarantine");
+        assert!(
+            !packs.iter().any(|p| p["lang"].as_str() == Some("jid")),
+            "quarantined jid must stay absent from active packs_manifest.json"
+        );
+        for p in packs {
+            let lang = p["lang"].as_str().unwrap_or("");
+            let script = p["script"].as_str().unwrap_or("");
+            assert_eq!(
+                script.len(),
+                4,
+                "packs_manifest script for {} must be 4-char ISO 15924, got {:?}",
+                lang,
+                script
+            );
+            assert_eq!(script, normalize_iso15924_script(script, lang));
+        }
     }
 }

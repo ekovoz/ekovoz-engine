@@ -1,0 +1,1758 @@
+# ==============================================================================
+# EVANGELIOS V2 — SEMILLA DECLARATIVA CANÓNICA (104 ENCUENTROS = 3,779/3,779 v.)
+# 4 Manuales Continuos de Discipulado (0 huecos · Doble Ritmo 1 Año / 2 Años)
+# Compilado y verificado por `cargo xtask compile-evangelios-v2` (D13, D36–D39)
+# ==============================================================================
+
+schema = "ekovoz.evangelios.seed.v2"
+total_canonical_verses = 3779
+total_encounters = 104
+annual_weeks = 52
+
+allowed_symbols = [
+  "sym-boat-net",
+  "sym-mount-wheat",
+  "sym-lamp-road",
+  "sym-water-vine",
+  "sym-bread",
+  "sym-seed",
+  "sym-door",
+  "sym-staff",
+  "sym-table",
+  "sym-cross",
+  "sym-stone",
+  "sym-dove",
+  "sym-coin",
+  "sym-harvest",
+  "sym-jar",
+  "sym-olive",
+]
+
+# ==============================================================================
+# MANUAL 1: MARCOS (MRK · 18 encuentros · 678 versículos · Pares 1..9)
+# ==============================================================================
+
+[[encounters]] # Bautismo y llamado junto al mar
+encounter_id = "mrk-01"
+book = "MRK"
+encounter_in_book = 1
+station = 1
+annual_week = 1
+annual_primary = true
+start_osis = "MRK.1.1"
+end_osis = "MRK.1.20"
+verse_count = 20
+symbol_id = "sym-boat-net"
+echo_ot_range = "ISA.40.3-ISA.40.5"
+echo_synoptic_fallback = "MAT.3.1-MAT.3.3"
+anchor_verse_osis = "MRK.1.17"
+echo_nt_at_quote = "ACT.13.24-ACT.13.25"
+echo_intrabook_fallback = "MRK.2.10-MRK.2.12"
+
+[[encounters]] # Un día en Capernaúm y el paralítico
+encounter_id = "mrk-02"
+book = "MRK"
+encounter_in_book = 2
+station = 1
+annual_week = 1
+annual_primary = false
+start_osis = "MRK.1.21"
+end_osis = "MRK.2.12"
+verse_count = 37
+symbol_id = "sym-door"
+echo_ot_range = "PSA.103.1-PSA.103.5"
+echo_synoptic_fallback = "LUK.5.17-LUK.5.20"
+anchor_verse_osis = "MRK.2.10"
+echo_nt_at_quote = "ACT.10.38-ACT.10.43"
+echo_intrabook_fallback = "MRK.3.33-MRK.3.35"
+
+[[encounters]] # La mesa de Leví, el sábado y los doce
+encounter_id = "mrk-03"
+book = "MRK"
+encounter_in_book = 3
+station = 1
+annual_week = 2
+annual_primary = true
+start_osis = "MRK.2.13"
+end_osis = "MRK.3.19"
+verse_count = 35
+symbol_id = "sym-table"
+echo_ot_range = "HOS.6.4-HOS.6.6"
+echo_synoptic_fallback = "MAT.9.9-MAT.9.13"
+anchor_verse_osis = "MRK.2.17"
+echo_nt_at_quote = "ROM.5.6-ROM.5.8"
+echo_intrabook_fallback = "MRK.4.39-MRK.4.41"
+
+[[encounters]] # La verdadera familia y el sembrador
+encounter_id = "mrk-04"
+book = "MRK"
+encounter_in_book = 4
+station = 1
+annual_week = 2
+annual_primary = false
+start_osis = "MRK.3.20"
+end_osis = "MRK.4.20"
+verse_count = 36
+symbol_id = "sym-seed"
+echo_ot_range = "ISA.55.10-ISA.55.11"
+echo_synoptic_fallback = "LUK.8.11-LUK.8.15"
+anchor_verse_osis = "MRK.4.20"
+echo_intrabook_fallback = "MRK.6.34-MRK.6.37"
+
+[[encounters]] # La tormenta calmada y el gadareno
+encounter_id = "mrk-05"
+book = "MRK"
+encounter_in_book = 5
+station = 2
+annual_week = 3
+annual_primary = true
+start_osis = "MRK.4.21"
+end_osis = "MRK.5.20"
+verse_count = 41
+symbol_id = "sym-boat-net"
+echo_ot_range = "PSA.107.23-PSA.107.30"
+echo_synoptic_fallback = "LUK.8.22-LUK.8.25"
+anchor_verse_osis = "MRK.4.41"
+echo_intrabook_fallback = "MRK.8.27-MRK.8.29"
+
+[[encounters]] # Jairo, la mujer con flujo y rechazo en Nazaret
+encounter_id = "mrk-06"
+book = "MRK"
+encounter_in_book = 6
+station = 2
+annual_week = 3
+annual_primary = false
+start_osis = "MRK.5.21"
+end_osis = "MRK.6.6"
+verse_count = 29
+symbol_id = "sym-lamp-road"
+echo_ot_range = "PSA.30.1-PSA.30.5"
+echo_synoptic_fallback = "LUK.8.48-LUK.8.50"
+anchor_verse_osis = "MRK.5.36"
+echo_intrabook_fallback = "MRK.8.34-MRK.8.36"
+
+[[encounters]] # Envío de los doce, Juan el Bautista y 5,000 panes
+encounter_id = "mrk-07"
+book = "MRK"
+encounter_in_book = 7
+station = 2
+annual_week = 4
+annual_primary = true
+start_osis = "MRK.6.7"
+end_osis = "MRK.6.56"
+verse_count = 50
+symbol_id = "sym-bread"
+echo_ot_range = "EZK.34.11-EZK.34.15"
+echo_synoptic_fallback = "JHN.6.11-JHN.6.14"
+anchor_verse_osis = "MRK.6.34"
+echo_nt_at_quote = "1PE.5.2-1PE.5.4"
+echo_intrabook_fallback = "MRK.9.2-MRK.9.4"
+
+[[encounters]] # El corazón, la mujer sirofenicia y Efata
+encounter_id = "mrk-08"
+book = "MRK"
+encounter_in_book = 8
+station = 2
+annual_week = 4
+annual_primary = false
+start_osis = "MRK.7.1"
+end_osis = "MRK.7.37"
+verse_count = 37
+symbol_id = "sym-jar"
+echo_ot_range = "ISA.35.4-ISA.35.6"
+echo_synoptic_fallback = "MAT.15.10-MAT.15.14"
+anchor_verse_osis = "MRK.7.15"
+echo_intrabook_fallback = "MRK.10.43-MRK.10.45"
+
+[[encounters]] # El ciego de Betsaida y «Tú eres el Cristo»
+encounter_id = "mrk-09"
+book = "MRK"
+encounter_in_book = 9
+station = 2
+annual_week = 5
+annual_primary = true
+start_osis = "MRK.8.1"
+end_osis = "MRK.8.38"
+verse_count = 38
+symbol_id = "sym-cross"
+echo_ot_range = "PSA.146.5-PSA.146.8"
+echo_synoptic_fallback = "LUK.9.20-LUK.9.24"
+anchor_verse_osis = "MRK.8.34"
+echo_intrabook_fallback = "MRK.11.22-MRK.11.24"
+
+[[encounters]] # Transfiguración, padre clamando y ser el menor
+encounter_id = "mrk-10"
+book = "MRK"
+encounter_in_book = 10
+station = 3
+annual_week = 5
+annual_primary = false
+start_osis = "MRK.9.1"
+end_osis = "MRK.9.50"
+verse_count = 50
+symbol_id = "sym-mount-wheat"
+echo_ot_range = "DEU.18.15-DEU.18.18"
+echo_synoptic_fallback = "LUK.9.34-LUK.9.36"
+anchor_verse_osis = "MRK.9.24"
+echo_nt_at_quote = "ACT.3.22-ACT.3.24"
+echo_intrabook_fallback = "MRK.12.29-MRK.12.31"
+
+[[encounters]] # Los niños bendecidos y el hombre rico
+encounter_id = "mrk-11"
+book = "MRK"
+encounter_in_book = 11
+station = 3
+annual_week = 6
+annual_primary = false
+start_osis = "MRK.10.1"
+end_osis = "MRK.10.31"
+verse_count = 31
+symbol_id = "sym-coin"
+echo_ot_range = "PSA.131.1-PSA.131.3"
+echo_synoptic_fallback = "LUK.18.15-LUK.18.17"
+anchor_verse_osis = "MRK.10.14"
+echo_intrabook_fallback = "MRK.13.31-MRK.13.33"
+
+[[encounters]] # Servir, Bartimeo y entrada a Jerusalén
+encounter_id = "mrk-12"
+book = "MRK"
+encounter_in_book = 12
+station = 3
+annual_week = 6
+annual_primary = true
+start_osis = "MRK.10.32"
+end_osis = "MRK.11.11"
+verse_count = 32
+symbol_id = "sym-staff"
+echo_ot_range = "ZEC.9.9-ZEC.9.10"
+echo_synoptic_fallback = "LUK.19.35-LUK.19.38"
+anchor_verse_osis = "MRK.10.45"
+echo_intrabook_fallback = "MRK.14.22-MRK.14.24"
+
+[[encounters]] # Casa de oración, labradores y piedra angular
+encounter_id = "mrk-13"
+book = "MRK"
+encounter_in_book = 13
+station = 3
+annual_week = 7
+annual_primary = false
+start_osis = "MRK.11.12"
+end_osis = "MRK.12.17"
+verse_count = 39
+symbol_id = "sym-stone"
+echo_ot_range = "PSA.118.22-PSA.118.26"
+echo_synoptic_fallback = "MAT.21.42-MAT.21.44"
+anchor_verse_osis = "MRK.11.24"
+echo_nt_at_quote = "1PE.2.6-1PE.2.8"
+echo_intrabook_fallback = "MRK.15.37-MRK.15.39"
+
+[[encounters]] # El gran mandamiento y la viuda pobre
+encounter_id = "mrk-14"
+book = "MRK"
+encounter_in_book = 14
+station = 3
+annual_week = 7
+annual_primary = true
+start_osis = "MRK.12.18"
+end_osis = "MRK.12.44"
+verse_count = 27
+symbol_id = "sym-lamp-road"
+echo_ot_range = "DEU.6.4-DEU.6.6"
+echo_synoptic_fallback = "MAT.22.36-MAT.22.40"
+anchor_verse_osis = "MRK.12.30"
+echo_nt_at_quote = "ROM.13.8-ROM.13.10"
+echo_intrabook_fallback = "MRK.16.5-MRK.16.7"
+
+[[encounters]] # Discurso en el Monte de los Olivos: velen
+encounter_id = "mrk-15"
+book = "MRK"
+encounter_in_book = 15
+station = 4
+annual_week = 8
+annual_primary = false
+start_osis = "MRK.13.1"
+end_osis = "MRK.13.37"
+verse_count = 37
+symbol_id = "sym-olive"
+echo_ot_range = "DAN.7.13-DAN.7.14"
+echo_synoptic_fallback = "LUK.21.27-LUK.21.33"
+anchor_verse_osis = "MRK.13.31"
+echo_nt_at_quote = "REV.1.7-REV.1.8"
+echo_intrabook_fallback = "MRK.1.14-MRK.1.17"
+
+[[encounters]] # Perfume de Betania, Cena, Getsemaní y arresto
+encounter_id = "mrk-16"
+book = "MRK"
+encounter_in_book = 16
+station = 4
+annual_week = 8
+annual_primary = true
+start_osis = "MRK.14.1"
+end_osis = "MRK.14.52"
+verse_count = 52
+symbol_id = "sym-table"
+echo_ot_range = "EXO.24.6-EXO.24.8"
+echo_synoptic_fallback = "LUK.22.19-LUK.22.22"
+anchor_verse_osis = "MRK.14.36"
+echo_nt_at_quote = "HEB.9.14-HEB.9.15"
+echo_intrabook_fallback = "MRK.2.10-MRK.2.12"
+
+[[encounters]] # Juicio, negación de Pedro y Pilato
+encounter_id = "mrk-17"
+book = "MRK"
+encounter_in_book = 17
+station = 4
+annual_week = 9
+annual_primary = false
+start_osis = "MRK.14.53"
+end_osis = "MRK.15.20"
+verse_count = 40
+symbol_id = "sym-door"
+echo_ot_range = "ISA.53.7-ISA.53.9"
+echo_synoptic_fallback = "LUK.22.60-LUK.22.62"
+anchor_verse_osis = "MRK.14.62"
+echo_nt_at_quote = "ACT.8.32-ACT.8.35"
+echo_intrabook_fallback = "MRK.3.33-MRK.3.35"
+
+[[encounters]] # Camino a la cruz, centurión y resurrección
+encounter_id = "mrk-18"
+book = "MRK"
+encounter_in_book = 18
+station = 4
+annual_week = 9
+annual_primary = true
+start_osis = "MRK.15.21"
+end_osis = "MRK.16.20"
+verse_count = 47
+symbol_id = "sym-cross"
+echo_ot_range = "PSA.22.1-PSA.22.8"
+echo_synoptic_fallback = "MAT.28.5-MAT.28.8"
+anchor_verse_osis = "MRK.15.39"
+
+# ==============================================================================
+# MANUAL 2: MATEO (MAT · 30 encuentros · 1,071 versículos · Pares 10..24)
+# ==============================================================================
+echo_nt_at_quote = "1PE.2.22-1PE.2.24"
+echo_intrabook_fallback = "MRK.4.39-MRK.4.41"
+
+[[encounters]] # Genealogía, nacimiento y visita de los magos
+encounter_id = "mat-01"
+book = "MAT"
+encounter_in_book = 1
+station = 1
+annual_week = 10
+annual_primary = true
+start_osis = "MAT.1.1"
+end_osis = "MAT.2.23"
+verse_count = 48
+symbol_id = "sym-lamp-road"
+echo_ot_range = "ISA.7.14-ISA.7.16"
+echo_synoptic_fallback = "LUK.2.10-LUK.2.12"
+anchor_verse_osis = "MAT.1.21"
+echo_nt_at_quote = "ACT.13.22-ACT.13.23"
+echo_intrabook_fallback = "MAT.4.17-MAT.4.19"
+
+[[encounters]] # Bautismo, tentación e inicio en Galilea
+encounter_id = "mat-02"
+book = "MAT"
+encounter_in_book = 2
+station = 1
+annual_week = 10
+annual_primary = false
+start_osis = "MAT.3.1"
+end_osis = "MAT.4.25"
+verse_count = 42
+symbol_id = "sym-dove"
+echo_ot_range = "DEU.8.1-DEU.8.5"
+echo_synoptic_fallback = "MRK.1.14-MRK.1.17"
+anchor_verse_osis = "MAT.4.19"
+echo_nt_at_quote = "HEB.2.17-HEB.2.18"
+echo_intrabook_fallback = "MAT.5.3-MAT.5.6"
+
+[[encounters]] # Sermón del Monte I: Bienaventuranzas, sal, luz, amor
+encounter_id = "mat-03"
+book = "MAT"
+encounter_in_book = 3
+station = 1
+annual_week = 11
+annual_primary = true
+start_osis = "MAT.5.1"
+end_osis = "MAT.5.48"
+verse_count = 48
+symbol_id = "sym-mount-wheat"
+echo_ot_range = "ISA.61.1-ISA.61.3"
+echo_synoptic_fallback = "LUK.6.20-LUK.6.23"
+anchor_verse_osis = "MAT.5.14"
+echo_nt_at_quote = "ROM.12.14-ROM.12.18"
+echo_intrabook_fallback = "MAT.7.24-MAT.7.25"
+
+[[encounters]] # Sermón del Monte II: Padrenuestro y buscar el Reino
+encounter_id = "mat-04"
+book = "MAT"
+encounter_in_book = 4
+station = 1
+annual_week = 11
+annual_primary = false
+start_osis = "MAT.6.1"
+end_osis = "MAT.6.34"
+verse_count = 34
+symbol_id = "sym-bread"
+echo_ot_range = "PSA.37.3-PSA.37.7"
+echo_synoptic_fallback = "LUK.12.29-LUK.12.31"
+anchor_verse_osis = "MAT.6.33"
+echo_intrabook_fallback = "MAT.9.36-MAT.9.38"
+
+[[encounters]] # Sermón del Monte III: puerta estrecha y casa sobre la roca
+encounter_id = "mat-05"
+book = "MAT"
+encounter_in_book = 5
+station = 1
+annual_week = 12
+annual_primary = true
+start_osis = "MAT.7.1"
+end_osis = "MAT.7.29"
+verse_count = 29
+symbol_id = "sym-stone"
+echo_ot_range = "PRO.10.25-PRO.10.28"
+echo_synoptic_fallback = "LUK.6.46-LUK.6.49"
+anchor_verse_osis = "MAT.7.24"
+echo_intrabook_fallback = "MAT.11.28-MAT.11.30"
+
+[[encounters]] # Leproso, centurión y tempestad calmada
+encounter_id = "mat-06"
+book = "MAT"
+encounter_in_book = 6
+station = 1
+annual_week = 12
+annual_primary = false
+start_osis = "MAT.8.1"
+end_osis = "MAT.8.34"
+verse_count = 34
+symbol_id = "sym-boat-net"
+echo_ot_range = "ISA.53.4-ISA.53.6"
+echo_synoptic_fallback = "MRK.4.39-MRK.4.41"
+anchor_verse_osis = "MAT.8.27"
+echo_nt_at_quote = "1PE.2.24-1PE.2.25"
+echo_intrabook_fallback = "MAT.12.18-MAT.12.21"
+
+[[encounters]] # Paralítico, Mateo, Jairo y mies mucha
+encounter_id = "mat-07"
+book = "MAT"
+encounter_in_book = 7
+station = 1
+annual_week = 13
+annual_primary = true
+start_osis = "MAT.9.1"
+end_osis = "MAT.9.38"
+verse_count = 38
+symbol_id = "sym-harvest"
+echo_ot_range = "NUM.27.16-NUM.27.18"
+echo_synoptic_fallback = "MRK.2.15-MRK.2.17"
+anchor_verse_osis = "MAT.9.36"
+echo_intrabook_fallback = "MAT.13.44-MAT.13.46"
+
+[[encounters]] # Envío de los doce: no teman
+encounter_id = "mat-08"
+book = "MAT"
+encounter_in_book = 8
+station = 2
+annual_week = 13
+annual_primary = false
+start_osis = "MAT.10.1"
+end_osis = "MAT.10.42"
+verse_count = 42
+symbol_id = "sym-staff"
+echo_ot_range = "JER.1.7-JER.1.9"
+echo_synoptic_fallback = "LUK.9.1-LUK.9.6"
+anchor_verse_osis = "MAT.10.39"
+echo_intrabook_fallback = "MAT.16.15-MAT.16.18"
+
+[[encounters]] # Juan en prisión y «Vengan a mí los cansados»
+encounter_id = "mat-09"
+book = "MAT"
+encounter_in_book = 9
+station = 2
+annual_week = 14
+annual_primary = true
+start_osis = "MAT.11.1"
+end_osis = "MAT.11.30"
+verse_count = 30
+symbol_id = "sym-door"
+echo_ot_range = "JER.6.16-JER.6.17"
+echo_synoptic_fallback = "LUK.7.21-LUK.7.23"
+anchor_verse_osis = "MAT.11.28"
+echo_nt_at_quote = "HEB.4.15-HEB.4.16"
+echo_intrabook_fallback = "MAT.18.21-MAT.18.22"
+
+[[encounters]] # Señor del sábado y la caña cascada
+encounter_id = "mat-10"
+book = "MAT"
+encounter_in_book = 10
+station = 2
+annual_week = 14
+annual_primary = false
+start_osis = "MAT.12.1"
+end_osis = "MAT.12.50"
+verse_count = 50
+symbol_id = "sym-mount-wheat"
+echo_ot_range = "ISA.42.1-ISA.42.4"
+echo_synoptic_fallback = "MRK.2.27-MRK.2.28"
+anchor_verse_osis = "MAT.12.20"
+echo_nt_at_quote = "ACT.10.37-ACT.10.38"
+echo_intrabook_fallback = "MAT.20.26-MAT.20.28"
+
+[[encounters]] # Parábolas del Reino I: sembrador y trigo/cizaña
+encounter_id = "mat-11"
+book = "MAT"
+encounter_in_book = 11
+station = 2
+annual_week = 15
+annual_primary = true
+start_osis = "MAT.13.1"
+end_osis = "MAT.13.30"
+verse_count = 30
+symbol_id = "sym-seed"
+echo_ot_range = "ISA.6.9-ISA.6.10"
+echo_synoptic_fallback = "MRK.4.14-MRK.4.20"
+anchor_verse_osis = "MAT.13.23"
+echo_nt_at_quote = "ACT.28.26-ACT.28.28"
+echo_intrabook_fallback = "MAT.22.37-MAT.22.40"
+
+[[encounters]] # Parábolas del Reino II: mostaza, tesoro y perla
+encounter_id = "mat-12"
+book = "MAT"
+encounter_in_book = 12
+station = 2
+annual_week = 15
+annual_primary = false
+start_osis = "MAT.13.31"
+end_osis = "MAT.13.52"
+verse_count = 22
+symbol_id = "sym-coin"
+echo_ot_range = "PSA.78.1-PSA.78.4"
+echo_synoptic_fallback = "MRK.4.30-MRK.4.32"
+anchor_verse_osis = "MAT.13.44"
+echo_intrabook_fallback = "MAT.26.26-MAT.26.28"
+
+[[encounters]] # Rechazo en Nazaret, 5,000 panes y caminar sobre el mar
+encounter_id = "mat-13"
+book = "MAT"
+encounter_in_book = 13
+station = 2
+annual_week = 16
+annual_primary = true
+start_osis = "MAT.13.53"
+end_osis = "MAT.14.36"
+verse_count = 42
+symbol_id = "sym-bread"
+echo_ot_range = "JOB.9.8-JOB.9.11"
+echo_synoptic_fallback = "MRK.6.48-MRK.6.51"
+anchor_verse_osis = "MAT.14.27"
+echo_intrabook_fallback = "MAT.28.18-MAT.28.20"
+
+[[encounters]] # El corazón, la mujer cananea y 4,000 panes
+encounter_id = "mat-14"
+book = "MAT"
+encounter_in_book = 14
+station = 2
+annual_week = 16
+annual_primary = false
+start_osis = "MAT.15.1"
+end_osis = "MAT.15.39"
+verse_count = 39
+symbol_id = "sym-table"
+echo_ot_range = "ISA.29.13-ISA.29.14"
+echo_synoptic_fallback = "MRK.7.26-MRK.7.30"
+anchor_verse_osis = "MAT.15.28"
+echo_intrabook_fallback = "MAT.1.21-MAT.1.23"
+
+[[encounters]] # «Tú eres el Cristo» y seguir con la cruz
+encounter_id = "mat-15"
+book = "MAT"
+encounter_in_book = 15
+station = 2
+annual_week = 17
+annual_primary = true
+start_osis = "MAT.16.1"
+end_osis = "MAT.16.28"
+verse_count = 28
+symbol_id = "sym-cross"
+echo_ot_range = "ISA.22.21-ISA.22.22"
+echo_synoptic_fallback = "MRK.8.27-MRK.8.30"
+anchor_verse_osis = "MAT.16.16"
+echo_nt_at_quote = "ROM.10.9-ROM.10.11"
+echo_intrabook_fallback = "MAT.4.17-MAT.4.19"
+
+[[encounters]] # Transfiguración y fe como grano de mostaza
+encounter_id = "mat-16"
+book = "MAT"
+encounter_in_book = 16
+station = 3
+annual_week = 17
+annual_primary = false
+start_osis = "MAT.17.1"
+end_osis = "MAT.17.27"
+verse_count = 27
+symbol_id = "sym-mount-wheat"
+echo_ot_range = "EXO.24.15-EXO.24.18"
+echo_synoptic_fallback = "LUK.9.34-LUK.9.36"
+anchor_verse_osis = "MAT.17.5"
+echo_intrabook_fallback = "MAT.5.3-MAT.5.6"
+
+[[encounters]] # Humildad, oveja perdida y perdonar setenta veces siete
+encounter_id = "mat-17"
+book = "MAT"
+encounter_in_book = 17
+station = 3
+annual_week = 18
+annual_primary = true
+start_osis = "MAT.18.1"
+end_osis = "MAT.18.35"
+verse_count = 35
+symbol_id = "sym-staff"
+echo_ot_range = "EZK.34.11-EZK.34.16"
+echo_synoptic_fallback = "LUK.15.4-LUK.15.7"
+anchor_verse_osis = "MAT.18.20"
+echo_intrabook_fallback = "MAT.7.24-MAT.7.25"
+
+[[encounters]] # Niños, joven rico y «para Dios todo es posible»
+encounter_id = "mat-18"
+book = "MAT"
+encounter_in_book = 18
+station = 3
+annual_week = 18
+annual_primary = false
+start_osis = "MAT.19.1"
+end_osis = "MAT.19.30"
+verse_count = 30
+symbol_id = "sym-door"
+echo_ot_range = "GEN.2.23-GEN.2.24"
+echo_synoptic_fallback = "MRK.10.24-MRK.10.27"
+anchor_verse_osis = "MAT.19.26"
+echo_nt_at_quote = "GAL.3.26-GAL.3.28"
+echo_intrabook_fallback = "MAT.9.36-MAT.9.38"
+
+[[encounters]] # Obreros de la viña, servir y dos ciegos
+encounter_id = "mat-19"
+book = "MAT"
+encounter_in_book = 19
+station = 3
+annual_week = 19
+annual_primary = true
+start_osis = "MAT.20.1"
+end_osis = "MAT.20.34"
+verse_count = 34
+symbol_id = "sym-coin"
+echo_ot_range = "ISA.53.10-ISA.53.12"
+echo_synoptic_fallback = "MRK.10.42-MRK.10.45"
+anchor_verse_osis = "MAT.20.28"
+echo_intrabook_fallback = "MAT.11.28-MAT.11.30"
+
+[[encounters]] # Entrada triunfal, templo y labradores malvados
+encounter_id = "mat-20"
+book = "MAT"
+encounter_in_book = 20
+station = 3
+annual_week = 19
+annual_primary = false
+start_osis = "MAT.21.1"
+end_osis = "MAT.21.46"
+verse_count = 46
+symbol_id = "sym-stone"
+echo_ot_range = "ZEC.9.9-ZEC.9.10"
+echo_synoptic_fallback = "LUK.19.35-LUK.19.38"
+anchor_verse_osis = "MAT.21.9"
+echo_nt_at_quote = "1PE.2.6-1PE.2.8"
+echo_intrabook_fallback = "MAT.12.18-MAT.12.21"
+
+[[encounters]] # Fiesta de bodas y el gran mandamiento
+encounter_id = "mat-21"
+book = "MAT"
+encounter_in_book = 21
+station = 3
+annual_week = 20
+annual_primary = true
+start_osis = "MAT.22.1"
+end_osis = "MAT.22.46"
+verse_count = 46
+symbol_id = "sym-table"
+echo_ot_range = "PSA.110.1-PSA.110.4"
+echo_synoptic_fallback = "MRK.12.28-MRK.12.31"
+anchor_verse_osis = "MAT.22.37"
+echo_nt_at_quote = "HEB.1.13-HEB.1.14"
+echo_intrabook_fallback = "MAT.13.44-MAT.13.46"
+
+[[encounters]] # Contra la hipocresía y lamento sobre Jerusalén
+encounter_id = "mat-22"
+book = "MAT"
+encounter_in_book = 22
+station = 3
+annual_week = 20
+annual_primary = false
+start_osis = "MAT.23.1"
+end_osis = "MAT.23.39"
+verse_count = 39
+symbol_id = "sym-jar"
+echo_ot_range = "MIC.6.6-MIC.6.8"
+echo_synoptic_fallback = "LUK.13.34-LUK.13.35"
+anchor_verse_osis = "MAT.23.11"
+echo_intrabook_fallback = "MAT.16.15-MAT.16.18"
+
+[[encounters]] # Señales del fin: «el cielo y la tierra pasarán»
+encounter_id = "mat-23"
+book = "MAT"
+encounter_in_book = 23
+station = 3
+annual_week = 21
+annual_primary = true
+start_osis = "MAT.24.1"
+end_osis = "MAT.24.35"
+verse_count = 35
+symbol_id = "sym-olive"
+echo_ot_range = "DAN.7.13-DAN.7.14"
+echo_synoptic_fallback = "MRK.13.26-MRK.13.31"
+anchor_verse_osis = "MAT.24.35"
+echo_intrabook_fallback = "MAT.18.21-MAT.18.22"
+
+[[encounters]] # El siervo vigilante y las diez vírgenes
+encounter_id = "mat-24"
+book = "MAT"
+encounter_in_book = 24
+station = 3
+annual_week = 21
+annual_primary = false
+start_osis = "MAT.24.36"
+end_osis = "MAT.25.13"
+verse_count = 29
+symbol_id = "sym-lamp-road"
+echo_ot_range = "PRO.4.18-PRO.4.23"
+echo_synoptic_fallback = "LUK.12.35-LUK.12.40"
+anchor_verse_osis = "MAT.25.13"
+echo_intrabook_fallback = "MAT.20.26-MAT.20.28"
+
+[[encounters]] # Los talentos y el juicio de las naciones
+encounter_id = "mat-25"
+book = "MAT"
+encounter_in_book = 25
+station = 3
+annual_week = 22
+annual_primary = true
+start_osis = "MAT.25.14"
+end_osis = "MAT.25.46"
+verse_count = 33
+symbol_id = "sym-bread"
+echo_ot_range = "ISA.58.6-ISA.58.8"
+echo_synoptic_fallback = "LUK.19.16-LUK.19.19"
+anchor_verse_osis = "MAT.25.40"
+echo_intrabook_fallback = "MAT.22.37-MAT.22.40"
+
+[[encounters]] # Perfume en Betania y la Última Cena
+encounter_id = "mat-26"
+book = "MAT"
+encounter_in_book = 26
+station = 4
+annual_week = 22
+annual_primary = false
+start_osis = "MAT.26.1"
+end_osis = "MAT.26.35"
+verse_count = 35
+symbol_id = "sym-table"
+echo_ot_range = "JER.31.31-JER.31.34"
+echo_synoptic_fallback = "MRK.14.22-MRK.14.25"
+anchor_verse_osis = "MAT.26.28"
+echo_nt_at_quote = "HEB.9.26-HEB.9.28"
+echo_intrabook_fallback = "MAT.28.18-MAT.28.20"
+
+[[encounters]] # Getsemaní, juicio ante Caifás y negación de Pedro
+encounter_id = "mat-27"
+book = "MAT"
+encounter_in_book = 27
+station = 4
+annual_week = 23
+annual_primary = true
+start_osis = "MAT.26.36"
+end_osis = "MAT.26.75"
+verse_count = 40
+symbol_id = "sym-door"
+echo_ot_range = "PSA.41.7-PSA.41.10"
+echo_synoptic_fallback = "LUK.22.66-LUK.22.71"
+anchor_verse_osis = "MAT.26.64"
+echo_intrabook_fallback = "MAT.1.21-MAT.1.23"
+
+[[encounters]] # Judas, Pilato y la corona de espinas
+encounter_id = "mat-28"
+book = "MAT"
+encounter_in_book = 28
+station = 4
+annual_week = 23
+annual_primary = false
+start_osis = "MAT.27.1"
+end_osis = "MAT.27.31"
+verse_count = 31
+symbol_id = "sym-coin"
+echo_ot_range = "ZEC.11.12-ZEC.11.13"
+echo_synoptic_fallback = "JHN.19.1-JHN.19.5"
+anchor_verse_osis = "MAT.27.22"
+echo_nt_at_quote = "ACT.2.23-ACT.2.24"
+echo_intrabook_fallback = "MAT.4.17-MAT.4.19"
+
+[[encounters]] # Crucifixión, velo rasgado y sepultura
+encounter_id = "mat-29"
+book = "MAT"
+encounter_in_book = 29
+station = 4
+annual_week = 24
+annual_primary = false
+start_osis = "MAT.27.32"
+end_osis = "MAT.27.66"
+verse_count = 35
+symbol_id = "sym-cross"
+echo_ot_range = "PSA.22.14-PSA.22.18"
+echo_synoptic_fallback = "MRK.15.37-MRK.15.39"
+anchor_verse_osis = "MAT.27.54"
+echo_nt_at_quote = "1PE.1.3-1PE.1.5"
+echo_intrabook_fallback = "MAT.5.3-MAT.5.6"
+
+[[encounters]] # Mañana de resurrección y «estoy con ustedes todos los días»
+encounter_id = "mat-30"
+book = "MAT"
+encounter_in_book = 30
+station = 4
+annual_week = 24
+annual_primary = true
+start_osis = "MAT.28.1"
+end_osis = "MAT.28.20"
+verse_count = 20
+symbol_id = "sym-mount-wheat"
+echo_ot_range = "GEN.12.1-GEN.12.3"
+echo_synoptic_fallback = "LUK.24.46-LUK.24.49"
+anchor_verse_osis = "MAT.28.20"
+
+# ==============================================================================
+# MANUAL 3: LUCAS (LUK · 32 encuentros · 1,151 versículos · Pares 25..40)
+# ==============================================================================
+echo_nt_at_quote = "REV.5.9-REV.5.10"
+echo_intrabook_fallback = "MAT.7.24-MAT.7.25"
+
+[[encounters]] # Anuncios a Zacarías y a María
+encounter_id = "luk-01"
+book = "LUK"
+encounter_in_book = 1
+station = 1
+annual_week = 25
+annual_primary = false
+start_osis = "LUK.1.1"
+end_osis = "LUK.1.38"
+verse_count = 38
+symbol_id = "sym-dove"
+echo_ot_range = "ISA.11.1-ISA.11.5"
+echo_synoptic_fallback = "MAT.1.18-MAT.1.23"
+anchor_verse_osis = "LUK.1.37"
+echo_intrabook_fallback = "LUK.1.46-LUK.1.49"
+
+[[encounters]] # Visitación, Magníficat y nacimiento de Juan
+encounter_id = "luk-02"
+book = "LUK"
+encounter_in_book = 2
+station = 1
+annual_week = 25
+annual_primary = true
+start_osis = "LUK.1.39"
+end_osis = "LUK.1.80"
+verse_count = 42
+symbol_id = "sym-lamp-road"
+echo_ot_range = "1SA.2.1-1SA.2.5"
+echo_synoptic_fallback = "MAT.3.1-MAT.3.3"
+anchor_verse_osis = "LUK.1.46"
+echo_nt_at_quote = "GAL.4.4-GAL.4.5"
+echo_intrabook_fallback = "LUK.4.18-LUK.4.19"
+
+[[encounters]] # Nacimiento en Belén, pastores y templo
+encounter_id = "luk-03"
+book = "LUK"
+encounter_in_book = 3
+station = 1
+annual_week = 26
+annual_primary = true
+start_osis = "LUK.2.1"
+end_osis = "LUK.2.52"
+verse_count = 52
+symbol_id = "sym-staff"
+echo_ot_range = "MIC.5.2-MIC.5.4"
+echo_synoptic_fallback = "MAT.2.1-MAT.2.6"
+anchor_verse_osis = "LUK.2.11"
+echo_intrabook_fallback = "LUK.5.31-LUK.5.32"
+
+[[encounters]] # Predicación de Juan, bautismo y genealogía
+encounter_id = "luk-04"
+book = "LUK"
+encounter_in_book = 4
+station = 1
+annual_week = 26
+annual_primary = false
+start_osis = "LUK.3.1"
+end_osis = "LUK.3.38"
+verse_count = 38
+symbol_id = "sym-water-vine"
+echo_ot_range = "ISA.40.3-ISA.40.5"
+echo_synoptic_fallback = "MRK.1.4-MRK.1.11"
+anchor_verse_osis = "LUK.3.22"
+echo_intrabook_fallback = "LUK.6.36-LUK.6.38"
+
+[[encounters]] # Tentación y lectura de Isaías en Nazaret
+encounter_id = "luk-05"
+book = "LUK"
+encounter_in_book = 5
+station = 1
+annual_week = 27
+annual_primary = true
+start_osis = "LUK.4.1"
+end_osis = "LUK.4.44"
+verse_count = 44
+symbol_id = "sym-lamp-road"
+echo_ot_range = "ISA.61.1-ISA.61.3"
+echo_synoptic_fallback = "MAT.4.1-MAT.4.11"
+anchor_verse_osis = "LUK.4.18"
+echo_nt_at_quote = "ACT.10.38-ACT.10.40"
+echo_intrabook_fallback = "LUK.7.47-LUK.7.50"
+
+[[encounters]] # Pesca milagrosa, leproso, paralítico y Leví
+encounter_id = "luk-06"
+book = "LUK"
+encounter_in_book = 6
+station = 1
+annual_week = 27
+annual_primary = false
+start_osis = "LUK.5.1"
+end_osis = "LUK.5.39"
+verse_count = 39
+symbol_id = "sym-boat-net"
+echo_ot_range = "ISA.6.5-ISA.6.8"
+echo_synoptic_fallback = "MRK.1.16-MRK.1.20"
+anchor_verse_osis = "LUK.5.32"
+echo_intrabook_fallback = "LUK.9.23-LUK.9.25"
+
+[[encounters]] # Los doce y Sermón del Llano: sean misericordiosos
+encounter_id = "luk-07"
+book = "LUK"
+encounter_in_book = 7
+station = 1
+annual_week = 28
+annual_primary = true
+start_osis = "LUK.6.1"
+end_osis = "LUK.6.49"
+verse_count = 49
+symbol_id = "sym-stone"
+echo_ot_range = "EXO.34.6-EXO.34.8"
+echo_synoptic_fallback = "MAT.5.1-MAT.5.12"
+anchor_verse_osis = "LUK.6.36"
+echo_intrabook_fallback = "LUK.10.25-LUK.10.28"
+
+[[encounters]] # Centurión, viuda de Naín y mensajeros de Juan
+encounter_id = "luk-08"
+book = "LUK"
+encounter_in_book = 8
+station = 1
+annual_week = 28
+annual_primary = false
+start_osis = "LUK.7.1"
+end_osis = "LUK.7.35"
+verse_count = 35
+symbol_id = "sym-seed"
+echo_ot_range = "1KI.17.17-1KI.17.24"
+echo_synoptic_fallback = "MAT.11.2-MAT.11.6"
+anchor_verse_osis = "LUK.7.22"
+echo_intrabook_fallback = "LUK.15.4-LUK.15.7"
+
+[[encounters]] # Mujer perdonada con perfume y el sembrador
+encounter_id = "luk-09"
+book = "LUK"
+encounter_in_book = 9
+station = 2
+annual_week = 29
+annual_primary = true
+start_osis = "LUK.7.36"
+end_osis = "LUK.8.21"
+verse_count = 36
+symbol_id = "sym-jar"
+echo_ot_range = "PSA.32.1-PSA.32.5"
+echo_synoptic_fallback = "MRK.4.1-MRK.4.9"
+anchor_verse_osis = "LUK.7.47"
+echo_intrabook_fallback = "LUK.18.13-LUK.18.14"
+
+[[encounters]] # Tormenta, gadareno, mujer con flujo y Jairo
+encounter_id = "luk-10"
+book = "LUK"
+encounter_in_book = 10
+station = 2
+annual_week = 29
+annual_primary = false
+start_osis = "LUK.8.22"
+end_osis = "LUK.8.56"
+verse_count = 35
+symbol_id = "sym-boat-net"
+echo_ot_range = "PSA.89.8-PSA.89.11"
+echo_synoptic_fallback = "MRK.5.35-MRK.5.42"
+anchor_verse_osis = "LUK.8.50"
+echo_intrabook_fallback = "LUK.19.9-LUK.19.10"
+
+[[encounters]] # 5,000 panes, confesión de Pedro, transfiguración y cierre de Galilea
+encounter_id = "luk-11"
+book = "LUK"
+encounter_in_book = 11
+station = 2
+annual_week = 30
+annual_primary = true
+start_osis = "LUK.9.1"
+end_osis = "LUK.9.50"
+verse_count = 50
+symbol_id = "sym-bread"
+echo_ot_range = "2KI.4.42-2KI.4.44"
+echo_synoptic_fallback = "MRK.8.27-MRK.8.35"
+anchor_verse_osis = "LUK.9.23"
+echo_intrabook_fallback = "LUK.22.19-LUK.22.20"
+
+[[encounters]] # Rostro hacia Jerusalén y envío de los setenta y dos
+encounter_id = "luk-12"
+book = "LUK"
+encounter_in_book = 12
+station = 2
+annual_week = 30
+annual_primary = false
+start_osis = "LUK.9.51"
+end_osis = "LUK.10.24"
+verse_count = 36
+symbol_id = "sym-lamp-road"
+echo_ot_range = "ISA.50.6-ISA.50.8"
+echo_synoptic_fallback = "MAT.9.37-MAT.9.38"
+anchor_verse_osis = "LUK.9.51"
+echo_intrabook_fallback = "LUK.23.42-LUK.23.43"
+
+[[encounters]] # El Buen Samaritano, Marta y María, y el Padrenuestro
+encounter_id = "luk-13"
+book = "LUK"
+encounter_in_book = 13
+station = 2
+annual_week = 31
+annual_primary = true
+start_osis = "LUK.10.25"
+end_osis = "LUK.11.13"
+verse_count = 31
+symbol_id = "sym-door"
+echo_ot_range = "LEV.19.17-LEV.19.18"
+echo_synoptic_fallback = "MAT.22.36-MAT.22.40"
+anchor_verse_osis = "LUK.10.27"
+echo_intrabook_fallback = "LUK.24.25-LUK.24.27"
+
+[[encounters]] # El dedo de Dios, señal de Jonás y verdad interior
+encounter_id = "luk-14"
+book = "LUK"
+encounter_in_book = 14
+station = 2
+annual_week = 31
+annual_primary = false
+start_osis = "LUK.11.14"
+end_osis = "LUK.11.54"
+verse_count = 41
+symbol_id = "sym-lamp-road"
+echo_ot_range = "EXO.8.18-EXO.8.19"
+echo_synoptic_fallback = "MAT.12.28-MAT.12.30"
+anchor_verse_osis = "LUK.11.28"
+echo_intrabook_fallback = "LUK.1.46-LUK.1.49"
+
+[[encounters]] # El rico insensato y «no temas, manada pequeña»
+encounter_id = "luk-15"
+book = "LUK"
+encounter_in_book = 15
+station = 2
+annual_week = 32
+annual_primary = true
+start_osis = "LUK.12.1"
+end_osis = "LUK.12.34"
+verse_count = 34
+symbol_id = "sym-coin"
+echo_ot_range = "PSA.23.1-PSA.23.4"
+echo_synoptic_fallback = "MAT.6.25-MAT.6.34"
+anchor_verse_osis = "LUK.12.32"
+echo_intrabook_fallback = "LUK.4.18-LUK.4.19"
+
+[[encounters]] # Siervos vigilantes y discernir el tiempo
+encounter_id = "luk-16"
+book = "LUK"
+encounter_in_book = 16
+station = 2
+annual_week = 32
+annual_primary = false
+start_osis = "LUK.12.35"
+end_osis = "LUK.12.59"
+verse_count = 25
+symbol_id = "sym-staff"
+echo_ot_range = "MIC.7.6-MIC.7.7"
+echo_synoptic_fallback = "MAT.24.42-MAT.24.46"
+anchor_verse_osis = "LUK.12.35"
+echo_intrabook_fallback = "LUK.5.31-LUK.5.32"
+
+[[encounters]] # Higuera estéril, mujer encorvada y puerta estrecha
+encounter_id = "luk-17"
+book = "LUK"
+encounter_in_book = 17
+station = 2
+annual_week = 33
+annual_primary = true
+start_osis = "LUK.13.1"
+end_osis = "LUK.13.35"
+verse_count = 35
+symbol_id = "sym-door"
+echo_ot_range = "ISA.5.1-ISA.5.4"
+echo_synoptic_fallback = "MAT.7.13-MAT.7.14"
+anchor_verse_osis = "LUK.13.24"
+echo_intrabook_fallback = "LUK.6.36-LUK.6.38"
+
+[[encounters]] # Gran banquete a los pobres y costo de seguir
+encounter_id = "luk-18"
+book = "LUK"
+encounter_in_book = 18
+station = 3
+annual_week = 33
+annual_primary = false
+start_osis = "LUK.14.1"
+end_osis = "LUK.14.35"
+verse_count = 35
+symbol_id = "sym-table"
+echo_ot_range = "PRO.25.6-PRO.25.7"
+echo_synoptic_fallback = "MAT.22.1-MAT.22.10"
+anchor_verse_osis = "LUK.14.11"
+echo_intrabook_fallback = "LUK.7.47-LUK.7.50"
+
+[[encounters]] # Oveja, moneda y el Padre del hijo pródigo
+encounter_id = "luk-19"
+book = "LUK"
+encounter_in_book = 19
+station = 3
+annual_week = 34
+annual_primary = true
+start_osis = "LUK.15.1"
+end_osis = "LUK.15.32"
+verse_count = 32
+symbol_id = "sym-coin"
+echo_ot_range = "JER.31.18-JER.31.20"
+echo_synoptic_fallback = "MAT.18.12-MAT.18.14"
+anchor_verse_osis = "LUK.15.20"
+echo_nt_at_quote = "1PE.2.24-1PE.2.25"
+echo_intrabook_fallback = "LUK.9.23-LUK.9.25"
+
+[[encounters]] # Fidelidad y el rico y Lázaro
+encounter_id = "luk-20"
+book = "LUK"
+encounter_in_book = 20
+station = 3
+annual_week = 34
+annual_primary = false
+start_osis = "LUK.16.1"
+end_osis = "LUK.16.31"
+verse_count = 31
+symbol_id = "sym-table"
+echo_ot_range = "DEU.15.7-DEU.15.11"
+echo_synoptic_fallback = "MAT.6.21-MAT.6.24"
+anchor_verse_osis = "LUK.16.13"
+echo_intrabook_fallback = "LUK.10.25-LUK.10.28"
+
+[[encounters]] # Diez leprosos agradecidos y el Reino entre ustedes
+encounter_id = "luk-21"
+book = "LUK"
+encounter_in_book = 21
+station = 3
+annual_week = 35
+annual_primary = true
+start_osis = "LUK.17.1"
+end_osis = "LUK.17.37"
+verse_count = 37
+symbol_id = "sym-jar"
+echo_ot_range = "2KI.5.10-2KI.5.15"
+echo_synoptic_fallback = "MAT.24.26-MAT.24.28"
+anchor_verse_osis = "LUK.17.21"
+echo_intrabook_fallback = "LUK.15.4-LUK.15.7"
+
+[[encounters]] # Viuda perseverante, publicano y ciego de Jericó
+encounter_id = "luk-22"
+book = "LUK"
+encounter_in_book = 22
+station = 3
+annual_week = 35
+annual_primary = false
+start_osis = "LUK.18.1"
+end_osis = "LUK.18.43"
+verse_count = 43
+symbol_id = "sym-stone"
+echo_ot_range = "PSA.51.15-PSA.51.17"
+echo_synoptic_fallback = "MRK.10.46-MRK.10.52"
+anchor_verse_osis = "LUK.18.14"
+echo_intrabook_fallback = "LUK.19.9-LUK.19.10"
+
+[[encounters]] # Zaqueo y las minas del Rey
+encounter_id = "luk-23"
+book = "LUK"
+encounter_in_book = 23
+station = 3
+annual_week = 36
+annual_primary = true
+start_osis = "LUK.19.1"
+end_osis = "LUK.19.27"
+verse_count = 27
+symbol_id = "sym-coin"
+echo_ot_range = "EZK.34.16-EZK.34.18"
+echo_synoptic_fallback = "MAT.25.14-MAT.25.23"
+anchor_verse_osis = "LUK.19.10"
+echo_intrabook_fallback = "LUK.22.19-LUK.22.20"
+
+[[encounters]] # Entrada, llanto sobre Jerusalén y labradores
+encounter_id = "luk-24"
+book = "LUK"
+encounter_in_book = 24
+station = 3
+annual_week = 36
+annual_primary = false
+start_osis = "LUK.19.28"
+end_osis = "LUK.20.19"
+verse_count = 40
+symbol_id = "sym-stone"
+echo_ot_range = "PSA.118.22-PSA.118.26"
+echo_synoptic_fallback = "MRK.11.7-MRK.11.11"
+anchor_verse_osis = "LUK.19.41"
+echo_nt_at_quote = "ACT.4.11-ACT.4.12"
+echo_intrabook_fallback = "LUK.23.42-LUK.23.43"
+
+[[encounters]] # Dios de vivos y la ofrenda de la viuda pobre
+encounter_id = "luk-25"
+book = "LUK"
+encounter_in_book = 25
+station = 3
+annual_week = 37
+annual_primary = false
+start_osis = "LUK.20.20"
+end_osis = "LUK.21.4"
+verse_count = 32
+symbol_id = "sym-coin"
+echo_ot_range = "EXO.3.4-EXO.3.6"
+echo_synoptic_fallback = "MRK.12.41-MRK.12.44"
+anchor_verse_osis = "LUK.20.38"
+echo_intrabook_fallback = "LUK.24.25-LUK.24.27"
+
+[[encounters]] # Señales y «levanten la cabeza»
+encounter_id = "luk-26"
+book = "LUK"
+encounter_in_book = 26
+station = 3
+annual_week = 37
+annual_primary = true
+start_osis = "LUK.21.5"
+end_osis = "LUK.21.38"
+verse_count = 34
+symbol_id = "sym-olive"
+echo_ot_range = "JOL.2.28-JOL.2.32"
+echo_synoptic_fallback = "MRK.13.28-MRK.13.33"
+anchor_verse_osis = "LUK.21.33"
+echo_nt_at_quote = "ACT.2.17-ACT.2.21"
+echo_intrabook_fallback = "LUK.1.46-LUK.1.49"
+
+[[encounters]] # Última Cena, nuevo pacto y el mayor que sirve
+encounter_id = "luk-27"
+book = "LUK"
+encounter_in_book = 27
+station = 4
+annual_week = 38
+annual_primary = true
+start_osis = "LUK.22.1"
+end_osis = "LUK.22.38"
+verse_count = 38
+symbol_id = "sym-table"
+echo_ot_range = "JER.31.31-JER.31.34"
+echo_synoptic_fallback = "MAT.26.26-MAT.26.29"
+anchor_verse_osis = "LUK.22.19"
+echo_nt_at_quote = "HEB.8.8-HEB.8.10"
+echo_intrabook_fallback = "LUK.4.18-LUK.4.19"
+
+[[encounters]] # Monte de los Olivos, arresto y mirada a Pedro
+encounter_id = "luk-28"
+book = "LUK"
+encounter_in_book = 28
+station = 4
+annual_week = 38
+annual_primary = false
+start_osis = "LUK.22.39"
+end_osis = "LUK.22.71"
+verse_count = 33
+symbol_id = "sym-olive"
+echo_ot_range = "PSA.42.5-PSA.42.8"
+echo_synoptic_fallback = "MRK.14.32-MRK.14.42"
+anchor_verse_osis = "LUK.22.42"
+echo_intrabook_fallback = "LUK.5.31-LUK.5.32"
+
+[[encounters]] # Jesús ante Pilato y Herodes
+encounter_id = "luk-29"
+book = "LUK"
+encounter_in_book = 29
+station = 4
+annual_week = 39
+annual_primary = false
+start_osis = "LUK.23.1"
+end_osis = "LUK.23.25"
+verse_count = 25
+symbol_id = "sym-door"
+echo_ot_range = "PSA.2.1-PSA.2.4"
+echo_synoptic_fallback = "JHN.18.33-JHN.18.38"
+anchor_verse_osis = "LUK.23.4"
+echo_nt_at_quote = "ACT.4.25-ACT.4.27"
+echo_intrabook_fallback = "LUK.6.36-LUK.6.38"
+
+[[encounters]] # «Padre, perdónalos», el ladrón en la cruz y sepultura
+encounter_id = "luk-30"
+book = "LUK"
+encounter_in_book = 30
+station = 4
+annual_week = 39
+annual_primary = true
+start_osis = "LUK.23.26"
+end_osis = "LUK.23.56"
+verse_count = 31
+symbol_id = "sym-cross"
+echo_ot_range = "ISA.53.10-ISA.53.12"
+echo_synoptic_fallback = "MAT.27.45-MAT.27.54"
+anchor_verse_osis = "LUK.23.34"
+echo_nt_at_quote = "ACT.8.32-ACT.8.35"
+echo_intrabook_fallback = "LUK.7.47-LUK.7.50"
+
+[[encounters]] # Tumba vacía y el camino a Emaús
+encounter_id = "luk-31"
+book = "LUK"
+encounter_in_book = 31
+station = 4
+annual_week = 40
+annual_primary = true
+start_osis = "LUK.24.1"
+end_osis = "LUK.24.35"
+verse_count = 35
+symbol_id = "sym-bread"
+echo_ot_range = "PSA.16.8-PSA.16.11"
+echo_synoptic_fallback = "JHN.20.1-JHN.20.18"
+anchor_verse_osis = "LUK.24.32"
+echo_nt_at_quote = "ACT.2.25-ACT.2.28"
+echo_intrabook_fallback = "LUK.9.23-LUK.9.25"
+
+[[encounters]] # Paz a ustedes, Escrituras abiertas y ascensión
+encounter_id = "luk-32"
+book = "LUK"
+encounter_in_book = 32
+station = 4
+annual_week = 40
+annual_primary = false
+start_osis = "LUK.24.36"
+end_osis = "LUK.24.53"
+verse_count = 18
+symbol_id = "sym-lamp-road"
+echo_ot_range = "PSA.110.1-PSA.110.4"
+echo_synoptic_fallback = "MAT.28.16-MAT.28.20"
+anchor_verse_osis = "LUK.24.47"
+
+# ==============================================================================
+# MANUAL 4: JUAN (JHN · 24 encuentros · 879 versículos · Pares 41..52)
+# ==============================================================================
+echo_nt_at_quote = "ACT.1.8-ACT.1.11"
+echo_intrabook_fallback = "LUK.10.25-LUK.10.28"
+
+[[encounters]] # El Verbo hecho carne, el Cordero y los primeros discípulos
+encounter_id = "jhn-01"
+book = "JHN"
+encounter_in_book = 1
+station = 1
+annual_week = 41
+annual_primary = true
+start_osis = "JHN.1.1"
+end_osis = "JHN.1.51"
+verse_count = 51
+symbol_id = "sym-water-vine"
+echo_ot_range = "GEN.1.1-GEN.1.5"
+echo_synoptic_fallback = "MRK.1.1-MRK.1.11"
+anchor_verse_osis = "JHN.1.14"
+echo_nt_at_quote = "HEB.1.1-HEB.1.3"
+echo_intrabook_fallback = "JHN.3.16-JHN.3.18"
+
+[[encounters]] # Bodas de Caná y purificación del templo
+encounter_id = "jhn-02"
+book = "JHN"
+encounter_in_book = 2
+station = 1
+annual_week = 41
+annual_primary = false
+start_osis = "JHN.2.1"
+end_osis = "JHN.2.25"
+verse_count = 25
+symbol_id = "sym-jar"
+echo_ot_range = "ISA.62.3-ISA.62.5"
+echo_synoptic_fallback = "MRK.11.15-MRK.11.17"
+anchor_verse_osis = "JHN.2.11"
+echo_intrabook_fallback = "JHN.4.13-JHN.4.14"
+
+[[encounters]] # Nicodemo: nacer de nuevo y el amor de Dios
+encounter_id = "jhn-03"
+book = "JHN"
+encounter_in_book = 3
+station = 1
+annual_week = 42
+annual_primary = true
+start_osis = "JHN.3.1"
+end_osis = "JHN.3.36"
+verse_count = 36
+symbol_id = "sym-dove"
+echo_ot_range = "NUM.21.6-NUM.21.9"
+echo_synoptic_fallback = "MRK.10.13-MRK.10.16"
+anchor_verse_osis = "JHN.3.16"
+echo_nt_at_quote = "ROM.5.8-ROM.5.10"
+echo_intrabook_fallback = "JHN.5.24-JHN.5.25"
+
+[[encounters]] # La mujer samaritana y el agua viva
+encounter_id = "jhn-04"
+book = "JHN"
+encounter_in_book = 4
+station = 1
+annual_week = 42
+annual_primary = false
+start_osis = "JHN.4.1"
+end_osis = "JHN.4.26"
+verse_count = 26
+symbol_id = "sym-jar"
+echo_ot_range = "ISA.12.2-ISA.12.4"
+echo_synoptic_fallback = "LUK.7.36-LUK.7.50"
+anchor_verse_osis = "JHN.4.14"
+echo_nt_at_quote = "REV.22.1-REV.22.2"
+echo_intrabook_fallback = "JHN.6.35-JHN.6.37"
+
+[[encounters]] # Cosecha en Samaria y el hijo del oficial
+encounter_id = "jhn-05"
+book = "JHN"
+encounter_in_book = 5
+station = 1
+annual_week = 43
+annual_primary = false
+start_osis = "JHN.4.27"
+end_osis = "JHN.4.54"
+verse_count = 28
+symbol_id = "sym-harvest"
+echo_ot_range = "PSA.126.4-PSA.126.6"
+echo_synoptic_fallback = "MAT.8.5-MAT.8.13"
+anchor_verse_osis = "JHN.4.42"
+echo_intrabook_fallback = "JHN.8.31-JHN.8.32"
+
+[[encounters]] # Estanque de Betesda y vida en el Hijo
+encounter_id = "jhn-06"
+book = "JHN"
+encounter_in_book = 6
+station = 1
+annual_week = 43
+annual_primary = true
+start_osis = "JHN.5.1"
+end_osis = "JHN.5.47"
+verse_count = 47
+symbol_id = "sym-door"
+echo_ot_range = "DEU.18.15-DEU.18.19"
+echo_synoptic_fallback = "MRK.2.1-MRK.2.12"
+anchor_verse_osis = "JHN.5.24"
+echo_nt_at_quote = "ACT.3.22-ACT.3.23"
+echo_intrabook_fallback = "JHN.10.11-JHN.10.14"
+
+[[encounters]] # 5,000 panes y caminar sobre el mar
+encounter_id = "jhn-07"
+book = "JHN"
+encounter_in_book = 7
+station = 2
+annual_week = 44
+annual_primary = false
+start_osis = "JHN.6.1"
+end_osis = "JHN.6.34"
+verse_count = 34
+symbol_id = "sym-boat-net"
+echo_ot_range = "EXO.16.11-EXO.16.15"
+echo_synoptic_fallback = "MRK.6.35-MRK.6.44"
+anchor_verse_osis = "JHN.6.29"
+echo_intrabook_fallback = "JHN.11.25-JHN.11.27"
+
+[[encounters]] # «Yo soy el pan de vida» y palabras de vida eterna
+encounter_id = "jhn-08"
+book = "JHN"
+encounter_in_book = 8
+station = 2
+annual_week = 44
+annual_primary = true
+start_osis = "JHN.6.35"
+end_osis = "JHN.6.71"
+verse_count = 37
+symbol_id = "sym-bread"
+echo_ot_range = "PSA.78.23-PSA.78.25"
+echo_synoptic_fallback = "MAT.16.13-MAT.16.17"
+anchor_verse_osis = "JHN.6.35"
+echo_nt_at_quote = "REV.2.17-REV.2.19"
+echo_intrabook_fallback = "JHN.13.34-JHN.13.35"
+
+[[encounters]] # Fiesta de los Tabernáculos: ríos de agua viva
+encounter_id = "jhn-09"
+book = "JHN"
+encounter_in_book = 9
+station = 2
+annual_week = 45
+annual_primary = true
+start_osis = "JHN.7.1"
+end_osis = "JHN.7.52"
+verse_count = 52
+symbol_id = "sym-water-vine"
+echo_ot_range = "EZK.47.1-EZK.47.9"
+echo_synoptic_fallback = "LUK.11.9-LUK.11.13"
+anchor_verse_osis = "JHN.7.37"
+echo_intrabook_fallback = "JHN.14.6-JHN.14.7"
+
+[[encounters]] # Mujer perdonada y «Yo soy la luz del mundo»
+encounter_id = "jhn-10"
+book = "JHN"
+encounter_in_book = 10
+station = 2
+annual_week = 45
+annual_primary = false
+start_osis = "JHN.7.53"
+end_osis = "JHN.8.30"
+verse_count = 31
+symbol_id = "sym-lamp-road"
+echo_ot_range = "ISA.49.6-ISA.49.8"
+echo_synoptic_fallback = "MAT.5.14-MAT.5.16"
+anchor_verse_osis = "JHN.8.12"
+echo_nt_at_quote = "ACT.13.47-ACT.13.48"
+echo_intrabook_fallback = "JHN.15.4-JHN.15.5"
+
+[[encounters]] # La verdad los hará libres y «Antes que Abraham, Yo soy»
+encounter_id = "jhn-11"
+book = "JHN"
+encounter_in_book = 11
+station = 2
+annual_week = 46
+annual_primary = false
+start_osis = "JHN.8.31"
+end_osis = "JHN.8.59"
+verse_count = 29
+symbol_id = "sym-stone"
+echo_ot_range = "EXO.3.13-EXO.3.15"
+echo_synoptic_fallback = "MAT.22.41-MAT.22.46"
+anchor_verse_osis = "JHN.8.32"
+echo_nt_at_quote = "GAL.3.13-GAL.3.14"
+echo_intrabook_fallback = "JHN.17.20-JHN.17.21"
+
+[[encounters]] # El ciego de nacimiento: «antes era ciego, ahora veo»
+encounter_id = "jhn-12"
+book = "JHN"
+encounter_in_book = 12
+station = 2
+annual_week = 46
+annual_primary = true
+start_osis = "JHN.9.1"
+end_osis = "JHN.9.41"
+verse_count = 41
+symbol_id = "sym-lamp-road"
+echo_ot_range = "ISA.42.6-ISA.42.7"
+echo_synoptic_fallback = "MRK.8.22-MRK.8.26"
+anchor_verse_osis = "JHN.9.25"
+echo_intrabook_fallback = "JHN.19.28-JHN.19.30"
+
+[[encounters]] # «Yo soy el buen pastor» y la puerta de las ovejas
+encounter_id = "jhn-13"
+book = "JHN"
+encounter_in_book = 13
+station = 2
+annual_week = 47
+annual_primary = true
+start_osis = "JHN.10.1"
+end_osis = "JHN.10.42"
+verse_count = 42
+symbol_id = "sym-staff"
+echo_ot_range = "PSA.23.1-PSA.23.6"
+echo_synoptic_fallback = "LUK.15.3-LUK.15.7"
+anchor_verse_osis = "JHN.10.11"
+echo_nt_at_quote = "1PE.5.2-1PE.5.4"
+echo_intrabook_fallback = "JHN.20.30-JHN.20.31"
+
+[[encounters]] # «Yo soy la resurrección y la vida»: Lázaro
+encounter_id = "jhn-14"
+book = "JHN"
+encounter_in_book = 14
+station = 3
+annual_week = 47
+annual_primary = false
+start_osis = "JHN.11.1"
+end_osis = "JHN.11.44"
+verse_count = 44
+symbol_id = "sym-stone"
+echo_ot_range = "ISA.25.7-ISA.25.9"
+echo_synoptic_fallback = "LUK.7.11-LUK.7.17"
+anchor_verse_osis = "JHN.11.25"
+echo_nt_at_quote = "REV.1.17-REV.1.18"
+echo_intrabook_fallback = "JHN.1.1-JHN.1.4"
+
+[[encounters]] # Complot, perfume de María y entrada a Jerusalén
+encounter_id = "jhn-15"
+book = "JHN"
+encounter_in_book = 15
+station = 3
+annual_week = 48
+annual_primary = false
+start_osis = "JHN.11.45"
+end_osis = "JHN.12.19"
+verse_count = 32
+symbol_id = "sym-jar"
+echo_ot_range = "ZEC.9.9-ZEC.9.10"
+echo_synoptic_fallback = "MRK.11.7-MRK.11.10"
+anchor_verse_osis = "JHN.12.13"
+echo_intrabook_fallback = "JHN.1.14-JHN.1.17"
+
+[[encounters]] # El grano de trigo y cierre del Libro de las Señales
+encounter_id = "jhn-16"
+book = "JHN"
+encounter_in_book = 16
+station = 3
+annual_week = 48
+annual_primary = true
+start_osis = "JHN.12.20"
+end_osis = "JHN.12.50"
+verse_count = 31
+symbol_id = "sym-seed"
+echo_ot_range = "ISA.53.1-ISA.53.3"
+echo_synoptic_fallback = "MRK.8.34-MRK.8.37"
+anchor_verse_osis = "JHN.12.24"
+echo_nt_at_quote = "ROM.10.16-ROM.10.17"
+echo_intrabook_fallback = "JHN.3.16-JHN.3.18"
+
+[[encounters]] # Libro de la Gloria: lavatorio de pies y mandamiento nuevo
+encounter_id = "jhn-17"
+book = "JHN"
+encounter_in_book = 17
+station = 3
+annual_week = 49
+annual_primary = true
+start_osis = "JHN.13.1"
+end_osis = "JHN.13.38"
+verse_count = 38
+symbol_id = "sym-jar"
+echo_ot_range = "PSA.41.7-PSA.41.9"
+echo_synoptic_fallback = "LUK.22.24-LUK.22.27"
+anchor_verse_osis = "JHN.13.34"
+echo_intrabook_fallback = "JHN.4.13-JHN.4.14"
+
+[[encounters]] # «Yo soy el camino, la verdad y la vida» y el Consolador
+encounter_id = "jhn-18"
+book = "JHN"
+encounter_in_book = 18
+station = 3
+annual_week = 49
+annual_primary = false
+start_osis = "JHN.14.1"
+end_osis = "JHN.14.31"
+verse_count = 31
+symbol_id = "sym-lamp-road"
+echo_ot_range = "ISA.30.20-ISA.30.21"
+echo_synoptic_fallback = "MAT.11.27-MAT.11.30"
+anchor_verse_osis = "JHN.14.6"
+echo_intrabook_fallback = "JHN.5.24-JHN.5.25"
+
+[[encounters]] # «Yo soy la vid verdadera» y el Espíritu de verdad
+encounter_id = "jhn-19"
+book = "JHN"
+encounter_in_book = 19
+station = 3
+annual_week = 50
+annual_primary = false
+start_osis = "JHN.15.1"
+end_osis = "JHN.16.15"
+verse_count = 42
+symbol_id = "sym-water-vine"
+echo_ot_range = "PSA.80.8-PSA.80.15"
+echo_synoptic_fallback = "MAT.21.33-MAT.21.43"
+anchor_verse_osis = "JHN.15.5"
+echo_nt_at_quote = "REV.5.5-REV.5.6"
+echo_intrabook_fallback = "JHN.6.35-JHN.6.37"
+
+[[encounters]] # Tristeza vuelta en gozo y la oración por la unidad
+encounter_id = "jhn-20"
+book = "JHN"
+encounter_in_book = 20
+station = 3
+annual_week = 50
+annual_primary = true
+start_osis = "JHN.16.16"
+end_osis = "JHN.17.26"
+verse_count = 44
+symbol_id = "sym-table"
+echo_ot_range = "PSA.133.1-PSA.133.3"
+echo_synoptic_fallback = "MAT.6.9-MAT.6.13"
+anchor_verse_osis = "JHN.17.3"
+echo_intrabook_fallback = "JHN.8.31-JHN.8.32"
+
+[[encounters]] # Arresto en el huerto, Pedro y juicio ante Pilato
+encounter_id = "jhn-21"
+book = "JHN"
+encounter_in_book = 21
+station = 4
+annual_week = 51
+annual_primary = false
+start_osis = "JHN.18.1"
+end_osis = "JHN.18.40"
+verse_count = 40
+symbol_id = "sym-door"
+echo_ot_range = "PSA.2.1-PSA.2.4"
+echo_synoptic_fallback = "MRK.15.1-MRK.15.15"
+anchor_verse_osis = "JHN.18.37"
+echo_nt_at_quote = "ACT.4.25-ACT.4.27"
+echo_intrabook_fallback = "JHN.10.11-JHN.10.14"
+
+[[encounters]] # «Consumado es»: la cruz y sepultura en el huerto
+encounter_id = "jhn-22"
+book = "JHN"
+encounter_in_book = 22
+station = 4
+annual_week = 51
+annual_primary = true
+start_osis = "JHN.19.1"
+end_osis = "JHN.19.42"
+verse_count = 42
+symbol_id = "sym-cross"
+echo_ot_range = "EXO.12.43-EXO.12.46"
+echo_synoptic_fallback = "LUK.23.44-LUK.23.49"
+anchor_verse_osis = "JHN.19.30"
+echo_nt_at_quote = "1PE.1.18-1PE.1.19"
+echo_intrabook_fallback = "JHN.11.25-JHN.11.27"
+
+[[encounters]] # Tumba vacía, María y Tomás: «¡Señor mío y Dios mío!»
+encounter_id = "jhn-23"
+book = "JHN"
+encounter_in_book = 23
+station = 4
+annual_week = 52
+annual_primary = true
+start_osis = "JHN.20.1"
+end_osis = "JHN.20.31"
+verse_count = 31
+symbol_id = "sym-stone"
+echo_ot_range = "PSA.118.19-PSA.118.24"
+echo_synoptic_fallback = "LUK.24.36-LUK.24.43"
+anchor_verse_osis = "JHN.20.31"
+echo_intrabook_fallback = "JHN.13.34-JHN.13.35"
+
+[[encounters]] # Desayuno en la playa y restauración de Pedro
+encounter_id = "jhn-24"
+book = "JHN"
+encounter_in_book = 24
+station = 4
+annual_week = 52
+annual_primary = false
+start_osis = "JHN.21.1"
+end_osis = "JHN.21.25"
+verse_count = 25
+symbol_id = "sym-boat-net"
+echo_ot_range = "EZK.34.23-EZK.34.25"
+echo_synoptic_fallback = "LUK.5.4-LUK.5.11"
+anchor_verse_osis = "JHN.21.17"
+echo_intrabook_fallback = "JHN.14.6-JHN.14.7"

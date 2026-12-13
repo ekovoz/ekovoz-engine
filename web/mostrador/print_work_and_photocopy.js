@@ -5,6 +5,8 @@
 // ============================================================================
 
 import { escapeHtml } from "./bridge_and_chapter.js";
+import { svgIcon } from "./svg_icons.js";
+import { SEED_PACKS_FALLBACK_COUNT } from "./catalog_counts_ssot.js";
 import { isRtlLocale } from "./i18n.js";
 import {
   auditFoldedPageOrder,
@@ -31,14 +33,6 @@ if (/^(letter|us[-_]?letter|carta)$/.test(clean)) return "letter";
 if (clean.includes("a3")) return "a3";
 if (clean.includes("folio") || clean.includes("oficio")) return "folio";
 return "a4";
-}
-
-export function formatStandardPaperBadge(raw = "a4") {
-const norm = normalizeStandardPaperFormat(raw);
-if (norm === "letter") return "US-LETTER";
-if (norm === "a3") return "A3";
-if (norm === "folio") return "FOLIO";
-return "A4";
 }
 
 export function resolveUnifiedSauvolaState(state = {}) {
@@ -68,19 +62,42 @@ workCtx.activeWork === "felices"
 ? "Prints 27 bilingual plates / selected paper format alongside the passage anchor."
 : "Imprime las 27 láminas bilingües / tamaño activo junto con el pasaje bíblico ancla."
 : isEn
-? "Prints the 52 liturgical gospel sheets / active paper format alongside the passage anchor."
-: "Imprime las 52 láminas litúrgicas del evangelio / papel activo junto con el pasaje ancla.";
+? "Prints continuous Gospel manuals (1..N or 4N booklet) in the active paper format."
+: "Imprime los manuales continuos de Evangelios (libro 1..N o cuadernillo 4N) en el papel activo.";
+const paperNow = normalizeStandardPaperFormat(state?.paperFormat || "a4");
+const bibleToggleBtn = `<button type="button" class="uls-chip" data-work-print-toggle-bible="true" aria-expanded="${state?.showBibleAnchorPrint ? "true" : "false"}">${svgIcon("book", { size: 14 })} ${isEn ? "Related Bible options" : "Lectura bíblica relacionada"}</button>`;
+const workQuickHtml = workCtx.activeWork === "felices"
+? `<div class="ek-row-wrap ek-mt-xs" data-work-print-controls="felices">` +
+`<button type="button" class="uls-chip" data-work-print-paper="letter" aria-pressed="${paperNow === "letter"}">${isEn ? "Letter (Carta)" : "Tamaño Carta"}</button>` +
+`<button type="button" class="uls-chip" data-work-print-paper="a4" aria-pressed="${paperNow === "a4"}">ISO A4</button>` +
+`<button type="button" class="uls-chip" data-work-print-action="felices-sheets">${isEn ? "Loose Sheets (PDF)" : "Hojas sueltas (PDF)"}</button>` +
+`<button type="button" class="uls-chip" data-work-print-action="felices-booklet">${isEn ? "Folded Booklet (PDF)" : "Cuadernillo (PDF)"}</button>` +
+bibleToggleBtn +
+`</div>`
+: `<div class="ek-row-wrap ek-mt-xs" data-work-print-controls="evangelios">` +
+`<button type="button" class="uls-chip" data-work-print-action="evangelios-1n">${isEn ? "Manual 1..N" : "Libro 1..N"}</button>` +
+`<button type="button" class="uls-chip" data-work-print-action="evangelios-4n">${isEn ? "Folded 4N" : "Cuadernillo 4N"}</button>` +
+bibleToggleBtn +
+`</div>`;
 return (
 `<aside id="printActiveWorkBanner" class="work-context-drawer-banner" data-active-work="${escapeHtml(workCtx.activeWork)}">` +
 `<strong>${escapeHtml(workCtx.bannerText)}</strong>` +
-`<span class="ek-meta"> · ${escapeHtml(scopeCopy)}</span>` +
+`<span class="ek-meta"> · ${escapeHtml(scopeCopy)}</span>${workQuickHtml}` +
 `</aside>`
 );
+}
+
+export function formatPhotocopyPassageScopeNote({ book = "GEN", chapter = 1, verse = 1, uiLocale = "es" } = {}) {
+const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+const ref = `${String(book || "GEN").toUpperCase()} ${Number(chapter) || 1}:${Number(verse) || 1}`;
+return isEn ? `Evaluated on active passage: ${ref}` : `Evaluado sobre el pasaje activo: ${ref}`;
 }
 
 export function mountOrUpdatePrintActiveWorkBanner(sheetEl, targetDoc, state = {}) {
 if (!sheetEl) return null;
 const html = renderPrintActiveWorkBannerHtml(state);
+sheetEl.setAttribute?.("data-print-work-mode", html ? String(state?.activeWork || "biblia").toLowerCase() : "biblia");
+sheetEl.setAttribute?.("data-show-bible-anchor", state?.showBibleAnchorPrint ? "true" : "false");
 let bannerEl =
 typeof targetDoc?.getElementById === "function"
 ? targetDoc.getElementById("printActiveWorkBanner")
@@ -102,85 +119,6 @@ const innerMatch = html.match(/^<aside[^>]*>([\s\S]*)<\/aside>$/i);
 bannerEl.innerHTML = innerMatch ? innerMatch[1] : html;
 }
 return bannerEl;
-}
-
-export function buildEditionCatalogCardHtml(ed, {
-state,
-activeProfileId,
-effectiveLang,
-effectivePaper,
-activeBlockCode,
-editionScopeSig,
-isEn,
-buildRelativePdfAssetUrl,
-encodePaperFormatCode,
-} = {}) {
-const cardId = ed.profileId || ed.id;
-const isSelected = ed.kind !== "field_pdf" && cardId === activeProfileId;
-const dynamicFieldMode =
-ed.id?.includes("refugio_4_hojas") || ed.editionSlug === "refugio_4_hojas"
-? 15
-: ed.id?.includes("checklist_80_bloques") || ed.editionSlug === "checklist_80_bloques"
-? 0
-: ed.id === "06_bilingue_paralela"
-? 15
-: ed.id === "07_cuaderno_5lineas_apaisado"
-? 16
-: 0;
-const editionCacheKey = `${cardId}::${editionScopeSig}`;
-const cachedCardHref = state.editionObjectUrls[editionCacheKey] || state.editionObjectUrls[cardId] || "";
-const staticFieldHref =
-ed.kind === "field_pdf" && effectiveLang === "es" && state.federationReachable !== false
-? buildRelativePdfAssetUrl(ed.profileUrl || ed.url || "")
-: "";
-const resolvedHref =
-cachedCardHref ||
-staticFieldHref ||
-buildRelativePdfAssetUrl(ed.profileUrl || ed.url || "mostrador/tanda_print_worker.js");
-const cardPaperRaw = String(ed.paperSize || "").toLowerCase();
-const normEffPaper = normalizeStandardPaperFormat(effectivePaper || "a4");
-const isAdaptableStdPaper =
-(cardPaperRaw === "a4" || cardPaperRaw === "letter" || cardPaperRaw === "us-letter") &&
-(normEffPaper === "a4" || normEffPaper === "letter");
-const resolvedCardPaper = isAdaptableStdPaper ? normEffPaper : (ed.paperSize || "");
-const displayPaperBadge = isAdaptableStdPaper
-? formatStandardPaperBadge(normEffPaper)
-: ed.paperSize
-? formatStandardPaperBadge(ed.paperSize)
-: "";
-const paperCode = encodePaperFormatCode(
-resolvedCardPaper || effectivePaper,
-String(resolvedCardPaper || "").toLowerCase().includes("landscape") ? "landscape" : "portrait",
-);
-const specParts =
-ed.kind === "field_pdf"
-? [
-isEn ? "Field PDF" : "PDF de Campo",
-ed.bytes ? `${(Number(ed.bytes) / 1024).toFixed(1)} KB` : "",
-].filter(Boolean)
-: [
-ed.columns ? `${ed.columns} col` : "",
-ed.fontPt ? `${ed.fontPt} pt` : "",
-displayPaperBadge,
-].filter(Boolean);
-const cleanLabel = String(ed.label || "").replace(/\s*\(\s*\d+\s*col\s*·[^)]*\)/i, "").trim();
-const specBadge = specParts.length
-? `<span class="edition-spec-badge">${escapeHtml(specParts.join(" · "))}</span>`
-: "";
-return (
-`<a class="uls-chip print-edition-card${isSelected ? " is-selected" : ""}" aria-pressed="${isSelected ? "true" : "false"
-}" href="${escapeHtml(resolvedHref)}" data-profile-id="${escapeHtml(cardId)}" data-edition-slug="${escapeHtml(
-ed.editionSlug,
-)}" data-edition-mode="${dynamicFieldMode}" data-paper-code="${paperCode}" data-active-block="${escapeHtml(activeBlockCode)}" data-field-pdf-bytes="${escapeHtml(
-ed.bytes || "",
-)}" data-geometry-key="${escapeHtml(ed.geometryKey || "")}" data-edition-kind="${escapeHtml(
-ed.kind || "edition",
-)}" data-toml-path="${escapeHtml(ed.tomlPath || "")}" data-font-pt="${escapeHtml(
-ed.fontPt || "",
-)}" data-columns="${escapeHtml(ed.columns || "")}" data-paper-size="${escapeHtml(
-resolvedCardPaper,
-)}" data-has-precompiled-pdf="${Boolean(staticFieldHref && !cachedCardHref)}" data-availability-mode="bimodal_client_print" data-bimodal-lane="lane_b_worker_tanda" download>📄 ${escapeHtml(cleanLabel)}${specBadge}</a>`
-);
 }
 
 export function renderFieldRefugeAndChecklistHtml(profilesArtifact = null, uiLocale = "es", { surfacePlane = "editorial" } = {}) {
@@ -207,14 +145,14 @@ const anchorItemsHtml = anchors.map((a) => `<li>${escapeHtml(a)}</li>`).join("")
 return (
 `<section id="printFieldPdfsCard" class="ek-card ek-stack-sm ek-mt-sm" data-field-pdfs="true">` +
 `<div class="ek-row-between">` +
-`<strong>🏕️ ${isEn ? "Emergency Field Kits (Ready PDFs)" : "Kits de Campo e Impresión de Refugio (PDFs Listos)"}</strong>` +
+`<strong>${svgIcon("offline", { size: 14 })} ${isEn ? "Emergency Field Kits (Ready PDFs)" : "Kits de Campo e Impresión de Refugio (PDFs Listos)"}</strong>` +
 (isStudio ? `<span class="uls-badge">60% · 47 pp · 80 bloques</span>` : "") +
 `</div>` +
 `<div class="ek-row-wrap">` +
 `<a id="linkFieldRefuge4SheetsPdf" class="uls-chip ek-btn-link" href="${escapeHtml(refugePath)}" download="refugio_4_hojas.pdf">` +
-`🛡️ ${isEn ? `4-Sheet Pocket Refuge (${refugeKb} KB PDF)` : `Refugio de Bolsillo 4 Hojas (${refugeKb} KB PDF)`}</a>` +
+`${svgIcon("shield", { size: 14 })} ${isEn ? `4-Sheet Pocket Refuge (${refugeKb} KB PDF)` : `Refugio de Bolsillo 4 Hojas (${refugeKb} KB PDF)`}</a>` +
 `<a id="linkFieldChecklist80Pdf" class="uls-chip ek-btn-link" href="${escapeHtml(checkPath)}" download="checklist_80_bloques.pdf">` +
-`☑️ ${isEn ? `80-Block Canon Checklist (${checkKb} KB PDF)` : `Lista de 80 Bloques Canónicos (${checkKb} KB PDF)`}</a>` +
+`${svgIcon("check", { size: 14 })} ${isEn ? `80-Block Canon Checklist (${checkKb} KB PDF)` : `Lista de 80 Bloques Canónicos (${checkKb} KB PDF)`}</a>` +
 `</div>` +
 `<details class="tech-details ek-mt-xs" data-refuge-anchors="true"><summary>${isEn ? "4 Refuge Sheet Anchors" : "Anclas de las 4 hojas de refugio"}</summary>` +
 `<ul class="ek-list-compact ek-mt-xs">${anchorItemsHtml}</ul>` +
@@ -248,7 +186,7 @@ return `<option value="${escapeHtml(id)}"${sel}>${escapeHtml(langCode)}${order ?
 
 return (
 `<section id="printTypologyBridgeCard" class="ek-card-muted ek-stack-sm ek-mt-xs" data-typology-bridge="true">` +
-`<strong class="ek-title-sm">🌐 ${isEn ? "Language-adapted layout (12 families × 16 scripts)" : "Diseño adaptado al idioma (12 familias × 16 escrituras)"}</strong>` +
+`<strong class="ek-title-sm">${svgIcon("compass", { size: 14 })} ${isEn ? "Language-adapted layout (12 families × 16 scripts)" : "Diseño adaptado al idioma (12 familias × 16 escrituras)"}</strong>` +
 `<div class="ek-form-pair ek-mt-xs">` +
 `<label class="ek-label-sm">${isEn ? "Linguistic branch (12)" : "Rama lingüística (12)"}` +
 `<select id="printBranchProfileSelect" class="ek-input">${branchOptions}</select></label>` +
@@ -297,10 +235,10 @@ isEn = false,
 } = {}) {
 return (
 `<div id="printStationeryPostcardCard" class="mostrador-stationery-card" data-osis="${escapeHtml(osis)}" data-stationery-only="true" data-excludes-sauvola="true">` +
-`<strong>✉️ ${isEn ? "A6 Typographic Gift Postcard" : "Postal tipográfica A6 de regalo"} (${escapeHtml(refLabel)})</strong>` +
+`<strong>${svgIcon("book", { size: 14 })} ${isEn ? "A6 Typographic Gift Postcard" : "Postal tipográfica A6 de regalo"} (${escapeHtml(refLabel)})</strong>` +
 `<p class="ek-meta ek-m-0">${isEn ? "Clean high-contrast layout for gift cards or direct tabletop reading." : "Diseño limpio de alto contraste para regalo, tarjeta personal o lectura directa."}</p>` +
 `<blockquote class="stationery-quote">"${escapeHtml(verseText)}"</blockquote>` +
-`<a id="btnDownloadStationeryPostcard" class="uls-chip stationery-download-btn" href="${escapeHtml(postalHref)}" download="${escapeHtml(postalDownload)}">✉️ ${isEn ? "Download A6 Postcard (HTML)" : "Descargar Postal A6 (HTML)"}</a>` +
+`<a id="btnDownloadStationeryPostcard" class="uls-chip stationery-download-btn" href="${escapeHtml(postalHref)}" download="${escapeHtml(postalDownload)}">${svgIcon("download", { size: 14 })} ${isEn ? "Download A6 Postcard (HTML)" : "Descargar Postal A6 (HTML)"}</a>` +
 `</div>`
 );
 }
@@ -355,20 +293,31 @@ a.click?.();
  * Renderiza bajo demanda las 6 láminas tipográficas reales (`web/preview/*.png`),
  * las especificaciones TOML crudas (`print_profiles_14[].raw_preview`) y telemetría de motores Rust (`SLICE-EKO-HIG6-12`).
  */
-export function renderCompactPdfPortalsSelectHtml(portalsRawHtml = "", uiLocale = "es") {
+export function renderCompactPdfPortalsSelectHtml(portalsRawHtml = "", uiLocale = "es", { directSimplex = null } = {}) {
 const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
 const primaryLinkMatch = String(portalsRawHtml).match(/<a class="btn-modal-action" href="([^"]+)">([^<]+)<\/a>/);
 if (!primaryLinkMatch) return String(portalsRawHtml || "");
 const opts = Array.from(String(portalsRawHtml).matchAll(/href="(pdf\/([^"]+)\/index\.html)"[^>]*>([^<]+)<\/a>/g))
 .slice(1)
 .map((m) => `<option value="${m[1]}">${m[2]} · PDF</option>`).join("");
-return `<div class="ek-subcard ek-row-wrap"><strong class="ek-title-sm">🌐 ${isEn ? "PDF Portals (24 languages)" : "Portadas PDF (24 idiomas)"}</strong><a class="btn-modal-secondary" href="${primaryLinkMatch[1]}">${primaryLinkMatch[2]}</a>` +
-`<select id="printPdfPortalSelect" class="ek-select-compact" aria-label="${isEn ? "Open PDF portal in another language" : "Abrir portada PDF en otro idioma"}"><option value="">${isEn ? "Other 24 languages…" : "Otros 24 idiomas…"}</option>${opts}</select></div>`;
+const simplexBtnHtml = directSimplex?.release_url
+  ? `<a class="btn-modal-action" href="${escapeHtml(directSimplex.release_url)}" target="_blank" rel="noopener">${svgIcon("download", { size: 14 })} ${isEn ? "Direct 1-sided Printable PDF" : "PDF listo para imprimir (1 cara)"}</a>`
+  : "";
+const archiveBtnHtml = directSimplex?.archive_url
+  ? `<a class="uls-chip ek-btn-link" href="${escapeHtml(directSimplex.archive_url)}" target="_blank" rel="noopener">Archive.org</a>`
+  : "";
+const regionalZipBtnHtml = directSimplex?.regionalZipUrl
+  ? `<a class="uls-chip ek-btn-link" href="${escapeHtml(directSimplex.regionalZipUrl)}" target="_blank" rel="noopener">${isEn ? "Regional ZIP mirror" : "ZIP regional"}</a>`
+  : "";
+return `<div class="ek-subcard ek-row-wrap"><strong class="ek-title-sm">${isEn ? `Direct PDFs & ${SEED_PACKS_FALLBACK_COUNT}-Language Library` : `PDFs Directos y Biblioteca (${SEED_PACKS_FALLBACK_COUNT} idiomas)`}</strong><a class="btn-modal-secondary" href="${primaryLinkMatch[1]}">${primaryLinkMatch[2]}</a>${simplexBtnHtml}${archiveBtnHtml}${regionalZipBtnHtml}` +
+`<a class="uls-chip ek-btn-link" href="pdf/">${svgIcon("book", { size: 14 })} ${isEn ? `All ${SEED_PACKS_FALLBACK_COUNT} languages` : `Ver ${SEED_PACKS_FALLBACK_COUNT} idiomas`}</a>` +
+`<select id="printPdfPortalSelect" class="ek-select-compact" aria-label="${isEn ? "Open PDF portal in another language" : "Abrir portada PDF en otro idioma"}"><option value="">${isEn ? "Switch quick portal…" : "Cambiar portada rápida…"}</option>${opts}</select></div>`;
 }
 
 export function renderEditorialPreviewsAndEngineTelemetryHtml({
 editorialProfiles = null,
 uiLocale = "es",
+includeTechnicalTelemetry = false,
 } = {}) {
 const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
 const previewFiles = ["0001.png", "0006.png", "0007.png", "0008.png", "0016.png", "0018.png"];
@@ -380,6 +329,14 @@ const thumbsHtml = previewFiles
 `<span>${escapeHtml(fn.replace(/\.png$/, ""))}</span></a>`,
 )
 .join(" ");
+if (!includeTechnicalTelemetry) {
+return (
+`<section id="printEditorialPreviewsDetails" class="ek-card-muted ek-mt-xs" data-preview-plates="6">` +
+`<strong class="ek-title-sm">${svgIcon("palette", { size: 14 })} ${isEn ? "Editorial Print Samples (6 plates)" : "Muestras reales de impresión (6 láminas)"}</strong>` +
+`<div class="ek-row-wrap ek-mt-xs">${thumbsHtml}</div>` +
+`</section>`
+);
+}
 const prof0 = Array.isArray(editorialProfiles?.print_profiles_14) ? editorialProfiles.print_profiles_14[0] : null;
 const rawSpec = String(prof0?.raw_preview || "").trim();
 const stealthMeta = editorialProfiles?.stealth_metadata || editorialProfiles || {};
@@ -397,10 +354,10 @@ const telHtml = tel
 : `<p class="ek-meta ek-mt-xs">${escapeHtml(sourceStem)} · ${camouflagedTitleLen} ${isEn ? "chars" : "car."}${reverseLemmaPresent ? (isEn ? " · reverse gloss ready" : " · glosa inversa lista") : ""}</p>`;
 return (
 `<section id="printEditorialPreviewsDetails" class="ek-card-muted ek-mt-xs" data-preview-plates="6">` +
-`<strong class="ek-title-sm">🖼️ ${isEn ? "Editorial Print Samples (6 plates)" : "Muestras reales de impresión (6 láminas)"}</strong>` +
+`<strong class="ek-title-sm">${svgIcon("palette", { size: 14 })} ${isEn ? "Editorial Print Samples (6 plates)" : "Muestras reales de impresión (6 láminas)"}</strong>` +
 `<div class="ek-row-wrap ek-mt-xs">${thumbsHtml}</div>` +
 `<div id="printTypesettingTelemetryDetails" class="tech-details ek-mt-xs" data-advanced-audit="true" data-contextual-details="true">` +
-`<strong class="ek-title-sm">📐 ${isEn ? "Typesetting profile specifications" : "Especificaciones técnicas de maquetación"}</strong>` +
+`<strong class="ek-title-sm">${svgIcon("sliders", { size: 14 })} ${isEn ? "Typesetting profile specifications" : "Especificaciones técnicas de maquetación"}</strong>` +
 (rawSpec ? `<pre class="ek-meta ek-mt-xs" data-raw-profile-preview="true">${escapeHtml(rawSpec)}</pre>` : "") +
 telHtml +
 `</div>` +

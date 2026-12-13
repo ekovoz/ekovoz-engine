@@ -169,6 +169,9 @@ export async function executeDose2And3WorkerDispatch({
   targetMacroPlans,
   dose2Payload,
   tandaVerses,
+  bridgeVerses = null,
+  bridgeFontFile = "",
+  tertiaryFontFile = "",
   activeEditionId,
   activeRenderSpec,
   activeCols,
@@ -256,6 +259,9 @@ export async function executeDose2And3WorkerDispatch({
     zwsp: state.printZwsp !== false,
     uiLocale: state.uiLocale || "es",
     maxPagesPerTanda: 0,
+    ...(bridgeVerses ? { bridgeVerses } : {}),
+    ...(bridgeFontFile ? { bridgeFontFile } : {}),
+    ...(tertiaryFontFile ? { tertiaryFontFile } : {}),
   };
   const onProgress = (prog = {}) => {
     const done = Number(prog.progressBookIndex || prog.tandaIndex || 0);
@@ -387,11 +393,13 @@ export function bindUnifiedDoseScopeSelector({ state, targetDoc, getEl, hydrateP
     if (rawScope.startsWith("preset:")) {
       state.selectedNaturalStagePreset = rawScope.slice(7);
       state.activeDoseScope = "3";
+      state.activeDose = 3;
       state.userRequestedPdfBuild = true;
       state.generateFull66BookBible = false;
       state.lastHydratedWorkerTandaKey = "";
     } else {
       state.activeDoseScope = rawScope;
+      state.activeDose = Number(rawScope) || state.activeDose || 1;
       state.selectedNaturalStagePreset = "";
     }
     const active = String(state.activeDoseScope || "1");

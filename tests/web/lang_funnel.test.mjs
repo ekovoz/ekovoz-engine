@@ -663,3 +663,39 @@ test("SLICE_EKO_EXIT_06_decoupled_language_selector_separates_tier1_longtail_and
   assert.equal(fakeSelect.options[0].textContent, "Puente: Automático");
   assert.equal(fakeSelect.options[1].textContent, "Puente: ES");
 });
+
+test("S_SE1_07_alt_names_and_macrolanguage_search_recall", async () => {
+  const { indexRegionShards, searchLanguages } = await import("../../web/mostrador/lang_funnel.js");
+  const r1 = JSON.parse(fs.readFileSync(path.resolve(WEB_DIR, "shards/region_01.json"), "utf8"));
+  const r7 = JSON.parse(fs.readFileSync(path.resolve(WEB_DIR, "shards/region_07.json"), "utf8"));
+  const r9 = JSON.parse(fs.readFileSync(path.resolve(WEB_DIR, "shards/region_09.json"), "utf8"));
+  const catalog = JSON.parse(fs.readFileSync(path.resolve(WEB_DIR, "data/catalog.json"), "utf8"));
+  const idx = indexRegionShards([r1, r7, r9], catalog);
+
+  const byLocalAlt = searchLanguages(idx, "Af-Soomaali", { limit: 5 });
+  assert.ok(byLocalAlt.some((r) => r.iso639_3 === "som"), "alt_names search for Af-Soomaali must match som");
+
+  const byMacro = searchLanguages(idx, "pus", { limit: 10 });
+  assert.ok(byMacro.some((r) => r.iso639_3 === "pbt" || r.iso639_3 === "pbu" || r.iso639_3 === "pus"), "macrolanguage pus must recall Pashto varieties");
+});
+
+test("SLICE-HIG17B-06: zero-typing 3-layer funnel and no wildcard Oceania fallback", async () => {
+  const { buildZeroTyping3LayerFunnel } = await import("../../web/mostrador/lang_funnel.js");
+  assert.equal(resolveMacroRegionId(""), null);
+  assert.equal(resolveMacroRegionId("unknown-slug"), null);
+  assert.equal(resolveMacroRegionId("oceania-pacific"), 12);
+
+  const shards = loadAll12Shards();
+  const idx = indexRegionShards(shards, SAMPLE_CATALOG);
+  const funnel = buildZeroTyping3LayerFunnel(idx, {
+    navigatorLanguages: ["es-MX", "en-US"],
+    timeZone: "America/Mexico_City",
+    activeWork: "biblia",
+  });
+  assert.equal(funnel.layers, 3);
+  assert.equal(funnel.requiresTyping, false);
+  assert.ok(funnel.layer0LocalShelf.length >= 2);
+  assert.equal(funnel.layer1MacroRegions.length, 12);
+  assert.equal(funnel.censusHref, "datos/#censo");
+  assert.ok(funnel.layer2WorkLanguages.some((l) => l.code === "es" || l.code === "en"));
+});

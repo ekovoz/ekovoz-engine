@@ -316,7 +316,7 @@ test("SLICE_WSH1_dedicated_datos_portal_renders_census_7164_and_cc0_downloads", 
   const { validateAllEightLocksPda } = await import("../../web/mostrador/mejorar.js");
   const censusHtml = renderCensusCard(null);
   assert.match(censusHtml, /7,164 Lenguas/);
-  assert.match(censusHtml, /380 subclados Glottolog/);
+  assert.match(censusHtml, /380 (?:subclados Glottolog|ramas lingüísticas)/);
 
   const fs = await import("node:fs");
   const datosHtml = fs.readFileSync(new URL("../../web/datos/index.html", import.meta.url), "utf8");
@@ -331,4 +331,10 @@ test("SLICE_WSH1_dedicated_datos_portal_renders_census_7164_and_cc0_downloads", 
     newSurface: "En el principio creó Dios los cielos.",
   });
   assert.equal(lockCheck.passed, true);
+});
+
+test("SLICE_H17B_01: lazy field_workshop_stp lexicon loader hydrates FIELD_WORKSHOP_STP_LEXICON on demand", async () => {
+  const { FIELD_WORKSHOP_STP_LEXICON, hydrateFieldWorkshopStpLexicon } = await import("../../web/mostrador/mejorar_locks_pda.js");
+  const count = hydrateFieldWorkshopStpLexicon([{ strong: "H0430", vernacular_stp: "Jawatan Dios" }]);
+  assert.ok(count >= 1 && FIELD_WORKSHOP_STP_LEXICON.length >= 1);
 });

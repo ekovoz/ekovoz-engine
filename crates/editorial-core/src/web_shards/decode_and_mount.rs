@@ -705,12 +705,30 @@ mod tests {
             .to_path_buf()
     }
 
-    fn test_out_dir(name: &str) -> PathBuf {
-        let dir = workspace_root()
-            .join("target/tmp/web_shards_tests")
-            .join(name);
+    struct HermeticTempDir(PathBuf);
+
+    impl std::ops::Deref for HermeticTempDir {
+        type Target = Path;
+        fn deref(&self) -> &Self::Target {
+            &self.0
+        }
+    }
+
+    impl Drop for HermeticTempDir {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn test_out_dir(name: &str) -> HermeticTempDir {
+        let dir = std::env::temp_dir().join(format!(
+            "ekovoz_web_shards_tests_{}_{}",
+            name,
+            std::process::id()
+        ));
         let _fresh = fs::remove_dir_all(&dir);
-        dir
+        fs::create_dir_all(&dir).expect("create hermetic temp dir");
+        HermeticTempDir(dir)
     }
 
     fn read_json(path: &Path) -> Value {
@@ -791,13 +809,47 @@ mod tests {
         assert_eq!(route_iso639_to_packs_mount("ar"), "packs/ar.ekpack");
         assert_eq!(route_iso639_to_packs_mount("zh-Hans"), "packs/zh-Hans.ekpack");
 
+        let root = workspace_root();
+        let seed_dir = root.join("web/data/packs");
+        let seed_before: Vec<String> = if seed_dir.is_dir() {
+            let mut v: Vec<String> = fs::read_dir(&seed_dir)
+                .unwrap()
+                .filter_map(|e| e.ok())
+                .map(|e| e.file_name().to_string_lossy().to_string())
+                .collect();
+            v.sort();
+            v
+        } else {
+            Vec::new()
+        };
+
         let out = test_out_dir("unified_same_origin_packs");
+        assert!(
+            !out.starts_with(&root),
+            "SLICE-HRV-EKO-04: test_out_dir must stay isolated in OS temp, got {}",
+            out.display()
+        );
         let rep = materialize_unified_same_origin_packs_mount_with_policy(
-            &workspace_root(),
+            &root,
             &out,
             crate::signature::SigningKeyPolicy::EphemeralDevOnly,
         )
         .expect("materialize unified same-origin packs");
+        let seed_after: Vec<String> = if seed_dir.is_dir() {
+            let mut v: Vec<String> = fs::read_dir(&seed_dir)
+                .unwrap()
+                .filter_map(|e| e.ok())
+                .map(|e| e.file_name().to_string_lossy().to_string())
+                .collect();
+            v.sort();
+            v
+        } else {
+            Vec::new()
+        };
+        assert_eq!(
+            seed_before, seed_after,
+            "SLICE-HRV-EKO-04: web/data/packs must not be mutated during unit test"
+        );
         assert!(rep.files_written >= 2);
         let manifest = read_json(&out.join("packs_manifest.json"));
         assert_eq!(

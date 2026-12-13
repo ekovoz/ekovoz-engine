@@ -189,24 +189,29 @@ export function formatCopyForSurfacePlane(editorialCopy = "", technicalCopy = ""
   return isTech ? String(technicalCopy ?? editorialCopy ?? "") : String(editorialCopy ?? technicalCopy ?? "");
 }
 
-export function humanizeTechnicalCode(rawCode, uiLocale = "es") {
+export function humanizeTechnicalCode(rawCode, uiLocale = "es", { register = "human" } = {}) {
   const clean = String(rawCode || "").trim();
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   if (!clean) return isEn ? "Manuscript note" : "Nota textual";
   const upper = clean.toUpperCase();
   const direct = HUMAN_PHILOLOGY_LABELS[upper] || HUMAN_PHILOLOGY_LABELS[clean];
-  if (direct) return isEn ? direct.en : direct.es;
-  return isEn ? "Manuscript variant note" : "Nota de tradición textual";
+  const humanText = direct ? (isEn ? direct.en : direct.es) : (isEn ? "Manuscript variant note" : "Nota de tradición textual");
+  if (String(register || "human").toLowerCase() === "scientific") {
+    return direct ? `${clean} — ${humanText}` : clean;
+  }
+  return humanText;
 }
 
 /**
- * Normaliza etiquetas visibles en DOM para erradicar fugas técnicas INV-ERG-20 en los renderizadores.
+ * Normaliza etiquetas visibles en DOM para erradicar fugas técnicas INV-ERG-20 en los renderizadores
+ * y respeta registro dual (`human` en L1 vs `scientific` en Estudio L2).
  */
-export function humanizeUiCopy(rawText, uiLocale = "es", { allowExpert = false } = {}) {
+export function humanizeUiCopy(rawText, uiLocale = "es", { allowExpert = false, register = "human" } = {}) {
   const src = String(rawText ?? "");
-  if (!src || allowExpert) return src;
+  if (!src || allowExpert || String(register || "human").toLowerCase() === "scientific") return src;
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const replacements = [
+    [/\b(?:Estrato|Stratum)\s+[123]\s*·\s*/gi, ""],
     [/\bPrimitivos Semánticos Universales NSM-65\b/gi, isEn ? "Universal Core Meanings" : "Sentido básico universal"],
     [/\bUniversal Semantic Primitives NSM-65\b/gi, "Universal Core Meanings"],
     [/\bNSM-65\b/gi, isEn ? "Core meaning" : "Sentido básico"],
@@ -214,6 +219,10 @@ export function humanizeUiCopy(rawText, uiLocale = "es", { allowExpert = false }
     [/\bP1\.\.P8\b/g, isEn ? "8 quality checks" : "8 controles de calidad"],
     [/\bMATTR(?:50)?\b/g, isEn ? "Vocabulary richness" : "Riqueza de vocabulario"],
     [/\bchrF\+\+/gi, isEn ? "Translation fidelity" : "Fidelidad textual"],
+    [/\bCRDT\s+WAL\b/gi, isEn ? "Revision log" : "Registro de revisiones"],
+    [/\bSRGNT\b/gi, isEn ? "Greek source text" : "Texto griego fuente"],
+    [/\b4N\b/g, isEn ? "Folded booklet" : "Cuadernillo doblado"],
+    [/\bE2E\b/g, isEn ? "Verified flow" : "Flujo verificado"],
     [/\bext=0\b/gi, isEn ? "Offline ready" : "Listo sin red"],
     [/\b12\s*[×x]\s*16\b/g, isEn ? "Script layouts" : "Estilos de página"],
     [/\bCELF-250\b/gi, isEn ? "250-step community guide" : "Guía comunitaria (250 pasos)"],
@@ -256,6 +265,9 @@ export function humanizeUiCopy(rawText, uiLocale = "es", { allowExpert = false }
     [/\bdelitzsch_index_db_js\b/gi, isEn ? "Hebrew↔Greek Cross Index (Delitzsch)" : "Índice Cruzado Hebreo↔Griego (Delitzsch)"],
     [/\blxx_swete_1930_[a-z0-9_]+\b/gi, isEn ? "Greek Septuagint (Swete 1930)" : "Septuaginta Griega (Swete 1930)"],
     [/\bapuntes_lectura_(\d+)(?:\.pdf)?\b/gi, (_, ch) => (isEn ? `Reading notes (ch. ${ch})` : `Apuntes de lectura (cap. ${ch})`)],
+    [/\bcountry_noahs_ark(?:\.json)?\b/gi, isEn ? "Country coverage data" : "Datos de cobertura por país"],
+    [/\.json\.zst\b/gi, isEn ? " (compressed pack)" : " (paquete comprimido)"],
+    [/\bchrF\+\+/gi, isEn ? "textual fidelity" : "fidelidad textual"],
   ];
   let out = src;
   for (const [rx, sub] of replacements) {
@@ -353,6 +365,73 @@ export function formatVaultEditionMetadata(pack = {}, uiLocale = "es") {
   const scope = (lang.toLowerCase() === "stp" && booksCount <= 27)
     ? (isEn ? `${booksCount} books (NT)` : `${booksCount} libros (NT)`)
     : (booksCount >= 66 ? (isEn ? "66 books" : "66 libros") : `${booksCount} ${isEn ? "books" : "libros"}`);
-  const note = pack?.subsettedBiblical ? (isEn ? "embedded script fonts" : "fuentes incluidas") : (isEn ? "ready offline" : "lista sin conexión");
+  const note = pack?.subsettedBiblical
+    ? (isEn ? "embedded script fonts" : "fuentes incluidas")
+    : pack?.installed
+      ? (isEn ? "on this device" : "en este dispositivo")
+      : (isEn ? "available in catalog" : "disponible en catálogo");
   return `${langName} · ${scope} · ${note}`;
+}
+
+export function formatFormulaicTemplateCopy(template = {}, uiLocale = "es") {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const rawCategory = String(template?.category || template?.template_id || "").trim();
+  const cleanCategory = humanizeUiCopy(rawCategory.replace(/_/g, " "), uiLocale) || (isEn ? "Canonical pattern" : "Patrón canónico");
+  const rawSkeleton = String(template?.parameterized_skeleton || "").trim();
+  const slotMap = isEn
+    ? {
+        ACT_OF_GOD_CLAUSE: "an act of God",
+        ANCESTOR: "a patriarch",
+        CAPITAL_CITY: "a capital city",
+        CLAN_OR_FAMILY: "a clan or family",
+        DESCENDANT: "a descendant",
+        CITY_NAME: "a city",
+        DURATION: "a length of time",
+        KING: "a king",
+        KING_NAME: "a king",
+        LEADER_NAME: "a leader's name",
+        NUMBER_COUNT: "a counted number",
+        ORDINAL_DAY: "an ordinal day (e.g. third day)",
+        PREDECESSOR: "a predecessor",
+        MOTHER: "a mother",
+        QUEEN_MOTHER: "the queen mother",
+        SYNC_KING: "a contemporary king",
+        TRIBE: "a tribe",
+        NATION: "a people",
+        OFFERING: "an offering",
+        DAY: "a day",
+        YEAR_SYNC: "a synchronism year",
+      }
+    : {
+        ACT_OF_GOD_CLAUSE: "un hecho obrado por Dios",
+        ANCESTOR: "un patriarca",
+        CAPITAL_CITY: "la ciudad principal",
+        CLAN_OR_FAMILY: "un clan o familia",
+        DESCENDANT: "su descendiente",
+        CITY_NAME: "una ciudad",
+        DURATION: "un tiempo determinado",
+        KING: "un rey",
+        KING_NAME: "un rey",
+        LEADER_NAME: "nombre del dirigente",
+        NUMBER_COUNT: "una cantidad contada",
+        ORDINAL_DAY: "día ordinal (ej. tercer día)",
+        PREDECESSOR: "su antecesor",
+        MOTHER: "su madre",
+        QUEEN_MOTHER: "la reina madre",
+        SYNC_KING: "un rey contemporáneo",
+        TRIBE: "una tribu",
+        NATION: "un pueblo",
+        OFFERING: "una ofrenda",
+        DAY: "un día",
+        YEAR_SYNC: "un año de referencia",
+      };
+  const cleanSkeleton = rawSkeleton
+    .replace(/\{YEARS(?:_\d+)?\}/gi, isEn ? "several years" : "ciertos años")
+    .replace(/\{([A-Z0-9_]+)\}/g, (_, tok) => {
+      const upper = String(tok || "").toUpperCase();
+      return slotMap[upper] || upper.replace(/_/g, " ").toLowerCase();
+    })
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return { categoryLabel: cleanCategory, skeletonText: cleanSkeleton };
 }

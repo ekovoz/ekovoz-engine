@@ -390,19 +390,29 @@ pub fn compose_streaming_tanda_pdf(
     )>| {
         let hdr_y = logical_h_pt - (margin_y_pt * 0.65).max(18.0);
         let hdr_pt = (font_pt - 1.5).max(7.5);
+        let clean_title = req
+            .tanda_id
+            .strip_prefix("DIRECT-JHN-SIMPLEX")
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| {
+                if req.tanda_id.starts_with("DIRECT-") {
+                    ""
+                } else {
+                    req.tanda_id
+                }
+            });
+        let hdr_text = if clean_title.is_empty() {
+            format!("{}", logical_no)
+        } else {
+            format!("{} · {}", clean_title, logical_no)
+        };
         if let Some((f3_ttf, f3_rb, f3_st)) = f3_opt.as_mut() {
-            let hdr = format!(
-                "{} · {} · {}",
-                req.tanda_id,
-                req.lang_code.to_uppercase(),
-                logical_no
-            );
             shape_bidi_line_and_emit_pdf_bt(
                 "F3",
                 f3_rb,
                 f3_ttf,
                 f3_st,
-                &hdr,
+                &hdr_text,
                 false,
                 hdr_pt,
                 margin_x_pt,
@@ -412,33 +422,21 @@ pub fn compose_streaming_tanda_pdf(
                 buf,
             );
         } else if f1_has_ascii_alpha {
-            let sep = if ttf.glyph_index('·').is_some() {
-                "·"
-            } else if ttf.glyph_index('|').is_some() {
-                "|"
-            } else if ttf.glyph_index('-').is_some() {
-                "-"
-            } else {
-                " "
-            };
-            let raw_hdr = format!(
-                "{} {} {} {} {}",
-                req.tanda_id,
-                sep,
-                req.lang_code.to_uppercase(),
-                sep,
-                logical_no
-            );
-            let hdr: String = raw_hdr
+            let hdr: String = hdr_text
                 .chars()
                 .filter(|&c| c.is_whitespace() || ttf.glyph_index(c).is_some())
                 .collect();
+            let final_hdr = if hdr.trim().is_empty() {
+                format!("{}", logical_no)
+            } else {
+                hdr
+            };
             shape_bidi_line_and_emit_pdf_bt(
                 "F1",
                 rb,
                 ttf,
                 st,
-                &hdr,
+                &final_hdr,
                 false,
                 hdr_pt,
                 margin_x_pt,
@@ -448,18 +446,12 @@ pub fn compose_streaming_tanda_pdf(
                 buf,
             );
         } else if let Some((f2_ttf, f2_rb, f2_st)) = f2_opt.as_mut() {
-            let hdr = format!(
-                "{} · {} · {}",
-                req.tanda_id,
-                req.lang_code.to_uppercase(),
-                logical_no
-            );
             shape_bidi_line_and_emit_pdf_bt(
                 "F2",
                 f2_rb,
                 f2_ttf,
                 f2_st,
-                &hdr,
+                &hdr_text,
                 false,
                 hdr_pt,
                 margin_x_pt,
@@ -535,20 +527,16 @@ pub fn compose_streaming_tanda_pdf(
         }
     };
 
+    let mut last_chapter: Option<u16> = None;
     'verse_loop: for (v_idx, span) in req.verses.iter().enumerate() {
-        let raw_line = if req.is_rtl {
-            if f1_has_ascii_digits {
+        let is_chapter_start = last_chapter != Some(span.chapter);
+        last_chapter = Some(span.chapter);
+        let raw_line = if f1_has_ascii_digits {
+            if is_chapter_start || span.verse_start == 1 {
                 format!("{}:{} {}", span.chapter, span.verse_start, span.text)
             } else {
-                span.text.clone()
+                format!("{} {}", span.verse_start, span.text)
             }
-        } else if f1_has_ascii_alpha && f1_has_ascii_digits {
-            format!(
-                "{} {}:{} {}",
-                span.book_usfm, span.chapter, span.verse_start, span.text
-            )
-        } else if f1_has_ascii_digits {
-            format!("{}:{} {}", span.chapter, span.verse_start, span.text)
         } else {
             span.text.clone()
         };
@@ -833,7 +821,8 @@ pub fn compose_streaming_tanda_pdf(
     let first_xobj_id = 3 + font_objs_count;
     let xobj_count = form_xobject_streams.len();
     let first_page_obj_id = first_xobj_id + xobj_count;
-    let total_objects = 2 + font_objs_count + xobj_count + page_count * 2;
+    let info_obj_id = first_page_obj_id + page_count * 2;
+    let total_objects = info_obj_id;
 
     let mut pdf_out: Vec<u8> = Vec::with_capacity(
         compressed_f1.len()
@@ -1054,12 +1043,43 @@ pub fn compose_streaming_tanda_pdf(
     if pdf_out.len() > peak_arena_ram_bytes {
         peak_arena_ram_bytes = pdf_out.len();
     }
-    if peak_arena_ram_bytes > MAX_TANDA_ARENA_RAM_BYTES {
+    if pdf_out.len() > MAX_TANDA_ARENA_RAM_BYTES {
         return Err(format!(
             "Final PDF output exceeded 14 MB Tanda ceiling: {} bytes",
-            peak_arena_ram_bytes
+            pdf_out.len()
         ));
     }
+
+    let encode_utf16_hex = |s: &str| -> String {
+        let mut h = String::from("FEFF");
+        for c in s.chars() {
+            let mut b = [0u16; 2];
+            for u in c.encode_utf16(&mut b) {
+                h.push_str(&format!("{:04X}", u));
+            }
+        }
+        h
+    };
+    let info_title = if req.tanda_id.starts_with("DIRECT-") || req.tanda_id.trim().is_empty() {
+        format!("Ekovoz · {}", req.lang_code)
+    } else {
+        format!("{} ({})", req.tanda_id, req.lang_code)
+    };
+    let info_subject = format!(
+        "Ekovoz Open Scripture Edition · {} · {} · https://ekovoz.github.io/pdf/{}/",
+        req.lang_code, req.script_iso15924, req.lang_code
+    );
+    write_pdf_obj(
+        &mut pdf_out,
+        &mut offsets,
+        info_obj_id,
+        format!(
+            "<< /Title <{}> /Author (Ekovoz) /Subject <{}> /Creator (Ekovoz Editorial Typeset) >>",
+            encode_utf16_hex(&info_title),
+            encode_utf16_hex(&info_subject),
+        )
+        .as_bytes(),
+    );
 
     let xref_offset = pdf_out.len();
     pdf_out.extend_from_slice(
@@ -1070,8 +1090,9 @@ pub fn compose_streaming_tanda_pdf(
     }
     pdf_out.extend_from_slice(
         format!(
-            "trailer\n<< /Size {} /Root 1 0 R >>\nstartxref\n{}\n%%EOF\n",
+            "trailer\n<< /Size {} /Root 1 0 R /Info {} 0 R >>\nstartxref\n{}\n%%EOF\n",
             total_objects + 1,
+            info_obj_id,
             xref_offset
         )
         .as_bytes(),

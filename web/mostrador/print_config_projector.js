@@ -5,6 +5,8 @@
 // ============================================================================
 
 import { escapeHtml } from "./bridge_and_chapter.js";
+import { svgIcon } from "./svg_icons.js";
+import { packEditionRenderSpecExtFlags } from "./print_page_contour_preview.js";
 import { resolveSelectableBridgeLang } from "./diglossic_chapter_renderer.js";
 import {
   CANONICAL_12_BRANCH_PROFILES,
@@ -204,7 +206,6 @@ export async function resolveEditionSubstrateForProfile(
       paper: "a4",
       orientation: "portrait",
       booklet4n: false,
-      brfHref: "",
     };
   }
 
@@ -245,7 +246,6 @@ export async function resolveEditionSubstrateForProfile(
       paper: "a4",
       orientation: "portrait",
       booklet4n: true,
-      brfHref: "",
     };
   }
 
@@ -273,7 +273,6 @@ export async function resolveEditionSubstrateForProfile(
       paper: "a4",
       orientation: "portrait",
       booklet4n: true,
-      brfHref: "",
     };
   }
 
@@ -298,7 +297,6 @@ export async function resolveEditionSubstrateForProfile(
       paper,
       orientation,
       booklet4n,
-      brfHref: "",
     };
   }
 
@@ -310,11 +308,13 @@ export async function resolveEditionSubstrateForProfile(
     );
     const activeSet = chapEntries.length > 0 ? chapEntries : baseVerses;
     let matrixRes = state.lastNavResult?.matrix || state.lastNavResult?.chapterMatrix || null;
-    if (!matrixRes && typeof dataLayer?.loadChapterMatrix === "function") {
-      try {
-        matrixRes = await dataLayer.loadChapterMatrix(activeBook, activeChapter);
-      } catch {
-        matrixRes = null;
+    if ((!matrixRes || !Array.isArray(matrixRes.rows) || matrixRes.rows.length === 0) && typeof dataLayer?.loadChapterMatrix === "function") {
+      matrixRes = await dataLayer.loadChapterMatrix(activeBook, activeChapter);
+      if (!matrixRes || !Array.isArray(matrixRes.rows) || matrixRes.rows.length === 0) {
+        matrixRes = await dataLayer.loadChapterMatrix(activeBook, activeChapter, { force: true });
+      }
+      if (!matrixRes || !Array.isArray(matrixRes.rows) || matrixRes.rows.length === 0) {
+        throw new Error(`TIER0_MATRIX_UNAVAILABLE:${activeBook}.${activeChapter}`);
       }
     }
     const matrixRows = Array.isArray(matrixRes?.rows) ? matrixRes.rows : [];
@@ -325,10 +325,7 @@ export async function resolveEditionSubstrateForProfile(
         Array.isArray(r) ? Number(r[0]) === vNum : Number(r?.verse ?? r?.v ?? 0) === vNum,
       );
       if (tokens.length === 0) {
-        const pendingLabel = curLang.startsWith("en")
-          ? "Tier-0 matrix loading"
-          : "Matriz Tier-0 cargándose";
-        return { ref: entry.ref, text: `${entry.text} ‖ (${pendingLabel})` };
+        return { ref: entry.ref, text: entry.text };
       }
       const colsSummary = tokens
         .map((tk, tkIdx) => {
@@ -496,6 +493,10 @@ export async function applyGrambankTypologyToPrint(ctx = {}, branchId, typologyI
           columns: preset.columns,
           fontTenthsPt: Math.round(preset.fontSizePt * 10),
           paperCode: encodePaperFormatCode(state.paperFormat || "a4", preset.orientation),
+          extFlags: packEditionRenderSpecExtFlags({
+            outlineBookmarks: Boolean(state.printOutlineBookmarks),
+            knuthPlassStrict: Boolean(state.printKnuthPlassStrict),
+          }),
         })
         : null;
     jobResult = await dispatchTandaWorkerJob({
@@ -554,45 +555,19 @@ export function ensureDirectEditionsAndGrambankControls(ctx = {}) {
   const typoId = state.activeTypologyId || defaultTypo.typologyId;
   state.activeBranchId = branchId;
   state.activeTypologyId = typoId;
-  const orderedCatalog = CANONICAL_14_PLUS_2_EDITIONS_CATALOG.filter((ed) => ed && ed.id !== "11_braille_nemeth_b70").sort((a, b) => {
-    const primaryOrder = { "01_1col_lectura": 0, "02_2col_pastoral": 1, "03_3col_bolsillo": 2 };
-    const pa = Object.prototype.hasOwnProperty.call(primaryOrder, a.id) ? primaryOrder[a.id] : 10;
-    const pb = Object.prototype.hasOwnProperty.call(primaryOrder, b.id) ? primaryOrder[b.id] : 10;
-    return pa !== pb ? pa - pb : String(a.id).localeCompare(String(b.id));
-  });
-  const moreOptionsHtml = orderedCatalog
-    .map((ed) => {
-      const cleanName = String(ed.label || ed.id).replace(/\s*\(\s*\d+\s*col[^)]*\)/i, "").trim();
-      return `<option value="${escapeHtml(ed.id)}"${ed.id === activeEd ? " selected" : ""}>${escapeHtml(cleanName)}</option>`;
-    })
-    .join("");
   wrap.setAttribute?.("data-auto-typology", "true");
   wrap.innerHTML =
     `<div id="activeEditionImpositionSummary" class="ek-row-wrap" data-active-edition-id="${escapeHtml(activeEd)}">` +
     `<span><strong>${isEn ? "Active edition:" : "Edición activa:"}</strong> ${escapeHtml(activeBadge)}</span>` +
     `</div>` +
     `<details id="direct14Plus2TechControls" class="r9-stratum-accordion ek-mt-xs">` +
-    `<summary class="ek-meta">${isEn ? "More formats (16) & language layout presets" : "Más formatos (16) y ajuste automático por lengua"}</summary>` +
+    `<summary class="ek-meta">${isEn ? "Language layout auto-preset" : "Ajuste automático de diseño por lengua"}</summary>` +
     `<div class="ek-stack-xs ek-mt-xs">` +
-    `<label class="ek-row-wrap" for="printMoreFormatsSelect"><span class="ek-meta">${isEn ? "Edition style:" : "Estilo de edición:"}</span>` +
-    `<select id="printMoreFormatsSelect" class="ek-select-compact">${moreOptionsHtml}</select></label>` +
     `<button type="button" id="btnApplyGrambankToPrint" class="uls-chip" data-grambank-apply-print="true" data-branch-id="${escapeHtml(branchId)}" data-typology-id="${escapeHtml(typoId)}">` +
-    `${isEn ? "🌐 Auto-adjust layout for language" : "🌐 Autoajustar diseño para esta lengua"}</button>` +
+    `${svgIcon("sliders", { size: 14 })} ${isEn ? "Auto-adjust layout for language" : "Autoajustar diseño para esta lengua"}</button>` +
     `</div></details>`;
   if (isNewWrap && typeof cfgHost.appendChild === "function") {
     cfgHost.appendChild(wrap);
-  }
-
-  const moreSel = typeof getEl === "function" ? getEl("printMoreFormatsSelect", targetDoc) : null;
-  if (moreSel && !moreSel._moreFmtBound && typeof moreSel.addEventListener === "function") {
-    moreSel._moreFmtBound = true;
-    moreSel.addEventListener("change", () => {
-      const nextId = String(moreSel.value || "02_2col_pastoral");
-      state.activePrintProfileId = nextId;
-      state.edition = nextId;
-      syncPrintDrawerControlsFromEditionProfile(nextId, targetDoc);
-      onConfigChanged?.();
-    });
   }
 
   const gBtn = typeof getEl === "function" ? getEl("btnApplyGrambankToPrint", targetDoc) : null;

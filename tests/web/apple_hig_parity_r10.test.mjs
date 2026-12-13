@@ -205,9 +205,12 @@ test("SLICE_R10_06_07: Sauvola single contrast badge, unified verse ratio, and d
   assert.match(cardHtml, /photocopy-segmented-bar/);
 });
 
-test("SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots, Onomasticon and llms link", async () => {
+test("SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots, Onomasticon and llms link live in L2 lab (0 in L1 modal)", async () => {
   const { verifyBerneCommitmentSha256, renderEditorialProvenanceCardHtml } = await import(
-    "../../web/mostrador/provenance_and_support_panel.js"
+    "../../web/datos/authenticity_lab.js"
+  );
+  const { renderAuthenticityAndLicenseSheetHtml } = await import(
+    "../../web/mostrador/authenticity_sheet.js"
   );
   const preimage = "ekovoz-r10-berne-test";
   const digestBuf = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(preimage));
@@ -217,9 +220,10 @@ test("SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots,
   const bad = await verifyBerneCommitmentSha256("wrong-preimage", expectedHex);
   assert.equal(bad.matched, false);
 
-  const consumerProvHtml = renderEditorialProvenanceCardHtml(null, "es");
-  assert.match(consumerProvHtml, /href="datos\/#berneVerifyHost"/);
-  assert.doesNotMatch(consumerProvHtml, /10\.5281\/zenodo\.ekovoz/);
+  const consumerHtml = renderAuthenticityAndLicenseSheetHtml({ uiLocale: "es" });
+  assert.match(consumerHtml, /Frame 0/i);
+  assert.match(consumerHtml, /href="datos\/\?work=biblia&amp;lang=es#autenticidad"|href="datos\/#autenticidad"/);
+  assert.doesNotMatch(consumerHtml, /llms\.txt|downloads_manifest\.json|10\.5281\/zenodo\.ekovoz/);
 
   const provHtml = renderEditorialProvenanceCardHtml(null, "es", { includeBerneForm: true });
   assert.match(provHtml, /id="bernePreimageInput"/);
@@ -277,26 +281,31 @@ test("SLICE_R10_13_14_15: SW assets, ui_capabilities parity, BIBLIA_V2 <= 25,600
   assert.match(html, /id="btnOpenPrintEditionsSheet"/);
   const capsToml = fs.readFileSync(path.join(REPO_ROOT, "web/ui_capabilities.toml"), "utf8");
   const draftMatches = capsToml.match(/\[capability\.([^\]]+)\][^\[]*?release_stage\s*=\s*"draft"/gs) || [];
-  assert.equal(draftMatches.length, 2, "Only the 2 intentional Evangelios R11 draft capabilities may remain draft");
-  assert.match(capsToml, /\[capability\.evangelios_polyglot_7_lang_selector\][^\[]*?release_stage\s*=\s*"draft"/s);
-  assert.match(capsToml, /\[capability\.evangelios_unified_header_and_print\][^\[]*?release_stage\s*=\s*"draft"/s);
+  assert.equal(draftMatches.length, 0, "Zero draft capabilities remain after Evangelios V2 public promotion");
+  assert.match(capsToml, /\[capability\.evangelios_polyglot_7_lang_selector\][^\[]*?release_stage\s*=\s*"public"/s);
+  assert.match(capsToml, /\[capability\.evangelios_unified_header_and_print\][^\[]*?release_stage\s*=\s*"public"/s);
   assert.match(capsToml, /\[capability\.print_first_stage_ribbon\][^\[]*?exposure_tier\s*=\s*"primary-stage"/s);
   assert.match(capsToml, /\[capability\.compass_concordance_tab\]/);
-  const tourToml = fs.readFileSync(path.join(REPO_ROOT, "ergos/tour.toml"), "utf8");
-  assert.match(tourToml, /03a_gaveta_impresion_doses[\s\S]*btnOpenPreviewCarousel/);
-  assert.match(tourToml, /08_felices_bengali_bn_bd/);
-  assert.match(tourToml, /17_brujula_concordancia_ram/);
-  assert.match(tourToml, /18_portada_imprenta_etapas/);
+  for (const tourName of ["tour_reader_desktop.toml", "tour_reader_mobile.toml", "tour_datos_lab.toml"]) {
+    const tSrc = fs.readFileSync(path.join(REPO_ROOT, "ergos", tourName), "utf8");
+    const actCount = (tSrc.match(/\[\[acts\]\]/g) || []).length;
+    assert.ok(actCount > 0 && actCount <= 8, `${tourName} debe tener <= 8 actos (actual: ${actCount})`);
+    assert.match(tSrc, /auto_discover_routes\s*=\s*false/);
+    assert.doesNotMatch(tSrc, /\.hidden\s*=\s*false/);
+  }
 });
 
 test("SLICE_EKO_HIG3_14: single-owner capability contracts pass and cloned ribbon CTA stays absent", async () => {
   const { auditSingleOwnerContract } = await import("../../web/mostrador/dom_projection_contracts.js");
+  const { CLI_BRIDGE_SURFACE_MAP, DEEP_PROJECTION_SUBKEYS } = await import("../../web/mostrador/lab_and_cli_contract.js");
+  const { FORBIDDEN_L1_LEAK_TOKENS } = await import("../../web/mostrador/surface_contract_l1.js");
   const html = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
   const res = auditSingleOwnerContract(html);
   assert.equal(res.ok, true, `Single-owner violations: ${JSON.stringify(res.duplicateForbidden)}`);
   assert.doesNotMatch(html, /id="btnStageRibbonShareOffline"/);
   assert.doesNotMatch(html, /id="shareProBovedaDetails"/);
   assert.match(html, /id="shareAuthenticityUnifiedCard"[^>]*data-unified-authenticity-card="true"/);
-  const proBoveda = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/drawer_pro_boveda.js"), "utf8");
-  assert.match(proBoveda, /renderAnnotationAndBlindCalibrationCardHtml/);
+  assert.ok(Array.isArray(DEEP_PROJECTION_SUBKEYS["blind_calibration_report.json"]));
+  assert.equal(Object.keys(CLI_BRIDGE_SURFACE_MAP).length, 22);
+  assert.ok(FORBIDDEN_L1_LEAK_TOKENS.includes("fountain_lt_probe_packets"));
 });

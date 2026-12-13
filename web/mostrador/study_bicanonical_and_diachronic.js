@@ -4,6 +4,7 @@
 // ============================================================================
 
 import { escapeHtml } from "./bridge_and_chapter.js";
+import { svgIcon } from "./svg_icons.js";
 import { compareUbsSixTraditions } from "./canonical_versification.js";
 import { getAll156DiachronicSubstitutionsCatalog } from "./diachronic_register.js";
 
@@ -25,7 +26,7 @@ function extractDiachronicWordHits(verseText = "") {
   return hits;
 }
 
-export function buildBicanonicalLxxMtCardHtml({
+function buildBicanonicalLxxMtCardHtml({
   book = "GEN",
   chapter = 1,
   verse = 1,
@@ -50,7 +51,7 @@ export function buildBicanonicalLxxMtCardHtml({
 
   return (
     `<article id="studyBicanonicalLxxMtCard" class="ek-subcard ek-stack-xs" data-bicanonical-regime="${escapeHtml(ubs?.regime || "ALIGNED_CANONICAL")}" data-lxx-diverged="${diverged ? "true" : "false"}">` +
-    `<div class="ek-row-between"><strong>📜 ${isEn ? "Bicanonical Alignment (LXX ↔ MT)" : "Comparativa Bicanónica (LXX ↔ MT)"}</strong>` +
+    `<div class="ek-row-between"><strong>${svgIcon("layers", { size: 14 })} ${isEn ? "Bicanonical Alignment (LXX ↔ MT)" : "Comparativa Bicanónica (LXX ↔ MT)"}</strong>` +
     `<span class="uls-badge">${escapeHtml(regimeBadge)}</span></div>` +
     `<p class="ek-meta ek-m-0">${isEn ? "Hebrew Masoretic" : "Masorético (MT)"}: <strong>${escapeHtml(orgRow.ref)}</strong> · ${isEn ? "Greek Septuagint" : "Septuaginta (LXX)"}: <strong>${escapeHtml(lxxRow.ref)}</strong> · ${isEn ? "Western" : "Occidental"}: <strong>${escapeHtml(engRow.ref)}</strong></p>` +
     `<div class="ek-row-wrap">${traditionChips}</div>` +
@@ -58,7 +59,7 @@ export function buildBicanonicalLxxMtCardHtml({
   );
 }
 
-export function buildDiachronic1909VsActualCardHtml({
+function buildDiachronic1909VsActualCardHtml({
   verseText = "",
   book = "GEN",
   chapter = 1,
@@ -82,7 +83,7 @@ export function buildDiachronic1909VsActualCardHtml({
 
   return (
     `<article id="studyDiachronic1909VsActualCard" class="ek-subcard ek-stack-xs" data-diachronic-matches="${hits.length}" data-diachronic-catalog="${catalog.length}">` +
-    `<div class="ek-row-between"><strong>🕰️ ${isEn ? "1909 vs. Present Register Diff" : "Paralelo Diacrónico 1909 vs. Actual"}</strong>` +
+    `<div class="ek-row-between"><strong>${svgIcon("sliders", { size: 14 })} ${isEn ? "1909 vs. Present Register Diff" : "Paralelo Diacrónico 1909 vs. Actual"}</strong>` +
     `<span class="uls-badge">${hits.length} / ${catalog.length}</span></div>` +
     `<p class="ek-meta ek-m-0">${escapeHtml(statusCopy)}</p>` +
     `<ul class="ek-list-compact ek-m-0">${diffRowsHtml}</ul>` +

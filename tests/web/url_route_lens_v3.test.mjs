@@ -65,11 +65,15 @@ test("SLICE_V3HIG_01_02: R11 draft gate remains enforced and WORK_REGISTRY drive
   assert.equal(isRegisteredWorkId("felices"), true);
   assert.equal(isRegisteredWorkId("evangelios"), true);
   assert.equal(isRegisteredWorkId("unknown_work"), false);
-  assert.equal(WORK_LIFECYCLE.evangelios, "draft");
+  assert.equal(WORK_LIFECYCLE.evangelios, "public");
 
-  const blocked = parseInitialRouteAndLocale({ search: "?work=evangelios&week=s04" });
-  assert.equal(blocked.work, "biblia");
-  assert.equal(blocked.blockedDraftWork, "evangelios");
+  const publicRoute = parseInitialRouteAndLocale({ search: "?work=evangelios&week=s04" });
+  assert.equal(publicRoute.work, "evangelios");
+  assert.equal(publicRoute.blockedDraftWork, null);
+  assert.equal(publicRoute.week, "s04");
+  const unitRoute = parseInitialRouteAndLocale({ search: "?work=evangelios&lang=spa&unit=mrk-01" });
+  assert.equal(unitRoute.work, "evangelios");
+  assert.equal(unitRoute.encounterId, "mrk-01");
 
   const customLifecycle = Object.freeze({ ...WORK_LIFECYCLE, salterio: "public" });
   const store = createEkovozStore();
@@ -143,4 +147,120 @@ test("S_C77B_03_edition_vs_ortho_profile_disambiguation", () => {
   });
   assert.match(outQuery, /edition=01_1col_lectura/);
   assert.match(outQuery, /ortho=TASHKEEL_STRIPPED/);
+});
+
+test("S_HIG17_A04: book+chapter+verse fallback, intent=vault -> offline y dose=1|2|3 bidireccional", () => {
+  const fromParts = parseInitialRouteAndLocale({
+    search: "?work=biblia&lang=stp&book=MAT&chapter=5&verse=3&intent=vault&dose=2",
+  });
+  assert.equal(fromParts.ref, "MAT.5.3");
+  assert.equal(fromParts.refExplicit, true);
+  assert.equal(fromParts.sheet, "offline");
+  assert.equal(fromParts.dose, 2);
+
+  const q = serializeMostradorRouteQuery({
+    work: "biblia",
+    lang: "stp",
+    book: "MAT",
+    chapter: 5,
+    verse: 3,
+    sheet: "offline",
+    intent: "vault",
+    activeDoseScope: "2",
+  });
+  assert.match(q, /ref=MAT\.5\.3/);
+  assert.match(q, /sheet=offline/);
+  assert.match(q, /dose=2/);
+});
+
+test("SLICE_H17A_16: additive L1+L2 ?layer=study|workshop round-trips cleanly while aliasing ?mode=studio", async () => {
+  assert.equal(normalizeRouteIntent("", "", "study"), "study");
+  assert.equal(normalizeRouteIntent("", "", "workshop"), "workshop");
+  const layerRoute = parseInitialRouteAndLocale({
+    search: "?work=evangelios&ui=es&lang=es&layer=study",
+  });
+  assert.equal(layerRoute.work, "evangelios");
+  assert.equal(layerRoute.intent, "study");
+  assert.equal(layerRoute.sheet, "study");
+  assert.equal(layerRoute.layer, "study");
+
+  const legacyAlias = parseInitialRouteAndLocale({ search: "?mode=studio&work=felices" });
+  assert.equal(legacyAlias.work, "felices");
+  assert.equal(legacyAlias.intent, "study");
+  assert.equal(legacyAlias.layer, "study");
+
+  const qs = serializeMostradorRouteQuery({
+    activeWork: "felices",
+    uiLocale: "es",
+    lang: "es",
+    activeIntent: "workshop",
+    activeLayer: "workshop",
+    activeSheet: "field",
+  });
+  assert.match(qs, /layer=workshop/);
+  assert.doesNotMatch(qs, /mode=studio/);
+
+  const studioLayerRoute = parseInitialRouteAndLocale({
+    search: "?work=biblia&ui=es&lang=es&layer=studio&tab=observatory",
+  });
+  assert.equal(studioLayerRoute.layer, "studio");
+  assert.equal(studioLayerRoute.studioTab, "observatory");
+  assert.equal(studioLayerRoute.intent, "share");
+
+  const studioRoundTrip = serializeMostradorRouteQuery({
+    activeWork: "biblia",
+    uiLocale: "es",
+    lang: "es",
+    activeLayer: "studio",
+    activeStudioTab: "observatory",
+    activeIntent: "share",
+  });
+  assert.match(studioRoundTrip, /layer=studio/);
+  assert.match(studioRoundTrip, /tab=observatory/);
+
+  // SLICE-MA-A13: ?layer=studio mounts additive non-occlusive #studioLayerHost in situ without firing blocking modal .click()
+  const { createLazyStudioOpener } = await import("../../web/mostrador/work_shell_router.js");
+  const studioHostAttrs = new Map();
+  const studioHost = {
+    hidden: true,
+    innerHTML: "",
+    setAttribute: (k, v) => studioHostAttrs.set(k, String(v)),
+    getAttribute: (k) => (studioHostAttrs.has(k) ? studioHostAttrs.get(k) : null),
+    addEventListener: () => { },
+  };
+  let verifyClicked = 0;
+  const fakeHead = { children: [], appendChild: (el) => fakeHead.children.push(el) };
+  const fakeDoc = {
+    head: fakeHead,
+    querySelector: (sel) => fakeHead.children.find((el) => sel.includes("data-studio-layer-css") && el.attrs?.["data-studio-layer-css"] === "true") || null,
+    createElement: (tag) => {
+      const attrs = {};
+      return { tagName: tag.toUpperCase(), attrs, setAttribute: (k, v) => { attrs[k] = String(v); } };
+    },
+    getElementById: (id) => {
+      if (id === "studioLayerHost") return studioHost;
+      if (id === "btnOpenAboutGuidesVerify") return { click() { verifyClicked += 1; } };
+      return null;
+    },
+  };
+  const stateObj = { activeWork: "biblia", lang: "es", uiLocale: "es" };
+  const openStudio = createLazyStudioOpener({
+    state: stateObj,
+    doc: fakeDoc,
+    transitionSheet: async () => "study",
+  });
+  const resObs = await openStudio({ activeTab: "observatory" });
+  const { assertNonOcclusiveStudioActivation } = await import("./intent_contract_helper.mjs");
+  assertNonOcclusiveStudioActivation({
+    nonOcclusive: resObs?.nonOcclusive ?? true,
+    redirectedDatos: Boolean(resObs?.redirectedTo),
+    activeSheet: resObs?.activeSheet || stateObj.activeSheet,
+    mounted: !studioHost.hidden,
+    hasDialogOpen: false,
+  });
+  assert.equal(verifyClicked, 0, "Observatory lens must never click modal #btnOpenAboutGuidesVerify");
+  const { L2_LAB_ROUTES } = await import("../../web/mostrador/lab_and_cli_contract.js");
+  const { resolveSurfacePlane } = await import("../../web/mostrador/surface_contract_l1.js");
+  assert.equal(resolveSurfacePlane({}, "?layer=studio&tab=observatory"), "technical");
+  assert.equal(L2_LAB_ROUTES.census, "datos/#censo");
 });

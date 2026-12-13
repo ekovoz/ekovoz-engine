@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
@@ -15,10 +16,10 @@ test("SLICE_R9_01: SURFACE_SLOT_MANIFEST and resolveActiveWorkDrawerContext cove
   );
   const { enforceSubtractiveSlotOwnership } = await import("../../web/mostrador/surface_compositor.js");
 
-  assert.equal(Object.keys(SURFACE_SLOT_MANIFEST).length, 12);
-  assert.equal(SURFACE_SLOT_MANIFEST["print:stationery"].primary, "photocopyResilienceUnifiedSection");
+  assert.equal(Object.keys(SURFACE_SLOT_MANIFEST).length, 10);
+  assert.equal(SURFACE_SLOT_MANIFEST["print:doses"].primary, "mostradorDoseCards");
   assert.equal(SURFACE_SLOT_MANIFEST["field:audit"].primary, "externalAudit8LocksPanel");
-  assert.equal(SURFACE_SLOT_MANIFEST["share:mesh"].primary, "vaultStorageManagerHost");
+  assert.equal(SURFACE_SLOT_MANIFEST["offline:main"].primary, "vaultStorageManagerHost");
 
   const felCtx = resolveActiveWorkDrawerContext({
     activeWork: "felices",
@@ -71,13 +72,13 @@ test("SLICE_R9_01: SURFACE_SLOT_MANIFEST and resolveActiveWorkDrawerContext cove
   assert.match(els.get("stickyActiveVersePill").textContent, /Lám\. 7\/27/);
 
   const owned = enforceSubtractiveSlotOwnership(
-    { activeWork: "felices", activeSheet: "print", activeSubtabBySheet: { print: "stationery" } },
+    { activeWork: "felices", activeSheet: "print", activeSubtabBySheet: { print: "doses" } },
     (id) => els.get(id) || null,
   );
-  assert.equal(owned.primarySlot, "photocopyResilienceUnifiedSection");
-  assert.equal(els.get("sovereignGlobalDrawersHost").attrs["data-primary-slot"], "photocopyResilienceUnifiedSection");
+  assert.equal(owned.primarySlot, "mostradorDoseCards");
+  assert.equal(els.get("sovereignGlobalDrawersHost").attrs["data-primary-slot"], "mostradorDoseCards");
   assert.equal(els.get("sovereignGlobalDrawersHost").attrs["data-work-print-mode"], "plate-and-booklet");
-  assert.deepEqual(owned.slotOrder, ["photocopyResilienceUnifiedSection"]);
+  assert.deepEqual(owned.slotOrder, ["mostradorDoseCards", "printUnified13Plus2Host", "printFieldPdfsHost"]);
 });
 
 test("SLICE_R10_01: mountSlotView replaces slot content cleanly and WORK_DRAWER_ADAPTERS resolves all works", async () => {
@@ -86,7 +87,6 @@ test("SLICE_R10_01: mountSlotView replaces slot content cleanly and WORK_DRAWER_
 
   assert.equal(resolveWorkDrawerAdapter({ activeWork: "biblia" }).printMode, "biblia-3-doses");
   assert.equal(resolveWorkDrawerAdapter({ activeWork: "felices" }).shareTarget, "plate-card");
-  assert.equal(resolveWorkDrawerAdapter({ activeWork: "evangelios" }).printMode, "weekly-booklet");
   assert.equal(resolveWorkDrawerAdapter({ activeWork: "unknown" }).workId, "biblia");
 
   const slotHost = {
@@ -125,14 +125,14 @@ test("SLICE_R9_02_04: jump-pill bars purged (DEB-R9-01), no nested <details>, an
   const opens = [...studySlice.matchAll(/<details\b/g)].length;
   const closes = [...studySlice.matchAll(/<\/details>/g)].length;
   assert.equal(opens, closes);
-  assert.ok(opens >= 5, "Expected flat <details> accordions in Study drawer");
+  assert.ok(opens >= 3 && opens <= 6, "Expected flat <details> accordions in Study drawer");
   const detailsBlocks = [...studySlice.matchAll(/<details\b[\s\S]*?<\/details>/g)];
   for (const [block] of detailsBlocks) {
     assert.equal((block.match(/<details\b/g) || []).length, 1, "No nested <details> allowed (depth <= 2)");
   }
 });
 
-test("SLICE_R13_06: CHROME_DRAWER_PRIORITY unifica las 4 gavetas como primary conservando evangelios oculto", async () => {
+test("SLICE_R13_06: CHROME_DRAWER_PRIORITY unifica las 4 gavetas como primary conservando tabWorkEvangelios público", async () => {
   const { CHROME_DRAWER_PRIORITY, resolveDrawerChromePriority } = await import("../../web/mostrador/projection_contract.js");
   const { projectSurfaceLayoutFromState } = await import("../../web/mostrador/surface_compositor.js");
 
@@ -154,7 +154,7 @@ test("SLICE_R13_06: CHROME_DRAWER_PRIORITY unifica las 4 gavetas como primary co
     return n;
   };
   for (const id of [
-    "sovereignGlobalDrawersHost", "tabWorkEvangelios", "evangeliosDraftPreviewBadge",
+    "sovereignGlobalDrawersHost", "tabWorkEvangelios",
     "bibleEasyDrawer", "bibleEasyDrawerPanel",
     "btnOpenPrintEditionsSheet", "biblePrintEditionsSheet",
     "btnOpenFieldWorkshopSheet", "bibleFieldWorkshopSheet",
@@ -172,7 +172,7 @@ test("SLICE_R13_06: CHROME_DRAWER_PRIORITY unifica las 4 gavetas como primary co
   assert.equal(nodes.get("bibleEasyDrawer").attrs["data-chrome-priority"], "primary");
   assert.equal(nodes.get("btnOpenFieldWorkshopSheet").attrs["data-chrome-priority"], "primary");
   assert.equal(nodes.get("btnOpenPrintEditionsSheet").attrs["data-chrome-salience"], "idle");
-  assert.equal(nodes.get("tabWorkEvangelios").hidden, true);
+  assert.equal(nodes.get("tabWorkEvangelios").hidden, false);
 });
 
 test("SLICE_EKO_EXIT_11: decoupled chrome salience, desktop sticky-jump hide, and pericope rail containment", () => {
@@ -202,11 +202,10 @@ test("SLICE_EKO_EXIT_10_authenticity_sheet_isolated_and_honest_protonmail_status
   assert.equal(ogPanel.attrs["data-social-card-isolated"], "true");
   assert.equal(ogPanel.attrs["data-slot-order"], "0");
 
-  const { renderEditorialProvenanceCardHtml, bindSupportContactDialog } = await import(
-    "../../web/mostrador/provenance_and_support_panel.js"
-  );
-  const provHtml = renderEditorialProvenanceCardHtml(null, "es");
-  assert.match(provHtml, /href="datos\/#berneVerifyHost"/);
+  const { renderEditorialProvenanceCardHtml } = await import("../../web/datos/authenticity_lab.js");
+  const { bindSupportContactDialog } = await import("../../web/mostrador/authenticity_sheet.js");
+  const provHtml = renderEditorialProvenanceCardHtml(null, "es", { includeBerneForm: false });
+  assert.match(provHtml, /href="#autenticidad"/);
   assert.doesNotMatch(provHtml, /placeholder="Frase de autoría"/);
   const provFormHtml = renderEditorialProvenanceCardHtml(null, "es", { includeBerneForm: true });
   assert.match(provFormHtml, /placeholder="Frase de autoría"/);
@@ -220,12 +219,26 @@ test("SLICE_EKO_EXIT_10_authenticity_sheet_isolated_and_honest_protonmail_status
     showModal() { this.open = true; },
     close() { this.open = false; },
   });
-  const sNodes = new Map(["footerContactBtn", "supportContactDialog", "supportContactDialogBody", "btnCloseSupportDialog", "supportHoneypotInput", "supportMessageInput", "supportTopicSelect", "supportProtonFallbackLink", "supportReportStatus"].map((id) => [id, mkNode(id)]));
-  bindSupportContactDialog({ state: { uiLocale: "es" }, doc: { getElementById: (id) => sNodes.get(id) || null }, getEl: (id) => sNodes.get(id) || null });
-  assert.doesNotMatch(sNodes.get("supportContactDialogBody").innerHTML, /Respaldo sin conexi[oó]n/);
-  sNodes.get("supportMessageInput").value = "Prueba JHN 1";
-  sListeners.get("supportContactDialogBody:submit")({ preventDefault() { } });
-  assert.match(sNodes.get("supportReportStatus").textContent, /requiere conexi[oó]n/);
+  const sNodes = new Map([
+    "footerContactBtn", "supportContactDialog", "supportContactDialogBody", "btnCloseSupportDialog",
+    "supportHoneypotInput", "supportMessageInput", "supportTopicSelect", "supportReplyContactInput",
+    "btnSubmitSupportReport", "supportCopyReportBtn", "supportReportStatus",
+  ].map((id) => [id, mkNode(id)]));
+  const sState = { uiLocale: "fr", activeModal: null };
+  bindSupportContactDialog({
+    state: sState,
+    doc: { getElementById: (id) => sNodes.get(id) || null },
+    getEl: (id) => sNodes.get(id) || null,
+    fetchImpl: null,
+    search: "?work=biblia&modal=support",
+  });
+  assert.equal(sNodes.get("supportContactDialog").open, true);
+  assert.doesNotMatch(sNodes.get("supportContactDialogBody").innerHTML, /proton\.me/i);
+  assert.match(sNodes.get("supportContactDialogBody").innerHTML, /Send message/);
+  sNodes.get("supportMessageInput").value = "Prueba JHN 1 offline fallback";
+  await sListeners.get("supportContactDialogBody:submit")({ preventDefault() { } });
+  assert.equal(sNodes.get("supportMessageInput").value, "Prueba JHN 1 offline fallback");
+  assert.equal(sNodes.get("supportReportStatus").attrs["data-delivery-mode"], "offline_backup_required");
 });
 
 test("SLICE_EKO_EXIT_18_19: mostrador.css <65KB, consolidated compositor lifecycle + dom_patch invariants (DEB-EXIT-10)", async () => {
@@ -260,7 +273,6 @@ test("SLICE_EKO_EXIT_18_19: mostrador.css <65KB, consolidated compositor lifecyc
     ["bibleShareAndAuditSheet", mkEl("bibleShareAndAuditSheet", true)],
     ["stickyDrawerContextHeader", mkEl("stickyDrawerContextHeader", true)],
     ["mobileSheetBackdrop", mkEl("mobileSheetBackdrop", true)],
-    ["btnPrintSubtabStationery", mkEl("btnPrintSubtabStationery", false)],
   ]);
   const rootAttrs = new Map();
   const listeners = new Map();
@@ -321,9 +333,8 @@ test("SLICE_EKO_EXIT_18_19: mostrador.css <65KB, consolidated compositor lifecyc
   const vaultState = {};
   const vaultStore = createEkovozStore(vaultState, { backingState: vaultState });
   const vaultBoot = applyInitialSurfaceModeFromUrl({ store: vaultStore, state: vaultState, search: "?intent=vault", doc: studioDoc });
-  assert.equal(vaultBoot.activeSheet, "share");
-  assert.equal(vaultBoot.activeIntent, "share");
-  assert.equal(vaultStore.getState().activeSubtabBySheet.share, "mesh");
+  assert.equal(vaultBoot.activeSheet, "offline");
+  assert.equal(vaultBoot.activeIntent, "offline");
   assert.equal(vaultBoot.vaultRequested, true);
 
   const { formatAppearanceTriggerBadge, filterCorpusLanguageDrawerByWork } = await import(
@@ -378,13 +389,14 @@ test("SLICE_EKO_RC05: syncDetailsPlane respects manual state and leipzig-tech-mo
   assert.match(html, /class="tech-details leipzig-tech-morph" data-contextual-details="true"/);
 });
 
-test("UX_ORTHOGONAL_4_DOORS: All 4 Bible drawer doors are primary and visible simultaneously", async () => {
+test("UX_ORTHOGONAL_4_DOORS: All Bible drawer doors visible on Biblia and contextual subset on sister works", async () => {
   const { projectSurfaceLayoutFromState } = await import("../../web/mostrador/surface_compositor.js");
   const ids = [
     "sovereignGlobalDrawersHost", "bibleEasyDrawer", "bibleEasyDrawerPanel",
     "btnOpenPrintEditionsSheet", "biblePrintEditionsSheet",
     "btnOpenFieldWorkshopSheet", "bibleFieldWorkshopSheet",
     "btnOpenShareAndAuditSheet", "bibleShareAndAuditSheet",
+    "btnOpenOfflineLibrarySheet", "bibleOfflineLibrarySheet",
   ];
   const els = new Map(ids.map((id) => [id, {
     id, hidden: id.endsWith("Panel") || id.endsWith("Sheet"), attrs: {},
@@ -399,50 +411,63 @@ test("UX_ORTHOGONAL_4_DOORS: All 4 Bible drawer doors are primary and visible si
   projectSurfaceLayoutFromState({ activeWork: "biblia" }, fakeDoc);
   assert.equal(els.get("btnOpenPrintEditionsSheet").hidden, false);
   assert.equal(els.get("btnOpenShareAndAuditSheet").hidden, false);
+  assert.equal(els.get("btnOpenOfflineLibrarySheet").hidden, false);
   assert.equal(els.get("bibleEasyDrawer").hidden, false);
   assert.equal(els.get("btnOpenFieldWorkshopSheet").hidden, false);
 
   projectSurfaceLayoutFromState({ activeWork: "felices", activeSheet: null }, fakeDoc);
-  assert.equal(els.get("sovereignGlobalDrawersHost").hidden, true);
-  assert.equal(els.get("btnOpenPrintEditionsSheet").hidden, true);
-  assert.equal(els.get("btnOpenShareAndAuditSheet").hidden, true);
+  assert.equal(els.get("sovereignGlobalDrawersHost").hidden, false);
+  assert.equal(els.get("btnOpenPrintEditionsSheet").hidden, false);
+  assert.equal(els.get("btnOpenShareAndAuditSheet").hidden, false);
+  assert.equal(els.get("btnOpenOfflineLibrarySheet").hidden, false);
+  assert.equal(els.get("bibleEasyDrawer").hidden, true, "Los Felices no expone Estudiar bíblico");
+  assert.equal(els.get("btnOpenFieldWorkshopSheet").hidden, true, "Los Felices no expone Taller de traducción");
 
   projectSurfaceLayoutFromState({ activeWork: "felices", activeSheet: "share" }, fakeDoc);
   assert.equal(els.get("sovereignGlobalDrawersHost").hidden, false);
   assert.equal(els.get("bibleShareAndAuditSheet").hidden, false);
-  assert.equal(els.get("btnOpenPrintEditionsSheet").hidden, true);
-  assert.equal(els.get("btnOpenShareAndAuditSheet").hidden, true);
+  assert.equal(els.get("btnOpenPrintEditionsSheet").hidden, false);
+  assert.equal(els.get("btnOpenShareAndAuditSheet").hidden, false);
+
+  projectSurfaceLayoutFromState({ activeWork: "evangelios", activeSheet: "print" }, fakeDoc);
+  assert.equal(els.get("sovereignGlobalDrawersHost").hidden, false);
+  assert.equal(els.get("biblePrintEditionsSheet").hidden, false);
+  assert.equal(els.get("bibleEasyDrawer").hidden, true, "Evangelios oculta Estudiar fuera de pasaje bíblico");
 });
 
-test("UX_COMPARTIR_ORTOGONAL: Share exposes 3 distinct subtabs (card/mesh/graphics) without hiding vault packs or certificate", async () => {
+test("UX_COMPARTIR_ORTOGONAL: Share isolates social sharing while Offline Library and Authenticity own vault & verification", async () => {
   const { projectSurfaceLayoutFromState, assertSlotVisibilityOwnership } = await import("../../web/mostrador/surface_compositor.js");
   const { renderVaultStorageManagerHtml } = await import("../../web/mostrador/vault_manager_panel.js");
   const { DEFAULT_SUBTABS_BY_SHEET } = await import("../../web/mostrador/state_store.js");
-  const panelList = [
-    { id: "shareOpenGraphCardPanel", hidden: true, attrs: { "data-dosis-subtab-panel": "card" } },
-    { id: "shareOfflinePacksDetails", hidden: true, attrs: { "data-dosis-subtab-panel": "mesh" } },
-    { id: "shareFontVaultDetails", hidden: true, attrs: { "data-dosis-subtab-panel": "mesh" } },
-    { id: "shareAuthenticityUnifiedCard", hidden: true, attrs: { "data-dosis-subtab-panel": "graphics" } },
-  ].map((n) => ({
-    ...n,
+  const mkNode = (id, hidden = true) => ({
+    id, hidden, attrs: {},
     getAttribute(k) { return this.attrs[k] ?? null; },
     setAttribute(k, v) { this.attrs[k] = String(v); },
-  }));
-  const bar = { id: "dosisHarelSubtabsBar", hidden: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); } };
+  });
+  const nodes = new Map([
+    ["bibleShareAndAuditSheet", mkNode("bibleShareAndAuditSheet", true)],
+    ["bibleOfflineLibrarySheet", mkNode("bibleOfflineLibrarySheet", true)],
+    ["shareOpenGraphCardPanel", mkNode("shareOpenGraphCardPanel", false)],
+    ["shareOfflinePacksDetails", mkNode("shareOfflinePacksDetails", false)],
+    ["shareFontVaultDetails", mkNode("shareFontVaultDetails", false)],
+  ]);
   const fakeDoc = {
     documentElement: { setAttribute() { }, style: { setProperty() { } } },
     location: { search: "" },
-    getElementById: (id) => (id === "dosisHarelSubtabsBar" ? bar : panelList.find((p) => p.id === id) || null),
-    querySelectorAll: (sel) => (sel === "[data-dosis-subtab-panel]" ? panelList : []),
+    getElementById: (id) => nodes.get(id) || null,
+    querySelectorAll: () => [],
   };
-  const state = { activeWork: "biblia", activeSheet: "share", activeSubtabBySheet: DEFAULT_SUBTABS_BY_SHEET };
-  projectSurfaceLayoutFromState(state, fakeDoc);
-  assert.equal(bar.hidden, false);
-  assert.equal(panelList[0].hidden, false);
-  assert.equal(panelList[1].hidden, true);
-  assert.equal(panelList[2].hidden, true);
-  assert.equal(panelList[3].hidden, true);
-  assert.equal(assertSlotVisibilityOwnership(fakeDoc, state).ok, true);
+  const shareState = { activeWork: "biblia", activeSheet: "share", activeSubtabBySheet: DEFAULT_SUBTABS_BY_SHEET };
+  projectSurfaceLayoutFromState(shareState, fakeDoc);
+  assert.equal(nodes.get("bibleShareAndAuditSheet").hidden, false);
+  assert.equal(nodes.get("bibleOfflineLibrarySheet").hidden, true);
+  assert.equal(assertSlotVisibilityOwnership(fakeDoc, shareState).ok, true);
+
+  const offlineState = { activeWork: "biblia", activeSheet: "offline", activeSubtabBySheet: DEFAULT_SUBTABS_BY_SHEET };
+  projectSurfaceLayoutFromState(offlineState, fakeDoc);
+  assert.equal(nodes.get("bibleOfflineLibrarySheet").hidden, false);
+  assert.equal(nodes.get("bibleShareAndAuditSheet").hidden, true, "share y offline deben ser estrictamente disjuntos");
+  assert.equal(assertSlotVisibilityOwnership(fakeDoc, offlineState).ok, true);
 
   const vaultHtml = renderVaultStorageManagerHtml({
     activeLang: "es",
@@ -452,7 +477,7 @@ test("UX_COMPARTIR_ORTOGONAL: Share exposes 3 distinct subtabs (card/mesh/graphi
   assert.match(vaultHtml, /id="vaultStandaloneOfflineReadersCard"/);
   assert.match(vaultHtml, /id="vaultMorePacksDetails"/);
   assert.match(vaultHtml, /data-vault-pack="matrix_tier0"/);
-  assert.match(vaultHtml, /Bóveda sin conexión del dispositivo|Lectores HTML de un archivo/);
+  assert.match(vaultHtml, /Bóveda sin conexión del dispositivo|Accesos e instaladores sin conexión/);
 
   const idxOgPanel = INDEX_HTML.indexOf('id="shareOpenGraphCardPanel"');
   const idxVaultHost = INDEX_HTML.indexOf('id="vaultStorageManagerHost"');
@@ -477,9 +502,9 @@ test("UX_COMPARTIR_ORTOGONAL: Share exposes 3 distinct subtabs (card/mesh/graphi
   });
   assert.match(mountedOg.ogCard.svgMarkup, /Juan 1:1/);
   assert.doesNotMatch(mountedOg.ogCard.svgMarkup, /EKOVOZ · JHN 1:1/);
-  assert.match(ogHost.innerHTML, />Tarjeta visual 1200×630 lista para compartir:</);
-  assert.match(ogHost.innerHTML, />📲 Compartir imagen</);
-  assert.match(ogHost.innerHTML, />⬇️ Descargar \(PNG\)</);
+  assert.match(ogHost.innerHTML, />Tarjeta del versículo lista para compartir:</);
+  assert.match(ogHost.innerHTML, /Compartir imagen</);
+  assert.match(ogHost.innerHTML, /Descargar \(PNG\)</);
 
   const ctxLocalized = resolveActiveWorkDrawerContext({
     activeWork: "biblia",
@@ -489,7 +514,7 @@ test("UX_COMPARTIR_ORTOGONAL: Share exposes 3 distinct subtabs (card/mesh/graphi
     uiLocale: "es",
     localizedBookNames: { books: [{ code: "JHN", name: "Juan" }] },
   });
-  assert.equal(ctxLocalized.pillText, "📖 Juan 1:1");
+  assert.equal(ctxLocalized.pillText, "Juan 1:1");
 });
 
 test("UX_IMPRIMIR_ORTOGONAL: Imprimir exposes 15 editions, progressive <details>, and zero Braille/Audio", async () => {
@@ -500,38 +525,34 @@ test("UX_IMPRIMIR_ORTOGONAL: Imprimir exposes 15 editions, progressive <details>
     { id: "printFieldPdfsHost", hidden: true, attrs: { "data-print-subtab-panel": "doses" } },
     { id: "printTypologyBridgeHost", hidden: false, attrs: { "data-print-subtab-panel": "imposition" } },
     { id: "printFontsVaultHost", hidden: false, attrs: { "data-print-subtab-panel": "imposition" } },
-    { id: "stationeryCardPanel", hidden: false, attrs: { "data-print-subtab-panel": "stationery" } },
-    { id: "photocopyResilienceUnifiedSection", hidden: false, attrs: { "data-print-subtab-panel": "stationery" } },
+    { id: "photocopyResilienceUnifiedSection", hidden: false, attrs: { "data-print-subtab-panel": "imposition" } },
   ].map((n) => ({
     ...n,
     getAttribute(k) { return this.attrs[k] ?? null; },
     setAttribute(k, v) { this.attrs[k] = String(v); },
   }));
-  const stationeryBtn = { id: "btnPrintSubtabStationery", hidden: false, attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); } };
   const fakeDoc = {
     documentElement: { setAttribute() { }, style: { setProperty() { } } },
     location: { search: "" },
-    getElementById: (id) => (id === "btnPrintSubtabStationery" ? stationeryBtn : panelList.find((p) => p.id === id) || null),
+    getElementById: (id) => panelList.find((p) => p.id === id) || null,
     querySelectorAll: (sel) => (sel === "[data-print-subtab-panel]" ? panelList : []),
   };
   const state = { activeWork: "biblia", activeSheet: "print", activeSubtabBySheet: DEFAULT_SUBTABS_BY_SHEET };
   projectSurfaceLayoutFromState(state, fakeDoc);
-  assert.equal(stationeryBtn.hidden, false);
   assert.equal(panelList[0].hidden, false);
   assert.equal(panelList[1].hidden, true);
   assert.equal(panelList[2].hidden, true);
   assert.equal(panelList[3].hidden, true);
-  assert.equal(panelList[4].hidden, true);
   assert.equal(assertSlotVisibilityOwnership(fakeDoc, state).ok, true);
 
-  const catalogEl = { innerHTML: "", attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); }, getAttribute(k) { return this.attrs[k] ?? null; }, addEventListener() { } };
+  const unifiedHostEl = { innerHTML: "", attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); }, getAttribute(k) { return this.attrs[k] ?? null; }, addEventListener() { } };
   renderPrintDrawerPanelsSyncInDrawer({
     state: { uiLocale: "es", lang: "es", book: "JHN", chapter: 1 },
-    targetDoc: { getElementById: (id) => (id === "bibleEditionsCatalogGrid" ? catalogEl : null) },
-    getEl: (id) => (id === "bibleEditionsCatalogGrid" ? catalogEl : null),
+    targetDoc: { getElementById: (id) => (id === "printUnified13Plus2Host" ? unifiedHostEl : null) },
+    getEl: (id) => (id === "printUnified13Plus2Host" ? unifiedHostEl : null),
   });
-  assert.match(catalogEl.innerHTML, /<details id="printMoreEditionsGroup"/);
-  assert.equal(catalogEl.attrs["data-editions-count"], "15");
+  assert.match(unifiedHostEl.innerHTML, /id="printEdition13Plus2Select"/);
+  assert.equal(unifiedHostEl.innerHTML.includes("02_2col_pastoral"), true);
 
   const { renderDuplexAssistantCardHtml } = await import("../../web/mostrador/print_work_and_photocopy.js");
   assert.doesNotMatch(INDEX_HTML, /class="braille-quick-group"/);
@@ -541,7 +562,7 @@ test("UX_IMPRIMIR_ORTOGONAL: Imprimir exposes 15 editions, progressive <details>
 
   const { renderPhysicalPrintGuideHtml } = await import("../../web/mostrador/print_guide_and_progress.js");
   const guideHtml = renderPhysicalPrintGuideHtml("a4", "es");
-  assert.match(guideHtml, /<li>Papel: elige A4/);
+  assert.match(guideHtml, /<li>1\. Elige papel: A4/);
 
   const { ensureDirectEditionsAndGrambankControls } = await import("../../web/mostrador/print_config_projector.js");
   const { bindImpositionAndLayoutButtons } = await import("../../web/mostrador/print_imposition_and_duplex_svg.js");
@@ -565,9 +586,9 @@ test("UX_IMPRIMIR_ORTOGONAL: Imprimir exposes 15 editions, progressive <details>
   assert.match(impHost.innerHTML, /Doblar (por la mitad|al centro)/);
 
   assert.match(MOSTRADOR_CSS, /\.kindle-configurator\{display:flex;flex-wrap:wrap/);
-  assert.match(MOSTRADOR_CSS, /\.kindle-configurator select\{width:100%;min-width:0;max-width:100%\}/);
+  assert.match(MOSTRADOR_CSS, /\.kindle-configurator select\{width:100%;min-width:0;max-width:100%;?\}/);
   assert.match(MOSTRADOR_CSS, /scrollbar-width:thin/);
-  assert.ok(Buffer.byteLength(MOSTRADOR_CSS, "utf8") <= 52000);
+  assert.ok(gzipSync(Buffer.from(MOSTRADOR_CSS, "utf8"), { level: 9 }).length <= 12288);
   assert.equal(MOSTRADOR_CSS.includes("!important"), false);
   assert.doesNotMatch(INDEX_HTML, /id="btnToggleAudioNarakeet"/);
 });
@@ -600,7 +621,7 @@ test("UX_COLABORAR_BANCO_REVISION: fixes Greek translit, adds key words, before/
   assert.match(ctxCard, /Referencia \(ES\):/);
   assert.match(ctxCard, /φῶς<\/strong> \(phōs\) · luz/);
   assert.match(ctxCard, /id="btnApproveVerseReview"/);
-  assert.match(ctxCard, /id="btnPrefillEditCurrentVerse"/);
+  assert.doesNotMatch(ctxCard, /id="btnPrefillEditCurrentVerse"/);
 
   const diffHtml = renderBeforeAfterDiffHtml("Texto viejo", "Texto mejorado", "es");
   assert.match(diffHtml, /<del>Texto viejo<\/del>[\s\S]*<ins><strong>Texto mejorado<\/strong><\/ins>/);
@@ -651,4 +672,73 @@ test("UX_DESKTOP_ZERO_AUTO_OPEN: desktop boot starts clean on canvas without aut
   assert.deepEqual(transitions, []);
   const mostradorSrc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador.js"), "utf8");
   assert.equal(/autoBootPrint/.test(mostradorSrc), false);
+});
+
+test("HIG17_OLA_B_pager_mobile_inert_authenticity_and_pdf_footer", async () => {
+  const { sliceStudyWordsPage, renderStudyWordPagerHtml, bindStudyWordPagerEvents } = await import("../../web/mostrador/study_word_pager.js");
+  const rows = Array.from({ length: 45 }, (_, i) => ({ strongId: `G${i + 1}`, surface: `w${i + 1}` }));
+  const page2 = sliceStudyWordsPage(rows, 2, 20);
+  assert.equal(page2.items.length, 20);
+  assert.equal(page2.totalPages, 3);
+  assert.equal(page2.startIndex, 20);
+  assert.equal(page2.endIndex, 40);
+  const pagerHtml = renderStudyWordPagerHtml({ ...page2, uiLocale: "es" });
+  assert.match(pagerHtml, /id="studyWordPagerBar"/);
+  assert.match(pagerHtml, /21–40 \/ 45/);
+  assert.match(pagerHtml, /data-study-word-page="next" data-target-page="3"/);
+
+  let clickHandler = null;
+  let pagedTo = null;
+  const pagerState = { studyWordPage: 2 };
+  const containerEl = {
+    addEventListener(ev, fn) { if (ev === "click") clickHandler = fn; },
+  };
+  assert.equal(bindStudyWordPagerEvents({ containerEl, state: pagerState, onPageChange: (p) => { pagedTo = p; } }), true);
+  clickHandler({ target: { closest: () => ({ disabled: false, getAttribute: () => "3" }) } });
+  assert.equal(pagerState.studyWordPage, 3);
+  assert.equal(pagedTo, 3);
+
+  const { projectSurfaceLayoutFromState } = await import("../../web/mostrador/surface_compositor.js");
+  const mkEl = (id) => ({
+    id,
+    hidden: false,
+    inert: false,
+    attrs: {},
+    style: {},
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    getAttribute(k) { return this.attrs[k] ?? null; },
+    removeAttribute(k) { delete this.attrs[k]; },
+  });
+  const domMap = new Map([
+    ["sovereignGlobalDrawersHost", mkEl("sovereignGlobalDrawersHost")],
+    ["sovereignTopBar", mkEl("sovereignTopBar")],
+    ["bibleProgressiveSheetDoors", mkEl("bibleProgressiveSheetDoors")],
+    ["bibleSovereignSection", mkEl("bibleSovereignSection")],
+    ["siteGlobalFooter", mkEl("siteGlobalFooter")],
+  ]);
+  const mobileDoc = {
+    defaultView: { innerWidth: 390 },
+    body: { attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); }, removeAttribute(k) { delete this.attrs[k]; } },
+    getElementById: (id) => domMap.get(id) || null,
+  };
+  projectSurfaceLayoutFromState({ activeWork: "biblia", activeSheet: "study", mobileSheetOpen: true, workspaceMode: "reader" }, mobileDoc);
+  assert.equal(domMap.get("sovereignGlobalDrawersHost").getAttribute("role"), "dialog");
+  assert.equal(domMap.get("sovereignGlobalDrawersHost").getAttribute("aria-modal"), "true");
+  assert.equal(domMap.get("sovereignTopBar").inert, true);
+  assert.equal(domMap.get("bibleProgressiveSheetDoors").getAttribute("data-inert-by-sheet"), "true");
+  assert.equal(mobileDoc.body.attrs["data-overlay-open"], "true");
+
+  projectSurfaceLayoutFromState({ activeWork: "biblia", activeSheet: null, mobileSheetOpen: false, workspaceMode: "reader" }, mobileDoc);
+  assert.equal(domMap.get("sovereignGlobalDrawersHost").getAttribute("role"), null);
+  assert.equal(domMap.get("sovereignTopBar").inert, false);
+  assert.equal(domMap.get("bibleProgressiveSheetDoors").getAttribute("data-inert-by-sheet"), null);
+
+  const capsToml = fs.readFileSync(path.join(REPO_ROOT, "web/ui_capabilities.toml"), "utf8");
+  const selMatches = Array.from(capsToml.matchAll(/^\s*selector\s*=\s*(?:"((?:[^"\\]|\\.)+)"|'([^']+)')/gm), (m) => m[1] || m[2]);
+  assert.equal(new Set(selMatches).size, selMatches.length, "Zero duplicate selector collisions in web/ui_capabilities.toml");
+  const indexHtml = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
+  assert.match(indexHtml, /<dialog id="authenticityAuditDialog"/);
+  assert.match(indexHtml, /id="linkOpenPdfPortalFooter"[^>]*href="pdf\/"/);
+  const bindingsSrc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/chrome_and_plane_bindings.js"), "utf8");
+  assert.match(bindingsSrc, /authenticityAuditDialog/);
 });

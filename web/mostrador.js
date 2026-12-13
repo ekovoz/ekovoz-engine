@@ -5,12 +5,13 @@
 // ============================================================================
 
 import { FELICES_PLATE_TO_BIBLE_COORDINATE, applyAriaLabelsToDom, resolvePlateForBibleCoordinate, serializeMostradorRouteQuery, setActivePlateIndex, setPaperFormat, syncFelicesWithCorpusLang, syncI18nUiFromState, updateUI } from "./i18n_ui.js";
-import { CROSS_WORK_BRIDGE_TABLE, HAREL_SHEET_MAP, LIFE_TRAILS_ANCHORS, MOSTRADOR_DOM_BINDINGS, MULTI_ORTHO_LANGS, POETIC_BOOKS, REGIONAL_BRIDGE_LANGUAGES_10, applyOrthographyProfile, deriveEpistemicSeal, escapeHtml, formatActiveCorpusBadgeText, lookupWordTokenStrongEntry, projectCrossWorkCoordinate, renderChapterPreviewHtml, renderDiglossicParallelBridge, renderInteractiveVerseTokensHtml, resolveRegionalBridgeLanguage21, syncOrthographyPillsVisibilityInDom, toUnicodeSuperscript } from "./mostrador/bridge_and_chapter.js";
+import { CROSS_WORK_BRIDGE_TABLE, HAREL_SHEET_MAP, LIFE_TRAILS_ANCHORS, MOSTRADOR_DOM_BINDINGS, MULTI_ORTHO_LANGS, POETIC_BOOKS, REGIONAL_BRIDGE_LANGUAGES_10, applyOrthographyProfile, deriveEpistemicSeal, ensureVehicularBridgesLoaded, escapeHtml, formatActiveCorpusBadgeText, lookupWordTokenStrongEntry, projectCrossWorkCoordinate, renderChapterPreviewHtml, renderDiglossicParallelBridge, renderInteractiveVerseTokensHtml, resolveRegionalBridgeLanguage21, syncOrthographyPillsVisibilityInDom, toUnicodeSuperscript } from "./mostrador/bridge_and_chapter.js";
 import { SEED_PACKS_FALLBACK_COUNT, summarizeCensusPackTiers } from "./mostrador/catalog_counts_ssot.js";
 import { ARTIFACT_PROJECTION_SCHEMA, MOSTRADOR_DOM_SCOPE_CONTRACTS, STATUS, computeProsodyAndSyllableAlignmentInWasm, createDataLayer, createFetchSource, loadNsmRealiaLexicon, projectNsmRealiaLexicon3NF, resolveLocalizedBookMeta, verifyArtifactProjectionClosure, verifyVplDomScopeContainment } from "./mostrador/data_layer.js";
 import { applySpanish21DiachronicRegister, computeAnalyticalRegisterMetrics, hasDiachronicVariants, hydrateDiachronicRegister, renderAnalyticalThermometerHtml, renderChapterDiachronicAuditCardHtml, renderUnifiedDiachronicContextHtml, resolveEffectiveCorpusTarget, summarizeChapterDiachronicTransformations, syncDiachronicRegisterOrthogonality } from "./mostrador/diachronic_register.js";
 import { isVerifiedCanonicalTier0Or1, mapFullChapterGmisRows, renderProgressiveTwoStrataDiglossicBridge, resolveHonestSovereignTier, resolveSelectableBridgeLang } from "./mostrador/diglossic_chapter_renderer.js";
 import { patchStoreState } from "./mostrador/dom_patch.js";
+import { createMostradorBootstrap } from "./mostrador/boot.js";
 import { auditSingleOwnerContract, resolveCapabilityIntentLayer } from "./mostrador/dom_projection_contracts.js";
 import { CANONICAL_12_BRANCH_PROFILES, CANONICAL_14_PLUS_2_EDITIONS_CATALOG, CANONICAL_14_PRINT_PROFILES, CANONICAL_16_TYPOLOGY_PROFILES, CANONICAL_80_BLOCKS_CATALOG, CANONICAL_9_TOML_PROFILES, POCKET_REFUGE_4_SHEETS_SPEC, PRECOMPILED_PDF_LANGS, VERIFIED_TEXT_BIBLE_LANGS, buildCssPagedMediaPrintHtml, computeFoliationLayout, computeKindlePrintBudget, computeMultiSignatureImposition, doseFilename, effectiveThreatClassWeb, listAll14PrintEditionsForLang, listCatalogEditionsForLang, locateVersePage, normalizeEditionSlug, ordinalOf, planBimodalClientPrint, planDose1, planDose2, planDose3, refOfOrdinal, renderBranchAndTypologyInspectorHtml, renderImpositionAndLayoutPreviewHtml, renderMultiSignatureAndPocketRefugeHtml, resolveCanonicalBlockForPassage, resolvePrintEditionPdfAssetUrl, simulateFifthGenPhotocopySauvolaBilateral, simulateThirdGenPhotocopySauvola, stealthNeutralFilenameWeb, syncPrintDrawerControlsFromEditionProfile, typesetTandaPdfBytes } from "./mostrador/dosis.js";
 import { HAREL_DOSIS_SUBTABS, HAREL_PRINT_SUBTABS, HAREL_STUDY_SUBTABS, HAREL_WORKSHOP_SUBTABS, applyStaticChromeTranslations, formatPhotocopySimBadgeText, hydrateBookNamesSourceBadge, hydrateImproveDrawerPanel, hydrateLifeTrailsFromPericopesArtifact, hydratePrintDrawerPanelsInDrawer, hydrateShareAndAuditDrawerPanel, hydrateStudyDrawerPanel, hydrateWasmManifestStatus, renderPhotocopyResilienceAndSocialCardHtml, renderPrintDrawerPanelsSyncInDrawer, syncActiveStrongInStudyDrawer } from "./mostrador/drawer_hydrators.js";
@@ -18,7 +19,7 @@ import { revokePrintObjectUrls } from "./mostrador/drawer_print.js";
 import { bindShareDrawerActionEvents } from "./mostrador/drawer_share.js";
 import { resolveOverlayEntryForOsis, resolveVerseWithOverlay } from "./mostrador/drawer_workshop.js";
 import { classifyMaculaArgumentRole, highlightStudyCardByStrongId, hydrateCulturalGlossesLexicon, renderLeipzig4LineGmisHtml, renderPhilologyRosettaExplorerHtml, renderPhilologyRosettaInspectorHtml, renderPhilologyRosettaResultsRowsHtml, renderStudy14ColDrawerHtml, renderStudyStrataCards, resolveBicanonicalDivergence, searchPhilologyRosettaIndex } from "./mostrador/estudio.js";
-import { EVANGELIOS_MACRO_THREADS_AND_ECHOES, FELICES_12_DICHAS_COORDINATE_MAP, FELICES_28_PLATES_MAP, hydratePericopesAndGlosses, parseCanonicalOtEchoRef, renderChapterPericopesRibbonHtml, renderEvangeliosPlateActionsHtml, renderFelicesSocraticWonderCardHtml, resolveEvangeliosMacroThreadAndEcho, resolveFelicesDichaCoordinate, resolveFelicesPlate, resolveMasoreticPericopeBreaks } from "./mostrador/evangelios.js";
+import { FELICES_12_DICHAS_COORDINATE_MAP, FELICES_28_PLATES_MAP, hydratePericopesAndGlosses, parseCanonicalOtEchoRef, renderChapterPericopesRibbonHtml, renderFelicesSocraticWonderCardHtml, resolveFelicesDichaCoordinate, resolveFelicesPlate, resolveMasoreticPericopeBreaks } from "./mostrador/evangelios.js";
 import { bindFelicesStageEvents } from "./mostrador/felices_stage_controller.js";
 import { applyToDom, createI18n, formatLocalizedNumeralWeb, isRtlLocale, localizeWorkChromeLabels, negotiate, requestedUiLocales } from "./mostrador/i18n.js";
 import { GEOGRAPHIC_MACRO_REGIONS, indexRegionShards, listCountriesInRegion, listLanguagesInCountry, listMacroRegions, lookupIso639MacroRegionO1, searchLanguages, suggestLayer0Languages } from "./mostrador/lang_funnel.js";
@@ -27,16 +28,19 @@ import { dispenseMostradorDose1, renderMostradorViewportFromState, updateMostrad
 import { CANONICAL_ECO_PACKS_MANIFEST, STORED_ECO_PACKS, computeEcoPackCrc32Hex, ensureVaultHydrated, exportSneakernetBundleJson, hydrateEcoPacksManifest, importSneakernetBundleJson, probeEcoPackRandomAccessBounds, renderOfflineMeshEcoCardHtml, triggerOptInOfflinePackDownload, verifyAndStoreEcoPack } from "./mostrador/offline_mesh.js";
 import { ReverseOrthographyMap, listOrthographyProfilesForLang, resolveCanonicalOrthoProfileId, resolveOrthoFamilyKey, resolveScriptioContinuaCodeForLang, segmentScriptioContinuaSyllables, transduceOrthographyWeb, transduceVerseWithReverseMap } from "./mostrador/orthography_wfst.js";
 import { countPdfPages, extractPdfPages } from "./mostrador/pdf_pages.js";
-import { syncDraftCorpusOptionsDom } from "./mostrador/polyglot_picker_view.js";
+import { renderScriptureEarthBridgeBannerHtml, syncDraftCorpusOptionsDom } from "./mostrador/polyglot_picker_view.js";
+import { isHostedCorpusLanguage, loadSeBridgeIndexSingleFlight } from "./mostrador/language_capability_core.js";
+import { lookupSeBridgeForIso } from "./mostrador/se_bridge_core.js";
 import { SINGLE_OWNER_CAPABILITY_MAP, projectStoreAttributesToDom, syncStickyDrawerContextHeader } from "./mostrador/projection_contract.js";
+import { createLazyStudioOpener } from "./mostrador/work_shell_router.js";
 import { ROSETTA_66_BOOKS, createReferenceResolver, normalizeBookAliasToken, parseBiblicalCoordinateReference, resolveBookCodeByAliasOrName } from "./mostrador/reference.js";
-import { bindSisterWorksStageEvents, buildEvangeliosWeekOptionsHtml, renderEvangeliosStageCardHtml, resolveEvangeliosActiveSelection, syncSisterWorksTabsDom } from "./mostrador/sister_works_controller.js";
+import { bindSisterWorksStageEvents, syncSisterWorksTabsDom } from "./mostrador/sister_works_controller.js";
 import { bindStageDomEvents, renderCompassBooksOrChaptersGridHtml } from "./mostrador/stage_dom_bindings.js";
 import { closeSheet, createEkovozStore, createGuardedStateProxy, openSheet, setActiveIntent, toggleSheet } from "./mostrador/state_store.js";
 import { applyInitialSurfaceModeFromUrl, createSurfaceCompositor, projectSubtabGroupToDom, projectSurfaceLayoutFromState } from "./mostrador/surface_compositor.js";
 import { parseInitialRouteAndLocale, resolveDefaultCorpusLangForUi } from "./mostrador/url_route_lens.js";
 
-export { ARTIFACT_PROJECTION_SCHEMA, CANONICAL_12_BRANCH_PROFILES, CANONICAL_14_PLUS_2_EDITIONS_CATALOG, CANONICAL_14_PRINT_PROFILES, CANONICAL_16_TYPOLOGY_PROFILES, CANONICAL_80_BLOCKS_CATALOG, CANONICAL_9_TOML_PROFILES, CANONICAL_ECO_PACKS_MANIFEST, COMMUNITY_REVIEW_BATCH_VERSION, CROSS_WORK_BRIDGE_TABLE, EVANGELIOS_MACRO_THREADS_AND_ECHOES, FELICES_12_DICHAS_COORDINATE_MAP, FELICES_28_PLATES_MAP, FELICES_PLATE_TO_BIBLE_COORDINATE, GEOGRAPHIC_MACRO_REGIONS, HAREL_DOSIS_SUBTABS, HAREL_PRINT_SUBTABS, HAREL_SHEET_MAP, HAREL_STUDY_SUBTABS, HAREL_WORKSHOP_SUBTABS, IMPROVE_I18N_FALLBACKS, IMPROVE_I18N_FALLBACKS_ES, LIFE_TRAILS_ANCHORS, MASTER_CENSUS_SUMMARY, MOSTRADOR_DOM_BINDINGS, MOSTRADOR_DOM_SCOPE_CONTRACTS, MULTI_ORTHO_LANGS, POCKET_REFUGE_4_SHEETS_SPEC, POETIC_BOOKS, PRECOMPILED_PDF_LANGS, ROSETTA_66_BOOKS, ReverseOrthographyMap, STATUS, STORED_ECO_PACKS, STP_LEDGER_SUMMARY, TIER3A_CONTINUUMS, VERIFIED_TEXT_BIBLE_LANGS, applyOrthographyProfile, applySpanish21DiachronicRegister, applyStaticChromeTranslations, applyToDom, buildCommunityReviewBatch, buildCssPagedMediaPrintHtml, buildDirectGithubBatchIssueUrl, buildElicitationSeedPayload, buildEvangeliosWeekOptionsHtml, buildGithubPatchIssueUrl, buildPatchPayload, classifyMaculaArgumentRole, clearWorkshopTray, computeAnalyticalRegisterMetrics, computeEcoPackCrc32Hex, computeFoliationLayout, computeKindlePrintBudget, computeMultiSignatureImposition, computeProsodyAndSyllableAlignmentInWasm, countPdfPages, createDataLayer, createFetchSource, createI18n, createReferenceResolver, deriveEpistemicSeal, doseFilename, effectiveThreatClassWeb, enqueueWorkshopApproval, enqueueWorkshopSuggestion, escapeHtml, exportSneakernetBundleJson, extractPdfPages, formatHumanReviewSummaryText, formatLocalizedNumeralWeb, formatPhotocopySimBadgeText, formatWorkshopBatchHumanText, hasDiachronicVariants, highlightStudyCardByStrongId, hydrateBookNamesSourceBadge, hydrateCulturalGlossesLexicon, hydrateEcoPacksManifest, hydrateLifeTrailsFromPericopesArtifact, hydrateWasmManifestStatus, importSneakernetBundleJson, indexRegionShards, isRtlLocale, listAll14PrintEditionsForLang, listCatalogEditionsForLang, listCountriesInRegion, listLanguagesInCountry, listMacroRegions, listOrthographyProfilesForLang, loadWorkshopTray, locateVersePage, lookupWordTokenStrongEntry, negotiate, normalizeBookAliasToken, normalizeEditionSlug, ordinalOf, parseBiblicalCoordinateReference, parseCanonicalOtEchoRef, parseInitialRouteAndLocale, patchStoreState, planBimodalClientPrint, planDose1, planDose2, planDose3, probeEcoPackRandomAccessBounds, projectCrossWorkCoordinate, projectSubtabGroupToDom, refOfOrdinal, renderAnalyticalThermometerHtml, renderBeforeAfterDiffHtml, renderBranchAndTypologyInspectorHtml, renderCascadeAndLadderHtml, renderChapterDiachronicAuditCardHtml, renderChapterPericopesRibbonHtml, renderChapterPreviewHtml, renderDiglossicParallelBridge, renderEvangeliosPlateActionsHtml, renderEvangeliosStageCardHtml, renderFelicesSocraticWonderCardHtml, renderImpositionAndLayoutPreviewHtml, renderImproveDrawerHtml, renderInteractiveVerseTokensHtml, renderLeipzig4LineGmisHtml, renderMultiSignatureAndPocketRefugeHtml, renderOfflineMeshEcoCardHtml, renderPhilologyRosettaExplorerHtml, renderPhilologyRosettaInspectorHtml, renderPhilologyRosettaResultsRowsHtml, renderPhotocopyResilienceAndSocialCardHtml, renderStudy14ColDrawerHtml, renderStudyStrataCards, renderUnifiedDiachronicContextHtml, renderWorkshopReviewContextCardHtml, renderWorkshopSubmitTrayHtml, resolveBicanonicalDivergence, resolveBookCodeByAliasOrName, resolveCanonicalBlockForPassage, resolveCanonicalOrthoProfileId, resolveEffectiveCorpusTarget, resolveEvangeliosActiveSelection, resolveEvangeliosMacroThreadAndEcho, resolveFelicesDichaCoordinate, resolveFelicesPlate, resolveLocalizedBookMeta, resolveMasoreticPericopeBreaks, resolveOrthoFamilyKey, resolveOverlayEntryForOsis, resolvePlateForBibleCoordinate, resolvePrintEditionPdfAssetUrl, resolveRegionalBridgeLanguage21, resolveScriptioContinuaCodeForLang, resolveVerseWithOverlay, searchLanguages, searchPhilologyRosettaIndex, segmentScriptioContinuaSyllables, selectTopEntropyVerseQueue, serializeMostradorRouteQuery, setActiveIntent, setPaperFormat, simulateFifthGenPhotocopySauvolaBilateral, simulateThirdGenPhotocopySauvola, stealthNeutralFilenameWeb, submitWorkshopBatch, suggestLayer0Languages, summarizeChapterDiachronicTransformations, syncActiveStrongInStudyDrawer, syncDiachronicRegisterOrthogonality, syncFelicesWithCorpusLang, syncI18nUiFromState, syncPrintDrawerControlsFromEditionProfile, syncSisterWorksTabsDom, toUnicodeSuperscript, transduceOrthographyWeb, transduceVerseWithReverseMap, triggerOptInOfflinePackDownload, typesetTandaPdfBytes, updateUI, validateAllEightLocksPda, validateWorkshopProposalInput, verifyAndStoreEcoPack, verifyArtifactProjectionClosure, verifyLock8PredicativeAndNegation, verifyVplDomScopeContainment };
+export { ARTIFACT_PROJECTION_SCHEMA, CANONICAL_12_BRANCH_PROFILES, CANONICAL_14_PLUS_2_EDITIONS_CATALOG, CANONICAL_14_PRINT_PROFILES, CANONICAL_16_TYPOLOGY_PROFILES, CANONICAL_80_BLOCKS_CATALOG, CANONICAL_9_TOML_PROFILES, CANONICAL_ECO_PACKS_MANIFEST, COMMUNITY_REVIEW_BATCH_VERSION, CROSS_WORK_BRIDGE_TABLE, FELICES_12_DICHAS_COORDINATE_MAP, FELICES_28_PLATES_MAP, FELICES_PLATE_TO_BIBLE_COORDINATE, GEOGRAPHIC_MACRO_REGIONS, HAREL_DOSIS_SUBTABS, HAREL_PRINT_SUBTABS, HAREL_SHEET_MAP, HAREL_STUDY_SUBTABS, HAREL_WORKSHOP_SUBTABS, IMPROVE_I18N_FALLBACKS, IMPROVE_I18N_FALLBACKS_ES, LIFE_TRAILS_ANCHORS, MASTER_CENSUS_SUMMARY, MOSTRADOR_DOM_BINDINGS, MOSTRADOR_DOM_SCOPE_CONTRACTS, MULTI_ORTHO_LANGS, POCKET_REFUGE_4_SHEETS_SPEC, POETIC_BOOKS, PRECOMPILED_PDF_LANGS, ROSETTA_66_BOOKS, ReverseOrthographyMap, STATUS, STORED_ECO_PACKS, STP_LEDGER_SUMMARY, TIER3A_CONTINUUMS, VERIFIED_TEXT_BIBLE_LANGS, applyOrthographyProfile, applySpanish21DiachronicRegister, applyStaticChromeTranslations, applyToDom, buildCommunityReviewBatch, buildCssPagedMediaPrintHtml, buildDirectGithubBatchIssueUrl, buildElicitationSeedPayload, buildGithubPatchIssueUrl, buildPatchPayload, classifyMaculaArgumentRole, clearWorkshopTray, computeAnalyticalRegisterMetrics, computeEcoPackCrc32Hex, computeFoliationLayout, computeKindlePrintBudget, computeMultiSignatureImposition, computeProsodyAndSyllableAlignmentInWasm, countPdfPages, createDataLayer, createFetchSource, createI18n, createReferenceResolver, deriveEpistemicSeal, doseFilename, effectiveThreatClassWeb, enqueueWorkshopApproval, enqueueWorkshopSuggestion, escapeHtml, exportSneakernetBundleJson, extractPdfPages, formatHumanReviewSummaryText, formatLocalizedNumeralWeb, formatPhotocopySimBadgeText, formatWorkshopBatchHumanText, hasDiachronicVariants, highlightStudyCardByStrongId, hydrateBookNamesSourceBadge, hydrateCulturalGlossesLexicon, hydrateEcoPacksManifest, hydrateLifeTrailsFromPericopesArtifact, hydrateWasmManifestStatus, importSneakernetBundleJson, indexRegionShards, isRtlLocale, listAll14PrintEditionsForLang, listCatalogEditionsForLang, listCountriesInRegion, listLanguagesInCountry, listMacroRegions, listOrthographyProfilesForLang, loadWorkshopTray, locateVersePage, lookupWordTokenStrongEntry, negotiate, normalizeBookAliasToken, normalizeEditionSlug, ordinalOf, parseBiblicalCoordinateReference, parseCanonicalOtEchoRef, parseInitialRouteAndLocale, patchStoreState, planBimodalClientPrint, planDose1, planDose2, planDose3, probeEcoPackRandomAccessBounds, projectCrossWorkCoordinate, projectSubtabGroupToDom, refOfOrdinal, renderAnalyticalThermometerHtml, renderBeforeAfterDiffHtml, renderBranchAndTypologyInspectorHtml, renderCascadeAndLadderHtml, renderChapterDiachronicAuditCardHtml, renderChapterPericopesRibbonHtml, renderChapterPreviewHtml, renderDiglossicParallelBridge, renderFelicesSocraticWonderCardHtml, renderImpositionAndLayoutPreviewHtml, renderImproveDrawerHtml, renderInteractiveVerseTokensHtml, renderLeipzig4LineGmisHtml, renderMultiSignatureAndPocketRefugeHtml, renderOfflineMeshEcoCardHtml, renderPhilologyRosettaExplorerHtml, renderPhilologyRosettaInspectorHtml, renderPhilologyRosettaResultsRowsHtml, renderPhotocopyResilienceAndSocialCardHtml, renderStudy14ColDrawerHtml, renderStudyStrataCards, renderUnifiedDiachronicContextHtml, renderWorkshopReviewContextCardHtml, renderWorkshopSubmitTrayHtml, resolveBicanonicalDivergence, resolveBookCodeByAliasOrName, resolveCanonicalBlockForPassage, resolveCanonicalOrthoProfileId, resolveEffectiveCorpusTarget, resolveFelicesDichaCoordinate, resolveFelicesPlate, resolveLocalizedBookMeta, resolveMasoreticPericopeBreaks, resolveOrthoFamilyKey, resolveOverlayEntryForOsis, resolvePlateForBibleCoordinate, resolvePrintEditionPdfAssetUrl, resolveRegionalBridgeLanguage21, resolveScriptioContinuaCodeForLang, resolveVerseWithOverlay, searchLanguages, searchPhilologyRosettaIndex, segmentScriptioContinuaSyllables, selectTopEntropyVerseQueue, serializeMostradorRouteQuery, setActiveIntent, setPaperFormat, simulateFifthGenPhotocopySauvolaBilateral, simulateThirdGenPhotocopySauvola, stealthNeutralFilenameWeb, submitWorkshopBatch, suggestLayer0Languages, summarizeChapterDiachronicTransformations, syncActiveStrongInStudyDrawer, syncDiachronicRegisterOrthogonality, syncFelicesWithCorpusLang, syncI18nUiFromState, syncPrintDrawerControlsFromEditionProfile, syncSisterWorksTabsDom, toUnicodeSuperscript, transduceOrthographyWeb, transduceVerseWithReverseMap, triggerOptInOfflinePackDownload, typesetTandaPdfBytes, updateUI, validateAllEightLocksPda, validateWorkshopProposalInput, verifyAndStoreEcoPack, verifyArtifactProjectionClosure, verifyLock8PredicativeAndNegation, verifyVplDomScopeContainment };
 
 /**
  * Creates the sovereign Mostrador controller with Harel XOR sheet statechart,
@@ -75,7 +79,7 @@ export function createMostradorController(options = {}) {
         mobileSheetOpen: false,
         userTouchedSheet: false,
         intentSeq: 0,
-        activeIntent: options.activeIntent || (options.surfaceMode === "studio" ? "study" : "read"),
+        activeIntent: options.activeIntent || (options.surfaceMode === "studio" || options.activeLayer === "study" ? "study" : options.activeLayer === "workshop" ? "workshop" : "read"),
         surfaceMode: options.surfaceMode || "reader",
         appearanceTheme: options.appearanceTheme || "light",
         fontFamily: options.fontFamily || "serif",
@@ -142,7 +146,7 @@ export function createMostradorController(options = {}) {
                         ? bookMeta.es || bookMeta.en
                         : bookMeta.en
                     : state.book);
-            compassBtn.textContent = `🧭 ${bookTitle} ${state.chapter}:${state.verse}`;
+            compassBtn.textContent = `${bookTitle} ${state.chapter}:${state.verse}`;
             compassBtn.setAttribute("data-current-osis", `${state.book}.${state.chapter}.${state.verse}`);
             compassBtn.setAttribute("data-nsm-subtitle", locMeta.nsm_subtitle || locMeta.nsmSubtitle || "");
         }
@@ -189,13 +193,14 @@ export function createMostradorController(options = {}) {
         hydrateCompassGrid(targetDoc);
     }
 
-    function renderViewportFromState(targetDoc = doc) {
+    function renderViewportFromState(targetDoc = doc, { force = false } = {}) {
         return renderMostradorViewportFromState({
             state,
             dataLayer,
             i18nInstance,
             getEl,
             targetDoc,
+            force,
         });
     }
 
@@ -254,7 +259,7 @@ export function createMostradorController(options = {}) {
     function syncActiveCorpusLabelDom(targetDoc = doc) {
         const corpusLbl = getEl("sovereignActiveCorpusLabel", targetDoc);
         if (corpusLbl) {
-            const censusTiers = summarizeCensusPackTiers(state.masterCensus, state.hydratedPacks24 ? { packs: state.hydratedPacks24 } : null);
+            const censusTiers = summarizeCensusPackTiers(typeof dataLayer?.getHydratedMasterCensusSummary === "function" ? dataLayer.getHydratedMasterCensusSummary() : null, state.hydratedPacks24 ? { packs: state.hydratedPacks24 } : null);
             const packsCount =
                 Array.isArray(state.availablePackLangs24) && state.availablePackLangs24.length > 0
                     ? state.availablePackLangs24.length
@@ -266,17 +271,16 @@ export function createMostradorController(options = {}) {
                     : CANONICAL_ECO_PACKS_MANIFEST;
             const activePackMeta =
                 packPool.find((p) => String(p?.lang || "").trim().toLowerCase() === normStateLang) || null;
-            const rawBadge = formatActiveCorpusBadgeText(state.lang, packsCount, state.uiLocale, {
-                activeWork: state.activeWork,
-                register: state.register,
-                langLabel: activePackMeta?.autonym || activePackMeta?.name || "",
-            });
-            const sepIdx = rawBadge.indexOf(" · ");
+            const rawBadge = formatActiveCorpusBadgeText(state.lang, packsCount, state.uiLocale, { activeWork: state.activeWork, register: state.register, langLabel: activePackMeta?.autonym || activePackMeta?.name || "" });
+            const corpusBtn = getEl("sovereignCorpusLangBtn", targetDoc);
+            if (corpusBtn) { corpusBtn.setAttribute?.("title", rawBadge); corpusBtn.setAttribute?.("aria-label", rawBadge); }
+            const winWidth = Number(targetDoc?.defaultView?.innerWidth || globalThis.innerWidth || 0);
+            const compactCount = state.activeWork === "felices" ? 18 : (state.activeWork === "evangelios" ? 253 : packsCount);
+            const shownBadge = (winWidth > 0 && winWidth < 768) ? `${normStateLang.toUpperCase()} · ${compactCount}` : rawBadge;
+            const sepIdx = shownBadge.indexOf(" · ");
             if (sepIdx > 0 && "innerHTML" in corpusLbl) {
-                corpusLbl.innerHTML = `<bdi dir="auto">${escapeHtml(rawBadge.slice(0, sepIdx))}</bdi>${escapeHtml(rawBadge.slice(sepIdx))}`;
-            } else {
-                corpusLbl.textContent = rawBadge;
-            }
+                corpusLbl.innerHTML = `<bdi dir="auto">${escapeHtml(shownBadge.slice(0, sepIdx))}</bdi>${escapeHtml(shownBadge.slice(sepIdx))}`;
+            } else { corpusLbl.textContent = shownBadge; }
         }
         const allowDraft = Boolean(state.previewEvangelios) || (Array.isArray(state.previewWorks) && state.previewWorks.length > 0) ||
             /[?&]preview=(?:1|true|all|aud|kgv)\b/i.test(String(targetDoc?.defaultView?.location?.search || state.search || ""));
@@ -308,20 +312,7 @@ export function createMostradorController(options = {}) {
             easyDrawerBtn.setAttribute("aria-pressed", isStudyOpen ? "true" : "false");
             easyDrawerBtn.setAttribute("aria-expanded", isStudyOpen ? "true" : "false");
         }
-        const evLangSel = getEl("evangeliosLangSelect", targetDoc);
-        if (evLangSel && state.lang) {
-            if (typeof evLangSel.appendChild === "function" && targetDoc?.createElement) {
-                const hasOpt = Array.from(evLangSel.options || []).some((o) => o.value === state.lang);
-                if (!hasOpt) {
-                    const dynOpt = targetDoc.createElement("option");
-                    dynOpt.value = state.lang;
-                    dynOpt.textContent = `${state.lang.toUpperCase()} (${state.lang})`;
-                    evLangSel.appendChild(dynOpt);
-                }
-            }
-            evLangSel.value = state.lang;
-            state.evangeliosLang = state.lang;
-        }
+        if (state.lang) state.evangeliosLang = state.lang;
         syncI18nUiFromState(state, targetDoc);
         syncActiveChromeProjection(targetDoc);
         if (!state.macroRegionsCatalog) {
@@ -332,9 +323,9 @@ export function createMostradorController(options = {}) {
             navigatorLanguages: [state.uiLocale || "es", state.lang || "es"],
         });
         const chromeLabels = localizeWorkChromeLabels(state.uiLocale || "en");
-        const tabEvEl = getEl("tabWorkEvangelios", targetDoc);
-        if (tabEvEl && chromeLabels.evangeliosTab) {
-            tabEvEl.textContent = chromeLabels.evangeliosTab;
+        const felOpenEl = getEl("btnFelicesOpenInBible", targetDoc);
+        if (felOpenEl && chromeLabels.openInBible && state.activeWork === "felices") {
+            felOpenEl.textContent = chromeLabels.openInBible;
         }
         if (state.lastNavResult && state.lastNavResult.status === STATUS.READY) {
             renderViewportFromState(targetDoc);
@@ -381,6 +372,7 @@ export function createMostradorController(options = {}) {
 
     async function navigate(partial = {}, targetDoc = doc) {
         revokePrintObjectUrls(state);
+        const myNavSeq = (state._navSeq = (Number(state._navSeq) || 0) + 1);
         if (partial.lang) state.lang = String(partial.lang);
         if (partial.book) state.book = String(partial.book).toUpperCase();
         if (partial.chapter !== undefined) state.chapter = Math.max(1, Number(partial.chapter) || 1);
@@ -404,20 +396,7 @@ export function createMostradorController(options = {}) {
             langSelectEl.value = state.lang;
         }
         syncActiveCorpusLabelDom(targetDoc);
-        const evLangSel = getEl("evangeliosLangSelect", targetDoc);
-        if (evLangSel && state.lang) {
-            if (typeof evLangSel.appendChild === "function" && targetDoc?.createElement) {
-                const hasOpt = Array.from(evLangSel.options || []).some((o) => o.value === state.lang);
-                if (!hasOpt) {
-                    const dynOpt = targetDoc.createElement("option");
-                    dynOpt.value = state.lang;
-                    dynOpt.textContent = `${state.lang.toUpperCase()} (${state.lang})`;
-                    evLangSel.appendChild(dynOpt);
-                }
-            }
-            evLangSel.value = state.lang;
-            state.evangeliosLang = state.lang;
-        }
+        if (state.lang) state.evangeliosLang = state.lang;
         if (state.activeWork === "felices" && !state.explicitPlateRequested) {
             state.activePlateIndex = resolvePlateForBibleCoordinate(
                 state.book,
@@ -436,6 +415,7 @@ export function createMostradorController(options = {}) {
         const viewport = getEl("bibleVerseViewport", targetDoc);
         if (viewport) {
             viewport.setAttribute("data-status", STATUS.LOADING);
+            viewport.setAttribute("aria-label", i18nInstance?.t?.("mostrador.status.loading") || "");
             viewport.setAttribute("data-current-ref", `${state.book}.${state.chapter}`);
             viewport.setAttribute("data-lang", state.lang);
             const textDir = isRtlLocale(state.lang) ? "rtl" : "ltr";
@@ -482,7 +462,7 @@ export function createMostradorController(options = {}) {
             }
         }
 
-        if (res.stale) {
+        if (res.stale || myNavSeq !== state._navSeq) {
             return res;
         }
 
@@ -492,6 +472,10 @@ export function createMostradorController(options = {}) {
         state.lastMatrixFallbackHtml = "";
         state.lastDiglossicBridgeHtml = "";
         state.lastDiglossicContext = null;
+        if (res.status === STATUS.READY && state.register !== "bilingue") {
+            renderViewportFromState(targetDoc);
+            updateCompassTriggerDom(targetDoc);
+        }
 
         const normCorpusLang = String(effectiveCorpusLang || state.lang || "").toLowerCase();
         const isTier0Or1 = isVerifiedCanonicalTier0Or1(normCorpusLang, res);
@@ -542,10 +526,34 @@ export function createMostradorController(options = {}) {
 
         const sealKey = deriveEpistemicSeal(res, catalogEntry);
         state.activeCatalogEntry = catalogEntry;
+        state.lastSeBridgeBannerHtml = "";
         updateSealDom(sealKey, targetDoc);
 
         const isStpNtVerified = (normCorpusLang === "stp" || normCorpusLang === "st") && sealKey === "seal.verified";
         if ((!isTier0Or1 && !isStpNtVerified) || sealKey !== "seal.verified") {
+            const seTargetIso = normCorpusLang || String(state.lang || "").trim().toLowerCase();
+            if (res.status !== STATUS.READY && seTargetIso && !isHostedCorpusLanguage(seTargetIso, {
+                hydratedPacks: state.hydratedPacks24,
+                availablePackLangs: state.availablePackLangs24,
+                catalog: state.catalog,
+                offlinePacksCatalog: state.offlinePacksCatalog,
+            })) {
+                const seIdx = state.seBridgeIndex?.items ? state.seBridgeIndex : await loadSeBridgeIndexSingleFlight().catch(() => null);
+                if (seIdx?.items) {
+                    state.seBridgeIndex = seIdx;
+                    const seMatch = lookupSeBridgeForIso(seIdx, seTargetIso, {
+                        uiLocale: state.uiLocale || "es",
+                        regime: state.empiricalRegime || "R1",
+                        ooniSeStatus: state.ooniSeStatus || "ok",
+                    });
+                    const shardHit = state.regionIndex?.byIso?.get?.(seTargetIso) || null;
+                    const langLabel = shardHit?.displayLabel || shardHit?.autonym || catalogEntry?.autonym || catalogEntry?.name || seTargetIso.toUpperCase();
+                    state.lastSeBridgeBannerHtml = renderScriptureEarthBridgeBannerHtml(seMatch, {
+                        uiLocale: state.uiLocale || "es",
+                        langLabel,
+                    });
+                }
+            }
             const sovereignTier = resolveHonestSovereignTier({
                 lang: normCorpusLang,
                 navStatus: res.status,
@@ -568,21 +576,16 @@ export function createMostradorController(options = {}) {
                     `El contenedor canónico <code>${escapeHtml(state.lang)}.ekpack</code> no está accesible sin red aún; impórtelo vía Sneakernet o conéctese una vez (0% Falsa Biblia GMIS).` +
                     `</section>`;
             } else {
+                await ensureVehicularBridgesLoaded().catch(() => null);
                 const o1Route = lookupIso639MacroRegionO1(normCorpusLang || state.lang || "");
-                const macroRegion = Number(
-                    catalogEntry?.macro_region ||
-                    catalogEntry?.macroRegion ||
-                    (o1Route?.found ? o1Route.macroRegionId : 0) ||
-                    1,
-                );
-                const regionalSlot = REGIONAL_BRIDGE_LANGUAGES_10[macroRegion] || REGIONAL_BRIDGE_LANGUAGES_10[1];
+                const explicitMacro = Number(catalogEntry?.macro_region || catalogEntry?.macroRegion || 0);
                 const explicitBridge = String(state.bridgeLang || catalogEntry?.bridge_lang || "").trim();
-                const resolvedBridgeCode = explicitBridge || (o1Route?.isLusophone ? "pt" : regionalSlot?.code || "");
                 const bridgeSpec = resolveRegionalBridgeLanguage21({
                     lang: normCorpusLang || state.lang || "",
-                    macroRegion,
-                    bridgeLang: resolvedBridgeCode,
+                    macroRegion: explicitMacro || (o1Route?.found ? o1Route.macroRegionId : 0),
+                    bridgeLang: explicitBridge || (o1Route?.isLusophone ? "pt" : ""),
                 });
+                const macroRegion = Number(explicitMacro || (o1Route?.found ? o1Route.macroRegionId : 1) || 1);
                 let bridgeVerses = {};
                 try {
                     let brRes = await dataLayer.loadChapter({
@@ -681,7 +684,8 @@ export function createMostradorController(options = {}) {
             }
         }
 
-        renderViewportFromState(targetDoc);
+        if (myNavSeq !== state._navSeq) return res;
+        renderViewportFromState(targetDoc, { force: true });
         updateCompassTriggerDom(targetDoc);
         await updateDoseLinks(targetDoc);
 
@@ -691,7 +695,7 @@ export function createMostradorController(options = {}) {
             await hydrateImproveDrawer(targetDoc);
         } else if (state.activeSheet === "print") {
             await hydratePrintDrawerPanels(targetDoc);
-        } else if (state.activeSheet === "share") {
+        } else if (state.activeSheet === "share" || state.activeSheet === "offline") {
             hydrateShareAndAuditDrawer(targetDoc);
         }
 
@@ -752,7 +756,14 @@ export function createMostradorController(options = {}) {
             if (fromUser) state.userTouchedSheet = true;
         }
         const callIntentSeq = Number(state.intentSeq || 0);
-        const normalized = rawSheetName === "improve" ? "field" : rawSheetName === "workshop" ? "field" : rawSheetName === "dosis" ? "share" : rawSheetName;
+        const normalized =
+            rawSheetName === "improve" || rawSheetName === "workshop"
+                ? "field"
+                : rawSheetName === "vault" || rawSheetName === "boveda" || rawSheetName === "bóveda"
+                    ? "offline"
+                    : rawSheetName === "dosis"
+                        ? "share"
+                        : rawSheetName;
         if (!normalized || !HAREL_SHEET_MAP[normalized]) {
             closeSheet(store);
             syncActiveChromeProjection(targetDoc);
@@ -762,6 +773,10 @@ export function createMostradorController(options = {}) {
         }
 
         const prevSheet = state.activeSheet || null;
+        if (mode !== "close" && normalized) {
+            state.closeAppearancePopover?.();
+            state.closeMoreWorkActionsPopover?.();
+        }
         const nextSheet = mode === "open" ? openSheet(store, normalized) : mode === "close" ? closeSheet(store) : toggleSheet(store, normalized);
         const willOpen = Boolean(nextSheet);
 
@@ -775,7 +790,7 @@ export function createMostradorController(options = {}) {
         if (willOpen && nextSheet === "study") await hydrateStudyDrawer(targetDoc);
         else if (willOpen && nextSheet === "field") await hydrateImproveDrawer(targetDoc);
         else if (willOpen && nextSheet === "print") { await updateDoseLinks(targetDoc); await hydratePrintDrawerPanels(targetDoc); }
-        else if (willOpen && nextSheet === "share") hydrateShareAndAuditDrawer(targetDoc);
+        else if (willOpen && (nextSheet === "share" || nextSheet === "offline")) hydrateShareAndAuditDrawer(targetDoc);
 
         if ((source === "boot" && state.userTouchedSheet) || Number(state.intentSeq || 0) !== (source === "boot" && expectedIntentSeq !== undefined ? Number(expectedIntentSeq) : callIntentSeq)) {
             return state.activeSheet || null;
@@ -843,7 +858,12 @@ export function createMostradorController(options = {}) {
             renderPrintDrawerPanelsSync,
             updateCompassTriggerDom,
             syncLifeTrailsActiveState,
+            syncActiveCorpusLabelDom,
             syncUrlFromState,
+            t: (key, fb = "") => {
+                const v = i18nInstance?.t?.(key);
+                return v && v !== key ? v : fb;
+            },
             buildDrawerHydratorContext,
             hydrateStudyDrawer,
             hydrateImproveDrawer,
@@ -852,6 +872,7 @@ export function createMostradorController(options = {}) {
             formatPhotocopySimBadgeText,
             projectCrossWorkCoordinate,
             transitionSheet: (...a) => transitionSheet(...a),
+            openStudioLayer: (...a) => state.openStudioLayer?.(...a),
             switchWork: (...a) => state.switchWork?.(...a),
         };
         bindShareDrawerActionEvents(stageCtx);
@@ -868,7 +889,7 @@ export function createMostradorController(options = {}) {
                 if (sheetKey === "study") hydrateStudyDrawer(targetDoc);
                 else if (sheetKey === "field") hydrateImproveDrawer(targetDoc);
                 else if (sheetKey === "print") hydratePrintDrawerPanels(targetDoc);
-                else if (sheetKey === "share") hydrateShareAndAuditDrawer(targetDoc);
+                else if (sheetKey === "share" || sheetKey === "offline") hydrateShareAndAuditDrawer(targetDoc);
             },
         });
         syncLifeTrailsActiveState(targetDoc);
@@ -910,229 +931,8 @@ export function createMostradorController(options = {}) {
     };
 }
 
-function registerSovereignServiceWorker(win = typeof window !== "undefined" ? window : null) {
-    try {
-        const swApi = win?.navigator?.serviceWorker;
-        const proto = String(win?.location?.protocol || "").toLowerCase();
-        if (
-            swApi &&
-            typeof swApi.register === "function" &&
-            (proto === "https:" || proto === "http:")
-        ) {
-            return swApi.register("/sw.js", { scope: "/" }).catch(() => null);
-        }
-    } catch {
-        // Registro SW omitido en entornos sin origen HTTP(S)
-    }
-    return Promise.resolve(null);
-}
-
-/**
- * Browser bootstrap when running in a real window environment.
- */
-export async function bootBrowserMostrador(
-    win = typeof window !== "undefined" ? window : null,
-    options = {},
-) {
-    if (!win || !win.document) return null;
-    registerSovereignServiceWorker(win);
-    ensureVaultHydrated().catch(() => { });
-    try {
-        const EPOCH = "ekovoz-r41";
-        if (win.localStorage && win.localStorage.getItem("ekovoz_cache_epoch") !== EPOCH) {
-            win.localStorage.setItem("ekovoz_cache_epoch", EPOCH);
-            if (win.caches && typeof win.caches.keys === "function") {
-                win.caches.keys().then((ks) => ks.forEach((k) => win.caches.delete(k))).catch(() => { });
-            }
-        }
-    } catch {
-        // Ignore storage/cache access restrictions in private contexts
-    }
-    const doc = win.document;
-    let savedUi = null;
-    try { savedUi = win.localStorage?.getItem?.("ekovoz_ui_locale") || null; } catch { savedUi = null; }
-    const navLangs = Array.isArray(win.navigator?.languages) && win.navigator.languages.length ? win.navigator.languages : (win.navigator?.language ? [win.navigator.language] : []);
-    const INITIAL_UI_LOCALES = ["en", "es", "fr", "pt", "it", "id", "tr", "ru", "zh-Hans", "ja", "ko", "hi", "bn", "bn-BD", "bn-IN", "ar", "ur", "fa"];
-    const negotiatedUi = negotiate(requestedUiLocales({ search: win.location?.search || "", savedPreference: savedUi, navigatorLanguages: navLangs }), INITIAL_UI_LOCALES, doc.documentElement.getAttribute("lang") || "en");
-    const route = parseInitialRouteAndLocale({
-        search: win.location?.search || "",
-        pathname: win.location?.pathname || "",
-        defaultUi: negotiatedUi,
-    });
-    let effectiveRefStr = route.ref;
-    if (!route.refExplicit && (route.work === "evangelios" || route.blockedDraftWork === "evangelios")) {
-        const bridgeWeek = route.week || route.degradedWeek;
-        if (bridgeWeek) {
-            const evThread = EVANGELIOS_MACRO_THREADS_AND_ECHOES[bridgeWeek];
-            if (evThread?.passage) {
-                effectiveRefStr = evThread.passage;
-            } else {
-                const projected = projectCrossWorkCoordinate({
-                    fromWork: "evangelios",
-                    toWork: "biblia",
-                    weekId: bridgeWeek,
-                });
-                if (projected?.book) {
-                    effectiveRefStr = `${projected.book}.${projected.chapter || 1}.${projected.verse || 1}`;
-                }
-            }
-        }
-    }
-    const parsedRef = parseBiblicalCoordinateReference(effectiveRefStr) || {
-        bookCode: "JHN",
-        chapter: 1,
-        verse: 1,
-    };
-
-    const controller = createMostradorController({
-        doc,
-        win,
-        source: options.source || win.ekovozSource,
-        uiLocale: route.ui,
-        lang: route.lang,
-        book: parsedRef.bookCode,
-        chapter: parsedRef.chapter || 1,
-        verse: parsedRef.verse || 1,
-        edition: route.profile || "02_2col_pastoral",
-        paperFormat: route.format || "a4",
-        activeIntent: route.intent || options.activeIntent || "read",
-        surfaceMode: new URLSearchParams(String(win.location?.search || "").replace(/^\?/, "")).get("mode") === "studio" ? "studio" : (options.surfaceMode || "reader"),
-    });
-
-    controller.state.previewWorks = Array.isArray(route.previewWorks) ? route.previewWorks : [];
-    controller.state.previewParam = String(route.previewParam || "");
-    controller.state.activeWork = route.work || "biblia";
-    if (route.reg) controller.state.register = route.reg;
-    if (route.ortho) controller.state.orthographyProfile = route.ortho;
-    if (route.format) controller.state.paperFormat = route.format;
-    if (route.dose) controller.state.activeDose = route.dose;
-    if (route.bridge) controller.state.bridgeLang = route.bridge;
-    controller.state.explicitPlateRequested = route.plate !== null;
-    if (route.plate !== null) {
-        controller.state.activePlateIndex = route.plate;
-        setActivePlateIndex(route.plate, doc);
-    }
-    if (route.dicha !== null) {
-        controller.state.activeDichaIndex = route.dicha;
-    }
-    if (route.week !== null) {
-        controller.state.evangeliosWeekId = route.week;
-        const wkMatch = String(route.week).match(/^s?0*(\d{1,2})$/);
-        const wkNum = wkMatch ? Number(wkMatch[1]) || 1 : 1;
-        controller.state.evangeliosQuarter =
-            wkNum <= 13 ? "T1" : wkNum <= 26 ? "T2" : wkNum <= 39 ? "T3" : "T4";
-    }
-
-    win.EkovozMostrador = controller;
-    win.EkovozStore = {
-        get activeSheet() { return controller.state.activeSheet; },
-        get activeModal() { return controller.state.activeModal; },
-        get activeIntent() { return controller.state.activeIntent; },
-        get appearanceTheme() { return controller.state.appearanceTheme; },
-        get fontFamily() { return controller.state.fontFamily; },
-        get fontScale() { return controller.state.fontScale; },
-        get stealthMode() { return controller.state.stealthMode; },
-        ...controller.store,
-        setActiveIntent: controller.setActiveIntent, setAppearanceTheme: controller.setAppearanceTheme, setStealthMode: controller.setStealthMode,
-        transitionSheet: (s) => controller.transitionSheet(s, doc), countVisibleSheets: () => controller.countVisibleSheets(doc),
-    };
-
-    win.selectSovereignBibleLang = async function selectSovereignBibleLang(langCode) {
-        await controller.navigate({ lang: langCode }, doc);
-    };
-
-    const bootIntentSeq = Number(controller.state.intentSeq || 0);
-    applyInitialSurfaceModeFromUrl({
-        store: controller.store,
-        state: controller.state,
-        search: win.location?.search || "",
-        doc,
-        getEl: (id, d) => (d || doc)?.getElementById?.(id) || null,
-    });
-    controller.bindDomEvents(doc);
-    await controller.setUiLocale(route.ui, doc);
-    await controller.navigate(
-        {
-            lang: route.lang,
-            book: parsedRef.bookCode,
-            chapter: parsedRef.chapter || 1,
-            verse: parsedRef.verse || 1,
-            register: route.reg || undefined,
-            orthographyProfile: route.ortho || undefined,
-            paperFormat: route.format || "a4",
-        },
-        doc
-    );
-
-    if (route.work && route.work !== "biblia" && typeof controller.state.switchWork === "function") {
-        await controller.state.switchWork(route.work, doc);
-    } else if (route.blockedDraftWork) {
-        controller.syncUrlFromState(doc, { push: false });
-    }
-
-    if (!controller.state.userTouchedSheet) {
-        applyInitialSurfaceModeFromUrl({
-            store: controller.store,
-            state: controller.state,
-            search: win.location?.search || "",
-            doc,
-            getEl: (id, d) => (d || doc)?.getElementById?.(id) || null,
-        });
-        const currentBootSeq = Number(controller.state.intentSeq || 0);
-        const explicitReadIntent = new URLSearchParams(String(win.location?.search || "").replace(/^\?/, "")).get("intent") === "read";
-        const bootTargetSheet = route.sheet || (controller.state.activeIntent !== "read" && !explicitReadIntent ? controller.state.activeIntent : null);
-        controller.state._capabilityOwners = SINGLE_OWNER_CAPABILITY_MAP;
-        const intentLayer = resolveCapabilityIntentLayer(controller.state.activeIntent || "read");
-        doc?.body?.setAttribute?.("data-capability-intent-hops", String(intentLayer.maxHops));
-        if (bootTargetSheet && controller.state.activeWork === "biblia") {
-            await controller.transitionSheet(bootTargetSheet, doc, {
-                mode: "open",
-                source: "boot",
-                expectedIntentSeq: currentBootSeq,
-            });
-        }
-    }
-
-    if (typeof win.addEventListener === "function") {
-        win.addEventListener("popstate", async () => {
-            const popRoute = parseInitialRouteAndLocale({
-                search: win.location?.search || "",
-                pathname: win.location?.pathname || "",
-                defaultUi: controller.state.uiLocale || "en",
-                defaultLang: controller.state.lang || resolveDefaultCorpusLangForUi(controller.state.uiLocale || "en"),
-            });
-            controller.state.previewWorks = Array.isArray(popRoute.previewWorks) ? popRoute.previewWorks : [];
-            controller.state.previewParam = String(popRoute.previewParam || "");
-            const popRef = parseBiblicalCoordinateReference(popRoute.ref) || {
-                bookCode: controller.state.book,
-                chapter: controller.state.chapter,
-                verse: controller.state.verse,
-            };
-            controller.state.explicitPlateRequested = popRoute.plate !== null;
-            if (popRoute.plate !== null) controller.state.activePlateIndex = popRoute.plate;
-            if (popRoute.dicha !== null) controller.state.activeDichaIndex = popRoute.dicha;
-            if (popRoute.week !== null) controller.state.evangeliosWeekId = popRoute.week;
-            if (popRoute.format) controller.state.paperFormat = popRoute.format;
-            await controller.navigate(
-                {
-                    lang: popRoute.lang,
-                    book: popRef.bookCode,
-                    chapter: popRef.chapter || 1,
-                    verse: popRef.verse || 1,
-                    register: popRoute.reg || undefined,
-                    orthographyProfile: popRoute.ortho || undefined,
-                    paperFormat: popRoute.format || "a4",
-                },
-                doc,
-            );
-            if (popRoute.work && typeof controller.state.switchWork === "function") {
-                await controller.state.switchWork(popRoute.work, doc);
-            }
-        });
-    }
-
-    return controller;
-}
+const { bootBrowserMostrador } = createMostradorBootstrap({ createMostradorController });
+export { bootBrowserMostrador };
 
 if (typeof window !== "undefined" && typeof document !== "undefined") {
     bootBrowserMostrador(window).catch(() => { });

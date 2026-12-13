@@ -109,6 +109,7 @@ test("SLICE_V3HIG_07: Bóveda reporta conteo real (BIB-V2-09) y bundle .ekfonts 
       ],
     },
     activeLang: "stp",
+    packPageSize: 40,
     uiLocale: "en",
   });
   assert.match(html, /27 books \(NT\)/);
@@ -200,7 +201,7 @@ test("SLICE_EKO_HIG8_16_17_18: CPL real sin *0.42, stp GEN honesto, 6 previews p
 
   const previewsHtml = renderEditorialPreviewsAndEngineTelemetryHtml({ uiLocale: "es" });
   assert.doesNotMatch(previewsHtml, /<details\b/);
-  assert.doesNotMatch(previewsHtml, /id="printTypesettingTelemetryDetails"[^>]*\bhidden\b/);
+  assert.doesNotMatch(previewsHtml, /printTypesettingTelemetryDetails|raw_preview|core_surface_score|fountain_lt_probe_packets|camouflaged_title_len/);
   assert.equal((previewsHtml.match(/src="preview\/\d+\.png"/g) || []).length, 6);
   const vaultHtml = renderVaultStorageManagerHtml({ state: { lang: "es", uiLocale: "es" } });
   assert.doesNotMatch(vaultHtml, /sin conexiónCanon:/i);
@@ -284,5 +285,20 @@ test("SLICE_EKO_HIG10_PHASE2: SVG duplex LTR/RTL/[en blanco], Class-C receipt, c
     hydratedPacks: [{ lang: "es", booksCount: 66, merkleRootSha256: "abc" }],
   });
   assert.doesNotMatch(esVault, /Canon:<\/strong>\s*eng/);
-  assert.match(esVault, /<section id="vaultMorePacksDetails"/);
+  assert.match(esVault, /<details id="vaultMorePacksDetails"/);
+
+  // SLICE-HIG4-B03 & SLICE-HIG17B-07: single unified Archive accordion + Delgado step note + object editions map
+  const { listAll14PrintEditionsForLang } = await import("../../web/mostrador/dosis.js");
+  const { renderArchiveFullEditionsSummaryHtml } = await import("../../web/mostrador/print_page_contour_preview.js");
+  const eds = listAll14PrintEditionsForLang("es", "es");
+  const bajaVision = eds.find((e) => e.id === "13_contraste_extremo_baja_vision");
+  assert.ok(bajaVision, "13_contraste_extremo_baja_vision must be exposed in web catalog");
+  assert.equal(bajaVision.contrastRatio, "AAA >= 7:1");
+  assert.equal(eds.some((e) => e.id === "11_braille_nemeth_b70"), false, "11_braille_nemeth_b70 stays strictly CLI-only");
+
+  const archiveJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "web/data/archive_full_editions.json"), "utf8"));
+  const unwrappedArchive = renderArchiveFullEditionsSummaryHtml(archiveJson, "es", "es", { unwrapDetails: true });
+  assert.doesNotMatch(unwrappedArchive, /<details id="printArchiveFullEditionsDetails"/);
+  assert.match(unwrappedArchive, /id="printArchiveFullEditionsHost"/);
+  assert.match(unwrappedArchive, /262/);
 });

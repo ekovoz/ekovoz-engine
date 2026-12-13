@@ -784,40 +784,6 @@ export function sha256HexFromBytes(inputBytes) {
   return H.map((v) => (v >>> 0).toString(16).padStart(8, "0")).join("");
 }
 
-export function normalizeEvangeliosCorpusDoc(raw) {
-  if (!raw || typeof raw !== "object") return raw;
-  const rawItems = Array.isArray(raw.entries)
-    ? raw.entries
-    : Array.isArray(raw.plates)
-      ? raw.plates
-      : [];
-  const entries = rawItems.map((item, idx) => {
-    const weekNum = Number(item.week) || idx + 1;
-    const id = item.id || `s${String(weekNum).padStart(2, "0")}`;
-    const qVal = item.quarter;
-    const quarter =
-      typeof qVal === "number"
-        ? `T${qVal}`
-        : typeof qVal === "string" && qVal.startsWith("T")
-          ? qVal
-          : `T${Math.min(4, Math.floor(idx / 13) + 1)}`;
-    return {
-      ...item,
-      id,
-      plate_id: item.plate_id || id,
-      week: weekNum,
-      quarter,
-    };
-  });
-  return {
-    ...raw,
-    work: raw.work || "evangelios",
-    quarters: Array.isArray(raw.quarters) ? raw.quarters : ["T1", "T2", "T3", "T4"],
-    entries,
-    plates: Array.isArray(raw.plates) ? raw.plates : entries,
-  };
-}
-
 const CANONICAL_NSM_BOOK_SUBTITLES = {
   GEN: "Cómo Dios hizo todo en el principio y habló con Abraham",
   EXO: "Cómo Dios sacó a su pueblo de Egipto y les dio su palabra",

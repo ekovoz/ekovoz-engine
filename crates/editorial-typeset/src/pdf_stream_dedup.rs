@@ -318,166 +318,106 @@ pub(crate) fn find_subslice(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     haystack.windows(needle.len()).position(|w| w == needle)
 }
 
-fn strip_actual_text_entries(dec: &[u8]) -> Vec<u8> {
-    if find_subslice(dec, b"/ActualText").is_none()
-        && find_subslice(dec, b"/Span").is_none()
-        && find_subslice(dec, b"/ReversedChars").is_none()
-        && find_subslice(dec, b"0.01 Tf").is_none()
-    {
-        return dec.to_vec();
+/// Busca `needle` en `haystack` ignorando el interior de literales de cadena PDF `(...)`
+/// y literales hexadecimales `<...>`, preservando escapes `\` y paréntesis balanceados (`D5-PDF`).
+fn find_subslice_outside_pdf_strings(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+    if needle.is_empty() || haystack.len() < needle.len() {
+        return None;
     }
-    let mut out = Vec::with_capacity(dec.len());
-    let n = dec.len();
-    let mut i = 0;
-    let mut seen_001_tf = 0usize;
+    let n = haystack.len();
+    let m = needle.len();
+    let mut i = 0usize;
+    let mut paren_depth = 0usize;
+    let mut in_hex = false;
+
     while i < n {
-        // Deduplicate excess 0.01 Tf pangram blocks beyond the first 2 on any page
-        if i + 4 <= n && &dec[i..i + 4] == b"q 1 "
-            && let Some(q_rel) = find_subslice(&dec[i..], b"ET\nQ\n") {
-                let blk = &dec[i..i + q_rel + 5];
-                if find_subslice(blk, b"0.01 Tf").is_some() {
-                    seen_001_tf += 1;
-                    if seen_001_tf > 2 {
-                        i += q_rel + 5;
-                        continue;
-                    }
-                }
-            }
-        if i + 11 <= n && &dec[i..i + 11] == b"/ActualText" {
-            let mut j = i + 11;
-            while j < n && (dec[j] == b' ' || dec[j] == b'\n' || dec[j] == b'\r') {
-                j += 1;
-            }
-            if j < n && dec[j] == b'(' {
-                j += 1;
-                while j < n {
-                    if dec[j] == b'\\' {
-                        j += 2;
-                    } else if dec[j] == b')' {
-                        j += 1;
-                        break;
-                    } else {
-                        j += 1;
-                    }
-                }
-                i = j;
-                continue;
-            } else if j < n && dec[j] == b'<' {
-                j += 1;
-                while j < n && dec[j] != b'>' {
-                    j += 1;
-                }
-                if j < n && dec[j] == b'>' {
-                    j += 1;
-                }
-                i = j;
+        let b = haystack[i];
+        if paren_depth > 0 {
+            if b == b'\\' && i + 1 < n {
+                i += 2;
                 continue;
             }
-        }
-        if i + 5 <= n && &dec[i..i + 5] == b"/Span" {
-            let mut j = i + 5;
-            while j < n && (dec[j] == b' ' || dec[j] == b'\n' || dec[j] == b'\r') {
-                j += 1;
-            }
-            if j + 1 < n && dec[j] == b'<' && dec[j + 1] == b'<' {
-                j += 2;
-                let mut depth = 1usize;
-                while j < n && depth > 0 {
-                    if j + 1 < n && dec[j] == b'<' && dec[j + 1] == b'<' {
-                        depth += 1;
-                        j += 2;
-                    } else if j + 1 < n && dec[j] == b'>' && dec[j + 1] == b'>' {
-                        depth -= 1;
-                        j += 2;
-                    } else if dec[j] == b'<' {
-                        j += 1;
-                        while j < n && dec[j] != b'>' {
-                            j += 1;
-                        }
-                        if j < n && dec[j] == b'>' {
-                            j += 1;
-                        }
-                    } else if dec[j] == b'(' {
-                        j += 1;
-                        while j < n {
-                            if dec[j] == b'\\' {
-                                j += 2;
-                            } else if dec[j] == b')' {
-                                j += 1;
-                                break;
-                            } else {
-                                j += 1;
-                            }
-                        }
-                    } else {
-                        j += 1;
-                    }
-                }
-                while j < n && (dec[j] == b' ' || dec[j] == b'\n' || dec[j] == b'\r') {
-                    j += 1;
-                }
-                if j + 3 <= n && &dec[j..j + 3] == b"BDC" {
-                    j += 3;
-                    while j < n && dec[j] == b' ' {
-                        j += 1;
-                    }
-                    out.push(b' ');
-                    i = j;
-                    continue;
+            if b == b'(' {
+                paren_depth += 1;
+            } else if b == b')' {
+                paren_depth -= 1;
+                if paren_depth == 0 && i + m <= n && &haystack[i..i + m] == needle {
+                    return Some(i);
                 }
             }
-        }
-        if i + 18 <= n && &dec[i..i + 18] == b"/ReversedChars BMC" {
-            let mut j = i + 18;
-            while j < n && dec[j] == b' ' {
-                j += 1;
-            }
-            out.push(b' ');
-            i = j;
+            i += 1;
             continue;
         }
-        if i + 3 <= n
-            && &dec[i..i + 3] == b"EMC"
-            && (i == 0 || !dec[i - 1].is_ascii_alphanumeric())
-            && (i + 3 == n || !dec[i + 3].is_ascii_alphanumeric())
-        {
-            let mut j = i + 3;
-            while j < n && dec[j] == b' ' {
-                j += 1;
+        if in_hex {
+            if b == b'>' {
+                in_hex = false;
+                if i + m <= n && &haystack[i..i + m] == needle {
+                    return Some(i);
+                }
             }
-            if j + 3 <= n && &dec[j..j + 3] == b"\nET" {
-                i = j;
-                continue;
-            }
-            while j < n && (dec[j] == b' ' || dec[j] == b'\n' || dec[j] == b'\r') {
-                j += 1;
-            }
-            out.push(b' ');
-            i = j;
+            i += 1;
             continue;
         }
-        out.push(dec[i]);
+        if i + m <= n && &haystack[i..i + m] == needle {
+            return Some(i);
+        }
+        if b == b'(' {
+            paren_depth = 1;
+        } else if b == b'<' && (i + 1 >= n || haystack[i + 1] != b'<') {
+            in_hex = true;
+        }
         i += 1;
     }
-    out
+    None
+}
+
+pub fn has_balanced_pdf_literal_parens(stream: &[u8]) -> bool {
+    let mut depth = 0i32;
+    let mut i = 0usize;
+    let n = stream.len();
+    while i < n {
+        let b = stream[i];
+        if b == b'\\' && depth > 0 && i + 1 < n {
+            i += 2;
+            continue;
+        }
+        if b == b'(' {
+            depth += 1;
+        } else if b == b')' {
+            depth -= 1;
+            if depth < 0 {
+                return false;
+            }
+        }
+        i += 1;
+    }
+    depth == 0
 }
 
 fn coalesce_single_bt_block(blk: &[u8], out: &mut Vec<u8>) {
-    let Some(tm_rel) = find_subslice(blk, b" Tm") else {
+    let Some(tm_rel) = find_subslice_outside_pdf_strings(blk, b" Tm") else {
         out.extend_from_slice(blk);
         return;
     };
     let tm_end = tm_rel + 3;
     let rest = &blk[tm_end..];
-    let has_paren_tj =
-        find_subslice(rest, b")]TJ").is_some() || find_subslice(rest, b")Tj").is_some();
-    let has_hex_tj =
-        find_subslice(rest, b">]TJ").is_some() || find_subslice(rest, b">Tj").is_some();
+    let has_paren_tj = find_subslice_outside_pdf_strings(rest, b")]TJ").is_some()
+        || find_subslice_outside_pdf_strings(rest, b")Tj").is_some();
+    let has_hex_tj = find_subslice_outside_pdf_strings(rest, b">]TJ").is_some()
+        || find_subslice_outside_pdf_strings(rest, b">Tj").is_some();
     if !has_paren_tj && !has_hex_tj {
         out.extend_from_slice(blk);
         return;
     }
     if has_paren_tj {
+        // Conserva bloques con múltiples fuentes `Tf` o prefijos heterogéneos intactos si no son runs TJ simples
+        if find_subslice_outside_pdf_strings(rest, b" Tf").is_some()
+            || find_subslice_outside_pdf_strings(rest, b" Td").is_some()
+            || find_subslice_outside_pdf_strings(rest, b" Tm").is_some()
+        {
+            out.extend_from_slice(blk);
+            return;
+        }
         out.extend_from_slice(&blk[..tm_end]);
         out.extend_from_slice(b"[(");
 
@@ -486,19 +426,22 @@ fn coalesce_single_bt_block(blk: &[u8], out: &mut Vec<u8>) {
         while i < n {
             if rest[i] == b'(' {
                 let mut j = i + 1;
-                while j < n {
-                    if rest[j] == b'\\' {
-                        if j + 1 < n {
-                            out.push(rest[j]);
-                            out.push(rest[j + 1]);
-                            j += 2;
-                        } else {
-                            out.push(rest[j]);
-                            j += 1;
-                        }
-                    } else if rest[j] == b')' {
+                let mut depth = 1usize;
+                while j < n && depth > 0 {
+                    if rest[j] == b'\\' && j + 1 < n {
+                        out.push(rest[j]);
+                        out.push(rest[j + 1]);
+                        j += 2;
+                    } else if rest[j] == b'(' {
+                        depth += 1;
+                        out.push(rest[j]);
                         j += 1;
-                        break;
+                    } else if rest[j] == b')' {
+                        depth -= 1;
+                        if depth > 0 {
+                            out.push(rest[j]);
+                        }
+                        j += 1;
                     } else {
                         out.push(rest[j]);
                         j += 1;
@@ -511,6 +454,13 @@ fn coalesce_single_bt_block(blk: &[u8], out: &mut Vec<u8>) {
         }
         out.extend_from_slice(b")]TJ\nET");
     } else {
+        if find_subslice_outside_pdf_strings(rest, b" Tf").is_some()
+            || find_subslice_outside_pdf_strings(rest, b" Td").is_some()
+            || find_subslice_outside_pdf_strings(rest, b" Tm").is_some()
+        {
+            out.extend_from_slice(blk);
+            return;
+        }
         out.extend_from_slice(&blk[..tm_end]);
         out.extend_from_slice(b"[<");
 
@@ -546,7 +496,7 @@ fn parse_q_bt_envelope(blk: &[u8]) -> Option<QBtEnvelope<'_>> {
         return None;
     }
     let after_prefix = &blk[prefix.len()..];
-    let cm_pos = find_subslice(after_prefix, b" cm/c0 cs 0 scn\nBT ")?;
+    let cm_pos = find_subslice_outside_pdf_strings(after_prefix, b" cm/c0 cs 0 scn\nBT ")?;
     let coords_bytes = &after_prefix[..cm_pos];
     let coords_str = std::str::from_utf8(coords_bytes).ok()?;
     let mut parts = coords_str.split_whitespace();
@@ -555,7 +505,7 @@ fn parse_q_bt_envelope(blk: &[u8]) -> Option<QBtEnvelope<'_>> {
     let y_val: f64 = y_str.parse().ok()?;
 
     let bt_body = &after_prefix[cm_pos + b" cm/c0 cs 0 scn\nBT ".len()..];
-    let tj_open = find_subslice(bt_body, b" Tm[(")?;
+    let tj_open = find_subslice_outside_pdf_strings(bt_body, b" Tm[(")?;
     let font_head = bt_body[..tj_open + 3].trim_ascii();
     let after_open = &bt_body[tj_open + 5..];
     let suffix = b")]TJ\nET\nQ\n";
@@ -563,6 +513,9 @@ fn parse_q_bt_envelope(blk: &[u8]) -> Option<QBtEnvelope<'_>> {
         return None;
     }
     let glyphs = &after_open[..after_open.len() - suffix.len()];
+    if !has_balanced_pdf_literal_parens(glyphs) {
+        return None;
+    }
     Some((coords_bytes, y_val, font_head, glyphs))
 }
 
@@ -586,13 +539,13 @@ fn merge_same_line_q_bt_envelopes(src: &[u8]) -> Vec<u8> {
         };
 
     while cursor < n {
-        if let Some(q_rel) = find_subslice(&src[cursor..], b"q 1 0 0 -1 ") {
+        if let Some(q_rel) = find_subslice_outside_pdf_strings(&src[cursor..], b"q 1 0 0 -1 ") {
             let q_start = cursor + q_rel;
             if q_start > cursor {
                 flush_pending(&mut out, &mut pending);
                 out.extend_from_slice(&src[cursor..q_start]);
             }
-            if let Some(end_rel) = find_subslice(&src[q_start..], b"ET\nQ\n") {
+            if let Some(end_rel) = find_subslice_outside_pdf_strings(&src[q_start..], b"ET\nQ\n") {
                 let q_end = q_start + end_rel + 5;
                 let candidate = &src[q_start..q_end];
                 if let Some((coords, y_val, font, glyphs)) = parse_q_bt_envelope(candidate) {
@@ -630,38 +583,44 @@ fn merge_same_line_q_bt_envelopes(src: &[u8]) -> Vec<u8> {
     out
 }
 
-/// Coalesce per-word `BT ... [(...)-81.3(...)]TJ ... ET` and `[<...>-81.3<...>]TJ` runs on each line into a single
-/// continuous `BT ... [(...)]TJ\nET` / `[<...>]TJ\nET` operator (`Decisión 7R4-A+` + `D7-A++`), reducing `/Contents` streams by ~6x.
+/// Coalesce per-word `BT ... [(...)-81.3(...)]TJ ... ET` and `[<...>-81.3<...>]TJ` runs lexer-safely
+/// while preserving `/ActualText` marked content and validating `Content::decode` (`D5-PDF` / `ARB-PDF-H01`).
 pub fn coalesce_krilla_bt_line_runs(dec: &[u8]) -> Vec<u8> {
-    let cleaned = strip_actual_text_entries(dec);
-    if find_subslice(&cleaned, b")]TJ").is_none()
-        && find_subslice(&cleaned, b")Tj").is_none()
-        && find_subslice(&cleaned, b">]TJ").is_none()
-        && find_subslice(&cleaned, b">Tj").is_none()
+    if find_subslice_outside_pdf_strings(dec, b")]TJ").is_none()
+        && find_subslice_outside_pdf_strings(dec, b")Tj").is_none()
+        && find_subslice_outside_pdf_strings(dec, b">]TJ").is_none()
+        && find_subslice_outside_pdf_strings(dec, b">Tj").is_none()
     {
-        return cleaned;
+        return dec.to_vec();
     }
-    let mut out = Vec::with_capacity(cleaned.len() / 2);
+    let mut out = Vec::with_capacity(dec.len());
     let mut cursor = 0;
-    let n = cleaned.len();
+    let n = dec.len();
     while cursor < n {
-        if let Some(bt_rel) = find_subslice(&cleaned[cursor..], b"BT ") {
+        if let Some(bt_rel) = find_subslice_outside_pdf_strings(&dec[cursor..], b"BT ") {
             let bt_start = cursor + bt_rel;
-            out.extend_from_slice(&cleaned[cursor..bt_start]);
-            if let Some(et_rel) = find_subslice(&cleaned[bt_start..], b"\nET") {
+            out.extend_from_slice(&dec[cursor..bt_start]);
+            if let Some(et_rel) = find_subslice_outside_pdf_strings(&dec[bt_start..], b"\nET") {
                 let bt_end = bt_start + et_rel + 3;
-                coalesce_single_bt_block(&cleaned[bt_start..bt_end], &mut out);
+                coalesce_single_bt_block(&dec[bt_start..bt_end], &mut out);
                 cursor = bt_end;
             } else {
-                out.extend_from_slice(&cleaned[bt_start..]);
+                out.extend_from_slice(&dec[bt_start..]);
                 break;
             }
         } else {
-            out.extend_from_slice(&cleaned[cursor..]);
+            out.extend_from_slice(&dec[cursor..]);
             break;
         }
     }
-    merge_same_line_q_bt_envelopes(&out)
+    let merged = merge_same_line_q_bt_envelopes(&out);
+    if has_balanced_pdf_literal_parens(&merged)
+        && lopdf::content::Content::decode(&merged).is_ok()
+    {
+        merged
+    } else {
+        dec.to_vec()
+    }
 }
 
 /// Une múltiples bloques PDF canónicos en un único `lopdf::Document`, enlaza todas las páginas
@@ -798,6 +757,9 @@ pub fn merge_and_deduplicate_canonical_blocks(
                 for (_cid, st) in chunk.iter_mut() {
                     if let Ok(dec) = st.decompressed_content() {
                         let coalesced = coalesce_krilla_bt_line_runs(&dec);
+                        if lopdf::content::Content::decode(&coalesced).is_err() {
+                            continue;
+                        }
                         let mut encoder = flate2::write::ZlibEncoder::new(
                             Vec::with_capacity(coalesced.len() / 2),
                             flate2::Compression::best(),
@@ -807,6 +769,7 @@ pub fn merge_and_deduplicate_canonical_blocks(
                                 && (best_compressed.len() < st.content.len()
                                     || coalesced.len() < dec.len())
                                 {
+                                    st.dict.remove(b"DecodeParms");
                                     st.dict.set(
                                         "Filter",
                                         lopdf::Object::Name(b"FlateDecode".to_vec()),

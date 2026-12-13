@@ -5,6 +5,8 @@
 // token léxico primario (`isLexicalRow`) y la síntesis compacta de versificación.
 // ============================================================================
 
+import { svgIcon } from "./svg_icons.js";
+
 const NT_BOOK_CODES = new Set([
   "MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH",
   "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS",
@@ -388,7 +390,7 @@ export function buildRosettaMultiPivotCompareHtml({
   const pairs = Number(rosettaIndex?.empirical_hg_pairs_total || 31102).toLocaleString("en-US");
   return (
     `<div id="rosettaMultiPivotCompareCard" class="ek-card-muted ek-mt-xs" data-rosetta-pivot-strong="${escVm(strongId)}" data-rosetta-pivot-ref="${escVm(`${book}.${chapter}.${verse}`)}">` +
-    `<strong>🧭 ${isEn ? "Multi-Pivot Verse Compare (Original ↔ ES ↔ EN)" : "Comparador Multi-Pivote (Original ↔ ES ↔ EN)"} · ${escVm(`${book} ${chapter}:${verse}`)}</strong>` +
+    `<strong>${svgIcon("compass", { size: 14 })} ${isEn ? "Multi-Pivot Verse Compare (Original ↔ ES ↔ EN)" : "Comparador Multi-Pivote (Original ↔ ES ↔ EN)"} · ${escVm(`${book} ${chapter}:${verse}`)}</strong>` +
     `<p class="ek-meta ek-mt-xs"><strong>${escVm(strongId)}</strong> · <code>${escVm(lemma)}</code> ↔ ES: <em>${escVm(esGloss)}</em> · EN: <em>${escVm(enGloss)}</em> (${pairs} ${isEn ? "empirical alignments" : "alineaciones empíricas"})</p>` +
     `</div>`
   );

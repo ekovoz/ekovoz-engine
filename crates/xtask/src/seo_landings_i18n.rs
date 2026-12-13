@@ -16,6 +16,7 @@ pub struct LandingUiStrings {
     pub more_word: &'static str,
     pub mirror_archive_label: &'static str,
     pub print_freedom_note: &'static str,
+    pub more_pdf_formats: &'static str,
 }
 
 const EN_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -32,6 +33,7 @@ const EN_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "more",
     mirror_archive_label: "Mirror · Archive.org",
     print_freedom_note: "Free to print 1-sided, photocopy, and share offline without registration",
+    more_pdf_formats: "More PDF formats, Gospels & offline bundle",
 };
 
 const ES_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -39,7 +41,7 @@ const ES_STRINGS: LandingUiStrings = LandingUiStrings {
     open_reader_prefix: "Leer",
     stage1_chapter: "1. PDF Capítulo",
     stage2_booklet: "2. Cuadernillo Dúplex",
-    stage3_full: "3. Biblia PDF Escalonada",
+    stage3_full: "3. Biblia Completa PDF",
     offline_pack: "Pack Offline",
     scripture_sample: "Texto verificado",
     books_included: "Libros incluidos",
@@ -48,6 +50,7 @@ const ES_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "más",
     mirror_archive_label: "Espejo · Archive.org",
     print_freedom_note: "Libre para imprimir 1 cara, fotocopiar y compartir sin conexión ni registro",
+    more_pdf_formats: "Más formatos PDF, Evangelios y copia sin conexión",
 };
 
 const AR_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -64,6 +67,7 @@ const AR_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "المزيد",
     mirror_archive_label: "نسخة Archive.org",
     print_freedom_note: "متاح مجانًا للطباعة على وجه واحد والتصوير والمشاركة دون إنترنت",
+    more_pdf_formats: "المزيد من صيغ PDF والأناجيل وحزمة القراءة دون اتصال",
 };
 
 const FA_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -80,6 +84,7 @@ const FA_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "بیشتر",
     mirror_archive_label: "آینه Archive.org",
     print_freedom_note: "آزاد برای چاپ یک‌رو، کپی و اشتراک‌گذاری آفلاین بدون ثبت‌نام",
+    more_pdf_formats: "قالب‌های بیشتر PDF، انجیل‌ها و بسته آفلاین",
 };
 
 const UR_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -96,6 +101,7 @@ const UR_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "مزید",
     mirror_archive_label: "متبادل Archive.org",
     print_freedom_note: "بغیر اجازت یک طرفہ پرنٹ، فوٹو کاپی اور آف لائن شیئرنگ کے لیے مفت",
+    more_pdf_formats: "مزید PDF فارمیٹس، اناجیل اور آف لائن پیک",
 };
 
 const HI_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -112,6 +118,7 @@ const HI_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "और",
     mirror_archive_label: "मिरर · Archive.org",
     print_freedom_note: "1-साइड प्रिंट, फोटोकॉपी और ऑफ़लाइन साझा करने के लिए निःशुल्क",
+    more_pdf_formats: "अधिक PDF प्रारूप, सुसमाचार और ऑफ़लाइन पैक",
 };
 
 const BN_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -128,6 +135,7 @@ const BN_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "আরও",
     mirror_archive_label: "মিরর · Archive.org",
     print_freedom_note: "এক-পৃষ্ঠা প্রিন্ট, ফটোকপি এবং অফলাইন শেয়ারের জন্য বিনামূল্যে উন্মুক্ত",
+    more_pdf_formats: "আরও PDF ফরম্যাট, সুসমাচার ও অফলাইন প্যাক",
 };
 
 const ID_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -144,6 +152,7 @@ const ID_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "lainnya",
     mirror_archive_label: "Cermin · Archive.org",
     print_freedom_note: "Bebas cetak 1 sisi, fotokopi, dan bagikan offline tanpa daftar",
+    more_pdf_formats: "Format PDF lainnya, Injil & paket offline",
 };
 
 const TR_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -160,6 +169,7 @@ const TR_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "diğer",
     mirror_archive_label: "Yedek · Archive.org",
     print_freedom_note: "Tek yüz baskı, fotokopi ve çevrimdışı paylaşım için tamamen açık",
+    more_pdf_formats: "Diğer PDF biçimleri, İnciller ve çevrimdışı paket",
 };
 
 const RU_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -176,6 +186,7 @@ const RU_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "ещё",
     mirror_archive_label: "Зеркало · Archive.org",
     print_freedom_note: "Свободно для 1-сторонней печати, ксерокопии и передачи офлайн",
+    more_pdf_formats: "Другие форматы PDF, Евангелия и офлайн-пакет",
 };
 
 const ZH_HANS_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -192,6 +203,7 @@ const ZH_HANS_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "更多",
     mirror_archive_label: "镜像 · Archive.org",
     print_freedom_note: "免费单面打印、复印与离线分享，无需注册",
+    more_pdf_formats: "更多 PDF 格式、四福音与离线包",
 };
 
 const KO_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -208,6 +220,7 @@ const KO_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "더",
     mirror_archive_label: "미러 · Archive.org",
     print_freedom_note: "단면 인쇄, 복사 및 오프라인 공유 무료 허용",
+    more_pdf_formats: "추가 PDF 형식, 복음서 및 오프라인 팩",
 };
 
 const PT_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -224,6 +237,7 @@ const PT_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "mais",
     mirror_archive_label: "Espelho · Archive.org",
     print_freedom_note: "Livre para imprimir 1 lado, fotocopiar e compartilhar offline",
+    more_pdf_formats: "Mais formatos PDF, Evangelhos e pacote offline",
 };
 
 const FR_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -240,6 +254,7 @@ const FR_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "autres",
     mirror_archive_label: "Miroir · Archive.org",
     print_freedom_note: "Libre d’impression recto simple, photocopie et partage hors-ligne",
+    more_pdf_formats: "Autres formats PDF, Évangiles et pack hors-ligne",
 };
 
 const IT_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -256,6 +271,7 @@ const IT_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "altri",
     mirror_archive_label: "Mirror · Archive.org",
     print_freedom_note: "Libero per stampa solo fronte, fotocopie e condivisione offline",
+    more_pdf_formats: "Altri formati PDF, Vangeli e pacchetto offline",
 };
 
 const JA_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -272,6 +288,7 @@ const JA_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "他",
     mirror_archive_label: "ミラー · Archive.org",
     print_freedom_note: "片面印刷・コピー・オフライン共有が登録不要で自由",
+    more_pdf_formats: "その他のPDF形式・福音書・オフライン版",
 };
 
 const VIE_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -288,6 +305,7 @@ const VIE_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "thêm",
     mirror_archive_label: "Bản sao · Archive.org",
     print_freedom_note: "Miễn phí in 1 mặt, photo và chia sẻ ngoại tuyến không cần đăng ký",
+    more_pdf_formats: "Thêm định dạng PDF, Phúc Âm & gói ngoại tuyến",
 };
 
 const MYA_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -304,6 +322,7 @@ const MYA_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "ထပ်မံ",
     mirror_archive_label: "Archive.org ဖိုင်",
     print_freedom_note: "တစ်ဖက်တည်း ပုံနှိပ်မိတ္တူကူးပြီး အော့ဖ်လိုင်း မျှဝေနိုင်သည်",
+    more_pdf_formats: "အခြား PDF ဖော်မတ်များနှင့် အော့ဖ်လိုင်း ဖိုင်",
 };
 
 const NPI_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -320,6 +339,7 @@ const NPI_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "थप",
     mirror_archive_label: "Archive.org मिरर",
     print_freedom_note: "१-पाते प्रिन्ट, फोटोकपी र अफलाइन बाँड्न पूर्ण स्वतन्त्र",
+    more_pdf_formats: "थप PDF ढाँचा, सुसमाचार र अफलाइन प्याक",
 };
 
 const LAO_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -336,6 +356,7 @@ const LAO_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "ອີກ",
     mirror_archive_label: "ສຳຮອງ Archive.org",
     print_freedom_note: "ພິມ 1 ໜ້າ, ຖ່າຍເອກະສານ ແລະ ແບ່ງປັນອອບໄລນ໌ໄດ້ຟຣີ",
+    more_pdf_formats: "ຮູບແບບ PDF ເພີ່ມເຕີມ ແລະ ຊຸດອອບໄລນ໌",
 };
 
 const SW_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -352,6 +373,7 @@ const SW_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "zaidi",
     mirror_archive_label: "Nakala · Archive.org",
     print_freedom_note: "Huru kuchapisha upande 1, kunakili na kushiriki nje ya mtandao",
+    more_pdf_formats: "Miundo zaidi ya PDF, Injili na kifurushi cha nje ya mtandao",
 };
 
 const HAU_STRINGS: LandingUiStrings = LandingUiStrings {
@@ -368,6 +390,7 @@ const HAU_STRINGS: LandingUiStrings = LandingUiStrings {
     more_word: "ƙari",
     mirror_archive_label: "Ajiya · Archive.org",
     print_freedom_note: "Kyauta don bugawa shafi 1, kwafi da rabawa ba tare da intanet ba",
+    more_pdf_formats: "Ƙarin tsarin PDF, Bishara da fakitin wajen intanet",
 };
 
 pub fn resolve_ui_hint(lang: &str, iso3: &str, macro_region_id: u8) -> &'static str {
@@ -379,27 +402,27 @@ pub fn resolve_ui_hint(lang: &str, iso3: &str, macro_region_id: u8) -> &'static 
         ("es", _) | (_, "spa") => "es",
         ("en", _) | (_, "eng") => "en",
         ("ar", _)
-        | (_, "arb" | "mey" | "arq" | "ary" | "arz" | "apd" | "apc" | "acm" | "ayl" | "aeb") => "ar",
+        | (_, "arb" | "mey" | "arq" | "ary" | "arz" | "apd" | "apc" | "acm" | "ayl" | "aeb" | "pga" | "ckb") => "ar",
         ("fa", _) | (_, "pes" | "prs") => "fa",
         ("ur", _) | (_, "urd") => "ur",
-        ("hi", _) | (_, "hin" | "mai" | "mag" | "bho") => "hi",
+        ("hi", _) | (_, "hin" | "mai" | "mag" | "bho" | "bgc" | "bhd" | "bhi" | "bht" | "bhu" | "ahr" | "dhn" | "gbl" | "hlb" | "hoy" | "lbm" | "mar" | "guj" | "pan" | "ory" | "asm" | "hne" | "thr" | "pwr") => "hi",
         ("bn", _) | (_, "ben") => "bn",
-        ("id", _) | (_, "ind" | "zlm" | "zsm" | "msy" | "jav" | "sun") => "id",
+        ("id", _) | (_, "ind" | "zlm" | "zsm" | "msy" | "jav" | "sun" | "ace" | "wlo" | "mzq" | "pdo" | "row" | "adn") => "id",
         ("tr", _) | (_, "tur" | "azj" | "azb") => "tr",
-        ("ru", _) | (_, "rus" | "kaz" | "kir" | "tgk" | "tuk" | "uzn" | "bel") => "ru",
+        ("ru", _) | (_, "rus" | "kaz" | "kir" | "tgk" | "tuk" | "uzn" | "bel" | "ukr") => "ru",
         ("zh", _) | (_, "cmn" | "yue" | "wuu") => "zh-Hans",
         ("ko", _) | (_, "kor") => "ko",
-        ("pt", _) | (_, "por") => "pt",
+        ("pt", _) | (_, "por" | "mgh" | "nkn") => "pt",
         ("fr", _)
-        | (_, "fra" | "lin" | "tdx" | "run" | "kin" | "ewe" | "wol" | "bam" | "mos" | "sag" | "zdj") => "fr",
+        | (_, "fra" | "hat" | "lin" | "tdx" | "run" | "kin" | "ewe" | "wol" | "bam" | "mos" | "sag" | "zdj" | "mkw" | "shr" | "puu" | "sav" | "gux" | "bkw" | "iyx" | "yaf" | "yom" | "tyx" | "bre") => "fr",
         ("it", _) | (_, "ita") => "it",
         ("ja", _) | (_, "jpn") => "ja",
-        ("vie", _) | ("vi", _) | (_, "vie") => "vie",
-        ("mya", _) | ("my", _) | (_, "mya") => "mya",
+        ("vie", _) | ("vi", _) | (_, "vie" | "hre") => "vie",
+        ("mya", _) | ("my", _) | (_, "mya" | "cfm" | "csy" | "cth" | "cek" | "dao" | "dnv" | "tcz" | "hlt") => "mya",
         ("npi", _) | ("ne", _) | (_, "npi") => "npi",
         ("lao", _) | ("lo", _) | (_, "lao") => "lao",
-        ("lug", _) | (_, "lug") | ("nya", _) | (_, "nya") => "en",
-        ("sw", _) | ("swh", _) | (_, "swh" | "nyn" | "ach") => "sw",
+        ("lug", _) | (_, "lug") | ("nya", _) | (_, "nya") | ("ydd", _) | (_, "ydd") => "en",
+        ("sw", _) | ("swh", _) | (_, "swh" | "nyn" | "ach" | "sbk" | "ndg" | "reg" | "dne" | "ikz" | "isn" | "kdc" | "kiz" | "lag" | "mwe" | "poy" | "vid" | "xnj" | "zaj" | "zak" | "zin" | "wbi") => "sw",
         ("hau", _) | ("ha", _) | (_, "hau") => "hau",
         _ => match macro_region_id {
             1 => "es",
@@ -407,6 +430,61 @@ pub fn resolve_ui_hint(lang: &str, iso3: &str, macro_region_id: u8) -> &'static 
             6 => "ar",
             _ => "en",
         },
+    }
+}
+
+pub fn localize_book_name(ui_hint: &str, code: &str) -> &'static str {
+    let base = ui_hint.split(['-', '_']).next().unwrap_or("en");
+    match (base, code.trim()) {
+        ("es", "GEN") => "Génesis", ("es", "EXO") => "Éxodo", ("es", "LEV") => "Levítico",
+        ("es", "NUM") => "Números", ("es", "DEU") => "Deuteronomio", ("es", "JOS") => "Josué",
+        ("es", "JDG") => "Jueces", ("es", "RUT") => "Rut", ("es", "1SA") => "1 Samuel",
+        ("es", "2SA") => "2 Samuel", ("es", "1KI") => "1 Reyes", ("es", "2KI") => "2 Reyes",
+        ("es", "1CH") => "1 Crónicas", ("es", "2CH") => "2 Crónicas", ("es", "PSA") => "Salmos",
+        ("es", "PRO") => "Proverbios", ("es", "ISA") => "Isaías", ("es", "MAT") => "Mateo",
+        ("es", "MRK") => "Marcos", ("es", "LUK") => "Lucas", ("es", "JHN") => "Juan",
+        ("es", "ACT") => "Hechos", ("es", "ROM") => "Romanos", ("es", "1CO") => "1 Corintios",
+        ("es", "GAL") => "Gálatas", ("es", "EPH") => "Efesios", ("es", "PHP") => "Filipenses",
+        ("es", "HEB") => "Hebreos", ("es", "JAS") => "Santiago", ("es", "REV") => "Apocalipsis",
+        ("fr", "GEN") => "Genèse", ("fr", "EXO") => "Exode", ("fr", "LEV") => "Lévitique",
+        ("fr", "NUM") => "Nombres", ("fr", "DEU") => "Deutéronome", ("fr", "JOS") => "Josué",
+        ("fr", "JDG") => "Juges", ("fr", "RUT") => "Ruth", ("fr", "1SA") => "1 Samuel",
+        ("fr", "2SA") => "2 Samuel", ("fr", "1KI") => "1 Rois", ("fr", "2KI") => "2 Rois",
+        ("fr", "1CH") => "1 Chroniques", ("fr", "2CH") => "2 Chroniques", ("fr", "PSA") => "Psaumes",
+        ("fr", "ISA") => "Ésaïe", ("fr", "MAT") => "Matthieu", ("fr", "MRK") => "Marc",
+        ("fr", "LUK") => "Luc", ("fr", "JHN") => "Jean", ("fr", "ACT") => "Actes",
+        ("fr", "ROM") => "Romains", ("fr", "REV") => "Apocalypse",
+        ("pt", "GEN") => "Gênesis", ("pt", "EXO") => "Êxodo", ("pt", "LEV") => "Levítico",
+        ("pt", "NUM") => "Números", ("pt", "DEU") => "Deuteronômio", ("pt", "PSA") => "Salmos",
+        ("pt", "MAT") => "Mateus", ("pt", "MRK") => "Marcos", ("pt", "LUK") => "Lucas",
+        ("pt", "JHN") => "João", ("pt", "ACT") => "Atos", ("pt", "ROM") => "Romanos", ("pt", "REV") => "Apocalipse",
+        ("id", "GEN") => "Kejadian", ("id", "EXO") => "Keluaran", ("id", "PSA") => "Mazmur",
+        ("id", "MAT") => "Matius", ("id", "MRK") => "Markus", ("id", "LUK") => "Lukas",
+        ("id", "JHN") => "Yohanes", ("id", "ACT") => "Kisah Para Rasul", ("id", "ROM") => "Roma", ("id", "REV") => "Wahyu",
+        (_, "GEN") => "Genesis", (_, "EXO") => "Exodus", (_, "LEV") => "Leviticus",
+        (_, "NUM") => "Numbers", (_, "DEU") => "Deuteronomy", (_, "JOS") => "Joshua",
+        (_, "JDG") => "Judges", (_, "RUT") => "Ruth", (_, "1SA") => "1 Samuel",
+        (_, "2SA") => "2 Samuel", (_, "1KI") => "1 Kings", (_, "2KI") => "2 Kings",
+        (_, "1CH") => "1 Chronicles", (_, "2CH") => "2 Chronicles", (_, "EZR") => "Ezra",
+        (_, "NEH") => "Nehemiah", (_, "EST") => "Esther", (_, "JOB") => "Job",
+        (_, "PSA") => "Psalms", (_, "PRO") => "Proverbs", (_, "ECC") => "Ecclesiastes",
+        (_, "SNG") => "Song of Solomon", (_, "ISA") => "Isaiah", (_, "JER") => "Jeremiah",
+        (_, "LAM") => "Lamentations", (_, "EZK") => "Ezekiel", (_, "DAN") => "Daniel",
+        (_, "HOS") => "Hosea", (_, "JOL") => "Joel", (_, "AMO") => "Amos",
+        (_, "OBA") => "Obadiah", (_, "JON") => "Jonah", (_, "MIC") => "Micah",
+        (_, "NAM") => "Nahum", (_, "HAB") => "Habakkuk", (_, "ZEP") => "Zephaniah",
+        (_, "HAG") => "Haggai", (_, "ZEC") => "Zechariah", (_, "MAL") => "Malachi",
+        (_, "MAT") => "Matthew", (_, "MRK") => "Mark", (_, "LUK") => "Luke",
+        (_, "JHN") => "John", (_, "ACT") => "Acts", (_, "ROM") => "Romans",
+        (_, "1CO") => "1 Corinthians", (_, "2CO") => "2 Corinthians", (_, "GAL") => "Galatians",
+        (_, "EPH") => "Ephesians", (_, "PHP") => "Philippians", (_, "COL") => "Colossians",
+        (_, "1TH") => "1 Thessalonians", (_, "2TH") => "2 Thessalonians",
+        (_, "1TI") => "1 Timothy", (_, "2TI") => "2 Timothy", (_, "TIT") => "Titus",
+        (_, "PHM") => "Philemon", (_, "HEB") => "Hebrews", (_, "JAS") => "James",
+        (_, "1PE") => "1 Peter", (_, "2PE") => "2 Peter", (_, "1JN") => "1 John",
+        (_, "2JN") => "2 John", (_, "3JN") => "3 John", (_, "JUD") => "Jude",
+        (_, "REV") => "Revelation",
+        _ => "Scripture",
     }
 }
 
@@ -455,6 +533,7 @@ mod tests {
             assert!(!s.stage3_full.contains("Escalonada"), "{loc} leaked Spanish");
             assert!(!s.offline_pack.contains("للعمل"), "{loc} BiDi regression");
             assert!(!s.stage2_booklet.contains("4N"), "{loc} leaked (4N) jargon");
+            assert!(!s.stage3_full.contains(".ekpack") && !s.offline_pack.contains(".ekpack"));
             assert!(!s.stage1_chapter.is_empty());
             assert!(!s.mirror_archive_label.is_empty());
             assert!(!s.print_freedom_note.is_empty());
@@ -467,8 +546,13 @@ mod tests {
         assert_eq!(resolve_ui_hint("sw", "swh", 8), "sw");
         assert_eq!(resolve_ui_hint("hau", "hau", 7), "hau");
         assert_eq!(resolve_ui_hint("lin", "lin", 8), "fr");
+        assert_eq!(resolve_ui_hint("hat", "hat", 1), "fr");
+        assert_eq!(resolve_ui_hint("ydd", "ydd", 1), "en");
         assert_eq!(resolve_ui_hint("mey", "mey", 6), "ar");
         assert_eq!(resolve_ui_hint("nya", "nya", 8), "en");
         assert_eq!(resolve_ui_hint("lug", "lug", 8), "en");
+        assert_eq!(localize_book_name("es", "JHN"), "Juan");
+        assert_eq!(localize_book_name("fr", "JHN"), "Jean");
+        assert_eq!(localize_book_name("en", "PSA"), "Psalms");
     }
 }

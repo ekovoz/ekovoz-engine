@@ -19,7 +19,6 @@ import {
   decodeRlzBookTsvBytesInPlayerWasm,
   decodeZstdFrameInPlayerWasm,
   freeWasmBuffer,
-  normalizeEvangeliosCorpusDoc,
   packFsstSymbolTableBytes,
   parseBookTsvIntoChapters,
   projectNsmRealiaLexicon3NF,
@@ -27,7 +26,12 @@ import {
   resolveLocalizedBookMeta,
   sha256HexFromBytes,
 } from "./data_layer_wasm_codecs.js";
+import {
+  createEditorialDataLoaders,
+  loadNsmRealiaLexiconFromSource,
+} from "./data_layer_editorial.js";
 import { buildCanonical80BlocksPagesIndex } from "./dosis.js";
+import { readCachedBookFromVault, writeCachedBookToVaultWithLru } from "./vault_indexeddb.js";
 import {
   SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
   verifyEd25519ManifestSignature,
@@ -53,6 +57,10 @@ import {
   resolveCandidateBookNamesUrls,
   resolveCandidatePackUrls,
 } from "./pack_route_resolver.js";
+import {
+  SUPPORTED_I18N_LOCALES,
+  pickSupportedAssetLocale,
+} from "./language_capability_core.js";
 
 export {
   MATRIX_ROW_COLUMNS,
@@ -92,8 +100,7 @@ export const MOSTRADOR_DOM_BINDINGS = {
   "#btnPreviewClose": "closeModal:previewModal",
   "#carouselPrevBtn": "prevSlide",
   "#carouselNextBtn": "nextSlide",
-  "#evangeliosWeekSelect": "hydrateEvangeliosSection:week",
-  "#evangeliosLangSelect": "hydrateEvangeliosSection:lang",
+  "#evangeliosV2Host": "mountEvangeliosV2Stage",
   "#rosettaSearchInput": "renderPhilologyRosettaResultsRowsHtml",
   "#stpLexiconSearchInput": "renderStpLexiconResultsRowsHtml",
   "#bibleEasyDrawer": "transitionSheet:study",
@@ -228,13 +235,19 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
   let bookNamesPackCatalogPromise = null;
   async function loadBookNames(lang) {
     if (!LANG_RE.test(lang)) return null;
-    if (CORE_WEB_BOOK_NAMES_LANGS.has(lang)) {
-      return getJson(`data/book_names/${lang}.json`);
+    const coreBnLoc = pickSupportedAssetLocale(lang, CORE_WEB_BOOK_NAMES_LANGS);
+    if (coreBnLoc) {
+      return getJson(`data/book_names/${coreBnLoc}.json`);
     }
     if (!bookNamesPackCatalogPromise) {
       bookNamesPackCatalogPromise = getJson("data/offline_packs_catalog.json").catch(() => null);
     }
     const packCatalog = await bookNamesPackCatalogPromise;
+    const cleanLc = String(lang || "").trim().toLowerCase();
+    const isHostedPack = Array.isArray(packCatalog?.packs) && packCatalog.packs.some(
+      (p) => [p?.lang, p?.code, p?.iso639_3, p?.slug].some((v) => v && String(v).trim().toLowerCase() === cleanLc),
+    );
+    if (!isHostedPack) return null;
     const candidates = resolveCandidateBookNamesUrls(lang, { packCatalog });
     for (const rel of candidates) {
       const doc = await getJson(rel).catch(() => null);
@@ -728,18 +741,45 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     }
   }
 
+  const RECOVERABLE_OFFLINE_REASONS = new Set([
+    "missing",
+    "ekpack_range_incomplete",
+    "frame67_range_incomplete",
+    "network_error",
+    "offline",
+    "http_error",
+    "range_fetch_failed",
+  ]);
+
   async function loadBookText(lang, book) {
     if (!LANG_RE.test(String(lang)) || !BOOK_RE.test(String(book))) {
       return { status: STATUS.UNAVAILABLE, data: null, reason: "invalid_key" };
     }
-    const ekpackResult = await loadBookFromEkpackRange(lang, book);
-    if (ekpackResult.status === STATUS.READY || ekpackResult.reason !== "missing") {
+    let ekpackResult;
+    try {
+      ekpackResult = await loadBookFromEkpackRange(lang, book);
+    } catch {
+      ekpackResult = { status: STATUS.UNAVAILABLE, data: null, reason: "network_error" };
+    }
+    if (ekpackResult.status === STATUS.READY) {
+      if (globalThis?.indexedDB) {
+        writeCachedBookToVaultWithLru(lang, book, ekpackResult.data, { provenance: ekpackResult.provenance }).catch(() => {});
+      }
       return ekpackResult;
     }
-    if (!source?.isFetchNetworkSource) {
+    if (!RECOVERABLE_OFFLINE_REASONS.has(ekpackResult.reason)) {
+      return ekpackResult;
+    }
+    if (!source?.isFetchNetworkSource && ekpackResult.reason === "missing") {
       const mockData = await getJson(`data/text/${lang}/${book}.json`);
       if (mockData && mockData.book === book && mockData.lang === lang) {
         return { status: STATUS.READY, data: mockData, provenance: mockData.provenance };
+      }
+    }
+    if (globalThis?.indexedDB) {
+      const cached = await readCachedBookFromVault(lang, book).catch(() => null);
+      if (cached?.data) {
+        return { status: STATUS.READY, data: cached.data, provenance: cached.provenance || { source: "idb-lru-v3" } };
       }
     }
     return ekpackResult;
@@ -1120,7 +1160,9 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
 
   async function loadUiCatalog(loc) {
     if (!LANG_RE.test(String(loc))) return null;
-    return getJson(`i18n/${loc}.json`);
+    const supportedLoc = pickSupportedAssetLocale(loc, SUPPORTED_I18N_LOCALES);
+    if (!supportedLoc) return null;
+    return getJson(`i18n/${supportedLoc}.json`);
   }
 
   async function loadNsmRealiaLexiconInLayer() {
@@ -1193,109 +1235,72 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     return null;
   }
 
-  async function loadEvangeliosCorpus() {
-    const raw = await getJson("data/evangelios/corpus.json");
-    return normalizeEvangeliosCorpusDoc(raw);
+  let cachedEvaSvgPromise = null;
+  async function loadEvangeliosV2Plan() {
+    return getJson("data/evangelios/plan_evangelios_v2.json");
+  }
+  async function loadEvangeliosV2Guarda() {
+    return getJson("data/evangelios/guarda_3_v2.json");
+  }
+  async function loadEvangeliosV2ShelfProfiles() {
+    return getJson("data/evangelios/profiles_shelf_v2.json");
+  }
+  async function loadEvangeliosV2OtTitles() {
+    return getJson("data/evangelios/ot_titles_v2.json");
+  }
+  async function loadEvangeliosV2ArchiveIndex() {
+    return getJson("data/archive_evangelios_v2.json");
+  }
+  async function loadEvangeliosV2SymbolDefs() {
+    if (!cachedEvaSvgPromise) {
+      cachedEvaSvgPromise = loadBytes("data/evangelios/symbols_defs_v2.svg")
+        .then((u8) => (u8 && u8.byteLength ? new TextDecoder("utf-8").decode(u8) : ""))
+        .catch(() => "");
+    }
+    return cachedEvaSvgPromise;
+  }
+  async function loadEvangeliosManualBooksBatched(lang, bookCodes = ["MRK", "MAT", "LUK", "JHN"], concurrency = 3) {
+    const uniqueBooks = [...new Set((Array.isArray(bookCodes) ? bookCodes : []).map((b) => String(b || "").trim().toUpperCase()).filter(Boolean))];
+    const out = {};
+    const limit = Math.max(1, Math.min(4, Number(concurrency) || 3));
+    let cursor = 0;
+    const workers = Array.from({ length: Math.min(limit, uniqueBooks.length) }, async () => {
+      while (cursor < uniqueBooks.length) {
+        const idx = cursor;
+        cursor += 1;
+        const bk = uniqueBooks[idx];
+        const res = await loadBookText(lang, bk).catch(() => null);
+        out[bk] = res;
+      }
+    });
+    await Promise.all(workers);
+    return out;
   }
 
-  let hydratedRosettaIndex = null;
-  let hydratedPericopesAndGlosses = null;
-  let hydratedDiachronicAudit = null;
-  let hydratedEditorialProfiles = null;
-  let hydratedFieldWorkshopData = null;
-  let hydratedMasterCensusSummary = null;
-  let hydratedOfflinePacksCatalog = null;
-  let hydratedAnnotationIndexReport = null;
-  let hydratedBlindCalibrationReport = null;
   const hydratedWasmModules = new Map();
-
-  async function loadPhilologyRosettaIndex() {
-    const val = await getJson("shards/philology_rosetta_index.json");
-    if (val) hydratedRosettaIndex = val;
-    return val;
-  }
-
-  async function loadPericopesAndGlosses() {
-    const val = await getJson("data/pericopes_and_glosses.json");
-    if (val) hydratedPericopesAndGlosses = val;
-    return val;
-  }
-
-  async function loadDiachronicRegisterAudit() {
-    const val = await getJson("data/diachronic_register_es.json");
-    if (val) hydratedDiachronicAudit = val;
-    return val;
-  }
-
-  async function loadEditorialProfiles() {
-    const val = await getJson("data/editorial_profiles.json");
-    if (val) hydratedEditorialProfiles = val;
-    return val;
-  }
-
-  async function loadEditorialProvenance() {
-    return getJson("data/editorial_provenance.json");
-  }
-
-  async function loadFieldWorkshopData(lang = "stp") {
-    const safeLang = LANG_RE.test(String(lang || "").trim())
-      ? String(lang).trim().toLowerCase()
-      : "stp";
-    const val = await getJson(`data/field_workshop_${safeLang}.json`).catch(() => null);
-    if (val) {
-      hydratedFieldWorkshopData = val;
-      return val;
-    }
-    const zstBytes = await loadBytes(`packs/taller/${safeLang}.json.zst`).catch(() => null);
-    if (!zstBytes || !(zstBytes instanceof Uint8Array) || zstBytes.byteLength === 0) return null;
-    const wasmMod = await ensurePlayerWasmLoaded().catch(() => null);
-    const raw = wasmMod && wasmMod.status === STATUS.READY
-      ? decodeZstdFrameInPlayerWasm(wasmMod, zstBytes, 4 * 1024 * 1024)
-      : decodeRfc8878RawZstdFrameJs(zstBytes, 4 * 1024 * 1024);
-    if (!raw || raw.byteLength === 0) return null;
-    const parsed = JSON.parse(new TextDecoder("utf-8").decode(raw));
-    if (parsed) hydratedFieldWorkshopData = parsed;
-    return parsed;
-  }
-
-  async function loadMasterCensusSummary() {
-    const val = await getJson("data/master_census_summary.json");
-    if (val) hydratedMasterCensusSummary = val;
-    return val;
-  }
-
-  async function loadOfflinePacksCatalog() {
-    const catalogDoc = await getJson("data/offline_packs_catalog.json").catch(() => null);
-    const packsManifest =
-      catalogDoc && Array.isArray(catalogDoc.packs) && catalogDoc.packs.length > 0
-        ? catalogDoc
-        : await getJson("packs/packs_manifest.json").catch(() => null);
-    const manifestPacks = Array.isArray(packsManifest?.packs) ? packsManifest.packs : [];
-    const verifiedTier1 = manifestPacks
-      .filter((p) => Number(p?.tier) <= 1 && p?.lang)
-      .map((p) => String(p.lang));
-    if (verifiedTier1.length > 0) {
-      registerDynamicVerifiedTier1Codes(verifiedTier1);
-    }
-    const unified = {
-      ...(catalogDoc || {}),
-      packsManifest: packsManifest || null,
-    };
-    hydratedOfflinePacksCatalog = unified;
-    return unified;
-  }
-
-  async function loadAnnotationIndexReport() {
-    const val = await getJson("data/annotation_index_report.json");
-    if (val) hydratedAnnotationIndexReport = val;
-    return val;
-  }
-
-  async function loadBlindCalibrationReport() {
-    const val = await getJson("data/blind_calibration_report.json");
-    if (val) hydratedBlindCalibrationReport = val;
-    return val;
-  }
+  const editorial = createEditorialDataLoaders({
+    getJson,
+    loadBytes,
+    ensurePlayerWasmLoaded,
+    decodeZstdFrameInPlayerWasm,
+    STATUS,
+    LANG_RE,
+  });
+  const {
+    loadPhilologyRosettaIndex,
+    loadPericopesAndGlosses,
+    loadDiachronicRegisterAudit,
+    loadEditorialProfiles,
+    loadEditorialProvenance,
+    loadFieldWorkshopData,
+    loadFieldWorkshopStpLexicon,
+    loadMasterCensusSummary,
+    loadOfflinePacksCatalog,
+    loadArchiveFullEditions,
+    loadAnnotationIndexReport,
+    loadBlindCalibrationReport,
+    loadOnomasticonCatalog,
+  } = editorial;
 
   async function loadWasmModule(moduleName, imports = {}) {
     if (!EDITION_RE.test(String(moduleName || ""))) {
@@ -1399,31 +1404,6 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     };
   }
 
-  let hydratedOnomasticonCatalog = null;
-  const MAX_ONOMASTICON_BYTES = 2 * 1024 * 1024;
-
-  async function loadOnomasticonCatalog() {
-    if (hydratedOnomasticonCatalog) return hydratedOnomasticonCatalog;
-    let zstBytes = await loadBytes("data/onomasticon_3657.json.zst").catch(() => null);
-    if (!zstBytes || !(zstBytes instanceof Uint8Array) || zstBytes.byteLength === 0) {
-      zstBytes = await loadBytes("packs/onomasticon_3657.json.zst").catch(() => null);
-    }
-    if (!zstBytes || !(zstBytes instanceof Uint8Array) || zstBytes.byteLength === 0) {
-      return null;
-    }
-    const wasmMod = await ensurePlayerWasmLoaded().catch(() => null);
-    const rawBytes =
-      wasmMod && wasmMod.status === STATUS.READY
-        ? decodeZstdFrameInPlayerWasm(wasmMod, zstBytes, MAX_ONOMASTICON_BYTES)
-        : decodeRfc8878RawZstdFrameJs(zstBytes, MAX_ONOMASTICON_BYTES);
-    if (!rawBytes || rawBytes.byteLength === 0 || rawBytes.byteLength > MAX_ONOMASTICON_BYTES) {
-      throw new Error("ONOMASTICON_ZSTD_CAP_EXCEEDED");
-    }
-    const parsed = JSON.parse(new TextDecoder("utf-8").decode(rawBytes));
-    hydratedOnomasticonCatalog = parsed;
-    return parsed;
-  }
-
   return {
     loadCatalog,
     loadManifest,
@@ -1449,32 +1429,42 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     loadRegionShard,
     loadAllRegionShards,
     loadMerkleRoot,
-    loadEvangeliosCorpus,
+    loadEvangeliosV2Plan,
+    loadEvangeliosV2Guarda,
+    loadEvangeliosV2ShelfProfiles,
+    loadEvangeliosV2OtTitles,
+    loadEvangeliosV2ArchiveIndex,
+    loadEvangeliosV2SymbolDefs,
+    loadEvangeliosManualBooksBatched,
     loadPhilologyRosettaIndex,
     loadPericopesAndGlosses,
     loadDiachronicRegisterAudit,
     loadEditorialProfiles,
     loadEditorialProvenance,
-    loadFieldWorkshopData,
+    loadFieldWorkshopData: editorial.loadFieldWorkshopData,
+    loadFieldWorkshopStpLexicon: editorial.loadFieldWorkshopStpLexicon,
     loadMasterCensusSummary,
     loadOfflinePacksCatalog,
+    loadArchiveFullEditions,
     loadAnnotationIndexReport,
     loadBlindCalibrationReport,
     loadOnomasticonCatalog,
     loadWasmModule,
     bibleConstants: BIBLE_CONSTANTS,
-    getHydratedRosettaIndex: () => hydratedRosettaIndex,
-    getHydratedPericopesAndGlosses: () => hydratedPericopesAndGlosses,
-    getHydratedDiachronicAudit: () => hydratedDiachronicAudit,
-    getHydratedEditorialProfiles: () => hydratedEditorialProfiles,
-    getHydratedFieldWorkshopData: () => hydratedFieldWorkshopData,
-    getHydratedMasterCensusSummary: () => hydratedMasterCensusSummary,
-    getHydratedOfflinePacksCatalog: () => hydratedOfflinePacksCatalog,
-    getHydratedAnnotationIndexReport: () => hydratedAnnotationIndexReport,
-    getHydratedBlindCalibrationReport: () => hydratedBlindCalibrationReport,
-    getHydratedOnomasticonCatalog: () => hydratedOnomasticonCatalog,
+    getHydratedRosettaIndex: editorial.getHydratedRosettaIndex,
+    getHydratedPericopesAndGlosses: editorial.getHydratedPericopesAndGlosses,
+    getHydratedDiachronicAudit: editorial.getHydratedDiachronicAudit,
+    getHydratedEditorialProfiles: editorial.getHydratedEditorialProfiles,
+    getHydratedFieldWorkshopData: editorial.getHydratedFieldWorkshopData,
+    getHydratedMasterCensusSummary: editorial.getHydratedMasterCensusSummary,
+    getHydratedOfflinePacksCatalog: editorial.getHydratedOfflinePacksCatalog,
+    getHydratedArchiveFullEditions: editorial.getHydratedArchiveFullEditions,
+    getHydratedAnnotationIndexReport: editorial.getHydratedAnnotationIndexReport,
+    getHydratedBlindCalibrationReport: editorial.getHydratedBlindCalibrationReport,
+    getHydratedOnomasticonCatalog: editorial.getHydratedOnomasticonCatalog,
     getHydratedWasmModule: (name) => hydratedWasmModules.get(name) || null,
     computeProsodyAndSyllableAlignmentInWasm,
+    resolvePackHeaderInfo,
     resolveLocalizedBookMeta,
     navigate,
     get generation() {
@@ -1487,16 +1477,6 @@ export {
   ARTIFACT_PROJECTION_SCHEMA, MOSTRADOR_DOM_SCOPE_CONTRACTS, verifyArtifactProjectionClosure, verifyVplDomScopeContainment
 } from "./dom_projection_contracts.js";
 
-export async function loadNsmRealiaLexicon({
-  baseUrl = "",
-  fetchImpl = globalThis.fetch,
-  source = null,
-} = {}) {
-  const activeSource = source || createFetchSource({ baseUrl, fetchImpl });
-  const getJson = activeSource.getJson || activeSource.readJson;
-  const [pericopesDoc, rosettaDoc] = await Promise.all([
-    Promise.resolve(getJson.call(activeSource, "data/pericopes_and_glosses.json")).catch(() => null),
-    Promise.resolve(getJson.call(activeSource, "shards/philology_rosetta_index.json")).catch(() => null),
-  ]);
-  return projectNsmRealiaLexicon3NF(pericopesDoc || {}, rosettaDoc || {});
+export async function loadNsmRealiaLexicon(opts = {}) {
+  return loadNsmRealiaLexiconFromSource({ createFetchSource, ...opts });
 }

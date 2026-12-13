@@ -271,12 +271,15 @@ test("loads_nsm_realia_lexicon_celf250_region_shards_merkle_and_evangelios_corpu
   const merkle = await layer.loadMerkleRoot();
   assert.ok(merkle && /^[0-9a-f]{64}$/.test(merkle.merkleRootHex));
 
-  const evangelios = await layer.loadEvangeliosCorpus();
-  assert.ok(evangelios && evangelios.work === "evangelios");
-  assert.equal(Array.isArray(evangelios.quarters), true);
-  assert.equal(evangelios.quarters.length, 4);
-  assert.equal(Array.isArray(evangelios.entries), true);
-  assert.equal(evangelios.entries.length, 52);
+  const evPlan = await layer.loadEvangeliosV2Plan();
+  assert.ok(evPlan && evPlan.total_encounters === 104);
+  assert.equal(evPlan.total_canonical_verses, 3779);
+  const evGuarda = await layer.loadEvangeliosV2Guarda();
+  assert.ok(evGuarda && evGuarda.locales?.es?.r);
+  const evArchive = await layer.loadEvangeliosV2ArchiveIndex();
+  assert.ok(evArchive && typeof evArchive === "object");
+  const evSymbols = await layer.loadEvangeliosV2SymbolDefs();
+  assert.match(String(evSymbols || ""), /<symbol/);
 });
 
 test("round25_loads_all_6_compiled_rust_artifacts_and_enforces_fail_closed_wasm_sha256", async () => {
@@ -289,7 +292,7 @@ test("round25_loads_all_6_compiled_rust_artifacts_and_enforces_fail_closed_wasm_
 
   const pericopes = await layer.loadPericopesAndGlosses();
   assert.ok(pericopes, "pericopes_and_glosses.json must load");
-  assert.equal(Object.keys(pericopes.evangelios_macro_threads || {}).length, 52);
+  assert.equal(pericopes.evangelios_macro_threads, undefined, "V1 evangelios_macro_threads purged");
   assert.equal(Object.keys(pericopes.felices_12_dichas || {}).length, 12);
 
   const diachronic = await layer.loadDiachronicRegisterAudit();
@@ -317,6 +320,8 @@ test("round25_loads_all_6_compiled_rust_artifacts_and_enforces_fail_closed_wasm_
   assert.equal(typeof playerWasm.exports.ekovoz_wasm_abi_version, "function");
   assert.ok(playerWasm.exports.ekovoz_wasm_abi_version() >= 25);
   assert.ok(playerWasm.exports.memory instanceof WebAssembly.Memory, "D1-C+: ekovoz_player_wasm must export linear memory");
+  const playerWasmBytes = fs.statSync(path.join(webDir, "wasm", "ekovoz_player_wasm.wasm")).size;
+  assert.ok(playerWasmBytes <= 52000, `SLICE-PM-11: ekovoz_player_wasm.wasm (${playerWasmBytes} B) must stay <= 52,000 B`);
   assert.equal(playerWasm.exports.verify_audio_frame_crc16_in_place, undefined, "DEB-HIG15-04: audio legacy WASM export debe estar detrás de feature legacy-audio");
   const missingQr = await layer.loadWasmModule("qr_stream_receiver_wasm");
   assert.equal(missingQr.status, STATUS.UNAVAILABLE, "DEB-HIG15-01: qr_stream_receiver_wasm purgado del mostrador web");
@@ -945,4 +950,131 @@ test("SLICE_EKO_V2LC_A16_bible_constants_ssot_and_pure_epistemic_book_count_arp_
   assert.deepEqual({ book: kkyFirst?.book, chapter: kkyFirst?.chapter }, { book: "MAT", chapter: 21 });
   const arpFirst = await layer.findFirstAvailableChapter("arp", "GEN");
   assert.deepEqual({ book: arpFirst?.book, chapter: arpFirst?.chapter }, { book: "LUK", chapter: 1 });
+});
+
+test("SLICE_EV2I_14_loadBookText_and_batched_offline_fallback_uses_idb_lru_v3", async () => {
+  const { resetVaultDbCache, readCachedBookFromVault } = await import("../../web/mostrador/vault_indexeddb.js");
+  const booksMap = new Map();
+  let upgradeSawBooksStore = false;
+  const mockIdb = {
+    open(_name, version) {
+      const req = {};
+      queueMicrotask(() => {
+        const db = {
+          objectStoreNames: { contains: (n) => n === "verified_ekpacks" || n === "verified_fonts_zst" },
+          createObjectStore(n) {
+            if (n === "cached_books_v1") upgradeSawBooksStore = true;
+            return { indexNames: { contains: () => false }, createIndex() {} };
+          },
+          close() {},
+          transaction() {
+            const tx = {
+              oncomplete: null,
+              onerror: null,
+              onabort: null,
+              objectStore() {
+                return {
+                  put(rec) {
+                    const pReq = {};
+                    booksMap.set(rec.bookKey, rec);
+                    queueMicrotask(() => {
+                      pReq.onsuccess?.();
+                      queueMicrotask(() => tx.oncomplete?.());
+                    });
+                    return pReq;
+                  },
+                  get(k) {
+                    const gReq = { result: booksMap.get(k) || null };
+                    queueMicrotask(() => gReq.onsuccess?.());
+                    return gReq;
+                  },
+                  getAll() {
+                    const aReq = { result: Array.from(booksMap.values()) };
+                    queueMicrotask(() => aReq.onsuccess?.());
+                    return aReq;
+                  },
+                  delete(k) {
+                    const dReq = {};
+                    booksMap.delete(k);
+                    queueMicrotask(() => {
+                      dReq.onsuccess?.();
+                      queueMicrotask(() => tx.oncomplete?.());
+                    });
+                    return dReq;
+                  },
+                };
+              },
+            };
+            return tx;
+          },
+        };
+        req.result = db;
+        if (version >= 3 && req.onupgradeneeded) req.onupgradeneeded();
+        req.onsuccess?.();
+      });
+      return req;
+    },
+  };
+  const prevIdb = globalThis.indexedDB;
+  globalThis.indexedDB = mockIdb;
+  resetVaultDbCache();
+  try {
+    // 1. Online batched load populates cached_books_v1
+    const onlineLayer = createDataLayer({ source: diskSource(), cacheLimit: 4 });
+    const batched = await onlineLayer.loadEvangeliosManualBooksBatched("es", ["MRK"], 2);
+    assert.equal(batched.MRK?.status, STATUS.READY);
+    const stored = await readCachedBookFromVault("es", "MRK");
+    assert.ok(stored?.data?.chapters?.length >= 16);
+    assert.equal(upgradeSawBooksStore, true);
+
+    // 2. Offline network source (0 files accessible) hits IDB LRU v3 fallback seamlessly
+    const offlineNetLayer = createDataLayer({
+      source: {
+        isFetchNetworkSource: true,
+        async getJson() { return null; },
+        async getBytes() { return null; },
+        async getRangeBytes() { return null; },
+      },
+      cacheLimit: 4,
+    });
+    const offlineMrk = await offlineNetLayer.loadBookText("es", "MRK");
+    assert.equal(offlineMrk.status, STATUS.READY);
+    assert.ok(offlineMrk.data?.chapters?.length >= 16);
+
+    // 3. H113: Same layer with warm ekpackHeaderCache falls back to IDB v3 when mid-session HTTP 206 drops
+    const baseSrc = diskSource();
+    let dropRange206 = false;
+    const midDropLayer = createDataLayer({
+      source: {
+        isFetchNetworkSource: true,
+        getJson: (r) => baseSrc.getJson(r),
+        getBytes: (r) => (dropRange206 ? Promise.resolve(null) : baseSrc.getBytes(r)),
+        getRangeBytes: (r, s, e) => (dropRange206 ? Promise.resolve(null) : baseSrc.getRangeBytes(r, s, e)),
+      },
+      cacheLimit: 4,
+    });
+    const warmFirst = await midDropLayer.loadBookText("es", "MRK");
+    assert.equal(warmFirst.status, STATUS.READY);
+    dropRange206 = true;
+    const warmDrop = await midDropLayer.loadBookText("es", "MRK");
+    assert.equal(warmDrop.status, STATUS.READY);
+    assert.ok(warmDrop.data?.chapters?.length >= 16);
+
+    // 4. Range fetch exception (rejected promise) falls back cleanly to IDB v3 offline
+    const throwDropLayer = createDataLayer({
+      source: {
+        isFetchNetworkSource: true,
+        async getJson() { throw new Error("TypeError: Failed to fetch"); },
+        async getBytes() { throw new Error("TypeError: Failed to fetch"); },
+        async getRangeBytes() { throw new Error("TypeError: Failed to fetch"); },
+      },
+      cacheLimit: 4,
+    });
+    const offlineThrow = await throwDropLayer.loadBookText("es", "MRK");
+    assert.equal(offlineThrow.status, STATUS.READY);
+    assert.ok(offlineThrow.data?.chapters?.length >= 16);
+  } finally {
+    resetVaultDbCache();
+    globalThis.indexedDB = prevIdb;
+  }
 });

@@ -5,7 +5,7 @@ language: es
 direction: ltr
 total_plates: 27
 license: CC-BY-SA-4.0
-canonical_url: https://ekovoz.org//
+canonical_url: https://ekovoz.github.io/
 ---
 
 # Los Felices del Señor Jesús (Español)

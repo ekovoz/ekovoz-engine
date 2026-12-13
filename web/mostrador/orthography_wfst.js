@@ -3,6 +3,8 @@
 // Paridad 1:1 con crates/editorial-typeset/src/orthography.rs (jiemakel/seco-hfst + ASVLeipzig/cor-asv-fst).
 // Cero dependencias de Node.js, cero prefijos literales "[bn-BD]", cero reemplazo ciego /k/g -> "c".
 
+import { svgIcon } from "./svg_icons.js";
+
 export const SCRIPTIO_CONTINUA_7_SCRIPTS = Object.freeze([
   "Hans",
   "Hant",
@@ -598,20 +600,78 @@ export function segmentScriptioContinuaSyllables(text, scriptIso15924 = "Hans") 
     return out.join("");
   }
 
-  // En Thai, Laoo, Khmr, Mymr: mantener agrupados los signos vocálicos dependientes y marcas de tono con su consonante base
+  // En Thai, Laoo, Khmr, Mymr: mantener vocales prepuestas con la consonante siguiente,
+  // cadenas de virama U+1039/U+17D2 y asat birmano U+103A cerrando la sílaba (DEBRIS-EVA-06).
   const COMBINING_REGEX = /[\p{Mn}\p{Mc}]/u;
+  const isThaiPreposed = (cp) => cp >= 0x0e40 && cp <= 0x0e44;
+  const isLaoPreposed = (cp) => cp >= 0x0ec0 && cp <= 0x0ec4;
+  const isMymrCons = (cp) => (cp >= 0x1000 && cp <= 0x1021) || cp === 0x103f;
+  const isMymrCont = (cp) =>
+    (cp >= 0x102b && cp <= 0x103e) || (cp >= 0x1056 && cp <= 0x109d);
+
   const chars = Array.from(raw);
   const clusters = [];
-  let current = "";
-  for (const ch of chars) {
-    if (COMBINING_REGEX.test(ch) && current.length > 0) {
-      current += ch;
-    } else {
-      if (current) clusters.push(current);
-      current = ch;
+  let i = 0;
+  while (i < chars.length) {
+    let syl = chars[i];
+    const cp0 = chars[i].codePointAt(0) || 0;
+    i += 1;
+
+    if ((script === "Thai" && isThaiPreposed(cp0)) || (script === "Laoo" && isLaoPreposed(cp0))) {
+      if (i < chars.length) {
+        syl += chars[i];
+        i += 1;
+      }
+      while (i < chars.length && COMBINING_REGEX.test(chars[i])) {
+        syl += chars[i];
+        i += 1;
+      }
+      clusters.push(syl);
+      continue;
     }
+
+    if (script === "Mymr" && isMymrCons(cp0)) {
+      while (i < chars.length) {
+        const cpi = chars[i].codePointAt(0) || 0;
+        if (cpi === 0x1039 && i + 1 < chars.length) {
+          syl += chars[i] + chars[i + 1];
+          i += 2;
+        } else if (cpi === 0x103a) {
+          // Asat (U+103A) cierra explícitamente la sílaba birmana (no arrastra siguiente consonante)
+          syl += chars[i];
+          i += 1;
+          while (i < chars.length && COMBINING_REGEX.test(chars[i]) && (chars[i].codePointAt(0) || 0) !== 0x1039) {
+            syl += chars[i];
+            i += 1;
+          }
+          break;
+        } else if (isMymrCont(cpi) || COMBINING_REGEX.test(chars[i])) {
+          syl += chars[i];
+          i += 1;
+        } else {
+          break;
+        }
+      }
+      clusters.push(syl);
+      continue;
+    }
+
+    while (i < chars.length) {
+      const cpi = chars[i].codePointAt(0) || 0;
+      if (COMBINING_REGEX.test(chars[i]) || (script === "Khmr" && cpi === 0x17d2 && i + 1 < chars.length)) {
+        if (script === "Khmr" && cpi === 0x17d2 && i + 1 < chars.length) {
+          syl += chars[i] + chars[i + 1];
+          i += 2;
+        } else {
+          syl += chars[i];
+          i += 1;
+        }
+      } else {
+        break;
+      }
+    }
+    clusters.push(syl);
   }
-  if (current) clusters.push(current);
   return clusters.join(ZWSP);
 }
 
@@ -672,7 +732,7 @@ export function renderWfstAndScriptioContinuaInspectorHtml({
 
   const whitelistHtml = whitelist
     .slice(0, 10)
-    .map((w) => `<span class="uls-badge" data-protected-loanword="${w}">🛡️ ${w}</span>`)
+    .map((w) => `<span class="uls-badge" data-protected-loanword="${w}">${svgIcon("shield", { size: 12 })} ${w}</span>`)
     .join(" ");
 
   const scriptioBadges = SCRIPTIO_CONTINUA_7_SCRIPTS.map(
@@ -688,7 +748,7 @@ export function renderWfstAndScriptioContinuaInspectorHtml({
     `data-protected-loanwords-count="${whitelist.length}" ` +
     `data-zwsp-boundaries="${zwspCount}">` +
     `<div class="ek-row-between">` +
-    `<strong>🔤 ${isEn ? "Orthography Variant" : "Variante Ortográfica"} (${activeProfile.label || resolvedProfileId})</strong>` +
+    `<strong>${svgIcon("sliders", { size: 14 })} ${isEn ? "Orthography Variant" : "Variante Ortográfica"} (${activeProfile.label || resolvedProfileId})</strong>` +
     `<select id="wfstInspectorProfileSelect" class="ek-select-pill" aria-label="${isEn ? "Orthography Profile" : "Perfil Ortográfico"}">${profileOptionsHtml}</select>` +
     `<span class="uls-badge">${isEn ? "Protected loanwords" : "Préstamos protegidos"}: ${whitelist.length}</span>` +
     `</div>` +

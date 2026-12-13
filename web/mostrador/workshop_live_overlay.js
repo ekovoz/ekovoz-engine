@@ -103,8 +103,8 @@ export function projectLiveChapterWithOverlays(state = null, lang = "es", chapte
     return { chapterForRender: chapterDoc, bannerHtml: "", activeAuthority: "" };
   }
   const bannerLabel = isEn
-    ? `✏️ Local workshop preview active (${modifiedCount} draft ${modifiedCount === 1 ? "verse" : "verses"} in this session)`
-    : `✏️ Vista previa local del taller (${modifiedCount} ${modifiedCount === 1 ? "versículo" : "versículos"} en borrador en esta sesión)`;
+    ? `Local workshop preview active (${modifiedCount} draft ${modifiedCount === 1 ? "verse" : "verses"} in this session)`
+    : `Vista previa local del taller (${modifiedCount} ${modifiedCount === 1 ? "versículo" : "versículos"} en borrador en esta sesión)`;
   return {
     chapterForRender: { ...chapterDoc, verses: nextVerses },
     bannerHtml: `<div class="ek-meta workshop-live-preview-banner" data-live-overlay-count="${modifiedCount}">${escapeHtml(bannerLabel)}</div>`,

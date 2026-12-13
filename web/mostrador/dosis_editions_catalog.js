@@ -4,6 +4,7 @@
 // Extraído de dosis.js (SLICE-V2R-05 / SLICE-EKO-V2LC-B02 · 0 ciclos TDZ · 0 Object.freeze)
 // ============================================================================
 
+import { svgIcon } from "./svg_icons.js";
 import {
   buildRelativePdfAssetUrl,
   CANONICAL_12_BRANCH_PROFILES,
@@ -69,8 +70,6 @@ const EDITORIAL_PROFILE_PRIMARY_KEY_ALIASES = Object.freeze({
   "pulpit-folio": "09_atril_liturgico",
   "standard-1col": "10_evangelio_14_pericopas",
   "gospel-14-pericopes": "10_evangelio_14_pericopas",
-  "doc": "11_braille_nemeth_b70",
-  "braille-nemeth-b70": "11_braille_nemeth_b70",
   "mobile-9x16": "12_dislexia_espaciado_amplio",
   "dyslexia-wide": "12_dislexia_espaciado_amplio",
   "compact-2col": "13_contraste_extremo_baja_vision",
@@ -142,10 +141,11 @@ export function hydrateEditorialProfiles(artifact) {
       );
     }
   }
-  if (Array.isArray(artifact.canonical_9_plus_2_editions) && artifact.canonical_9_plus_2_editions.length >= 16) {
+  if (Array.isArray(artifact.canonical_9_plus_2_editions) && artifact.canonical_9_plus_2_editions.length >= 15) {
     const prevEdById = new Map(CANONICAL_14_PLUS_2_EDITIONS_CATALOG.map((item) => [item.id, item]));
     CANONICAL_14_PLUS_2_EDITIONS_CATALOG.length = 0;
     for (const ed of artifact.canonical_9_plus_2_editions) {
+      if (!ed || ed.id === "11_braille_nemeth_b70") continue;
       CANONICAL_14_PLUS_2_EDITIONS_CATALOG.push({
         ...(prevEdById.get(ed.id) || {}),
         ...ed,
@@ -178,7 +178,7 @@ export function hydrateEditorialProfiles(artifact) {
       CANONICAL_12_BRANCH_PROFILES.push({
         ...prev,
         ...bp,
-        tomlPath: bp.tomlPath || bp.toml_path || prev.tomlPath || `obras/biblia/perfiles_ramas/${bp.id}.toml`,
+        tomlPath: (bp.tomlPath || bp.toml_path || "").replace("obras/biblia/profiles/G_", "obras/biblia/perfiles_ramas/G_") || prev.tomlPath || `obras/biblia/perfiles_ramas/${bp.id}.toml`,
       });
     }
   }
@@ -243,7 +243,7 @@ export function renderBranchAndTypologyInspectorHtml({
     branches.find((b) => b.id === activeBranchId) ||
     branches.find((b) => Array.isArray(b.parsed?.anchor_languages) && b.parsed.anchor_languages.includes(cleanLang)) ||
     branches[0] ||
-    { id: "G_01_latin_extended", tomlPath: "obras/biblia/profiles/G_01_latin_extended.toml" };
+    { id: "G_01_latin_extended", tomlPath: "obras/biblia/perfiles_ramas/G_01_latin_extended.toml" };
 
   const matchedTypology =
     typologies.find((t) => t.id === activeTypologyId) ||
@@ -251,19 +251,27 @@ export function renderBranchAndTypologyInspectorHtml({
     typologies[0] ||
     { id: "es_typology", lang_code: "es", word_order: "Vso", family_subclade: "Indo-European::Romance-Iberian" };
 
+  const clampOptionLabel = (txt, maxLen = 24) => {
+    const clean = String(txt || "").trim();
+    return clean.length > maxLen ? `${clean.slice(0, maxLen - 1).trimEnd()}…` : clean;
+  };
   const branchOptions = branches
     .map((b, idx) => {
       const sel = b.id === matchedBranch.id ? " selected" : "";
-      const name = b.parsed?.name_es || `${isEn ? "Branch" : "Rama"} G_${String(idx + 1).padStart(2, "0")} · ${b.id}`;
-      const order = b.parsed?.word_order || "SVO";
-      return `<option value="${b.id}"${sel}>${name} (${order})</option>`;
+      const rawName = String(b.parsed?.name_es || b.id).replace(/^G_\d+_/i, "").replace(/_/g, " ");
+      const gCode = `G_${String(idx + 1).padStart(2, "0")}`;
+      const shortLabel = clampOptionLabel(`${gCode} · ${rawName}`, 24);
+      return `<option value="${b.id}"${sel}>${shortLabel}</option>`;
     })
     .join("");
 
   const typologyOptions = typologies
     .map((t) => {
       const sel = t.id === matchedTypology.id ? " selected" : "";
-      return `<option value="${t.id}"${sel}>${t.id} (${t.lang_code} · ${t.word_order} · ${t.family_subclade})</option>`;
+      const leaf = String(t.family_subclade || "").split("::").pop() || "";
+      const isoUp = String(t.lang_code || "").toUpperCase();
+      const shortTypo = clampOptionLabel(`${isoUp} · ${t.word_order}${leaf ? ` · ${leaf}` : ""}`, 24);
+      return `<option value="${t.id}"${sel}>${shortTypo}</option>`;
     })
     .join("");
 
@@ -279,7 +287,7 @@ export function renderBranchAndTypologyInspectorHtml({
         : `[S: Dios] [V: creó] [O: los cielos y la tierra] · Cópula=${specimenCopula} · Neg=${specimenNeg}`;
   return (
     `<div id="bibleBranchAndTypologyInspector" class="branch-typology-inspector-card" data-branch-count="${branches.length}" data-typology-count="${typologies.length}" data-active-branch="${matchedBranch.id}" data-active-typology="${matchedTypology.id}">` +
-    `<div class="ek-bold ek-mb-sm">🌐 ${isEn ? "12 Script Branches Inspector (G_01–G_12) & 16 Typological Sheets" : "Inspector de 12 Ramas de Escritura (G_01–G_12) y 16 Hojas Tipológicas"}</div>` +
+    `<div class="ek-bold ek-mb-sm">${svgIcon("compass", { size: 15 })} ${isEn ? "12 Script Branches Inspector (G_01–G_12) & 16 Typological Sheets" : "Inspector de 12 Ramas de Escritura (G_01–G_12) y 16 Hojas Tipológicas"}</div>` +
     `<div class="ek-row-wrap ek-mb-sm">` +
     `<label>${isEn ? "Branch (12)" : "Rama (12)"}: <select id="branchProfileSelect" aria-label="${isEn ? "Typographic Branch G_01 to G_12" : "Rama Tipográfica G_01 a G_12"}">${branchOptions}</select></label>` +
     `<label>${isEn ? "Typology (16)" : "Tipología (16)"}: <select id="typologySheetSelect" aria-label="${isEn ? "Linguistic Typology Sheet (16)" : "Hoja de Tipología Lingüística (16)"}">${typologyOptions}</select></label>` +
@@ -289,7 +297,7 @@ export function renderBranchAndTypologyInspectorHtml({
     `<span class="uls-chip ek-badge-compact" data-typology-meta="${matchedTypology.id}">${isEn ? "Typology" : "Tipología"}: <strong>${matchedTypology.lang_code}</strong> · ${isEn ? "Order" : "Orden"}=${matchedTypology.word_order} · ${isEn ? "Clade" : "Clade"}=${matchedTypology.family_subclade} · ${isEn ? "Copula" : "Cópula"}=${matchedTypology.copula_affirmative || "∅"} · ${isEn ? "Negation" : "Negación"}=${matchedTypology.negation_preverbal || "∅"}</span>` +
     `</div>` +
     `<div id="branchTypologyLiveSpecimen" data-live-specimen-branch="${matchedBranch.id}" data-live-specimen-typology="${matchedTypology.id}" data-live-specimen-order="${specimenOrder}">` +
-    `<strong>🔍 ${isEn ? `Live Morphosyntactic & Typographic Specimen (${matchedBranch.id} · ${matchedTypology.id}):` : `Especimen Morfosintáctico y Tipográfico en Vivo (${matchedBranch.id} · ${matchedTypology.id}):`}</strong> ` +
+    `<strong>${svgIcon("search", { size: 14 })} ${isEn ? `Live Morphosyntactic & Typographic Specimen (${matchedBranch.id} · ${matchedTypology.id}):` : `Especimen Morfosintáctico y Tipográfico en Vivo (${matchedBranch.id} · ${matchedTypology.id}):`}</strong> ` +
     `<code>${specimenClause}</code>` +
     `</div>` +
     `</div>`
@@ -322,15 +330,15 @@ export function renderMultiSignatureAndPocketRefugeHtml({
 
   return (
     `<div class="multi-signature-imposition-card" data-multi-signature="true" data-signature-count="${multiSig.signatureCount}" data-max-creep-mm="${multiSig.maxCreepMm}" data-kl-divergence="${POCKET_REFUGE_4_SHEETS_SPEC.klDivergence}">` +
-    `<div class="ek-bold ek-mb-sm">📐 ${isEn ? `4n Multi-Signature Imposition (${multiSig.summary})` : `Imposición Multi-Pliego 4n (${multiSig.summary})`}</div>` +
+    `<div class="ek-bold ek-mb-sm">${svgIcon("print", { size: 15 })} ${isEn ? `4n Multi-Signature Imposition (${multiSig.summary})` : `Imposición Multi-Pliego 4n (${multiSig.summary})`}</div>` +
     `<div class="ek-row-wrap ek-mb-sm">${sigRows}</div>` +
     `<div class="ek-row-wrap ek-mb-sm">` +
     `<label for="canonicalBlockSelect" class="ek-semibold">${isEn ? "Explore 80 Canonical Blocks:" : "Explorar 80 Bloques Canónicos:"}</label>` +
     `<select id="canonicalBlockSelect" data-action="select-canonical-block" aria-label="${isEn ? "Select Canonical Block (1 to 80)" : "Seleccionar Bloque Canónico (1 a 80)"}">${blockOptionsHtml}</select>` +
     `</div>` +
     `<div class="ek-row-between ek-text-secondary">` +
-    `<span data-active-field-block="${blk.blockId}">📦 ${isEn ? "Active block" : "Bloque activo"}: <strong>${blk.blockId}</strong> (${blk.rangeLabel} · ${blk.title})</span>` +
-    `<span data-pocket-refuge="refugio_4_hojas">🛡️ ${isEn ? `4-Sheet Pocket Refuge (16 pp · D_KL = ${POCKET_REFUGE_4_SHEETS_SPEC.klDivergence.toFixed(1)})` : `Refugio 4 Hojas (16 págs · D_KL = ${POCKET_REFUGE_4_SHEETS_SPEC.klDivergence.toFixed(1)})`}</span>` +
+    `<span data-active-field-block="${blk.blockId}">${svgIcon("book", { size: 14 })} ${isEn ? "Active block" : "Bloque activo"}: <strong>${blk.blockId}</strong> (${blk.rangeLabel} · ${blk.title})</span>` +
+    `<span data-pocket-refuge="refugio_4_hojas">${svgIcon("shield", { size: 14 })} ${isEn ? `4-Sheet Pocket Refuge (16 pp · D_KL = ${POCKET_REFUGE_4_SHEETS_SPEC.klDivergence.toFixed(1)})` : `Refugio 4 Hojas (16 págs · D_KL = ${POCKET_REFUGE_4_SHEETS_SPEC.klDivergence.toFixed(1)})`}</span>` +
     `</div>` +
     `</div>`
   );
@@ -399,9 +407,8 @@ export function resolveEditionGeometrySpec(profileId = "02_2col_pastoral", paper
     "08": 8.5, "09": 12.0, "10": 10.0, "11": 16.0, "12": 12.5, "13": 18.0, "14": 11.0,
   };
   const usePrefixDefaults = Boolean(numPrefix && exactIdx < 0 && prefixIdx < 0);
-  const isBraille11 = cleanId === "11_braille_nemeth_b70";
   const isExplicitSingleColumnVariant =
-    isBraille11 || (exactIdx < 0 && /1col|lectura|braille|baja_vision|pulpito|pliego_mural|interlineal/i.test(cleanId));
+    exactIdx < 0 && /1col|lectura|braille|baja_vision|pulpito|pliego_mural|interlineal/i.test(cleanId);
   return {
     profileId: exactIdx < 0 && numPrefix ? cleanId : found.id,
     columns: isExplicitSingleColumnVariant
@@ -409,11 +416,9 @@ export function resolveEditionGeometrySpec(profileId = "02_2col_pastoral", paper
       : usePrefixDefaults
         ? defaultColsByPrefix[resolvedPrefix] || 2
         : Number(found.columns) || defaultColsByPrefix[resolvedPrefix] || 2,
-    fontPt: isBraille11
-      ? 16.0
-      : usePrefixDefaults
-        ? defaultFontByPrefix[resolvedPrefix] || 9.5
-        : Number(found.fontPt) || defaultFontByPrefix[resolvedPrefix] || 9.5,
+    fontPt: usePrefixDefaults
+      ? defaultFontByPrefix[resolvedPrefix] || 9.5
+      : Number(found.fontPt) || defaultFontByPrefix[resolvedPrefix] || 9.5,
     leadingRatio: Number(found.leadingRatio) || 1.35,
     gutterMm: Number(found.gutterMm) || 20.0,
     paperSize,
@@ -619,11 +624,11 @@ export function renderImpositionAndLayoutPreviewHtml({
   const titleText =
     mode === "layout"
       ? isEn
-        ? "📏 A4/Letter Geometry Verified (INV-EKO-TYP-003)"
-        : "📏 Geometría A4/Carta Verificada (INV-EKO-TYP-003)"
+        ? "A4/Letter Geometry Verified (INV-EKO-TYP-003)"
+        : "Geometría A4/Carta Verificada (INV-EKO-TYP-003)"
       : isEn
-        ? "📐 Saddle-Stitch 4n Booklet Imposition Ready to Fold"
-        : "📐 Imposición Saddle-Stitch 4n Lista para Doblar";
+        ? "Saddle-Stitch 4n Booklet Imposition Ready to Fold"
+        : "Imposición Saddle-Stitch 4n Lista para Doblar";
   const detailText = isEn
     ? `Paper: ${normPaper} · ${budget.summaryText} · ${firstSpread} · Spine √2=${foliation.spineGutterMm || 9.215} mm · Binder margin=${foliation.bindingMarginMm || 20.0} mm (Ø ${foliation.punchHoleDiameterMm || 4.0} mm) · Max creep=${imp.maxCreepMm} mm`
     : `Papel: ${normPaper} · ${budget.summaryText} · ${firstSpread} · Lomo √2=${foliation.spineGutterMm || 9.215} mm · Margen perforado=${foliation.bindingMarginMm || 20.0} mm (Ø ${foliation.punchHoleDiameterMm || 4.0} mm) · Creep máx=${imp.maxCreepMm} mm`;

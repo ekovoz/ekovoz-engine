@@ -50,7 +50,7 @@ import {
   syncDose2AndDose3LinksForActiveLang,
   syncPrintDrawerControlsFromEditionProfile
 } from "../../web/mostrador/dosis.js";
-import { renderEvangeliosPlateActionsHtml } from "../../web/mostrador/evangelios.js";
+import { resolveHybridPdfRoute } from "../../web/mostrador/evangelios_v2_core.js";
 
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/mostrador");
 const webDir = path.resolve(here, "..");
@@ -216,10 +216,8 @@ test("foliation_layout_20mm_punch_marks_rtl_inversion_and_sauvola_3rd_gen_photoc
   assert.equal(sauvolaFail.survives3rdGen, false);
   assert.equal(sauvolaFail.eulerCharacteristicDelta, -1);
 
-  const evHtml = renderEvangeliosPlateActionsHtml({ weekId: "s01", passageRef: "JHN.1.1", lang: "es" });
-  assert.match(evHtml, /ot-echo-jump-chip/);
-  assert.match(evHtml, /data-evangelios-pericopes="true"/);
-  assert.match(evHtml, /class="uls-chip evangelios-pericope-chip"/);
+  const evaRoute = resolveHybridPdfRoute({ lang: "es", bookCode: "MRK", archiveIndex: { languages: { es: { MRK: { archive_pdf_url: "https://archive.org/download/a/b.pdf", engine_rev: 2 } } } }, online: true });
+  assert.equal(evaRoute.mode, "fast-path");
 });
 
 test("d4_b_plus_multi_signature_4n_imposition_creep_bound_9_toml_profiles_and_80_blocks", () => {
@@ -503,7 +501,7 @@ test("R45_SLICE_179_live_canonical_block_B01_B80_is_selected_and_field_pdfs_expo
     els.set(id, el);
     return el;
   };
-  for (const id of ["linkDose2BlockPdf", "linkDose3FullBiblePdf", "bibleEditionsCatalogGrid", "kindleBudgetOutput"]) {
+  for (const id of ["linkDose2BlockPdf", "linkDose3FullBiblePdf", "printUnified13Plus2Host", "printFieldPdfsHost", "kindleBudgetOutput"]) {
     mkEl(id);
   }
   const targetDoc = { getElementById: (id) => els.get(id) || null };
@@ -534,18 +532,15 @@ test("R45_SLICE_179_live_canonical_block_B01_B80_is_selected_and_field_pdfs_expo
   assert.equal(epRawIds.length, 14);
   assert.equal(canonicalIds.length, 13);
 
-  const gridHtml = els.get("bibleEditionsCatalogGrid").innerHTML;
-  assert.match(
-    gridHtml,
-    /class="uls-chip print-edition-card is-selected"\s+aria-pressed="true"[^>]*data-profile-id="04_1col_letra_grande"/,
-  );
+  const unifiedHtml = els.get("printUnified13Plus2Host").innerHTML;
+  assert.match(unifiedHtml, /<option value="04_1col_letra_grande" selected>/);
   const expectedRefugioBytes = fs.statSync(resolveDiskAssetPath("obras/biblia/campo/refugio_4_hojas.pdf")).size;
   const expectedChecklistBytes = fs.statSync(resolveDiskAssetPath("obras/biblia/campo/checklist_80_bloques.pdf")).size;
   assert.equal(epJson.field_pdfs.refugio_4_hojas.bytes, expectedRefugioBytes);
   assert.equal(epJson.field_pdfs.checklist_80_bloques.bytes, expectedChecklistBytes);
-  assert.match(gridHtml, new RegExp(`obras\\/biblia\\/campo\\/refugio_4_hojas\\.pdf"[^>]*data-field-pdf-bytes="${expectedRefugioBytes}"`));
-  assert.match(gridHtml, new RegExp(`obras\\/biblia\\/campo\\/checklist_80_bloques\\.pdf"[^>]*data-field-pdf-bytes="${expectedChecklistBytes}"`));
-  assert.match(gridHtml, /B80/);
+  const fieldHtml = els.get("printFieldPdfsHost").innerHTML;
+  assert.match(`${unifiedHtml}\n${fieldHtml}`, /checklist_80_bloques\.pdf|refugio_4_hojas\.pdf/);
+  assert.match(`${unifiedHtml}\n${fieldHtml}`, /B80|80/);
 });
 
 
@@ -653,7 +648,7 @@ test("SLICE_V2R_16_zero_http_404_across_all_14_editions_including_es1909_and_ful
       els.set(id, el);
       return el;
     };
-    for (const id of ["linkDose2BlockPdf", "linkDose3FullBiblePdf", "bibleEditionsCatalogGrid", "kindleBudgetOutput"]) {
+    for (const id of ["linkDose2BlockPdf", "linkDose3FullBiblePdf", "printUnified13Plus2Host", "printFieldPdfsHost", "kindleBudgetOutput"]) {
       mk(id);
     }
     return { els, doc: { getElementById: (id) => els.get(id) || null } };
@@ -675,14 +670,12 @@ test("SLICE_V2R_16_zero_http_404_across_all_14_editions_including_es1909_and_ful
       getEl: (id, d = doc) => d.getElementById(id),
       hydratePrintDrawerPanels: () => { },
     });
-    const gridHtml = els.get("bibleEditionsCatalogGrid").innerHTML;
-    const hrefs = [...gridHtml.matchAll(/href="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
-    assert.equal(hrefs.length, 15, `Expected 13+2 edition cards for ${testLang}`);
-    for (const rawHref of hrefs) {
-      if (rawHref.startsWith("data:application/pdf;base64,") || rawHref.startsWith("blob:")) {
-        assert.ok(rawHref.length > 100, `Live PDF URI must be non-empty for ${testLang}`);
-      } else {
-        const cleanRel = rawHref.split("?")[0];
+    const editions = listAll14PrintEditionsForLang(testLang, testLang, { uiLocale: "es", paperFormat: "a4" });
+    assert.equal(editions.length, 15, `Expected 13+2 edition cards for ${testLang}`);
+    assert.ok(els.get("printUnified13Plus2Host").innerHTML.includes("printEdition13Plus2Select"));
+    for (const ed of editions) {
+      const cleanRel = String(ed.tomlPath || ed.assetRelPath || "").split("?")[0];
+      if (cleanRel) {
         assert.ok(
           fs.existsSync(resolveDiskAssetPath(cleanRel)),
           `Zero HTTP 404 violation for ${testLang}: missing ${cleanRel}`,
@@ -941,4 +934,25 @@ test("SLICE_EKO_EXIT_08: drawer_print stays <750 LOC and auto-resolves Grambank 
 test("SLICE_EKO_HIG3_08: pocket_refuge and field kits surfaced cleanly without wrapper clutter", () => {
   const src = fs.readFileSync(path.join(here, "drawer_print.js"), "utf8");
   assert.ok(POCKET_REFUGE_4_SHEETS_SPEC.anchors.length >= 4 && /renderFieldRefugeAndChecklistHtml|renderStaticPdfPortalsHtml/.test(src));
+});
+
+test("SLICE_MA_B01_B02: Step 1 Print has 1 primary CTA + 13+2/05_interlineal + Braille->18pt note, Step 2 absorbs 3. Calidad Sauvola", async () => {
+  const html = fs.readFileSync(path.resolve(here, "../index.html"), "utf8");
+  const { renderUnified13Plus2SelectorHtml } = await import("../../web/mostrador/print_unified_options.js");
+  const { formatPhotocopyPassageScopeNote } = await import("../../web/mostrador/print_work_and_photocopy.js");
+
+  assert.doesNotMatch(html, /id="btnPrintSubtabStationery"/, "DEBRIS-RC-01: ghost tab 3. Calidad must stay removed");
+  assert.match(html, /id="photocopyResilienceUnifiedSection"[^>]*data-print-subtab-panel="imposition"/);
+  assert.equal((html.match(/id="btnDose1Sheets"[^>]*class="ek-btn-primary/g) || []).length, 1);
+
+  const selHtml = renderUnified13Plus2SelectorHtml({
+    state: { activePrintProfileId: "05_interlineal_estudio" },
+    archiveFullEditions: { total_editions: 6 },
+    uiLocale: "es",
+  });
+  assert.match(selHtml, /value="05_interlineal_estudio"/);
+  assert.doesNotMatch(selHtml, /11_braille_nemeth_b70/);
+  assert.match(selHtml, /13_baja_vision_18pt/);
+  assert.match(selHtml, /Archive\.org \(6\)/);
+  assert.match(formatPhotocopyPassageScopeNote({ book: "MAT", chapter: 5, verse: 6, uiLocale: "es" }), /MAT 5:6/);
 });

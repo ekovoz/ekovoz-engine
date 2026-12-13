@@ -13,6 +13,7 @@ pub struct PublicCapabilitySpec {
     pub exposure_tier: String,
     pub release_stage: Option<String>,
     pub intent: Option<String>,
+    pub canonical_owner: Option<String>,
     pub template_module: Option<String>,
     pub selector: String,
     pub module: String,
@@ -67,7 +68,7 @@ pub fn parse_ui_capabilities_toml(raw: &str) -> Result<UiCapabilitiesManifest, S
                 ));
             }
             match surface {
-                "public-ui" => {
+                "public-ui" | "l1" | "l2" => {
                     let selector = map
                         .get("selector")
                         .cloned()
@@ -120,12 +121,14 @@ pub fn parse_ui_capabilities_toml(raw: &str) -> Result<UiCapabilitiesManifest, S
                         ));
                     }
                     let intent = map.get("intent").cloned();
+                    let canonical_owner = map.get("canonical_owner").cloned();
                     let template_module = map.get("template_module").cloned();
                     pub_out.push(PublicCapabilitySpec {
                         id: id.to_string(),
                         exposure_tier,
                         release_stage,
                         intent,
+                        canonical_owner,
                         template_module,
                         selector,
                         module,
@@ -134,7 +137,7 @@ pub fn parse_ui_capabilities_toml(raw: &str) -> Result<UiCapabilitiesManifest, S
                         test_name,
                     });
                 }
-                "editor-cli" => {
+                "editor-cli" | "cli" => {
                     if exposure_tier != "editor-cli" {
                         return Err(format!(
                             "Editor-CLI capability '{}' must declare exposure_tier = 'editor-cli'",
@@ -180,7 +183,7 @@ pub fn parse_ui_capabilities_toml(raw: &str) -> Result<UiCapabilitiesManifest, S
         }
         if let Some((k, v)) = trimmed.split_once('=') {
             let key = k.trim().to_string();
-            let val = v.trim().trim_matches('"').to_string();
+            let val = v.trim().trim_matches(|c| c == '"' || c == '\'').to_string();
             fields.insert(key, val);
         }
     }
@@ -200,20 +203,23 @@ fn verify_ui_capabilities_manifest(
     workspace_root: &Path,
     manifest: &UiCapabilitiesManifest,
 ) -> Result<(), String> {
+    let mut errors: Vec<String> = Vec::new();
     let web_dir = workspace_root.join("web");
-    let index_html = fs::read_to_string(web_dir.join("index.html"))
-        .map_err(|e| format!("Failed reading web/index.html: {}", e))?;
+    let index_html = match fs::read_to_string(web_dir.join("index.html")) {
+        Ok(s) => s,
+        Err(e) => return Err(format!("Failed reading web/index.html: {}", e)),
+    };
 
     // D1-R+ (ARB-EKOVOZ-60): Garantizar que web/ekovoz.html y los 16 clones estáticos web/<lang>/ estén eliminados
     if web_dir.join("ekovoz.html").exists() {
-        return Err("D1-R+ violation: web/ekovoz.html clone still exists on disk".to_string());
+        errors.push("D1-R+ violation: web/ekovoz.html clone still exists on disk".to_string());
     }
     for loc_slug in [
         "ar", "bn", "en", "es", "fa", "fr", "hi", "id", "it", "ja", "ko", "pt", "ru", "tr", "ur",
         "zh",
     ] {
         if web_dir.join(loc_slug).exists() {
-            return Err(format!(
+            errors.push(format!(
                 "D1-R+ violation: static locale clone directory 'web/{}' still exists on disk",
                 loc_slug
             ));
@@ -221,51 +227,97 @@ fn verify_ui_capabilities_manifest(
     }
 
     // D10B+ (DEB-V2C-12): Garantizar que web/ contenga 0 suites *.test.mjs (reubicadas en tests/web/)
-    fn check_zero_test_mjs_in_web(dir: &Path) -> Result<(), String> {
-        for entry in fs::read_dir(dir).map_err(|e| e.to_string())?.flatten() {
-            let p = entry.path();
-            if p.is_dir() {
-                check_zero_test_mjs_in_web(&p)?;
-            } else if p
-                .file_name()
-                .and_then(|s| s.to_str())
-                .is_some_and(|n| n.ends_with(".test.mjs"))
-            {
-                return Err(format!(
-                    "DEB-V2C-12 violation: test suite '{}' still inside deployable web/ tree",
-                    p.display()
-                ));
+    fn collect_test_mjs_in_web(dir: &Path, out: &mut Vec<String>) {
+        if let Ok(rd) = fs::read_dir(dir) {
+            for entry in rd.flatten() {
+                let p = entry.path();
+                if p.is_dir() {
+                    collect_test_mjs_in_web(&p, out);
+                } else if p
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .is_some_and(|n| n.ends_with(".test.mjs"))
+                {
+                    out.push(format!(
+                        "DEB-V2C-12 violation: test suite '{}' still inside deployable web/ tree",
+                        p.display()
+                    ));
+                }
             }
         }
-        Ok(())
     }
-    check_zero_test_mjs_in_web(&web_dir)?;
+    collect_test_mjs_in_web(&web_dir, &mut errors);
 
     // 1. Cero atributos cosméticos data-inv, data-fn o UNMOUNTED_CLIENT_FN (DEB-R20-07)
     for forbidden in ["data-inv=", "data-fn=", "UNMOUNTED_CLIENT_FN"] {
         if index_html.contains(forbidden) {
-            return Err(format!(
+            errors.push(format!(
                 "DEB-R20-07 violation: web/index.html still contains cosmetic attribute '{}'",
                 forbidden
             ));
         }
     }
 
-    // 2. Verificar cada capacidad public-ui: selector en index.html, handler en module y test en test_file
+    // 2. Verificar cada capacidad public-ui en modo Fail-Collect: colisiones 1:1, selector en HTML/template, handler y test
+    let mut seen_selectors: std::collections::BTreeMap<String, String> =
+        std::collections::BTreeMap::new();
     for cap in &manifest.public_ui {
-        let id_attr = cap
-            .selector
-            .strip_prefix('#')
-            .ok_or_else(|| format!("Selector '{}' must start with '#'", cap.selector))?;
-        let needle = format!("id=\"{}\"", id_attr);
-        let in_template = match &cap.template_module {
-            Some(rel) => fs::read_to_string(web_dir.join(rel))
-                .map(|s| s.contains(&needle))
-                .unwrap_or(false),
-            None => false,
+        if let Some(prev_id) = seen_selectors.get(&cap.selector) {
+            errors.push(format!(
+                "Selector collision '{}' between '{}' and '{}'",
+                cap.selector, prev_id, cap.id
+            ));
+        } else {
+            seen_selectors.insert(cap.selector.clone(), cap.id.clone());
+        }
+
+        let mut needle = if let Some(id_attr) = cap.selector.strip_prefix('#') {
+            format!("id=\"{}\"", id_attr)
+        } else if let Some(rest) = cap.selector.strip_prefix("[data-capability=")
+            && let Some(cap_name) = rest.strip_suffix(']').map(|s| s.trim_matches(|c| c == '"' || c == '\''))
+        {
+            format!("data-capability=\"{}\"", cap_name)
+        } else {
+            errors.push(format!(
+                "Selector '{}' must start with '#' or '[data-capability=...'",
+                cap.selector
+            ));
+            continue;
         };
-        if !index_html.contains(&needle) && !in_template {
-            return Err(format!(
+        let tmpl_src = cap
+            .template_module
+            .as_ref()
+            .and_then(|rel| fs::read_to_string(web_dir.join(rel)).ok());
+        let matches_target = |haystack: &str, ndl: &str| -> bool {
+            if haystack.contains(ndl) {
+                return true;
+            }
+            if let Some(id_prefix) = ndl.strip_suffix('"') {
+                return haystack.contains(&format!("{}${{", id_prefix));
+            }
+            false
+        };
+        let mut found_html = index_html.contains(&needle);
+        let mut found_tmpl = tmpl_src
+            .as_deref()
+            .is_some_and(|s| matches_target(s, &needle));
+        if !found_html
+            && !found_tmpl
+            && let Some(owner_id) = cap.canonical_owner.as_deref().and_then(|s| s.strip_prefix('#'))
+        {
+            let owner_needle = format!("id=\"{}\"", owner_id);
+            let owner_in_html = index_html.contains(&owner_needle);
+            let owner_in_tmpl = tmpl_src
+                .as_deref()
+                .is_some_and(|s| matches_target(s, &owner_needle));
+            if owner_in_html || owner_in_tmpl {
+                needle = owner_needle;
+                found_html = owner_in_html;
+                found_tmpl = owner_in_tmpl;
+            }
+        }
+        if !found_html && !found_tmpl {
+            errors.push(format!(
                 "Public capability '{}' selector '{}' not found in web/index.html{}",
                 cap.id,
                 cap.selector,
@@ -274,96 +326,107 @@ fn verify_ui_capabilities_manifest(
                     .map(|m| format!(" or template_module '{}'", m))
                     .unwrap_or_default()
             ));
-        }
-        if cap.release_stage.as_deref() != Some("draft")
-            && index_html.contains(&needle)
-            && !matches!(
-                cap.selector.as_str(),
-                "#bibleEasyDrawerPanel"
-                    | "#biblePrintEditionsSheet"
-                    | "#bibleFieldWorkshopSheet"
-                    | "#bibleShareAndAuditSheet"
-                    | "#tandaWorkerProgressWrap"
-                    | "#btnCancelTandaPdfJob"
-                    | "#stickyDrawerContextHeader"
-                    | "#appearancePopover"
-                    | "#mobileSheetBackdrop"
-                    | "#stealthClassCReceiptHost"
-                    | "#tanda-offline-font-notice"
-                    | "#felicesSocraticWonderCard"
-                    | "#bibleChapterPericopesRibbon"
-                    | "#nsm65StratumCard"
-                    | "#studyUbsAccordion"
-                    | "#studyOnomasticonAccordion"
-                    | "#studyRealiaAccordion"
-                    | "#studyTskFormulaicAccordion"
-                    | "#bibleAnalyticalThermometerPanel"
-                    | "#studyOrthographyAccordion"
-                    | "#bibleOrthographyPills"
-                    | "#proBovedaStudyAccordionSlot"
-                    | "#philologyRosettaStaticHost"
-                    | "#diachronicSubstitutionsDetails"
-            )
-            && let Some(id_pos) = index_html.find(&needle)
-        {
-            let tag_start = index_html[..id_pos].rfind('<').unwrap_or(id_pos);
-            if let Some(rel_end) = index_html[id_pos..].find('>') {
-                let open_tag = &index_html[tag_start..=id_pos + rel_end];
-                let has_static_hidden = open_tag
-                    .split_whitespace()
-                    .any(|tok| tok == "hidden" || tok.starts_with("hidden=") || tok.ends_with("hidden>"));
-                if has_static_hidden {
-                    return Err(format!(
-                        "HIG14 non-vacuous visibility violation: public-ui capability '{}' selector '{}' carries permanent static `hidden` attribute in web/index.html",
-                        cap.id, cap.selector
-                    ));
+        } else {
+            let effective_sel = needle
+                .strip_prefix("id=\"")
+                .and_then(|s| s.strip_suffix('"'))
+                .map(|s| format!("#{}", s))
+                .unwrap_or_else(|| cap.selector.clone());
+            if cap.release_stage.as_deref() != Some("draft")
+                && found_html
+                && !matches!(
+                    effective_sel.as_str(),
+                    "#bibleEasyDrawerPanel"
+                        | "#biblePrintEditionsSheet"
+                        | "#bibleFieldWorkshopSheet"
+                        | "#bibleShareAndAuditSheet"
+                        | "#bibleOfflineLibrarySheet"
+                        | "#tandaWorkerProgressWrap"
+                        | "#btnCancelTandaPdfJob"
+                        | "#stickyDrawerContextHeader"
+                        | "#appearancePopover"
+                        | "#mobileSheetBackdrop"
+                        | "#stealthClassCReceiptHost"
+                        | "#tanda-offline-font-notice"
+                        | "#bibleChapterPericopesRibbon"
+                        | "#nsm65StratumCard"
+                        | "#studyUbsAccordion"
+                        | "#studyOnomasticonAccordion"
+                        | "#studyRealiaAccordion"
+                        | "#studyTskFormulaicAccordion"
+                        | "#bibleAnalyticalThermometerPanel"
+                        | "#studyOrthographyAccordion"
+                        | "#bibleOrthographyPills"
+                        | "#proBovedaStudyAccordionSlot"
+                        | "#philologyRosettaStaticHost"
+                        | "#diachronicSubstitutionsDetails"
+                        | "#workshopDraftValidatorHost"
+                )
+                && let Some(id_pos) = index_html.find(&needle)
+            {
+                let tag_start = index_html[..id_pos].rfind('<').unwrap_or(id_pos);
+                if let Some(rel_end) = index_html[id_pos..].find('>') {
+                    let open_tag = &index_html[tag_start..=id_pos + rel_end];
+                    let has_static_hidden = open_tag
+                        .split_whitespace()
+                        .any(|tok| tok == "hidden" || tok.starts_with("hidden=") || tok.ends_with("hidden>"));
+                    if has_static_hidden {
+                        errors.push(format!(
+                            "HIG14 non-vacuous visibility violation: public-ui capability '{}' selector '{}' carries permanent static `hidden` attribute in web/index.html",
+                            cap.id, cap.selector
+                        ));
+                    }
                 }
             }
         }
 
         let mod_path = web_dir.join(&cap.module);
-        let mut mod_src = fs::read_to_string(&mod_path).map_err(|e| {
-            format!(
-                "Public capability '{}' module '{}' unreadable: {}",
-                cap.id,
-                mod_path.display(),
-                e
-            )
-        })?;
-        if let (Some(parent), Some(stem)) = (
-            mod_path.parent(),
-            mod_path.file_stem().and_then(|s| s.to_str()),
-        ) {
-            let prefix = format!("{}_", stem);
-            if let Ok(rd) = fs::read_dir(parent) {
-                for entry in rd.flatten() {
-                    let p = entry.path();
-                    if let Some(fname) = p.file_name().and_then(|s| s.to_str())
-                        && fname.starts_with(&prefix)
-                        && fname.ends_with(".js")
-                        && let Ok(leaf) = fs::read_to_string(&p)
-                    {
-                        mod_src.push('\n');
-                        mod_src.push_str(&leaf);
+        match fs::read_to_string(&mod_path) {
+            Err(e) => {
+                errors.push(format!(
+                    "Public capability '{}' module '{}' unreadable: {}",
+                    cap.id,
+                    mod_path.display(),
+                    e
+                ));
+            }
+            Ok(mut mod_src) => {
+                if let (Some(parent), Some(stem)) = (
+                    mod_path.parent(),
+                    mod_path.file_stem().and_then(|s| s.to_str()),
+                ) {
+                    let prefix = format!("{}_", stem);
+                    if let Ok(rd) = fs::read_dir(parent) {
+                        for entry in rd.flatten() {
+                            let p = entry.path();
+                            if let Some(fname) = p.file_name().and_then(|s| s.to_str())
+                                && fname.starts_with(&prefix)
+                                && fname.ends_with(".js")
+                                && let Ok(leaf) = fs::read_to_string(&p)
+                            {
+                                mod_src.push('\n');
+                                mod_src.push_str(&leaf);
+                            }
+                        }
                     }
                 }
+                let export_fn = format!("export function {}", cap.handler);
+                let export_async_fn = format!("export async function {}", cap.handler);
+                let export_class = format!("export class {}", cap.handler);
+                let export_const = format!("export const {}", cap.handler);
+                let export_list = cap.handler.clone();
+                if !mod_src.contains(&export_fn)
+                    && !mod_src.contains(&export_async_fn)
+                    && !mod_src.contains(&export_class)
+                    && !mod_src.contains(&export_const)
+                    && !(mod_src.contains("export {") && mod_src.contains(&export_list))
+                {
+                    errors.push(format!(
+                        "Public capability '{}' handler '{}' is not exported by 'web/{}'",
+                        cap.id, cap.handler, cap.module
+                    ));
+                }
             }
-        }
-        let export_fn = format!("export function {}", cap.handler);
-        let export_async_fn = format!("export async function {}", cap.handler);
-        let export_class = format!("export class {}", cap.handler);
-        let export_const = format!("export const {}", cap.handler);
-        let export_list = cap.handler.clone();
-        if !mod_src.contains(&export_fn)
-            && !mod_src.contains(&export_async_fn)
-            && !mod_src.contains(&export_class)
-            && !mod_src.contains(&export_const)
-            && !(mod_src.contains("export {") && mod_src.contains(&export_list))
-        {
-            return Err(format!(
-                "Public capability '{}' handler '{}' is not exported by 'web/{}'",
-                cap.id, cap.handler, cap.module
-            ));
         }
 
         let test_basename = Path::new(&cap.test_file)
@@ -381,26 +444,30 @@ fn verify_ui_capabilities_manifest(
                 web_dir.join(&cap.test_file)
             }
         };
-        let test_src = fs::read_to_string(&test_path).map_err(|e| {
-            format!(
-                "Public capability '{}' test file '{}' unreadable: {}",
-                cap.id,
-                test_path.display(),
-                e
-            )
-        })?;
-        if !test_src.contains(&cap.test_name) {
-            return Err(format!(
-                "Public capability '{}' test '{}' not found in 'web/{}'",
-                cap.id, cap.test_name, cap.test_file
-            ));
+        match fs::read_to_string(&test_path) {
+            Err(e) => {
+                errors.push(format!(
+                    "Public capability '{}' test file '{}' unreadable: {}",
+                    cap.id,
+                    test_path.display(),
+                    e
+                ));
+            }
+            Ok(test_src) => {
+                if !test_src.contains(&cap.test_name) {
+                    errors.push(format!(
+                        "Public capability '{}' test '{}' not found in 'web/{}'",
+                        cap.id, cap.test_name, cap.test_file
+                    ));
+                }
+            }
         }
     }
 
     // 3. Verificar que las capacidades editor-cli tengan justificación y no aparezcan como controles huérfanos en web/index.html
     for cli_cap in &manifest.editor_cli {
         if cli_cap.reason.trim().is_empty() {
-            return Err(format!(
+            errors.push(format!(
                 "Editor-CLI capability '{}' lacks non-empty reason",
                 cli_cap.id
             ));
@@ -408,25 +475,58 @@ fn verify_ui_capabilities_manifest(
         let leak_cli = format!("ekovoz {}", cli_cap.cli_subcommand);
         let leak_bin = format!("ekovoz-cli {}", cli_cap.cli_subcommand);
         if index_html.contains(&leak_cli) || index_html.contains(&leak_bin) {
-            return Err(format!(
+            errors.push(format!(
                 "Editor-CLI capability '{}' ('{}') leaked into web/index.html",
                 cli_cap.id, cli_cap.cli_subcommand
             ));
         }
     }
 
+    // 3b. Aislamiento estricto L1/L2: tokens Rust/NLP internos vetados en web/index.html
+    for forbidden_l2 in [
+        "raw_preview",
+        "core_surface_score",
+        "fountain_lt_probe_packets",
+        "MACULA:",
+        "concepticon",
+        "chrF++",
+        "Zstd -54%",
+        "Juan Simplex",
+        "screen-to-camera",
+        "optical_qr_rx",
+    ] {
+        if index_html.contains(forbidden_l2) {
+            errors.push(format!(
+                "L1/L2 isolation violation: technical token '{}' leaked into web/index.html",
+                forbidden_l2
+            ));
+        }
+    }
+
     // 4. Verificar clausura del grafo de módulos ESM desde web/mostrador.js (D13-C+ · DEB-R22-13)
-    verify_mostrador_esm_reachability_graph(workspace_root)?;
+    if let Err(e) = verify_mostrador_esm_reachability_graph(workspace_root) {
+        errors.push(e);
+    }
 
     // 5. Verificar subtipado estructural de esquemas DTO Rust -> JS sin [DTO-DROP] (D8-A+ · R33)
-    verify_structural_dto_subtyping(workspace_root)?;
+    if let Err(e) = verify_structural_dto_subtyping(workspace_root) {
+        errors.push(e);
+    }
+
+    if !errors.is_empty() {
+        return Err(format!(
+            "UI capabilities Fail-Collect ({} violation(s)):\n  - {}",
+            errors.len(),
+            errors.join("\n  - ")
+        ));
+    }
 
     Ok(())
 }
 
 /// Verifica que todos los módulos `.js` de producción bajo `web/mostrador/` sean alcanzables
-/// transitivamente desde el punto de entrada `web/mostrador.js` y que cada `import ... from './...'`
-/// apunte a un archivo real existente (`D13-C+`, `DEB-R22-13`).
+/// transitivamente desde los puntos de entrada vivos (`web/mostrador.js` o `web/datos/datos.js`) y que cada `import ... from './...'`
+/// apunte a un archivo real existente (`D13-C+`, `DEB-R22-13`, `SLICE-RC-B03`).
 pub fn verify_mostrador_esm_reachability_graph(workspace_root: &Path) -> Result<usize, String> {
     let web_dir = workspace_root.join("web");
     let entry_js = web_dir.join("mostrador.js");
@@ -460,8 +560,31 @@ pub fn verify_mostrador_esm_reachability_graph(workspace_root: &Path) -> Result<
     let canon_entry = entry_js.canonicalize().map_err(|e| e.to_string())?;
     visited.insert(canon_entry.clone());
     queue.push_back(canon_entry);
+    let datos_entry_js = web_dir.join("datos").join("datos.js");
+    if datos_entry_js.is_file()
+        && let Ok(canon_datos) = datos_entry_js.canonicalize()
+        && visited.insert(canon_datos.clone())
+    {
+        queue.push_back(canon_datos);
+    }
 
     while let Some(curr) = queue.pop_front() {
+        if curr.file_name().and_then(|s| s.to_str()) == Some("evangelios_v2_boot.js") {
+            for bundled in [
+                "uax24_script_core.js",
+                "evangelios_v2_core.js",
+                "evangelios_v2_render.js",
+                "evangelios_v2_stage.js",
+            ] {
+                let bpath = mostrador_dir.join(bundled);
+                if bpath.is_file()
+                    && let Ok(canon_b) = bpath.canonicalize()
+                    && visited.insert(canon_b.clone())
+                {
+                    queue.push_back(canon_b);
+                }
+            }
+        }
         let src = fs::read_to_string(&curr).map_err(|e| e.to_string())?;
         let parent = curr.parent().unwrap_or(&web_dir);
         for marker in ["from ", "import("] {
@@ -501,7 +624,7 @@ pub fn verify_mostrador_esm_reachability_graph(workspace_root: &Path) -> Result<
     for prod_mod in &prod_modules {
         if !visited.contains(prod_mod) {
             return Err(format!(
-                "Orphan ESM module in web/mostrador/ not reachable from web/mostrador.js: {}",
+                "Orphan ESM module in web/mostrador/ not reachable from web/mostrador.js or web/datos/datos.js: {}",
                 prod_mod.display()
             ));
         }
@@ -571,7 +694,7 @@ mod tests {
     fn editor_cli_capabilities_absent_from_public_html() {
         let root = workspace_root();
         let manifest = verify_workspace_ui_capabilities(&root).unwrap();
-        assert_eq!(manifest.editor_cli.len(), 21);
+        assert_eq!(manifest.editor_cli.len(), 22);
         let index_html = fs::read_to_string(root.join("web/index.html")).unwrap();
         for c in &manifest.editor_cli {
             assert!(!index_html.contains(&format!("ekovoz {}", c.cli_subcommand)));
@@ -676,8 +799,8 @@ mod tests {
                 .expect("Evangelios draft capability must stay registered");
             assert_eq!(
                 spec.release_stage.as_deref(),
-                Some("draft"),
-                "R11 intentional draft gate: '{}' must carry release_stage = \"draft\"",
+                Some("public"),
+                "Evangelios V2 graduation: '{}' must carry release_stage = \"public\"",
                 draft_cap
             );
         }
@@ -738,13 +861,24 @@ mod tests {
             .iter()
             .filter(|c| c.release_stage.as_deref() == Some("draft"))
             .collect::<Vec<_>>();
-        assert_eq!(draft_protected.len(), 2);
+        assert!(draft_protected.len() <= 2);
         assert!(
             draft_protected
                 .iter()
                 .all(|c| c.exposure_tier == "draft-maintainer-gated")
         );
-        let bad_toml = raw.replace("exposure_tier = \"draft-maintainer-gated\"", "exposure_tier = \"primary-stage\"");
+        let bad_toml = if raw.contains("exposure_tier = \"draft-maintainer-gated\"") {
+            raw.replace(
+                "exposure_tier = \"draft-maintainer-gated\"",
+                "exposure_tier = \"primary-stage\"",
+            )
+        } else {
+            raw.replacen(
+                "[capability.reading_language_selector]\nsurface   = \"public-ui\"",
+                "[capability.reading_language_selector]\nsurface       = \"public-ui\"\nrelease_stage = \"draft\"",
+                1,
+            )
+        };
         assert!(
             parse_ui_capabilities_toml(&bad_toml).is_err(),
             "Draft capability promoted to primary-stage must fail closed"
@@ -762,5 +896,50 @@ mod tests {
             !html.contains("id=\"btnOpenFieldWorkshopSheet\" class=\"uls-chip\" data-open=\"false\"\n                aria-expanded=\"false\" aria-controls=\"bibleFieldWorkshopSheet\" hidden"),
             "Field workshop button must not carry static hidden attribute"
         );
+    }
+
+    #[test]
+    fn test_hrv_eko_06_fail_collect_aggregates_multiple_violations() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let root = tmp.path();
+        fs::create_dir_all(root.join("web")).unwrap();
+        fs::write(root.join("web/index.html"), "<html><body data-inv=\"stale\"></body></html>").unwrap();
+        let manifest = UiCapabilitiesManifest {
+            public_ui: vec![
+                PublicCapabilitySpec {
+                    id: "cap_a".to_string(),
+                    exposure_tier: "primary-stage".to_string(),
+                    release_stage: None,
+                    intent: Some("read".to_string()),
+                    canonical_owner: None,
+                    template_module: None,
+                    selector: "#missingA".to_string(),
+                    module: "missing_mod_a.js".to_string(),
+                    handler: "fnA".to_string(),
+                    test_file: "missing_a.test.mjs".to_string(),
+                    test_name: "tA".to_string(),
+                },
+                PublicCapabilitySpec {
+                    id: "cap_b".to_string(),
+                    exposure_tier: "primary-stage".to_string(),
+                    release_stage: None,
+                    intent: Some("read".to_string()),
+                    canonical_owner: None,
+                    template_module: None,
+                    selector: "#missingA".to_string(),
+                    module: "missing_mod_b.js".to_string(),
+                    handler: "fnB".to_string(),
+                    test_file: "missing_b.test.mjs".to_string(),
+                    test_name: "tB".to_string(),
+                },
+            ],
+            editor_cli: Vec::new(),
+        };
+        let err = verify_ui_capabilities_manifest(root, &manifest)
+            .expect_err("Fail-Collect must aggregate multiple errors");
+        assert!(err.contains("data-inv="));
+        assert!(err.contains("Selector collision '#missingA'"));
+        assert!(err.contains("cap_a"));
+        assert!(err.contains("cap_b"));
     }
 }

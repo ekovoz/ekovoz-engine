@@ -8,6 +8,10 @@ autotests = false
 name = "integration"
 path = "tests/integration.rs"
 
+[features]
+default = ["full"]
+full = []
+
 [dependencies]
 editorial-graphics = { path = "../editorial-graphics" }
 editorial-core = { path = "../editorial-core" }

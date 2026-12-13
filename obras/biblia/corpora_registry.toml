@@ -855,7 +855,8 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
-status             = "active"
+status             = "quarantined"
+quarantine_reason  = "SLICE-PM-01: quarantined corpus outside 262 active packs parity"
 
 [[corpus]]
 lang_code          = "ndg"

@@ -7,6 +7,8 @@
 import { escapeHtml } from "./bridge_and_chapter.js";
 import { compareUbsSixTraditions } from "./canonical_versification.js";
 import { bindSurfaceActions, patchTextAndAttrs } from "./dom_patch.js";
+import { formatFormulaicTemplateCopy } from "./human_labels.js";
+import { svgIcon } from "./svg_icons.js";
 
 const CURATED_ONOMASTICON_SEED = Object.freeze([
   { id: "ONO-0001", entity_class: "PERSON", strong: "H0085", name_es: "Abraham", name_en: "Abraham", original: "אַבְרָהָם", first_ref: "GEN.17.5", cv_skeleton: "VC.CV.CVC" },
@@ -71,7 +73,7 @@ function renderOnomasticonRowsHtml(items = [], isEn = false) {
         `<code>${escapeHtml(r.original || "")}</code> ` +
         `<span class="uls-badge">${escapeHtml(r.strong || r.id)} · ${escapeHtml(r.entity_class)}</span>` +
         `</div>` +
-        `<button type="button" class="uls-chip onomasticon-jump-btn" data-onomasticon-ref="${escapeHtml(r.first_ref || "GEN.1.1")}">📖 ${escapeHtml(r.first_ref || "GEN.1.1")}</button>` +
+        `<button type="button" class="uls-chip onomasticon-jump-btn" data-onomasticon-ref="${escapeHtml(r.first_ref || "GEN.1.1")}">${svgIcon("book", { size: 13 })} ${escapeHtml(r.first_ref || "GEN.1.1")}</button>` +
         `</div>`,
     )
     .join("");
@@ -130,7 +132,7 @@ export function renderOnomasticonExplorerHtml({
   return (
     `<section id="studyOnomasticonExplorerPanel" class="onomasticon-explorer-card" data-onomasticon-total="${effectiveTotal}" data-onomasticon-loaded-count="${safeList.length}" data-onomasticon-hydrated="${isFullHydrated ? "true" : "false"}" data-onomasticon-filter-active="${escapeHtml(cls)}" data-onomasticon-page="${activePage}">` +
     `<header class="onomasticon-explorer-header">` +
-    `<strong>📛 ${isEn ? `Biblical Onomasticon Explorer (${effectiveTotal.toLocaleString("en-US")} names + NT supplement)` : `Explorador del Onomasticon Bíblico (${effectiveTotal.toLocaleString("en-US")} nombres + suplemento NT)`}</strong>` +
+    `<strong>${svgIcon("search", { size: 14 })} ${isEn ? `Biblical Onomasticon Explorer (${effectiveTotal.toLocaleString("en-US")} names + NT supplement)` : `Explorador del Onomasticon Bíblico (${effectiveTotal.toLocaleString("en-US")} nombres + suplemento NT)`}</strong>` +
     `</header>` +
     `<div class="onomasticon-controls">` +
     `<input type="search" id="onomasticonSearchInput" class="field-search-input" value="${escapeHtml(query)}" aria-label="${isEn ? "Search proper names, Strong ID, or verse" : "Buscar nombres propios, Strong o pasaje"}" placeholder="${isEn ? "Search Abraham, Jerusalem, G2424, GEN.17..." : "Buscar Abraham, Jerusalén, H0085, GEN.17..."}" />` +
@@ -186,7 +188,7 @@ export function renderUbsSixTraditionsComparatorHtml({
   return (
     `<section id="studyUbsComparatorPanel" class="ubs-comparator-card" data-ubs-regime="${escapeHtml(cmp.regime)}" data-ubs-has-divergence="${cmp.hasDivergence ? "true" : "false"}" data-active-tradition="${escapeHtml(cleanTrad)}">` +
     `<header class="ubs-comparator-header">` +
-    `<strong>⚖️ ${isEn ? "Parallel Verse & Chapter Numbering (6 Traditions)" : "Numeración en Biblias y Manuscritos Paralelos (6 tradiciones)"}</strong>` +
+    `<strong>${svgIcon("layers", { size: 14 })} ${isEn ? "Parallel Verse & Chapter Numbering (6 Traditions)" : "Numeración en Biblias y Manuscritos Paralelos (6 tradiciones)"}</strong>` +
     `<span class="uls-badge">${escapeHtml(cmp.summary)}</span>` +
     `</header>` +
     `<div class="ubs-tradition-pills" role="group" aria-label="${isEn ? "Select UBS Tradition" : "Seleccionar tradición UBS"}">${selectorPills}</div>` +
@@ -360,7 +362,7 @@ export function renderFormulaicParallelsCardHtml({
     const ot = String(q?.ot_ref || "").toUpperCase();
     return nt === osisRef || ot === osisRef || nt.startsWith(chapPrefix) || ot.startsWith(chapPrefix);
   });
-  const matchedQuotes = (exactQuotes.length > 0 ? exactQuotes : rawQuotes).slice(0, 6);
+  const matchedQuotes = exactQuotes.slice(0, 3);
   const matchingTemplates = rawTemplates
     .filter((tpl) => {
       const anchor = String(tpl?.canonical_anchor_ref || "").toUpperCase();
@@ -375,23 +377,25 @@ export function renderFormulaicParallelsCardHtml({
       const otherRef = String(q.nt_ref).toUpperCase() === osisRef ? q.nt_ref : q.ot_ref;
       return (
         `<button type="button" class="uls-chip formulaic-jump-chip" data-formulaic-ref="${escapeHtml(targetRef)}" data-strong-anchor="${escapeHtml(q.strong_anchor || "")}">` +
-        `📜 ${escapeHtml(otherRef)} ↔ ${escapeHtml(targetRef)} (${escapeHtml(String(q.strong_anchor || "").split("_")[0])})` +
+        `${svgIcon("book", { size: 13 })} ${escapeHtml(otherRef)} ↔ ${escapeHtml(targetRef)} (${escapeHtml(String(q.strong_anchor || "").split("_")[0])})` +
         `</button>`
       );
     })
     .join(" ");
 
-  const tplSummaryHtml = (matchingTemplates.length > 0 ? matchingTemplates : rawTemplates.slice(0, 2)).length > 0
+  const tplSummaryHtml = matchingTemplates.length > 0
     ? `<div id="formulaicSkeletonsDetails" class="tech-details ek-mt-xs">` +
     `<div class="ek-meta ek-stack-xs ek-mt-xs">` +
-    (matchingTemplates.length > 0 ? matchingTemplates : rawTemplates.slice(0, 2))
-      .map(
-        (t) =>
+    matchingTemplates
+      .map((t) => {
+        const { categoryLabel, skeletonText } = formatFormulaicTemplateCopy(t, uiLocale);
+        return (
           `<div data-formulaic-template="${escapeHtml(t.template_id || "")}">` +
-          `<strong>🧬 ${escapeHtml(t.category || t.template_id)}</strong> (${Number(t.covered_verses_count || 0)} vv. · ${escapeHtml(t.canonical_anchor_ref)})` +
-          (t.parameterized_skeleton ? `<br><code>${escapeHtml(t.parameterized_skeleton)}</code>` : "") +
-          `</div>`,
-      )
+          `<strong>${svgIcon("layers", { size: 13 })} ${escapeHtml(categoryLabel)}</strong> (${Number(t.covered_verses_count || 0)} vv. · ${escapeHtml(t.canonical_anchor_ref)})` +
+          (skeletonText ? `<br><span class="ek-meta">${escapeHtml(skeletonText)}</span>` : "") +
+          `</div>`
+        );
+      })
       .join("") +
     `</div></div>`
     : "";
@@ -399,15 +403,137 @@ export function renderFormulaicParallelsCardHtml({
   const totalParallels = rawQuotes.length + rawTemplates.length;
   const deduplicatedOtVerses = Number(formulaicIndex?.total_deduplicated_ot_verses || 4200);
   const formattedDeduplicated = deduplicatedOtVerses.toLocaleString("en-US");
+  const hasMatches = matchedQuotes.length > 0 || matchingTemplates.length > 0;
   return (
     `<article id="formulaicParallelsCard" class="ek-card-muted" data-formulaic-osis="${escapeHtml(osisRef)}" data-formulaic-total="${totalParallels}" data-formulaic-matched="${matchedQuotes.length}" data-deduplicated-ot-verses="${deduplicatedOtVerses}">` +
     `<div class="ek-row-between">` +
-    `<strong>🔗 ${isEn ? "OT ↔ NT Formulaic Parallels" : "Paralelos Formulaicos AT ↔ NT"}</strong>` +
-    `<span class="uls-badge ek-badge-compact">${exactQuotes.length > 0 ? `${exactQuotes.length} ${isEn ? "in chapter" : "en capítulo"}` : `${rawQuotes.length} ${isEn ? "indexed quotes" : "citas indexadas"}`}</span>` +
+    `<strong>${svgIcon("link", { size: 14 })} ${isEn ? "OT ↔ NT Formulaic Parallels" : "Paralelos Formulaicos AT ↔ NT"}</strong>` +
+    `<span class="uls-badge ek-badge-compact">${exactQuotes.length > 0 ? `${exactQuotes.length} ${isEn ? "in chapter" : "en capítulo"}` : (isEn ? "No direct parallel in chapter" : "Sin paralelo directo en capítulo")}</span>` +
     `</div>` +
-    `<p class="ek-meta ek-mt-xs">${isEn ? `${formattedDeduplicated} Old Testament anchor verses deduplicated across canonical templates` : `${formattedDeduplicated} versículos del Antiguo Testamento unificados en plantillas canónicas`}</p>` +
-    `<div class="ek-row-wrap ek-mt-xs">${quoteChips}</div>` +
-    tplSummaryHtml +
+    (hasMatches
+      ? `<p class="ek-meta ek-mt-xs">${isEn ? `${formattedDeduplicated} Old Testament anchor verses deduplicated across canonical templates` : `${formattedDeduplicated} versículos del Antiguo Testamento unificados en plantillas canónicas`}</p>` +
+        (quoteChips ? `<div class="ek-row-wrap ek-mt-xs">${quoteChips}</div>` : "") +
+        tplSummaryHtml
+      : `<p class="ek-meta ek-mt-xs">${isEn ? "No direct quotation or canonical pattern matches this chapter." : "No hay cita directa ni patrón formulaico específico en este capítulo."}</p>`) +
     `</article>`
   );
+}
+
+const TRAIL_BTN_TO_TRAIL_ID = Object.freeze({
+  btnTrailConsuelo: "TRAIL_CONSUELO",
+  btnTrailPaz: "TRAIL_PAZ_ANSIEDAD",
+  btnTrailPerdon: "TRAIL_PERDON",
+  btnTrailSabiduria: "TRAIL_SABIDURIA",
+  btnTrailFamilia: "TRAIL_FAMILIA",
+  btnTrailEsperanza: "TRAIL_ESPERANZA",
+  btnTrailOracion: "TRAIL_JUSTICIA",
+  btnTrailCreacion: "TRAIL_CAMINO_JESUS",
+});
+
+function parseLifeTrailRefString(osisRef = "") {
+  const m = String(osisRef || "").trim().match(/^([1-3]?[A-Z]{2,3})\.(\d+)\.(\d+)$/i);
+  if (!m) return null;
+  const book = m[1].toUpperCase(), chapter = Number(m[2]) || 1, verse = Number(m[3]) || 1;
+  return { book, chapter, verse, osis: `${book}.${chapter}.${verse}` };
+}
+
+export function hydrateLifeTrailsFromPericopesArtifact(artifact = null) {
+  const rawTrails = Array.isArray(artifact?.life_trails) ? artifact.life_trails : [];
+  const lifeTrails = rawTrails.map((t) => ({
+    ...t,
+    parsedAnchors: (Array.isArray(t?.anchor_refs) ? t.anchor_refs : []).map(parseLifeTrailRefString).filter(Boolean),
+  }));
+  const trailByButtonId = {};
+  for (const [btnId, trailId] of Object.entries(TRAIL_BTN_TO_TRAIL_ID)) {
+    const found = lifeTrails.find((t) => t.trail_id === trailId);
+    if (found) trailByButtonId[btnId] = found;
+  }
+  return {
+    lifeTrails,
+    trailByButtonId,
+    chapterPericopes: artifact?.chapter_pericopes && typeof artifact.chapter_pericopes === "object" ? artifact.chapter_pericopes : {},
+    masoreticAndGospel: Array.isArray(artifact?.masoretic_and_gospel_pericopes) ? artifact.masoretic_and_gospel_pericopes : [],
+    felices12Dichas: Array.isArray(artifact?.felices_12_dichas) ? artifact.felices_12_dichas : [],
+    felices28Plates: Array.isArray(artifact?.felices_28_plates) ? artifact.felices_28_plates : [],
+  };
+}
+
+export function bindLifeTrailsNavigation({
+  state,
+  dataLayer,
+  targetDoc,
+  getEl,
+  navigate,
+  hydrateBookAndChapterSelectors,
+  anchors = {},
+} = {}) {
+  const escapeTrailTitle = (trail) => escapeHtml(trail?.title_es || trail?.trail_id || "");
+  const renderStepper = (trail, stepIdx) => {
+    const stepperEl = getEl("activeLifeTrailStepper", targetDoc);
+    const list = Array.isArray(trail?.stepperAnchors) ? trail.stepperAnchors : trail?.parsedAnchors;
+    if (!stepperEl || !Array.isArray(list) || list.length === 0) return;
+    const total = list.length;
+    const safeIdx = ((Number(stepIdx ?? state.activeLifeTrailStepIndex ?? 0) || 0) % total + total) % total;
+    stepperEl.setAttribute?.("data-active-step-index", String(safeIdx));
+    const cur = list[safeIdx];
+    const nextIdx = (safeIdx + 1) % total;
+    const isEn = String(state.uiLocale || "es").toLowerCase().startsWith("en");
+    const chips = list.map((s, i) => `<button type="button" class="uls-chip" data-trail-step-index="${i}" aria-pressed="${i === safeIdx ? "true" : "false"}">${i + 1}. ${escapeHtml(`${s.book} ${s.chapter}:${s.verse}`)}</button>`).join(" ");
+    stepperEl.hidden = false;
+    stepperEl.setAttribute?.("data-active-trail-id", String(trail.trail_id || ""));
+    stepperEl.setAttribute?.("data-active-trail-icon", String(trail.icon_svg_id || ""));
+    stepperEl.innerHTML = `<span data-trail-step-counter="true"><strong>${escapeTrailTitle(trail)}</strong> · ${isEn ? `Step ${safeIdx + 1}/${total}` : `Paso ${safeIdx + 1}/${total}`} (${escapeHtml(`${cur.book} ${cur.chapter}:${cur.verse}`)})</span>${chips}<button type="button" id="btnLifeTrailNextStep" class="uls-chip" data-trail-step-index="${nextIdx}">${isEn ? `Next (${nextIdx + 1}/${total}) →` : `Siguiente (${nextIdx + 1}/${total}) →`}</button>`;
+    if (!stepperEl._trailStepperBound && typeof stepperEl.addEventListener === "function") {
+      stepperEl._trailStepperBound = true;
+      stepperEl.addEventListener("click", async (ev) => {
+        const idxAttr = (ev?.target?.closest ? ev.target.closest("[data-trail-step-index]") : ev?.target)?.getAttribute?.("data-trail-step-index");
+        const active = state.activeLifeTrail;
+        const stops = active?.stepperAnchors || active?.parsedAnchors || [];
+        if (idxAttr == null || stops.length === 0) return;
+        const targetIdx = Number(idxAttr) || 0;
+        const stop = stops[targetIdx];
+        if (!stop) return;
+        state.activeLifeTrailStepIndex = targetIdx;
+        await navigate({ book: stop.book, chapter: stop.chapter, verse: stop.verse }, targetDoc);
+        hydrateBookAndChapterSelectors(targetDoc);
+        renderStepper(active, targetIdx);
+      });
+    }
+  };
+  const TRAIL_FALLBACK_REFS = { btnTrailConsuelo: ["PSA.23.1", "PSA.46.1", "MAT.11.28", "REV.21.4"], btnTrailPaz: ["JHN.14.27", "PHP.4.6", "ISA.26.3", "PSA.4.8"], btnTrailPerdon: ["LUK.15.11", "1JN.1.9", "PSA.103.12", "ISA.1.18"], btnTrailSabiduria: ["JAS.1.5", "PRO.3.5", "PSA.119.105", "COL.3.16"], btnTrailAmor: ["1CO.13.4", "1JN.4.8", "JHN.3.16", "ROM.8.39"], btnTrailFamilia: ["1CO.13.4", "EPH.5.25", "COL.3.13", "JOS.24.15"], btnTrailEsperanza: ["ROM.8.28", "JER.29.11", "HEB.11.1", "TIT.2.13"], btnTrailOracion: ["MAT.6.9", "PHP.4.6", "1TH.5.17", "PSA.145.18"], btnTrailCreacion: ["GEN.1.1", "PSA.19.1", "JHN.1.3", "COL.1.16"] };
+  for (const [trailBtnId, anchor] of Object.entries(anchors)) {
+    const tBtn = getEl(trailBtnId, targetDoc);
+    if (!tBtn || typeof tBtn.addEventListener !== "function") continue;
+    tBtn.addEventListener("click", async () => {
+      state.activeTrailId = trailBtnId;
+      const fbStops = (TRAIL_FALLBACK_REFS[trailBtnId] || []).map(parseLifeTrailRefString).filter(Boolean);
+      const immediateTrail = state.hydratedLifeTrails?.trailByButtonId?.[trailBtnId] || { trail_id: trailBtnId, title_es: anchor?.label || tBtn.textContent?.trim() || trailBtnId, parsedAnchors: fbStops.length > 0 ? fbStops : [{ book: anchor.book, chapter: anchor.chapter, verse: anchor.verse, osis: `${anchor.book}.${anchor.chapter}.${anchor.verse}` }] };
+      if ((immediateTrail.parsedAnchors || []).length > 0) {
+        state.activeLifeTrail = { ...immediateTrail, stepperAnchors: immediateTrail.parsedAnchors };
+        state.activeLifeTrailStepIndex = 0;
+        renderStepper(state.activeLifeTrail, 0);
+      }
+      if (!state.hydratedLifeTrails && typeof dataLayer?.loadPericopesAndGlosses === "function") {
+        try {
+          const pgData = await dataLayer.loadPericopesAndGlosses();
+          if (pgData) state.hydratedLifeTrails = hydrateLifeTrailsFromPericopesArtifact(pgData);
+        } catch { /* Fallback */ }
+      }
+      const trailObj = state.hydratedLifeTrails?.trailByButtonId?.[trailBtnId] || immediateTrail;
+      if (trailObj?.icon_svg_id) tBtn.setAttribute?.("data-trail-icon", String(trailObj.icon_svg_id));
+      const baseAnchors = Array.isArray(trailObj?.parsedAnchors) ? trailObj.parsedAnchors : [];
+      let startIdx = baseAnchors.findIndex((a) => a.book === anchor.book && a.chapter === anchor.chapter && a.verse === anchor.verse);
+      const primaryStop = { book: anchor.book, chapter: anchor.chapter, verse: anchor.verse, osis: `${anchor.book}.${anchor.chapter}.${anchor.verse}` };
+      const stepperAnchors = startIdx >= 0 ? baseAnchors : [primaryStop, ...baseAnchors];
+      if (startIdx < 0) startIdx = 0;
+      const stop = stepperAnchors[startIdx] || anchor;
+      await navigate({ book: stop.book, chapter: stop.chapter, verse: stop.verse }, targetDoc);
+      hydrateBookAndChapterSelectors(targetDoc);
+      if (trailObj && stepperAnchors.length > 0) {
+        state.activeLifeTrail = { ...trailObj, stepperAnchors };
+        state.activeLifeTrailStepIndex = startIdx;
+        renderStepper(state.activeLifeTrail, startIdx);
+      }
+    });
+  }
 }

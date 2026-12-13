@@ -188,7 +188,7 @@ fn format_pdf_outline_title(raw: &str) -> String {
     }
 }
 
-/// Ensambla un documento `%PDF-1.7` válido con `/FontFile2` único y árbol opcional `/Outlines`.
+/// Ensambla un documento `%PDF-1.7` válido con `/FontFile2` único, `/Outlines` y Form XObjects de página.
 #[allow(clippy::too_many_arguments)]
 pub fn assemble_single_fontfile2_pdf_with_outlines(
     physical_w_pt: f64,
@@ -200,6 +200,63 @@ pub fn assemble_single_fontfile2_pdf_with_outlines(
     spread_xobject_refs: &[Vec<(String, usize)>],
     compressed_page_streams: &[Vec<u8>],
     outline_entries: &[(String, usize)],
+) -> Vec<u8> {
+    assemble_single_fontfile2_pdf_with_outlines_inner(
+        physical_w_pt,
+        physical_h_pt,
+        logical_w_pt,
+        logical_h_pt,
+        fonts,
+        form_xobject_streams,
+        spread_xobject_refs,
+        compressed_page_streams,
+        outline_entries,
+        None,
+        true,
+    )
+}
+
+/// Ensambla `%PDF-1.7` donde los Form XObjects son símbolos vectoriales `24×24` sin diccionario `/Font` (`SLICE-EV2NB-04`).
+#[allow(clippy::too_many_arguments)]
+pub fn assemble_single_fontfile2_pdf_with_vector_xobjects(
+    physical_w_pt: f64,
+    physical_h_pt: f64,
+    logical_w_pt: f64,
+    logical_h_pt: f64,
+    fonts: &[EmittedFontResource],
+    form_xobject_streams: &[Vec<u8>],
+    spread_xobject_refs: &[Vec<(String, usize)>],
+    compressed_page_streams: &[Vec<u8>],
+    outline_entries: &[(String, usize)],
+) -> Vec<u8> {
+    assemble_single_fontfile2_pdf_with_outlines_inner(
+        physical_w_pt,
+        physical_h_pt,
+        logical_w_pt,
+        logical_h_pt,
+        fonts,
+        form_xobject_streams,
+        spread_xobject_refs,
+        compressed_page_streams,
+        outline_entries,
+        Some((24.0, 24.0)),
+        false,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn assemble_single_fontfile2_pdf_with_outlines_inner(
+    physical_w_pt: f64,
+    physical_h_pt: f64,
+    logical_w_pt: f64,
+    logical_h_pt: f64,
+    fonts: &[EmittedFontResource],
+    form_xobject_streams: &[Vec<u8>],
+    spread_xobject_refs: &[Vec<(String, usize)>],
+    compressed_page_streams: &[Vec<u8>],
+    outline_entries: &[(String, usize)],
+    xobj_bbox_pt: Option<(f64, f64)>,
+    include_xobj_fonts: bool,
 ) -> Vec<u8> {
     let page_count = compressed_page_streams.len().max(1);
     let font_objs_count = fonts.len() * 5;
@@ -313,12 +370,21 @@ pub fn assemble_single_fontfile2_pdf_with_outlines(
     }
     let font_res_dict = font_res_parts.join(" ");
 
+    let (xobj_w, xobj_h) = xobj_bbox_pt.unwrap_or((logical_w_pt, logical_h_pt));
     for (k_idx, xobj_stream) in form_xobject_streams.iter().enumerate() {
         let xobj_id = first_xobj_id + k_idx;
-        let dict_prefix = format!(
-            "/Type /XObject /Subtype /Form /FormType 1 /BBox [0 0 {:.2} {:.2}] /Resources << /Font << {} >> >>",
-            logical_w_pt, logical_h_pt, font_res_dict
-        );
+        let dict_prefix = if include_xobj_fonts {
+            format!(
+                "/Type /XObject /Subtype /Form /FormType 1 /BBox [0 0 {:.2} {:.2}] /Resources << /Font << {} >> >>",
+                xobj_w, xobj_h, font_res_dict
+            )
+        } else {
+            format!(
+                "/Type /XObject /Subtype /Form /FormType 1 /BBox [0 0 {} {}]",
+                xobj_w.round() as i64,
+                xobj_h.round() as i64
+            )
+        };
         write_pdf_flate_stream_obj(
             &mut pdf_out,
             &mut offsets,

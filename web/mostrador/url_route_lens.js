@@ -4,7 +4,7 @@
 // bilingual bridge pair, print profile, and R11 draft preview gate (`GOLD-634`).
 // ============================================================================
 
-import { isWorkVisible, parsePreviewWorksParam, WORK_LIFECYCLE } from "./projection_contract.js";
+import { isWorkVisible, parsePreviewWorksParam, resolveStudioTabFromSearch, WORK_LIFECYCLE } from "./projection_contract.js";
 
 const FELICES_N = 27;
 const REGISTERED_WORK_IDS = Object.freeze(Object.keys(WORK_LIFECYCLE));
@@ -17,20 +17,29 @@ const parseWeekSlug27 = (s) => {
   return m ? `s${String(clampNum(m[1], 52)).padStart(2, "0")}` : null;
 };
 
+const parseEncounterSlugV2 = (s) => {
+  const m = trimStr(s).toLowerCase().match(/^(mrk|mat|luk|jhn)-0*(\d{1,2})$/);
+  if (!m) return null;
+  const maxByBook = { mrk: 18, mat: 30, luk: 32, jhn: 24 };
+  const idx = Math.max(1, Math.min(maxByBook[m[1]] || 24, Number(m[2]) || 1));
+  return `${m[1]}-${String(idx).padStart(2, "0")}`;
+};
+
 export const FELICES_PLATE_TO_BIBLE_COORDINATE = Object.fromEntries(
-  Array.from({ length: FELICES_N }, (_, i) => [
-    i + 1,
-    i < 24
-      ? {
+  Array.from({ length: FELICES_N }, (_, i) => {
+    if (i >= 26) return [i + 1, { book: "REV", chapter: 22, verse: 14, beatitudeIndex: 11 }];
+    if (i >= 24) return [i + 1, { book: "MAT", chapter: 5, verse: 1, beatitudeIndex: 0 }];
+    const verse = i < 2 ? 1 : i < 4 ? 3 : i === 11 ? 6 : Math.min(12, (i >> 1) + 2);
+    return [
+      i + 1,
+      {
         book: "MAT",
         chapter: 5,
-        verse: i < 2 ? 1 : i < 4 ? 3 : Math.min(12, (i >> 1) + 2),
-        beatitudeIndex: Math.min(10, i >> 1),
-      }
-      : i < 26
-        ? { book: "MAT", chapter: 5, verse: 1, beatitudeIndex: 0 }
-        : { book: "REV", chapter: 22, verse: 14, beatitudeIndex: 11 },
-  ]),
+        verse,
+        beatitudeIndex: verse <= 1 ? 0 : Math.min(10, verse - 2),
+      },
+    ];
+  }),
 );
 
 const DEFAULT_CORPUS_LANG_BY_UI_MAP = Object.freeze({
@@ -67,19 +76,29 @@ const DEFAULT_CORPUS_LANG_BY_UI_MAP = Object.freeze({
   ha: "hau",
 });
 
-export function normalizeRouteIntent(rawIntent = "", rawMode = "") {
+export function normalizeRouteIntent(rawIntent = "", rawMode = "", rawLayer = "", rawStudioTab = "") {
   const clean = trimStr(rawIntent).toLowerCase();
   if (clean === "improve" || clean === "field" || clean === "workshop") return "workshop";
-  if (clean === "vault" || clean === "boveda" || clean === "bóveda" || clean === "dosis" || clean === "share") return "share";
+  if (clean === "vault" || clean === "offline" || clean === "boveda" || clean === "bóveda") return "offline";
+  if (clean === "dosis" || clean === "share") return "share";
   if (clean === "study" || clean === "print" || clean === "read") return clean;
-  if (trimStr(rawMode).toLowerCase() === "studio") return "study";
+  const layerClean = trimStr(rawLayer).toLowerCase();
+  if (layerClean === "study" || layerClean === "workshop") return layerClean;
+  if (layerClean === "studio") {
+    const tabClean = trimStr(rawStudioTab).toLowerCase();
+    if (tabClean === "workshop" || tabClean === "print") return tabClean;
+    if (tabClean === "share" || tabClean === "observatory") return "share";
+    return "study";
+  }
+  const modeClean = trimStr(rawMode).toLowerCase();
+  if (modeClean === "studio" || modeClean === "lab") return "study";
   return "";
 }
 
 export function resolvePrimaryUiIntent(rawIntent = "", rawMode = "") {
   const normalized = normalizeRouteIntent(rawIntent, rawMode);
   if (normalized === "print") return "print";
-  if (normalized === "study" || normalized === "workshop" || normalized === "share") {
+  if (normalized === "study" || normalized === "workshop" || normalized === "share" || normalized === "offline") {
     return "study-workshop-vault";
   }
   return "read";
@@ -93,9 +112,18 @@ export function normalizeRouteDose(rawDose = "") {
 export function intentToSheetId(intent = "") {
   const clean = trimStr(intent).toLowerCase();
   if (clean === "workshop" || clean === "field" || clean === "improve") return "field";
-  if (clean === "vault" || clean === "boveda" || clean === "bóveda" || clean === "dosis" || clean === "share") return "share";
+  if (clean === "vault" || clean === "offline" || clean === "boveda" || clean === "bóveda") return "offline";
+  if (clean === "dosis" || clean === "share") return "share";
   if (clean === "study" || clean === "print") return clean;
   return null;
+}
+
+function buildCoordinateFromQueryParts(rawBook = "", rawChapter = "", rawVerse = "") {
+  const bk = trimStr(rawBook).toUpperCase();
+  if (!/^[1-3]?[A-Z]{2,3}$/.test(bk)) return "";
+  const ch = clampNum(rawChapter, 999, 1);
+  const vs = rawVerse ? clampNum(rawVerse, 999, 1) : 1;
+  return `${bk}.${ch}.${vs}`;
 }
 
 export function resolveDefaultCorpusLangForUi(uiLocale = "en") {
@@ -131,12 +159,13 @@ export function parseInitialRouteAndLocale({
   const plate = b("plate", FELICES_N);
   const dicha = b("dicha", 12);
   const week = parseWeekSlug27(g("week"));
+  const encounterId = parseEncounterSlugV2(g("enc") || g("unit"));
   const rW = g("work").toLowerCase();
   const requestedWork = REGISTERED_WORK_IDS.includes(rW)
     ? rW
     : plate || dicha
       ? "felices"
-      : week
+      : week || encounterId
         ? "evangelios"
         : REGISTERED_WORK_IDS.find((w) => pL.includes(w)) || "biblia";
   const workAllowed = isWorkVisible(requestedWork, previewWorks);
@@ -150,14 +179,40 @@ export function parseInitialRouteAndLocale({
     ? macroThreads[degradedWeek].anchorOsis
     : null;
   const rR = g("ref");
+  const bookParamRef = rR ? "" : buildCoordinateFromQueryParts(g("book"), g("chapter"), g("verse"));
+  const resolvedRef = rR || bookParamRef;
   const ui = g("ui") || defaultUi || "en";
   const lang = g("lang") || defaultLang || resolveDefaultCorpusLangForUi(ui);
-  const rawIntent = normalizeRouteIntent(g("intent"), g("mode"));
+  const rawIntentParam = g("intent").toLowerCase();
+  const rawLayerParam = g("layer").toLowerCase();
+  const rawModeParam = g("mode").toLowerCase();
+  const studioTab = g("tab").toLowerCase() || (rawLayerParam === "studio" ? resolveStudioTabFromSearch(search) : "");
+  const rawIntent = normalizeRouteIntent(rawIntentParam, rawModeParam, rawLayerParam, studioTab);
   const explicitSheet = g("sheet").toLowerCase();
-  const sheet = explicitSheet
-    ? (explicitSheet === "improve" || explicitSheet === "workshop" ? "field" : explicitSheet === "dosis" ? "share" : explicitSheet)
-    : intentToSheetId(rawIntent);
+  const explicitSubtab = g("subtab").toLowerCase();
+  const mappedSheet = explicitSheet
+    ? (explicitSheet === "improve" || explicitSheet === "workshop"
+      ? "field"
+      : explicitSheet === "vault" || explicitSheet === "boveda" || explicitSheet === "bóveda"
+        ? "offline"
+        : explicitSheet === "dosis"
+          ? "share"
+          : explicitSheet)
+    : rawLayerParam === "studio"
+      ? null
+      : intentToSheetId(rawIntent);
+  const sheet = mappedSheet === "share" && explicitSubtab === "mesh" ? "offline" : mappedSheet;
+  const authRequested = mappedSheet === "share" && explicitSubtab === "graphics";
+  const subtab = explicitSubtab || null;
   const intent = rawIntent || (sheet === "field" ? "workshop" : sheet || "read");
+  const layer =
+    rawLayerParam === "studio" || rawLayerParam === "study" || rawLayerParam === "workshop"
+      ? rawLayerParam
+      : rawModeParam === "studio" || intent === "study"
+        ? "study"
+        : intent === "workshop"
+          ? "workshop"
+          : null;
   const dose = normalizeRouteDose(g("dose"));
   const bridge = g("bridge") || g("bridgeLang") || null;
   const rawEdition = g("edition");
@@ -174,15 +229,20 @@ export function parseInitialRouteAndLocale({
     previewParam,
     ui,
     lang,
-    ref: rR || (pC ? `${pC.book}.${pC.chapter}.${pC.verse}` : evFallbackRef || "JHN.1.1"),
-    refExplicit: !!rR,
+    ref: resolvedRef || (pC ? `${pC.book}.${pC.chapter}.${pC.verse}` : evFallbackRef || "JHN.1.1"),
+    refExplicit: !!resolvedRef,
     plate,
     dicha,
     week: effectiveWeek,
+    encounterId: work === "evangelios" ? encounterId : null,
     reg: g("reg").toLowerCase() || g("register").toLowerCase() || null,
     ortho: g("ortho") || (!isPrintEditionId(rawProfile) && rawProfile ? rawProfile : null),
     sheet,
+    subtab,
+    authRequested,
     intent,
+    layer,
+    studioTab: studioTab || null,
     dose,
     bridge,
     edition,
@@ -215,14 +275,21 @@ export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 24) {
     const d = Number(st.dicha ?? st.activeDichaIndex ?? st.felicesDicha);
     if (d >= 1 && d <= 12) q.set("dicha", String(Math.round(d)));
   } else if (work === "evangelios") {
-    q.set("week", parseWeekSlug27(st.week || st.evangeliosWeekId) || "s01");
+    const wkSlug = parseWeekSlug27(st.week || st.evangeliosWeekId);
+    if (wkSlug) q.set("week", wkSlug);
+    const encSlug = parseEncounterSlugV2(st.encounterId || st.evangeliosEncounterId);
+    if (encSlug) q.set("enc", encSlug);
   }
   const sheetVal = trimStr(st.sheet || st.activeSheet).toLowerCase();
-  const intentVal = normalizeRouteIntent(st.intent || st.activeIntent);
+  const studioTabVal = trimStr(st.studioTab || st.activeStudioTab).toLowerCase();
+  const rawLayerVal = trimStr(st.layer || st.activeLayer).toLowerCase();
+  const layerVal = rawLayerVal === "studio" || rawLayerVal === "study" || rawLayerVal === "workshop" ? rawLayerVal : "";
+  const intentVal = normalizeRouteIntent(st.intent || st.activeIntent, "", layerVal, studioTabVal);
   if (st && typeof st === "object" && "primaryIntentGroup" in st) {
     st.primaryIntentGroup = resolvePrimaryUiIntent(intentVal);
   }
-  const doseVal = normalizeRouteDose(st.dose ?? st.activeDose);
+  const doseVal = normalizeRouteDose(st.dose ?? st.activeDose ?? st.activeDoseScope);
+  const subtabVal = trimStr(st.subtab || (sheetVal === "share" ? st.activeSubtabBySheet?.share : ""));
   const bridgeVal = trimStr(st.bridge || st.bridgeLang);
   const editionVal = trimStr(st.edition);
   const profileVal = editionVal ? "" : trimStr(st.profile);
@@ -230,7 +297,10 @@ export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 24) {
     ["reg", trimStr(st.reg || st.register).toLowerCase()],
     ["ortho", trimStr(st.ortho || st.orthographyProfile)],
     ["sheet", sheetVal],
+    ["subtab", sheetVal === "field" && subtabVal ? subtabVal : ""],
     ["intent", intentVal && intentVal !== "read" ? intentVal : ""],
+    ["layer", layerVal],
+    ["tab", layerVal === "studio" && studioTabVal && studioTabVal !== "exegesis" ? studioTabVal : ""],
     ["dose", doseVal ? String(doseVal) : ""],
     ["bridge", bridgeVal],
     ["edition", editionVal && editionVal !== "02_2col_pastoral" ? editionVal : ""],

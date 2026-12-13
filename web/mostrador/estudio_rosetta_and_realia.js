@@ -10,6 +10,7 @@ import {
   VERSE_SPECIFIC_TSK_ECHOES,
 } from "./estudio_schemas.js";
 import { humanizeTechnicalCode } from "./human_labels.js";
+import { svgIcon } from "./svg_icons.js";
 import { buildCompactVersificationSummary } from "./study_verse_viewmodel.js";
 
 function escapeHtml(str) {
@@ -435,7 +436,7 @@ export function renderPhilologyRosettaInspectorHtml(activeRows = [], options = {
 
   return (
     `<div class="stratum-card philology-rosetta-stratum" data-stratum="philology-rosetta" data-ref="${escapeHtml(activeOsis)}" data-chrf-plus-plus="${escapeHtml(chrfScore)}" data-residuals-total="${totalResiduals}" data-annotation-tokens="${totalTokens}">` +
-    `<strong class="ek-title-md">🧬 ${isEn ? `Philological Rosetta Inspector · Consonantal Root Family, LXX↔MT Bridge, 5 Residual Classes (${totalResiduals.toLocaleString("en-US")}), ${totalTokens.toLocaleString("en-US")} Tokens & 12-Language Calibration (${escapeHtml(book)} ${chapter}:${verse})` : `Inspector Rosetta Filológico · Familia de Raíces Consonánticas, Puente LXX↔MT, 5 Clases de Residuos (${totalResiduals.toLocaleString("en-US")}), ${totalTokens.toLocaleString("en-US")} Tokens y Calibración 12 Lenguas (${escapeHtml(book)} ${chapter}:${verse})`}</strong>` +
+    `<strong class="ek-title-md">${svgIcon("layers", { size: 15 })} ${isEn ? `Philological Rosetta Inspector · Consonantal Root Family, LXX↔MT Bridge, 5 Residual Classes (${totalResiduals.toLocaleString("en-US")}), ${totalTokens.toLocaleString("en-US")} Tokens & 12-Language Calibration (${escapeHtml(book)} ${chapter}:${verse})` : `Inspector Rosetta Filológico · Familia de Raíces Consonánticas, Puente LXX↔MT, 5 Clases de Residuos (${totalResiduals.toLocaleString("en-US")}), ${totalTokens.toLocaleString("en-US")} Tokens y Calibración 12 Lenguas (${escapeHtml(book)} ${chapter}:${verse})`}</strong>` +
     `<ul>` +
     rootsHtml +
     bridgeHtml +
@@ -660,14 +661,15 @@ export function renderPhilologyRosettaResultsRowsHtml({
 } = {}) {
   const cleanCat = String(category || "all").trim().toLowerCase();
   const cleanQuery = String(query || "").trim();
-  const results = searchPhilologyRosettaIndex(cleanQuery, cleanCat, 12, rosettaIndex, activeRef);
+  const rosettaCap = cleanQuery ? 12 : 1;
+  const results = searchPhilologyRosettaIndex(cleanQuery, cleanCat, rosettaCap, rosettaIndex, activeRef);
   return results
     .map(
       (item) =>
         `<button type="button" class="uls-chip rosetta-jump-chip" ` +
         `data-rosetta-ref="${escapeHtml(item.ref)}" data-rosetta-strong="${escapeHtml(item.strong)}" data-rosetta-category="${escapeHtml(item.category)}" ` +
         `title="${escapeHtml(item.detail)}">` +
-        `🔎 ${escapeHtml(item.title)} → ${escapeHtml(item.ref)}</button>`,
+        `${svgIcon("search", { size: 13 })} ${escapeHtml(item.title)} → ${escapeHtml(item.ref)}</button>`,
     )
     .join(" ");
 }
@@ -682,7 +684,8 @@ export function renderPhilologyRosettaExplorerHtml({
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const cleanCat = String(category || "all").trim().toLowerCase();
   const cleanQuery = String(query || "").trim();
-  const results = searchPhilologyRosettaIndex(cleanQuery, cleanCat, 12, rosettaIndex, activeRef);
+  const rosettaCap = cleanQuery ? 12 : 1;
+  const results = searchPhilologyRosettaIndex(cleanQuery, cleanCat, rosettaCap, rosettaIndex, activeRef);
   const catPairs = [
     ["all", "All manuscript & reading notes", "Todas las notas y variantes textuales"],
     ["roots", "1. Semitic consonantal roots", "1. Raíces consonánticas semíticas"],
@@ -702,7 +705,7 @@ export function renderPhilologyRosettaExplorerHtml({
   const hgPairsTotal = Number(idx?.empirical_hg_pairs_total || 31102);
   const strongSeedTotal = Number(idx?.strong_lexicon_seed_total || 14298);
   return (
-    `<div id="philologyRosettaExplorerPanel" data-rosetta-explorer="true" data-rosetta-category="${escapeHtml(cleanCat)}" data-active-ref="${escapeHtml(activeRef)}" data-hg-pairs-total="${hgPairsTotal}" data-strong-seed-total="${strongSeedTotal}">` +
+    `<div id="philologyRosettaExplorerPanel" data-rosetta-explorer="true" data-single-active-stratum="true" data-rosetta-category="${escapeHtml(cleanCat)}" data-active-ref="${escapeHtml(activeRef)}" data-hg-pairs-total="${hgPairsTotal}" data-strong-seed-total="${strongSeedTotal}">` +
     `<div class="ek-row-wrap ek-mb-sm">` +
     `<select id="rosettaFilterCategorySelect" class="ek-select-pill" aria-label="${isEn ? "Philological Rosetta Index Category" : "Categoría del Índice Rosetta Filológico"}">${catOptions}</select>` +
     `<input type="search" id="rosettaSearchInput" class="ek-search-pill" value="${escapeHtml(cleanQuery)}" aria-label="${isEn ? "Search in Philological Rosetta Index" : "Buscar en Índice Rosetta Filológico"}" placeholder="${isEn ? "Search root (ברא), Strong (H7225/G3056), reading notes or passage..." : "Buscar raíz (ברא), Strong (H7225/G3056), notas de lectura o pasaje..."}">` +

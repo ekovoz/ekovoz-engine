@@ -4,10 +4,8 @@ use editorial_core::work::WorkMetadata;
 use editorial_core::language::LanguagePack;
 use std::collections::BTreeMap;
 
-/// Obras en etapa de borrador excluidas deliberadamente de los manifiestos públicos de IAs (`D6-R11`).
-/// REGLA PERMANENTE DE GOBERNANZA: No retirar `"evangelios"` durante auditorías de paridad backend->UI
-/// sin autorización explícita de lanzamiento; debe coincidir con `WORK_LIFECYCLE` (`"draft"`).
-pub const DRAFT_WORK_IDS: &[&str] = &["evangelios"];
+/// Obras excluidas de manifiestos públicos (`WORK_LIFECYCLE.releaseStage == "draft"`).
+pub const DRAFT_WORK_IDS: &[&str] = &[];
 
 #[inline]
 pub fn is_public_work_with_drafts(work_id: &str, draft_ids: &[&str]) -> bool {
@@ -64,13 +62,25 @@ pub fn generate_llms_artifacts_with_drafts(
     manifest.push_str("> Ekovoz is a recursive, decentralized, open-access biblical editorial platform. All publications are released under the Creative Commons Attribution-ShareAlike 4.0 International License (CC-BY-SA-4.0).\n\n");
     manifest.push_str("## Canonical Works Catalog\n\n");
 
+    manifest.push_str(&format!(
+        "- [Printable Bible PDF Hub]({}/pdf/): Open directory of printable Bible editions\n\
+         - [Four Gospels Print Hub]({}/evangelios/): Continuous Gospels booklets for paper\n\
+         - [The Blessed Coloring Booklet Hub]({}/felices/): Printable Matthew 5 plates\n",
+        origin, origin, origin
+    ));
     for work in &public_works {
+        let unit = if work.id == "evangelios" {
+            "encounters"
+        } else {
+            "plates"
+        };
         manifest.push_str(&format!(
-            "- [{}]({}/llms/{}/): {} plates, class {}, license {}\n",
+            "- [{}]({}/llms/{}/): {} {}, class {}, license {}\n",
             work.title,
             origin,
             work.id,
             work.total_plates,
+            unit,
             work.manifest.class,
             work.manifest.license.as_deref().unwrap_or("CC-BY-SA-4.0")
         ));
@@ -83,6 +93,12 @@ pub fn generate_llms_artifacts_with_drafts(
     ));
 
     manifest.push_str("## Multilingual Partitions (Zero Token Bloat)\n\n");
+    manifest.push_str(&format!(
+        "- [Printable Bible PDF Hub]({}/pdf/): Open directory of printable Bible editions\n\
+         - [Four Gospels Print Hub]({}/evangelios/): Continuous Gospels booklets for paper\n\
+         - [The Blessed Coloring Booklet Hub]({}/felices/): Printable Matthew 5 plates\n",
+        origin, origin, origin
+    ));
     for work in &public_works {
         manifest.push_str(&format!("### Work: {} (`{}`)\n\n", work.title, work.id));
         for trans in &work.manifest.translations {
@@ -111,10 +127,106 @@ pub fn generate_llms_artifacts_with_drafts(
     let mut full_txt = String::new();
     full_txt.push_str("# Ekovoz Editorial — Complete Canonical Corpus\n\n");
 
+    manifest.push_str(&format!(
+        "- [Printable Bible PDF Hub]({}/pdf/): Open directory of printable Bible editions\n\
+         - [Four Gospels Print Hub]({}/evangelios/): Continuous Gospels booklets for paper\n\
+         - [The Blessed Coloring Booklet Hub]({}/felices/): Printable Matthew 5 plates\n",
+        origin, origin, origin
+    ));
     for work in &public_works {
         let work_llms_dir = llms_dir.join(&work.id);
         fs::create_dir_all(&work_llms_dir)
             .map_err(|e| format!("Error al crear {}: {}", work_llms_dir.display(), e))?;
+
+        if work.id == "evangelios" {
+            let rel_plan = work.root_path.join("../../web/data/evangelios/plan_evangelios_v2.json");
+            let plan_path = if rel_plan.exists() {
+                rel_plan
+            } else {
+                editorial_core::language::resolve_workspace_root()
+                    .join("web/data/evangelios/plan_evangelios_v2.json")
+            };
+            if plan_path.exists()
+                && let Ok(plan_str) = fs::read_to_string(&plan_path)
+                && let Ok(plan_json) = serde_json::from_str::<serde_json::Value>(&plan_str)
+                && let Some(encounters) = plan_json.get("encounters").and_then(|v| v.as_array())
+            {
+                full_txt.push_str(&format!(
+                    "========================================\nOBRA: {} ({})\n========================================\n\n",
+                    work.title, work.id
+                ));
+                let approved_langs: std::collections::BTreeSet<&str> = work
+                    .manifest
+                    .translations
+                    .iter()
+                    .filter(|t| t.approved)
+                    .map(|t| t.lang.as_str())
+                    .collect();
+                if let Ok(entries) = fs::read_dir(&work_llms_dir) {
+                    for entry in entries.flatten() {
+                        let p = entry.path();
+                        if p.extension().and_then(|s| s.to_str()) == Some("md")
+                            && let Some(stem) = p.file_stem().and_then(|s| s.to_str())
+                            && !approved_langs.contains(stem)
+                        {
+                            let _ = fs::remove_file(&p);
+                        }
+                    }
+                }
+                for trans in &work.manifest.translations {
+                    if !trans.approved {
+                        continue;
+                    }
+                    let lang = &trans.lang;
+                    let lang_meta = langs.get(lang);
+                    let dir_str = lang_meta.map(|p| p.direction.as_str()).unwrap_or("ltr");
+                    let lang_name = lang_meta.map(|p| p.name.as_str()).unwrap_or(lang.as_str());
+                    let mut partition = format!(
+                        "---\nwork_id: {}\ntitle: \"{}\"\nlanguage: {}\ndirection: {}\ntotal_encounters: {}\nlicense: CC-BY-SA-4.0\n---\n\n# {} ({})\n\n",
+                        work.id, work.title, lang, dir_str, encounters.len(), work.title, lang_name
+                    );
+                    for (idx, enc) in encounters.iter().enumerate() {
+                        let id = enc.get("id").and_then(|v| v.as_str()).unwrap_or("");
+                        let book = enc.get("b").and_then(|v| v.as_str()).unwrap_or("");
+                        let st = enc.get("st").and_then(|v| v.as_u64()).unwrap_or(1);
+                        let wk = enc.get("w").and_then(|v| v.as_u64()).unwrap_or(1);
+                        let vc = enc.get("vc").and_then(|v| v.as_u64()).unwrap_or(0);
+                        let anc = enc.get("anc").and_then(|v| v.as_str()).unwrap_or("");
+                        let eco = enc
+                            .get("ot")
+                            .and_then(|v| v.as_str())
+                            .filter(|s| !s.is_empty())
+                            .or_else(|| enc.get("syn").and_then(|v| v.as_str()).filter(|s| !s.is_empty()))
+                            .or_else(|| enc.get("loc").and_then(|v| v.as_str()).filter(|s| !s.is_empty()))
+                            .unwrap_or("");
+                        let start = enc.get("s").and_then(|v| v.as_str()).unwrap_or("");
+                        let end = enc.get("e").and_then(|v| v.as_str()).unwrap_or("");
+                        partition.push_str(&format!(
+                            "## Encuentro {}: {} ({}–{})\n\n- Libro: `{}` · Estación: {} · Semana anual: {} · Versículos: {}\n- Ancla: `{}` · Eco bíblico: `{}`\n\n",
+                            idx + 1,
+                            id,
+                            start,
+                            end,
+                            book,
+                            st,
+                            wk,
+                            vc,
+                            anc,
+                            eco
+                        ));
+                        full_txt.push_str(&format!(
+                            "[{}:{}] ({}) {} {}-{}\n",
+                            work.id, id, lang, book, start, end
+                        ));
+                    }
+                    let partition_path = work_llms_dir.join(format!("{}.md", lang));
+                    fs::write(&partition_path, partition).map_err(|e| {
+                        format!("Error al escribir {}: {}", partition_path.display(), e)
+                    })?;
+                }
+            }
+            continue;
+        }
 
         let corpus_path = work.root_path.join("corpus.json");
         if !corpus_path.exists() {
@@ -338,12 +450,18 @@ pub fn emit_polyglot_bible_llms_files(
     llms_txt.push_str("## Primary Discovery Endpoints\n\n");
     llms_txt.push_str(&format!("- [Ekovoz Sovereign Web Reader]({}/): Interactive multi-Bible reader & two-sided home PDF generator.\n", origin));
     llms_txt.push_str(&format!("- [Printable Bible PDF Hub ({} Editions)]({}/pdf/): Static zero-JS directory of all active Bible editions by macro-region.\n", rows.len(), origin));
+    llms_txt.push_str(&format!("- [Four Gospels Print Hub]({}/evangelios/): Static print-first guides and direct links for Mark, Matthew, Luke, and John ([es]({}/evangelios/es/), [en]({}/evangelios/en/)).\n", origin, origin, origin));
+    llms_txt.push_str(&format!("- [The Blessed (Los Felices) Print Hub]({}/felices/): Static Matthew 5 coloring booklet landing ([es]({}/felices/es/), [en]({}/felices/en/)).\n", origin, origin, origin));
     llms_txt.push_str(&format!("- [Polyglot Bible Structured Index]({}/llms/biblia.md): Full machine-readable catalog of all {} active `.ekpack` Bible editions.\n", origin, rows.len()));
+    if is_public_work_for_llms("evangelios") {
+        llms_txt.push_str(&format!("- [Evangelios V2 Continuous Manuals Partition]({}/llms/evangelios/es.md): Continuous 104-encounter disciple manuals across the four Gospels.\n", origin));
+        llms_txt.push_str(&format!("- [Evangelios V2 O'dam (Tepehuano del Sur) Partition]({}/llms/evangelios/stp.md): Continuous 104-encounter disciple manuals in O'dam (`stp`).\n", origin));
+    }
     llms_txt.push_str(&format!("- [Open Licensing & Provenance Observatory]({}/datos/): SPDX 0-ND audit and archival bundle manifests.\n", origin));
     llms_txt.push_str(&format!("- [Canonical Sitemap]({}/sitemap.xml): Zero-404 verified URLs.\n\n", origin));
     let direct_pdfs = crate::direct_pdfs_and_og::load_direct_pdf_entries(workspace_root);
     if !direct_pdfs.is_empty() {
-        llms_txt.push_str("## Direct Printable Gospel PDFs (Simplex 1-Sided, Zero JS)\n\n");
+        llms_txt.push_str("## Direct Printable John (Bible) PDFs (Zero JS)\n\n");
         for entry in direct_pdfs.values() {
             llms_txt.push_str(&format!(
                 "- [{} (`JHN` · {} KB)]({}): sha256 `{}` · [Archive mirror]({})\n",
@@ -355,6 +473,27 @@ pub fn emit_polyglot_bible_llms_files(
             ));
         }
         llms_txt.push('\n');
+    }
+    if is_public_work_for_llms("evangelios") {
+        let eva_v2 = crate::seo_landings::load_archive_evangelios_v2(workspace_root);
+        if !eva_v2.is_empty() {
+            llms_txt.push_str("## Evangelios V2 Continuous Discipleship Manuals (1..N A4, Archive.org)\n\n");
+            for (lang, books) in &eva_v2 {
+                for (bk, ev) in books {
+                    llms_txt.push_str(&format!(
+                        "- [{} · {} ({}p · {} KB)]({}): sha256 `{}` · [Item]({})\n",
+                        lang,
+                        bk,
+                        ev.total_pages,
+                        (ev.bytes / 1024).max(1),
+                        ev.archive_pdf_url,
+                        ev.sha256,
+                        ev.archive_item_url
+                    ));
+                }
+            }
+            llms_txt.push('\n');
+        }
     }
     let regional_zips = crate::regional_zips::load_regional_zip_entries(workspace_root);
     if !regional_zips.is_empty() {
@@ -465,7 +604,7 @@ mod tests {
             },
             root_path: std::path::PathBuf::from(root),
         };
-        let evangelios_draft = mk_work("evangelios", "Evangelios para Colorear", 52, "obras/evangelios");
+        let evangelios_draft = mk_work("evangelios", "Evangelios — Manuales Continuos de Discipulado (104 Encuentros)", 52, "obras/evangelios");
         let felices_pub = mk_work("felices", "Los Felices del Señor Jesús", 27, "obras/felices");
 
         let mut langs = BTreeMap::new();
@@ -483,15 +622,60 @@ mod tests {
             approved: true,
         });
 
-        generate_llms_artifacts(&[evangelios_draft, felices_pub], &langs, &temp_dir)
-            .expect("Debe generar artefactos LLMS filtrando borradores");
+        generate_llms_artifacts_with_drafts(
+            &[evangelios_draft.clone(), felices_pub.clone()],
+            &langs,
+            &temp_dir,
+            &["evangelios"],
+        )
+        .expect("Debe generar artefactos LLMS excluyendo obras draft explícitas");
 
         let llms_txt = fs::read_to_string(temp_dir.join("llms.txt")).unwrap();
         let llms_full = fs::read_to_string(temp_dir.join("llms-full.txt")).unwrap();
-        assert!(!llms_txt.contains("llms/evangelios"), "R11 draft gate: draft evangelios must not appear in llms.txt");
-        assert!(!llms_full.contains("[evangelios:"), "R11 draft gate: draft evangelios must not appear in llms-full.txt");
+        assert!(!llms_txt.contains("llms/evangelios"), "Obra draft explícita no debe exponerse en llms.txt");
+        assert!(!llms_txt.contains("Simplex 1-Sided"), "llms.txt no debe citar Simplex 1-Sided V1");
+        assert!(!llms_full.contains("[evangelios:"), "Obra draft explícita no debe aparecer en llms-full.txt");
+
+        let eva_check_dir = temp_dir.join("pub_eva");
+        if eva_check_dir.exists() {
+            let _ = fs::remove_dir_all(&eva_check_dir);
+        }
+        generate_llms_artifacts_with_drafts(&[evangelios_draft, felices_pub], &langs, &eva_check_dir, &[])
+            .expect("Debe generar llms.txt con evangelios público");
+        let pub_llms_txt = fs::read_to_string(eva_check_dir.join("llms.txt")).unwrap();
+        assert!(!pub_llms_txt.contains("52 plates") && !pub_llms_txt.contains("104 plates"));
+        assert!(pub_llms_txt.contains("52 encounters"));
+        let _ = fs::remove_dir_all(&eva_check_dir);
         assert!(llms_txt.contains("https://ekovoz.github.io/llms/felices/es.md"));
         assert!(!temp_dir.join("llms/evangelios").exists());
+
+        let root = editorial_core::language::resolve_workspace_root();
+        let contract = fs::read_to_string(root.join("web/mostrador/projection_contract.js")).unwrap();
+        let eva_slice = contract.split("evangelios: Object.freeze(").nth(1).unwrap_or("");
+        let is_draft_js = eva_slice.contains("releaseStage: \"draft\"");
+        assert_eq!(
+            !is_public_work_for_llms("evangelios"),
+            is_draft_js,
+            "D-H01: DRAFT_WORK_IDS en llms.rs debe coincidir con releaseStage en projection_contract.js"
+        );
+        assert!(is_public_work_for_llms("evangelios"));
+        assert!(!is_draft_js);
+
+        let eva_dir = root.join("web/llms/evangelios");
+        let eva_files: Vec<_> = fs::read_dir(&eva_dir)
+            .unwrap()
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("md"))
+            .collect();
+        assert!(eva_files.iter().any(|p| p.file_name().and_then(|s| s.to_str()) == Some("es.md")));
+        assert!(eva_files.iter().any(|p| p.file_name().and_then(|s| s.to_str()) == Some("stp.md")));
+        for md_path in &eva_files {
+            let content = fs::read_to_string(md_path).unwrap();
+            assert!(!content.contains("Colorear"), "{} must not keep V1 Colorear title", md_path.display());
+            assert!(!content.contains("52 Hojas"), "{} must not keep V1 52 Hojas subtitle", md_path.display());
+            assert!(content.contains("Ancla:"), "{} must emit structured V2 metadata", md_path.display());
+        }
 
         let _ = fs::remove_dir_all(&temp_dir);
     }

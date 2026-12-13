@@ -31,7 +31,7 @@ pub struct PdfSessionExportDesc {
 }
 
 #[inline]
-fn is_valid_wasm_out_ptr(out_ptr: *mut u8) -> bool {
+pub(crate) fn is_valid_wasm_out_ptr(out_ptr: *mut u8) -> bool {
     if out_ptr.is_null() {
         return false;
     }

@@ -850,9 +850,9 @@ mod tests {
         assert!(!r_idx["ketiv_qere_residuals"].as_array().unwrap().is_empty());
 
         let p_gl = read_v("web/data/pericopes_and_glosses.json");
-        assert_eq!(
-            p_gl["evangelios_macro_threads"].as_object().unwrap().len(),
-            52
+        assert!(
+            p_gl.get("evangelios_macro_threads").is_none(),
+            "V1 evangelios_macro_threads must remain purged"
         );
         assert_eq!(p_gl["felices_12_dichas"].as_object().unwrap().len(), 12);
 

@@ -1,5 +1,6 @@
 use crate::manifest::{WorkManifest, TranslationGate};
 use crate::sanitizer::get_canonical_timestamp;
+use crate::work::WorkKind;
 use chrono::{Datelike, Timelike};
 
 #[test]
@@ -188,9 +189,17 @@ fn test_discover_all_works_dynamic() {
     assert_eq!(felices.expected_booklet_spreads(), 14);
 
     let evangelios = works.iter().find(|w| w.id == "evangelios").expect("Debe existir obra evangelios");
-    assert_eq!(evangelios.total_plates, 52);
-    assert_eq!(evangelios.expected_sheets_pages(), 53);
-    assert_eq!(evangelios.expected_booklet_spreads(), 28);
+    assert_eq!(evangelios.total_plates, 104);
+    assert_eq!(evangelios.work_kind(), WorkKind::ContinuousEncounterManual);
+    assert_eq!(evangelios.manifest.granularity.as_deref(), Some("encounter"));
+    assert_eq!(evangelios.expected_sheets_pages(), 104);
+    assert_eq!(evangelios.expected_booklet_spreads(), 52);
+
+    let root = Path::new(path).parent().unwrap_or_else(|| Path::new("."));
+    assert!(
+        !root.join("obras/evangelios/gospels_3779_verses.json").exists(),
+        "gospels_3779_verses.json V1 debris must remain removed"
+    );
 }
 
 

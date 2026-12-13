@@ -4,7 +4,6 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { handleCatalogEditionCardClick } from "../../web/mostrador/print_catalog_actions.js";
 import { renderChapterPreviewHtml } from "../../web/mostrador/bridge_and_chapter.js";
 import { createMostradorController } from "../../web/mostrador.js";
 import { updateUI } from "../../web/i18n_ui.js";
@@ -45,7 +44,7 @@ function makeFakeDoc() {
   for (const id of [
     "bibleSovereignSection", "bibleVerseViewport", "bibleSelectBook", "bibleSelectChapter",
     "bibleCoordinateCompassGrid", "sovereignCorpusLangBtn", "bibleLanguageAndRegisterDrawer",
-    "bibleEasyDrawer", "evangeliosLangSelect", "sovereignActiveCorpusLabel", "focalPlateImg",
+    "bibleEasyDrawer", "evangeliosV2Host", "sovereignActiveCorpusLabel", "focalPlateImg",
     "focalPlateFrame", "focalPlateVerse", "bibleSelectLang", "btnFelicesOpenInBible",
   ]) {
     map.set(id, makeFakeElement("div", id));
@@ -72,29 +71,6 @@ test("SLICE_EKO_HIG12_01_04: C5 print click stealth safety, orthogonal RTL, CSS 
 
   const drawerPrintSrc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/drawer_print.js"), "utf8");
   assert.equal(/\bisStealthActive:\s*stealthActive\b/.test(drawerPrintSrc), false, "drawer_print.js must not reference undeclared stealthActive");
-
-  for (const stealthMode of [false, true]) {
-    const doc = makeFakeDoc();
-    const cardEl = doc.createElement("a");
-    cardEl.setAttribute("data-profile-id", "02_2col_pastoral");
-    cardEl.setAttribute("data-columns", "2");
-    cardEl.setAttribute("data-font-pt", "9.5");
-    cardEl.setAttribute("data-paper-size", "a4");
-    cardEl.setAttribute("href", "#");
-    let syncCalled = 0;
-    await handleCatalogEditionCardClick(cardEl, { preventDefault() {} }, {
-      state: { lang: "es", book: "GEN", chapter: 1, verse: 1, stealthMode, paperFormat: "a4", columns: 2, fontSizePt: 9.5 },
-      ctx: { dataLayer: null },
-      targetDoc: doc,
-      getEl: (id) => doc.getElementById(id),
-      isStealthActive: stealthMode,
-      stealthBlkNum: 1,
-      renderPrintDrawerPanelsSyncInDrawer: () => { syncCalled += 1; },
-      hydratePrintDrawerPanels: async () => {},
-      ensureDirectEditionsAndGrambankControls: () => {},
-    });
-    assert.equal(syncCalled, 1);
-  }
 
   const docRtl = makeFakeDoc();
   const fakeDataLayer = {
@@ -132,6 +108,12 @@ test("SLICE_EKO_HIG12_01_04: C5 print click stealth safety, orthogonal RTL, CSS 
 
   const stageSrc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/stage_dom_bindings.js"), "utf8");
   assert.match(stageSrc, /const isConcordanceTab = state\.activeCompassTab === "concordance"/, "stage_dom_bindings must enforce single active search results owner");
+
+  const selectLangIdx = INDEX_HTML.indexOf('id="bibleSelectLang"');
+  const selectLangSlice = INDEX_HTML.slice(selectLangIdx, INDEX_HTML.indexOf("</select>", selectLangIdx));
+  assert.doesNotMatch(selectLangSlice, /<option\b/, "bibleSelectLang debe hidratarse dinámicamente sin 28 <option> fijas");
+  assert.match(INDEX_HTML, /<dialog id="authenticityAuditDialog"[^>]*role="dialog"[^>]*aria-modal="true"/);
+  assert.doesNotMatch(INDEX_HTML, /id="aboutGuidesVerifyDialog"/);
 
   const groupStart = INDEX_HTML.indexOf('class="felices-pdf-download-group"');
   const toggleCartaIdx = INDEX_HTML.indexOf('id="toggleCarta"');

@@ -33,14 +33,14 @@ test("SLICE_V3HIG_14: drawer_study expone matrix_tier0.ekpack + chrF++ y Rosetta
   });
   assert.doesNotMatch(container.innerHTML, /id="studyMatrixDownloadCard"/);
   assert.match(container.innerHTML, /class="study-scope-bar"/);
-  const { renderAnnotationAndBlindCalibrationCardHtml } = await import("../../web/mostrador/drawer_pro_boveda.js");
+  const { renderAnnotationAndBlindCalibrationCardHtml } = await import("../../web/datos/validator_and_census_lab.js");
   const proBovedaHtml = renderAnnotationAndBlindCalibrationCardHtml({
     blindCalibrationRows: [{ lang_code: "es", macro_family: "Romance", book_usfm: "GEN", chrf_plus_plus: 89.9, passes_release_gate: true }],
     uiLocale: "es",
   });
   assert.match(proBovedaHtml, /chrF\+\+/);
   const datosJs = fs.readFileSync(path.join(REPO_ROOT, "web/datos/datos.js"), "utf8");
-  assert.match(datosJs, /drawer_pro_boveda\.js/);
+  assert.match(datosJs, /validator_and_census_lab\.js/);
 
   const rosettaIdx = {
     ketiv_qere_residuals: [

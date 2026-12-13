@@ -5,7 +5,7 @@ language: zh-Hans
 direction: ltr
 total_plates: 27
 license: CC-BY-SA-4.0
-canonical_url: https://ekovoz.org/zh-Hans//
+canonical_url: https://ekovoz.github.io/zh-Hans/
 ---
 
 # Los Felices del Señor Jesús (Chino Simplificado)

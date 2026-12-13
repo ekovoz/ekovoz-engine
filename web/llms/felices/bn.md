@@ -5,7 +5,7 @@ language: bn
 direction: ltr
 total_plates: 27
 license: CC-BY-SA-4.0
-canonical_url: https://ekovoz.org/bn//
+canonical_url: https://ekovoz.github.io/bn/
 ---
 
 # Los Felices del Señor Jesús (Bengalí)

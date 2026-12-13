@@ -307,3 +307,67 @@ test("SLICE_EKO_V2LC_A09_A10_wasm_authenticate_then_decompress_rejects_1bit_tamp
     assert.ok(res.rc < 0, `WASM Authenticate-then-Decompress must reject 1-bit flip in ${label}, got rc=${res.rc}`);
   }
 });
+
+test("S_HIG17_A01_drawer_share_accepts_verified_frame0_header_without_manifest_sig_and_fails_closed_on_tamper", async () => {
+  const { hydrateShareAndAuditDrawerPanel } = await import("../../web/mostrador/drawer_share.js");
+  const offlineMesh = await import("../../web/mostrador/offline_mesh.js");
+  const savedManifest = offlineMesh.CANONICAL_ECO_PACKS_MANIFEST.map((p) => ({ ...p }));
+  try {
+    offlineMesh.CANONICAL_ECO_PACKS_MANIFEST.forEach((p) => {
+      p.ed25519SignatureHex = "";
+      p.signingMessage = "";
+      p.signatureStatus = "unverified_manifest";
+    });
+    const statusEl = {
+      innerHTML: "",
+      attrs: {},
+      setAttribute(k, v) { this.attrs[k] = String(v); },
+      getAttribute(k) { return this.attrs[k] ?? null; },
+    };
+    const fakeDoc = {
+      getElementById: (id) => (id === "editorialAuditStatusPanel" ? statusEl : null),
+    };
+    hydrateShareAndAuditDrawerPanel({
+      state: { lang: "pol", uiLocale: "es", book: "GEN", chapter: 1, verse: 1 },
+      dataLayer: {
+        resolvePackHeaderInfo: async (langCode) => ({
+          relPack: `packs/${langCode}.ekpack`,
+          hdr: { lang: langCode, books: [] },
+          ev3: { signatureHex: "ab".repeat(64) },
+        }),
+      },
+      targetDoc: fakeDoc,
+      getEl: (id, d = fakeDoc) => d.getElementById(id),
+      hydrateShareAndAuditDrawer: () => { },
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(statusEl.getAttribute("data-ed25519-verified"), "true");
+    assert.doesNotMatch(statusEl.innerHTML, /⛔ Ed25519 REJECTED/);
+
+    // Fail-closed si Frame 0 reporta manipulacion
+    const badStatusEl = {
+      innerHTML: "",
+      attrs: {},
+      setAttribute(k, v) { this.attrs[k] = String(v); },
+      getAttribute(k) { return this.attrs[k] ?? null; },
+    };
+    const badDoc = {
+      getElementById: (id) => (id === "editorialAuditStatusPanel" ? badStatusEl : null),
+    };
+    hydrateShareAndAuditDrawerPanel({
+      state: { lang: "pol", uiLocale: "es", book: "GEN", chapter: 1, verse: 1 },
+      dataLayer: {
+        resolvePackHeaderInfo: async () => ({ ed25519Invalid: true, reason: "EKPACK_ED25519_PRE_ZSTD_REJECTED" }),
+      },
+      targetDoc: badDoc,
+      getEl: (id, d = badDoc) => d.getElementById(id),
+      hydrateShareAndAuditDrawer: () => { },
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(badStatusEl.getAttribute("data-ed25519-verified"), "false");
+    assert.match(badStatusEl.innerHTML, /⛔ Ed25519 REJECTED/);
+  } finally {
+    offlineMesh.CANONICAL_ECO_PACKS_MANIFEST.length = 0;
+    offlineMesh.CANONICAL_ECO_PACKS_MANIFEST.push(...savedManifest);
+  }
+});

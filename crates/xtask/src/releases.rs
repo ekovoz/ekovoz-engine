@@ -484,4 +484,25 @@ mod r13_partition_tests {
             Some(&vec!["fr".to_string()])
         );
     }
+
+    #[test]
+    fn test_hermetic_purge_obsolete_debris_in_tempdir() {
+        let tmp = tempfile::tempdir().expect("create hermetic tempdir");
+        let root = tmp.path();
+        fs::create_dir_all(root.join("web/data/packs")).unwrap();
+        fs::create_dir_all(root.join("web/dist")).unwrap();
+        fs::create_dir_all(root.join("dist")).unwrap();
+        fs::write(root.join("web/data/packs/es-1909.ekpack"), b"legacy").unwrap();
+        fs::write(root.join("web/data/packs/es.eco.zst"), b"legacy").unwrap();
+        fs::write(root.join("web/data/packs/es.ekpack"), b"keep").unwrap();
+        fs::write(root.join("dist/es.eco.zst"), b"legacy").unwrap();
+
+        purge_obsolete_federation_and_dist_debris(root);
+
+        assert!(!root.join("web/data/packs/es-1909.ekpack").exists());
+        assert!(!root.join("web/data/packs/es.eco.zst").exists());
+        assert!(root.join("web/data/packs/es.ekpack").exists());
+        assert!(!root.join("web/dist").exists());
+        assert!(!root.join("dist/es.eco.zst").exists());
+    }
 }

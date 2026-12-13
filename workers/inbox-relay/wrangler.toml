@@ -6,8 +6,21 @@ compatibility_date = "2025-10-01"
 GITHUB_OWNER = "ekovoz"
 GITHUB_REPO = "ekovoz-inbox"
 ALLOWED_ORIGINS = "https://ekovoz.github.io,http://localhost,http://127.0.0.1"
+ALLOW_NULL_ORIGIN = "true"
+POW_DIFFICULTY_BITS = "12"
+MIN_DWELL_MS = "1500"
 MAX_REQUESTS_PER_WINDOW = "10"
 RATE_WINDOW_MS = "60000"
 
-# Configure secret token scoped strictly to `Issues: Read & Write` on the private inbox repo:
-#   npx wrangler secret put GITHUB_TOKEN
+[[ratelimits]]
+name = "INBOX_RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# Secretos obligatorios vía `npx wrangler secret put`:
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put OPERATOR_EMAIL
+#   npx wrangler secret put GITHUB_TOKEN   (Fine-Grained PAT limitado a ekovoz/ekovoz-inbox Issues: Read & Write)

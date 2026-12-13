@@ -34,8 +34,8 @@ test("SLICE_EKO_V3UX_05_store_ownership_registry_and_glitch_free_batch", () => {
   );
 
   const store = createEkovozStore({ lang: "es", uiLocale: "en" });
-  assert.deepEqual(VALID_ACTIVE_MODALS, [null, "compass", "preview", "plate", "appearance", "spotlight", "support"]);
-  assert.deepEqual(VALID_ACTIVE_INTENTS, ["read", "study", "print", "share", "workshop"]);
+  assert.deepEqual(VALID_ACTIVE_MODALS, [null, "compass", "preview", "plate", "appearance", "authenticity", "spotlight", "support"]);
+  assert.deepEqual(VALID_ACTIVE_INTENTS, ["read", "study", "print", "share", "offline", "workshop"]);
 
   // Guarded Proxy blocks direct mutations to owned keys when strictWrites=true (D2-R6A)
   const strictProxy = createGuardedStateProxy(store, { strictWrites: true });
@@ -56,11 +56,19 @@ test("SLICE_EKO_V3UX_05_store_ownership_registry_and_glitch_free_batch", () => {
   assert.equal(store.getState().mobileSheetOpen, false);
   assert.equal(setActiveIntent(store, "workshop"), "workshop");
   assert.equal(store.getState().activeSheet, "field");
-  assert.equal(setActiveIntent(store, "vault"), "print");
-  assert.equal(store.getState().activeSheet, "print");
+  assert.equal(setActiveIntent(store, "vault"), "offline");
+  assert.equal(store.getState().activeSheet, "offline");
   assert.equal(setActiveIntent(store, "read"), "read");
   assert.equal(store.getState().activeSheet, null);
   assert.equal(openSheet(store, "improve"), "field");
+  store.setState({ workshopDraftByKey: { "es:GEN.1.1": { newText: "Luz", reasonTag: "naturalness", note: "ok" } } }, "workshop");
+  assert.equal(store.getState().workshopDraftByKey["es:GEN.1.1"].newText, "Luz");
+  assert.equal(setActiveWork(store, "felices"), "felices");
+  assert.equal(store.getState().activeSheet, null);
+  assert.equal(store.getState().activeIntent, "read");
+  assert.equal(openSheet(store, "print"), "print");
+  assert.equal(setActiveWork(store, "biblia"), "biblia");
+  assert.equal(openSheet(store, "study"), "study");
   assert.equal(setActiveWork(store, "felices"), "felices");
   assert.equal(store.getState().activeSheet, null);
   assert.equal(store.getState().activeIntent, "read");
@@ -370,4 +378,8 @@ test("SLICE_EKO_HIG11_04: mostrador.js proyecta cascaron de gaveta antes de awai
 
   const workshopSrc = fs.readFileSync(path.join(WEB_DIR, "mostrador", "drawer_workshop.js"), "utf8");
   assert.equal(workshopSrc.includes("Promise.allSettled("), true, "drawer_workshop.js debe paralelizar cargas con Promise.allSettled");
+
+  const bootSrc = fs.readFileSync(path.join(WEB_DIR, "mostrador", "boot.js"), "utf8");
+  assert.match(bootSrc, /data-ekovoz-boot-listeners/);
+  assert.match(bootSrc, /data-ekovoz-ready",\s*"true"/);
 });

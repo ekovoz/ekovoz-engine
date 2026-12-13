@@ -200,6 +200,18 @@ export function renderWordMasterDetailHtml(words = [], activeIndex = 0, options 
   );
 }
 
+function renderMasterDetailNavControlsHtml({ activeIdx = 0, total = 1, isEn = false, barClass = "md-detail-nav", showCounter = false } = {}) {
+  const prevDisabled = activeIdx <= 0 ? " disabled" : "";
+  const nextDisabled = activeIdx >= total - 1 ? " disabled" : "";
+  const btns =
+    `<button type="button" class="uls-chip" data-md-nav="prev" aria-label="${isEn ? "Previous word" : "Palabra anterior"}"${prevDisabled}>←</button>` +
+    `<button type="button" class="uls-chip" data-md-nav="next" aria-label="${isEn ? "Next word" : "Siguiente palabra"}"${nextDisabled}>→</button>`;
+  if (showCounter) {
+    return `<div class="ek-row-between ${barClass}"><span class="ek-meta md-detail-counter">${activeIdx + 1}/${total}</span><div class="ek-row-wrap">${btns}</div></div>`;
+  }
+  return `<div class="${barClass}">${btns}</div>`;
+}
+
 function renderDefaultWordCardHtml(word = {}, idx = 0, total = 1, isEn = false) {
   const rows = Array.isArray(word.descriptors) ? word.descriptors : [];
   const gridHtml = rows
@@ -209,16 +221,12 @@ function renderDefaultWordCardHtml(word = {}, idx = 0, total = 1, isEn = false) 
         `<div class="md-15col-cell"><dt>${escapeMdHtml(entry.label || entry.key || "")}</dt><dd>${escapeMdHtml(entry.value || "—")}</dd></div>`,
     )
     .join("");
-  const prevDisabled = idx <= 0 ? " disabled" : "";
-  const nextDisabled = idx >= total - 1 ? " disabled" : "";
   return (
     `<div class="md-detail-head">` +
     `<strong>${escapeMdHtml(word.surface || word.form || "")}</strong> ` +
     `<span class="ek-meta">${idx + 1}/${total}</span>` +
-    `<div class="md-detail-nav">` +
-    `<button type="button" class="uls-chip" data-md-nav="prev" aria-label="${isEn ? "Previous word" : "Palabra anterior"}"${prevDisabled}>←</button>` +
-    `<button type="button" class="uls-chip" data-md-nav="next" aria-label="${isEn ? "Next word" : "Siguiente palabra"}"${nextDisabled}>→</button>` +
-    `</div></div>` +
+    renderMasterDetailNavControlsHtml({ activeIdx: idx, total, isEn, barClass: "md-detail-nav", showCounter: false }) +
+    `</div>` +
     `<dl class="md-15col-grid">${gridHtml}</dl>`
   );
 }
@@ -235,16 +243,20 @@ export function renderStudyMasterStripHtml(rows = [], options = {}, activeStrong
     const hit = rows.findIndex((r) => String(r.c07_strong_id || "").trim().toUpperCase() === activeStrongTarget);
     if (hit >= 0) activeCardIdx = hit;
   }
+  const windowSize = 4;
+  const winStart = Math.max(0, Math.min(Math.max(0, rows.length - windowSize), activeCardIdx - Math.floor(windowSize / 2)));
+  const winEnd = winStart + windowSize;
   const chips = rows
     .map((r, idx) => {
       const isSel = idx === activeCardIdx;
+      const inWindow = idx >= winStart && idx < winEnd;
       const surf = String(r.c05_orig_text || r.c04_lemma || `#${idx + 1}`).trim();
       const gloss = String(r.c12_gloss_es || "").trim();
       return (
         `<button type="button" role="tab" class="uls-chip md-master-chip${isSel ? " is-active" : ""}" ` +
         `data-study-word-idx="${idx}" data-strong-id="${escapeMdHtml(r.c07_strong_id)}" ` +
-        `aria-selected="${isSel ? "true" : "false"}" tabindex="${isSel ? "0" : "-1"}">` +
-        `${escapeMdHtml(surf)}${gloss && gloss !== "∅" ? ` <small>${escapeMdHtml(gloss)}</small>` : ""}` +
+        `aria-selected="${isSel ? "true" : "false"}" tabindex="${isSel ? "0" : "-1"}"${inWindow ? "" : " hidden"}>` +
+        `${idx + 1}. ${escapeMdHtml(surf)}${gloss && gloss !== "∅" ? ` <small>${escapeMdHtml(gloss)}</small>` : ""}` +
         `</button>`
       );
     })
@@ -252,13 +264,8 @@ export function renderStudyMasterStripHtml(rows = [], options = {}, activeStrong
   return {
     activeCardIdx,
     html: (
-      `<div class="subtabs-bar md-master-strip" role="tablist" aria-label="${isEn ? "Words in active verse" : "Palabras del versículo"}">${chips}</div>` +
-      `<div class="ek-row-between md-detail-nav-bar">` +
-      `<span class="ek-meta md-detail-counter">${activeCardIdx + 1}/${rows.length}</span>` +
-      `<div class="ek-row-wrap">` +
-      `<button type="button" class="uls-chip" data-md-nav="prev" aria-label="${isEn ? "Previous word" : "Palabra anterior"}"${activeCardIdx <= 0 ? " disabled" : ""}>←</button>` +
-      `<button type="button" class="uls-chip" data-md-nav="next" aria-label="${isEn ? "Next word" : "Siguiente palabra"}"${activeCardIdx >= rows.length - 1 ? " disabled" : ""}>→</button>` +
-      `</div></div>`
+      `<div class="subtabs-bar md-master-strip" role="tablist" data-window-start="${winStart}" data-window-size="${windowSize}" aria-label="${isEn ? "Words in active verse" : "Palabras del versículo"}">${chips}</div>` +
+      renderMasterDetailNavControlsHtml({ activeIdx: activeCardIdx, total: rows.length, isEn, barClass: "md-detail-nav-bar", showCounter: true })
     ),
   };
 }
@@ -272,6 +279,10 @@ export function selectStudyMasterWordIndex(containerEl, targetIdx) {
   const strip = containerEl.querySelector?.(".md-master-strip");
   if (!strip || !cards.length) return null;
   const safeIdx = Math.max(0, Math.min(cards.length - 1, Number(targetIdx) || 0));
+  const windowSize = 4;
+  const winStart = Math.max(0, Math.min(Math.max(0, cards.length - windowSize), safeIdx - Math.floor(windowSize / 2)));
+  const winEnd = winStart + windowSize;
+  strip.setAttribute?.("data-window-start", String(winStart));
   cards.forEach((card, i) => {
     const isHit = i === safeIdx;
     card.hidden = !isHit;
@@ -280,6 +291,7 @@ export function selectStudyMasterWordIndex(containerEl, targetIdx) {
   });
   Array.from(strip.querySelectorAll?.("[data-study-word-idx]") || []).forEach((chip, i) => {
     const isSel = i === safeIdx;
+    chip.hidden = !(i >= winStart && i < winEnd);
     chip.classList?.toggle?.("is-active", isSel);
     chip.setAttribute?.("aria-selected", isSel ? "true" : "false");
     chip.setAttribute?.("tabindex", isSel ? "0" : "-1");
@@ -344,5 +356,82 @@ function mountMasterDetailController(hostEl, words = [], initialIndex = 0, optio
     getIndex: () => currentIndex,
     setIndex: (idx) => paint(idx),
     destroy: () => hostEl.removeEventListener?.("click", onClick),
+  };
+}
+
+/**
+ * Limita el número de `<details open>` simultáneos dentro de una vista inspectora (`<= 8` por defecto).
+ */
+export function enforceAccordionDisclosureBudget(containerEl, maxOpen = 8) {
+  if (!containerEl || typeof containerEl.querySelectorAll !== "function") return 0;
+  const budget = Math.max(1, Number(maxOpen) || 8);
+  const details = Array.from(containerEl.querySelectorAll("details") || []).filter(
+    (el) => el && el.tagName === "DETAILS" && !el.hidden,
+  );
+  let openCount = 0;
+  for (const det of details) {
+    if (det.open) {
+      openCount += 1;
+      if (openCount > budget) det.open = false;
+    }
+  }
+  return Math.min(openCount, budget);
+}
+
+/**
+ * Enlaza un inspector modal unificado sobre `<dialog>` nativo con cierre Escape/backdrop y tope de `<details>`.
+ */
+export function bindTopLayerDialogInspector(
+  dialogEl,
+  { triggerEl = null, maxOpenDetails = 8, onToggle = null, controller = null } = {},
+) {
+  if (!dialogEl) return null;
+  let lastFocused = triggerEl || null;
+  const open = (opener = triggerEl) => {
+    lastFocused = opener || lastFocused;
+    enforceAccordionDisclosureBudget(dialogEl, maxOpenDetails);
+    if (controller && typeof controller.open === "function") {
+      controller.open(lastFocused);
+    } else if (typeof dialogEl.showModal === "function" && !dialogEl.open) {
+      dialogEl.showModal();
+    } else {
+      dialogEl.open = true;
+    }
+    dialogEl.setAttribute?.("data-top-layer-inspector", "open");
+    onToggle?.(true);
+  };
+  const close = () => {
+    if (controller && typeof controller.close === "function") {
+      controller.close();
+    } else if (typeof dialogEl.close === "function" && dialogEl.open) {
+      dialogEl.close();
+    } else {
+      dialogEl.open = false;
+    }
+    dialogEl.removeAttribute?.("data-top-layer-inspector");
+    onToggle?.(false);
+    if (!controller) lastFocused?.focus?.();
+  };
+  const onCancel = (ev) => {
+    ev?.preventDefault?.();
+    close();
+  };
+  const onBackdropClick = (ev) => {
+    if (ev?.target === dialogEl) close();
+  };
+  if (!controller) {
+    dialogEl.addEventListener?.("cancel", onCancel);
+    dialogEl.addEventListener?.("click", onBackdropClick);
+  }
+  return {
+    isOpen: () => Boolean(dialogEl.open),
+    open,
+    close,
+    destroy: () => {
+      if (!controller) {
+        dialogEl.removeEventListener?.("cancel", onCancel);
+        dialogEl.removeEventListener?.("click", onBackdropClick);
+      }
+    },
   };
 }

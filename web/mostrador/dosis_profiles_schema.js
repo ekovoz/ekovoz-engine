@@ -75,18 +75,18 @@ export const CANONICAL_14_PRINT_PROFILES = [
 ];
 
 export const CANONICAL_12_BRANCH_PROFILES = [
-  { id: "G_01_latin_extended", tomlPath: "obras/biblia/perfiles_ramas/05_indo_european_romance_germanic_slavic.toml", leadingRatio: 1.32 },
-  { id: "G_02_arabic_naskh_nastaliq", tomlPath: "obras/biblia/perfiles_ramas/06_afroasiatic_semitic_berber_cushitic.toml", leadingRatio: 1.55 },
-  { id: "G_03_indic_brahmic_aksara", tomlPath: "obras/biblia/perfiles_ramas/08_indo_aryan_iranian_dravidian.toml", leadingRatio: 1.48 },
-  { id: "G_04_cjk_ideographic_grid", tomlPath: "obras/biblia/perfiles_ramas/09_sino_tibetan_hmong_mien_kra_dai.toml", leadingRatio: 1.60 },
-  { id: "G_05_cyrillic_eurasian", tomlPath: "obras/biblia/perfiles_ramas/10_altaic_turkic_mongolic_japonic_koreanic.toml", leadingRatio: 1.34 },
-  { id: "G_06_ethiopic_abugida", tomlPath: "obras/biblia/perfiles_ramas/07_niger_congo_bantu_atlantic.toml", leadingRatio: 1.42 },
-  { id: "G_07_se_asian_tall_stack", tomlPath: "obras/biblia/perfiles_ramas/11_austronesian_malayo_polynesian.toml", leadingRatio: 1.75 },
-  { id: "G_08_hebrew_syriac_masoretic", tomlPath: "obras/biblia/perfiles_ramas/ramas_tipologicas.toml", leadingRatio: 1.46 },
-  { id: "G_09_african_tonal_ipa", tomlPath: "obras/biblia/perfiles_ramas/02_otomanguean_mixe_zoque.toml", leadingRatio: 1.38 },
-  { id: "G_10_amerindian_polysynthetic", tomlPath: "obras/biblia/perfiles_ramas/01_uto_aztecan.toml", leadingRatio: 1.40 },
-  { id: "G_11_syllabics_tifinagh_nko", tomlPath: "obras/biblia/perfiles_ramas/03_mayan_totonacan.toml", leadingRatio: 1.44 },
-  { id: "G_12_sign_tactile_oral_only", tomlPath: "obras/biblia/perfiles_ramas/04_quechuan_aymaran_andean.toml", leadingRatio: 1.50 },
+  { id: "G_01_latin_extended", tomlPath: "obras/biblia/perfiles_ramas/G_01_latin_extended.toml", leadingRatio: 1.32 },
+  { id: "G_02_arabic_naskh_nastaliq", tomlPath: "obras/biblia/perfiles_ramas/G_02_arabic_naskh_nastaliq.toml", leadingRatio: 1.55 },
+  { id: "G_03_indic_brahmic_aksara", tomlPath: "obras/biblia/perfiles_ramas/G_03_indic_brahmic_aksara.toml", leadingRatio: 1.48 },
+  { id: "G_04_cjk_ideographic_grid", tomlPath: "obras/biblia/perfiles_ramas/G_04_cjk_ideographic_grid.toml", leadingRatio: 1.60 },
+  { id: "G_05_cyrillic_eurasian", tomlPath: "obras/biblia/perfiles_ramas/G_05_cyrillic_eurasian.toml", leadingRatio: 1.34 },
+  { id: "G_06_ethiopic_abugida", tomlPath: "obras/biblia/perfiles_ramas/G_06_ethiopic_abugida.toml", leadingRatio: 1.42 },
+  { id: "G_07_se_asian_tall_stack", tomlPath: "obras/biblia/perfiles_ramas/G_07_se_asian_tall_stack.toml", leadingRatio: 1.75 },
+  { id: "G_08_hebrew_syriac_masoretic", tomlPath: "obras/biblia/perfiles_ramas/G_08_hebrew_syriac_masoretic.toml", leadingRatio: 1.46 },
+  { id: "G_09_african_tonal_ipa", tomlPath: "obras/biblia/perfiles_ramas/G_09_african_tonal_ipa.toml", leadingRatio: 1.38 },
+  { id: "G_10_amerindian_polysynthetic", tomlPath: "obras/biblia/perfiles_ramas/G_10_amerindian_polysynthetic.toml", leadingRatio: 1.40 },
+  { id: "G_11_syllabics_tifinagh_nko", tomlPath: "obras/biblia/perfiles_ramas/G_11_syllabics_tifinagh_nko.toml", leadingRatio: 1.44 },
+  { id: "G_12_sign_tactile_oral_only", tomlPath: "obras/biblia/perfiles_ramas/G_12_sign_tactile_oral_only.toml", leadingRatio: 1.50 },
 ];
 
 export function computeMultiSignatureImposition({

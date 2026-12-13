@@ -12,9 +12,13 @@ import {
   computeCatalogMetrics,
   formatCanonLabel,
 } from "./catalog_counts_ssot.js";
+import { listRegionalDiasporaZips, loadDistributionMirrors } from "./distribution_and_ooni_client.js";
 import { formatCopyForSurfacePlane, formatEditorialTraditionLabel, formatVaultEditionMetadata } from "./human_labels.js";
 import { DEEP_PROJECTION_SUBKEYS } from "./projection_contract.js";
+import { renderRecycledPagerHtml, sliceRecycledWindow } from "./recycled_list_window.js";
+import { svgIcon } from "./svg_icons.js";
 import {
+  IDB_STORE_BOOKS,
   IDB_STORE_FONTS,
   IDB_STORE_PACKS,
   deleteRecordFromIndexedDb,
@@ -23,6 +27,16 @@ import {
   listRecordsFromIndexedDb,
   writeRecordToIndexedDb,
 } from "./vault_indexeddb.js";
+
+const REGIONAL_DIASPORA_TITLES_ES = Object.freeze({
+  mena_arab_fa_ur: "Medio Oriente y Norte de África · Árabe, persa y urdu",
+  south_asia: "Sur de Asia · Hindi, bengalí y nepalí",
+  eurasia_cyrl_tr: "Eurasia · Ruso y turco",
+  se_asia: "Sudeste Asiático · Indonesio, vietnamita, birmano y laosiano",
+  cjk: "Asia Oriental · Chino, japonés y coreano",
+  latn_eu_americas: "América y Europa · Español, inglés, francés, portugués e italiano",
+  africa_indigenous: "África y Lenguas Originarias · Suajili, hausa y o'dam",
+});
 
 const SEED_VAULT_FALLBACK_LANGS = Object.freeze([
   "he", "grc", "es", "en", "ar", "zh-Hans", "fr", "pt", "ru", "hi",
@@ -108,6 +122,7 @@ function formatMegabytes(bytes = 0) {
 export function renderVaultStorageManagerHtml({
   storedPacks = [],
   storedFonts = [],
+  cachedBooks = [],
   quota = { usageBytes: 0, quotaBytes: 0, usagePct: 0, persisted: false },
   hydratedPacks = [],
   availableLangs = [],
@@ -116,11 +131,15 @@ export function renderVaultStorageManagerHtml({
   matrixTier0Url = "",
   matrixTier0Bytes = 7562231,
   filterQuery = "",
+  packPage = 1,
+  packPageSize = 2,
   fontsManifest = null,
+  distributionMirrors = null,
   errorByLang = {},
   uiLocale = "es",
   surfacePlane = "editorial",
   workspaceMode = "reader",
+  clearCacheArmed = false,
 } = {}) {
   const planeState = { surfacePlane, workspaceMode };
   const isTechVault = surfacePlane === "technical" || workspaceMode === "studio";
@@ -178,7 +197,7 @@ export function renderVaultStorageManagerHtml({
     const humanTitle = resolveVaultPackDisplayTitle(langCode, isEn, meta);
     const searchHay = `${langCode} ${humanTitle} ${fileKey}`.toLowerCase();
     const statusBadge = downloaded
-      ? `✅ ${isEn ? "Ready" : "Listo"}${sizeStr ? ` · ${sizeStr}` : ""}`
+      ? `${isEn ? "Ready" : "Listo"}${sizeStr ? ` · ${sizeStr}` : ""}`
       : `${isEn ? "Not downloaded" : "Disponible"}${sizeStr ? ` · ${sizeStr}` : ""}`;
     const canonFallbackMap = {
       es: isEn ? "Spanish canonical (66 books)" : "Canon español (66 libros)",
@@ -224,7 +243,7 @@ export function renderVaultStorageManagerHtml({
       `<li class="vault-pack-row offline-compact-row${isMatrix ? " is-matrix-highlight" : ""}" data-vault-pack="${escapeHtml(langCode)}" data-vault-file="${escapeHtml(fileKey)}" data-vault-search="${escapeHtml(searchHay)}" data-vault-installed="${downloaded}"${priorityTag ? ` data-vault-priority="${escapeHtml(priorityTag)}"` : ""}>` +
       `<div class="vault-pack-info">` +
       `<strong>${escapeHtml(humanTitle)}</strong> ` +
-      `<span class="uls-badge bicanonical-badge">${escapeHtml(statusBadge)}</span>` +
+      `<span class="uls-badge bicanonical-badge ek-badge-compact"><bdi dir="ltr">${escapeHtml(statusBadge)}</bdi></span>` +
       (prog && prog.pct > 0 && prog.pct < 100
         ? `<progress class="vault-chunk-progress" data-chunk-progress="${prog.pct}" max="100" value="${prog.pct}">${prog.pct}%</progress>`
         : "") +
@@ -233,8 +252,8 @@ export function renderVaultStorageManagerHtml({
       `</div>` +
       `<div class="vault-pack-actions">` +
       (!downloaded
-        ? `<button type="button" class="uls-chip vault-download-btn" data-vault-download="${escapeHtml(langCode)}" data-vault-url="${escapeHtml(url)}">⬇️ ${isEn ? "Download" : "Descargar"}</button>`
-        : `<button type="button" class="uls-chip vault-delete-btn" data-vault-delete="${escapeHtml(langCode)}">🗑️ ${isEn ? "Free space" : "Liberar"}</button>`) +
+        ? `<button type="button" class="uls-chip vault-download-btn" data-vault-download="${escapeHtml(langCode)}" data-vault-url="${escapeHtml(url)}" aria-label="${escapeHtml(isEn ? `Download ${langCode}` : `Descargar ${langCode}`)}">${svgIcon("download", { size: 14 })} ${isEn ? "Get" : "Bajar"} ${isMatrix ? (isEn ? "matrix" : "matriz") : escapeHtml(langCode.toUpperCase())}</button>`
+        : `<button type="button" class="uls-chip vault-delete-btn" data-vault-delete="${escapeHtml(langCode)}" aria-label="${escapeHtml(isEn ? `Free ${langCode}` : `Liberar ${langCode}`)}">${isEn ? "Free" : "Quitar"} ${isMatrix ? (isEn ? "matrix" : "matriz") : escapeHtml(langCode.toUpperCase())}</button>`) +
       `</div>` +
       `</li>`
     );
@@ -243,7 +262,7 @@ export function renderVaultStorageManagerHtml({
   const priorityCodes = Array.from(
     new Set([
       ...(mergedLangs.includes(normActiveLang) ? [normActiveLang] : []),
-      ...mergedLangs.filter((lc) => packMap.has(lc)),
+      ...mergedLangs.filter((lc) => packMap.has(lc) || Boolean(progressByLang?.[lc]) || Boolean(errorByLang?.[lc])),
       "matrix_tier0",
     ]),
   );
@@ -253,6 +272,13 @@ export function renderVaultStorageManagerHtml({
   const filteredRemainingCodes = cleanFilter
     ? remainingCodes.filter((lc) => `${lc} ${resolveVaultPackDisplayTitle(lc, isEn, packMetaMap.get(lc))}`.toLowerCase().includes(cleanFilter))
     : remainingCodes;
+  const packWindow = sliceRecycledWindow(filteredRemainingCodes, { page: packPage, pageSize: packPageSize });
+  const packPagerHtml = renderRecycledPagerHtml({
+    ...packWindow,
+    uiLocale: isEn ? "en" : "es",
+    attrName: "data-vault-page",
+    pagerId: "vaultPacksPagerBar",
+  });
 
   const priorityRowsHtml = priorityCodes
     .map((lc) =>
@@ -261,44 +287,80 @@ export function renderVaultStorageManagerHtml({
       }),
     )
     .join("");
-  const remainingRowsHtml = filteredRemainingCodes.map((lc) => renderPackRow(lc)).join("");
+  const remainingRowsHtml = packWindow.items.map((lc) => renderPackRow(lc)).join("");
   const showQuotaCap = totalQuota > 0 && totalQuota <= 512 * 1024 * 1024;
   const quotaSuffix = showQuotaCap ? ` / ${formatMegabytes(totalQuota)} (${pct}%)` : "";
   const summaryLabel = isEn
-    ? `${installedBiblesCount} of ${mergedLangs.length} Bibles ready · ${formatMegabytes(usedBytes)}${quotaSuffix}`
-    : `${installedBiblesCount} de ${mergedLangs.length} Biblias listas · ${formatMegabytes(usedBytes)}${quotaSuffix}`;
+    ? `On this device: ${installedBiblesCount} · In catalog: ${mergedLangs.length} · ${formatMegabytes(usedBytes)}${quotaSuffix}`
+    : `En este dispositivo: ${installedBiblesCount} · En catálogo: ${mergedLangs.length} · ${formatMegabytes(usedBytes)}${quotaSuffix}`;
   const standaloneReadersHtml = [
     ["es", "Español"],
     ["en", "English"],
-    ["grc", "Ἑλληνική (grc)"],
-    ["he", "עברית (he)"],
-    ["stp", "O'dam (stp)"],
+    ["grc", 'Ἑλληνική (<bdi dir="ltr">grc</bdi>)'],
+    ["he", 'עברית (<bdi dir="ltr">he</bdi>)'],
+    ["stp", "O'dam (<bdi dir=\"ltr\">stp</bdi>)"],
   ]
-    .map(([lc, label]) => `<a class="uls-chip ek-badge-compact" href="obras/biblia/packs/${lc}/lector_offline_${lc}.html">${escapeHtml(label)}</a>`)
+    .map(([lc, label]) => `<a class="uls-chip ek-badge-compact" href="obras/biblia/packs/${lc}/lector_offline_${lc}.html">${label}</a>`)
     .join(" ");
+  const regionalZips = listRegionalDiasporaZips(distributionMirrors);
+  const regionalZipsHtml = regionalZips.length > 0
+    ? `<section id="vaultDiasporaZipsCard" class="ek-card ek-stack-xs ek-mt-xs" data-regional-zips="${regionalZips.length}">` +
+      `<strong>${svgIcon("offline", { size: 14 })} ${isEn ? `Regional diaspora bundles (<bdi dir="ltr">${regionalZips.length} ZIPs · GitHub + Archive.org</bdi>)` : `Paquetes regionales para diáspora (<bdi dir="ltr">${regionalZips.length} ZIPs · GitHub + Archive.org</bdi>)`}</strong>` +
+      `<div class="ek-row-wrap ek-mt-xs">${regionalZips.map((z) => {
+        const kb = Math.max(1, Math.round(Number(z.bytes || 0) / 1024));
+        const href = String(z.release_url || z.archive_url || "pdf/").trim();
+        const archiveLink = z.archive_url ? ` <a class="ek-meta" href="${escapeHtml(z.archive_url)}" target="_blank" rel="noopener"><bdi dir="ltr">Archive.org</bdi></a>` : "";
+        const zipTitle = isEn ? (z.title || z.filename || z.id) : (REGIONAL_DIASPORA_TITLES_ES[z.id] || z.title || z.filename || z.id);
+        return `<span class="ek-row-wrap"><a class="uls-chip ek-badge-compact" href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(zipTitle)} (<bdi dir="ltr">${kb} KB</bdi>)</a>${archiveLink}</span>`;
+      }).join(" ")}</div>` +
+      `</section>`
+    : `<section id="vaultDiasporaZipsCard" class="ek-card ek-stack-xs ek-mt-xs" data-regional-zips="link"><a class="ek-meta" href="pdf/">${isEn ? "View 7 regional ZIP bundles & Archive.org mirrors →" : "Ver los 7 ZIPs regionales y espejos en Archive.org →"}</a></section>`;
+
+  const cachedBooksCount = Array.isArray(cachedBooks) ? cachedBooks.length : 0;
+  const clearArmed = Boolean(clearCacheArmed);
+  const cachedBooksSummaryHtml =
+    `<div id="vaultCachedBooksRow" class="ek-row-between ek-row-wrap ek-mt-xs" data-cached-books-count="${cachedBooksCount}">` +
+    `<span class="ek-meta">${isEn ? `Saved offline books (Bible & Gospels): ${cachedBooksCount}` : `Libros guardados sin conexión (Biblia y Evangelios): ${cachedBooksCount}`}</span>` +
+    (cachedBooksCount > 0
+      ? (clearArmed
+        ? `<span class="ek-row-wrap" data-clear-cache-confirm-group="true"><button type="button" class="uls-chip" data-vault-clear-confirm="true">${isEn ? "Confirm clear cache" : "Confirmar borrar caché"}</button><button type="button" class="uls-chip" data-vault-clear-cancel="true">${isEn ? "Cancel" : "Cancelar"}</button></span>`
+        : `<button type="button" class="uls-chip" data-vault-clear-cached-books="true">${isEn ? "Clear cached books" : "Limpiar caché"}</button>`)
+      : "") +
+    `</div>`;
+
+  const morePacksBlockHtml = remainingCodes.length > 0
+    ? `<div class="ek-mt-xs">` +
+      `<strong class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? `All offline languages (${remainingCodes.length})` : `Todos los idiomas sin conexión (${remainingCodes.length})`}</strong>` +
+      `<input type="search" id="vaultPacksFilterInput" class="ek-input-compact ek-mt-xs ek-mb-xs" value="${escapeHtml(filterQuery)}" placeholder="${escapeHtml(isEn ? "Filter language (pt, fr, ar, stp…)" : "Filtrar idioma (pt, fr, ar, stp…)")}" aria-label="${isEn ? "Filter language (pt, fr, ar, stp...)" : "Filtrar idioma (pt, fr, ar, stp...)"}">` +
+      `<ul class="vault-pack-list vault-pack-list-compact">${remainingRowsHtml}</ul>` +
+      packPagerHtml +
+      `</div>`
+    : "";
 
   return (
-    `<section id="vaultStorageManagerPanel" class="vault-manager-card" data-vault-langs-count="${mergedLangs.length}" data-installed-packs="${packMap.size}" data-installed-fonts="${(storedFonts || []).length}" data-tier0-offline-bundle-bytes="${tier0BundleBytes}" data-total-fonts="${totalFontsCount}" data-deep-projection-keys="${Array.isArray(DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"]) ? DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"].length : 5}" data-tech-key="ekovoz_vault_v2">` +
-    `<header class="vault-manager-header">` +
-    `<strong>${isEn ? "🗄️ Offline Device Vault" : "🗄️ Bóveda sin conexión del dispositivo"}</strong>` +
-    `<span class="uls-badge" data-vault-quota-badge="true">${escapeHtml(summaryLabel)} · ${totalFontsCount} ${isEn ? "fonts" : "fuentes"} (${formatMegabytes(tier0BundleBytes)})</span>` +
+    `<section id="vaultStorageManagerPanel" class="vault-manager-card" data-standalone-offline-library="true" data-offline-cards="2" data-vault-langs-count="${mergedLangs.length}" data-installed-packs="${packMap.size}" data-installed-fonts="${(storedFonts || []).length}" data-cached-books="${cachedBooksCount}" data-tier0-offline-bundle-bytes="${tier0BundleBytes}" data-total-fonts="${totalFontsCount}" data-deep-projection-keys="${Array.isArray(DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"]) ? DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"].length : 5}" data-tech-key="ekovoz_vault_v2">` +
+    `<article id="vaultDeviceCard" class="ek-card ek-stack-sm" data-offline-card="device">` +
+    `<header class="vault-manager-header ek-row-wrap">` +
+    `<strong>${svgIcon("offline", { size: 14 })} ${isEn ? "1. On this device" : "1. En este dispositivo"}</strong>` +
+    `<span class="uls-badge" data-vault-quota-badge="true">${escapeHtml(summaryLabel)} · ${totalFontsCount} ${isEn ? "fonts" : "fuentes"} (<bdi dir="ltr">${formatMegabytes(tier0BundleBytes)}</bdi>)</span>` +
     `</header>` +
     `<progress class="vault-quota-bar" max="100" value="${pct}"${pct === 0 ? " hidden" : ""}>${pct}%</progress>` +
     `<ul class="vault-pack-list vault-pack-priority-list">${priorityRowsHtml}</ul>` +
-    `<section id="vaultStandaloneOfflineReadersCard" class="ek-card ek-stack-xs ek-mt-xs" data-standalone-readers="5">` +
-    `<strong>📖 ${isEn ? "Single-file HTML readers (open offline without installing)" : "Lectores HTML de un archivo (abren sin internet ni app)"}</strong>` +
-    `<p class="ek-meta ek-m-0">${isEn ? "Self-contained backup HTML editions ready to save or share:" : "Copias portables en HTML listas para guardar o compartir:"}</p>` +
+    cachedBooksSummaryHtml +
+    `</article>` +
+    `<article id="vaultPortableMirrorsCard" class="ek-card ek-stack-sm ek-mt-xs" data-offline-card="portable">` +
+    `<strong class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? "2. Portable copy & mirrors" : "2. Copia portátil y espejos"}</strong>` +
+    `<details id="vaultMorePacksDetails" class="r9-stratum-accordion"${cleanFilter ? " open" : ""}>` +
+    `<summary class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? `More languages (${remainingCodes.length}), offline bridges & 7 ZIPs` : `Más idiomas (${remainingCodes.length}), accesos offline y 7 ZIPs`}</summary>` +
+    `<section id="vaultStandaloneOfflineReadersCard" class="ek-card ek-stack-xs ek-mt-xs" data-standalone-readers="5" data-quine-scope-packs="${mergedLangs.length}">` +
+    `<strong>${svgIcon("book", { size: 14 })} ${isEn ? "Offline language installers & bridges" : "Accesos e instaladores sin conexión por idioma"}</strong>` +
+    `<p class="ek-meta ek-m-0">${isEn ? `5 quick installers ready · Package <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} editions):` : `5 instaladores rápidos · Paquete <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} ediciones):`}</p>` +
     `<div class="ek-row-wrap">${standaloneReadersHtml}</div>` +
     `</section>` +
-    (remainingCodes.length > 0
-      ? `<section id="vaultMorePacksDetails" class="ek-mt-xs">` +
-      `<strong class="ek-title-sm">📚 ${isEn ? `All offline languages (${remainingCodes.length})` : `Todos los idiomas sin conexión (${remainingCodes.length})`}</strong>` +
-      `<div class="ek-mt-xs">` +
-      `<input type="search" id="vaultPacksFilterInput" class="ek-input-compact ek-mb-xs" value="${escapeHtml(filterQuery)}" placeholder="${escapeHtml(isEn ? "Filter language (pt, fr, ar, stp…)" : "Filtrar idioma (pt, fr, ar, stp…)")}" aria-label="${isEn ? "Filter language (pt, fr, ar, stp...)" : "Filtrar idioma (pt, fr, ar, stp...)"}">` +
-      `<ul class="vault-pack-list vault-pack-list-compact">${remainingRowsHtml}</ul>` +
-      `</div>` +
-      `</section>`
-      : "") +
+    regionalZipsHtml +
+    morePacksBlockHtml +
+    `</details>` +
+    `</article>` +
     `</section>`
   );
 }
@@ -328,12 +390,12 @@ export function renderPortabilityResearchCardHtml({ dlEntries = [], isEn = false
   return (
     `<section id="sharePortabilityResearchCard" class="ek-card ek-stack-sm ek-mt-sm" data-downloads-manifest-count="${manifestTotalAssets}" data-llms-dossiers="${llmsMdDossiers.length}">` +
     `<div class="ek-row-between">` +
-    `<strong>🧭 ${isEn ? "Portability & Open Research Dossiers" : "Portabilidad e Investigación Abierta"}</strong>` +
+    `<strong>${svgIcon("compass", { size: 14 })} ${isEn ? "Portability & Open Research Dossiers" : "Portabilidad e Investigación Abierta"}</strong>` +
     `<span class="uls-badge" data-manifest-assets-badge="true">${manifestTotalAssets} ${isEn ? "assets" : "activos"} (${manifestTotalMb} MB) · ${manifestPacksCount} .ekpack · ${manifestFontsCount} ${isEn ? "fonts" : "fuentes"} (${fontsSizeLabel})</span>` +
     `</div>` +
     `<div class="ek-row-wrap">` +
-    `<a id="linkLlmsFullCorpus" class="uls-chip ek-btn-link" href="llms-full.txt" data-llms-full="true">📚 ${isEn ? "Full AI & Research Corpus (llms-full.txt · 32 KB)" : "Texto Completo de Investigación (llms-full.txt · 32 KB)"}</a>` +
-    `<a id="linkLlmsSummaryIndex" class="uls-chip ek-btn-link" href="llms.txt">📄 llms.txt</a>` +
+    `<a id="linkLlmsFullCorpus" class="uls-chip ek-btn-link" href="llms-full.txt" data-llms-full="true">${svgIcon("book", { size: 14 })} ${isEn ? "Full AI & Research Corpus (llms-full.txt · 32 KB)" : "Texto Completo de Investigación (llms-full.txt · 32 KB)"}</a>` +
+    `<a id="linkLlmsSummaryIndex" class="uls-chip ek-btn-link" href="llms.txt">llms.txt</a>` +
     `</div>` +
     `<section id="shareLlmsDossiersDetails" class="tech-details">` +
     `<strong>${isEn ? "34 language research sheets (web/llms/*.md)" : "34 fichas lingüísticas abiertas (web/llms/*.md)"}</strong>` +
@@ -352,14 +414,16 @@ export async function hydrateVaultStorageManagerPanel(ctx = {}) {
   const errorByLang = state.vaultErrorByLang || (state.vaultErrorByLang = {});
   const isEnUi = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
   const renderNow = async () => {
-    const [storedPacks, storedFonts, quota] = await Promise.all([
+    const [storedPacks, storedFonts, cachedBooks, quota] = await Promise.all([
       listRecordsFromIndexedDb(IDB_STORE_PACKS, idbOverride),
       listRecordsFromIndexedDb(IDB_STORE_FONTS, idbOverride),
+      listRecordsFromIndexedDb(IDB_STORE_BOOKS, idbOverride),
       estimateVaultStorageQuota(storageOverride),
     ]);
     host.innerHTML = renderVaultStorageManagerHtml({
       storedPacks,
       storedFonts,
+      cachedBooks,
       quota,
       hydratedPacks: state.hydratedPacks24 || [],
       availableLangs: state.availablePackLangs24 || [],
@@ -369,23 +433,76 @@ export async function hydrateVaultStorageManagerPanel(ctx = {}) {
       matrixTier0Url: state.matrixTier0Url || "data/packs/matrix_tier0.ekpack",
       matrixTier0Bytes: Number(state.matrixTier0Bytes) || 7562231,
       filterQuery: state.vaultFilterQuery || "",
+      packPage: state.vaultPackPage || 1,
       fontsManifest: state.fontsZstManifest || null,
+      distributionMirrors: state.distributionMirrors || null,
       uiLocale: state.uiLocale || "es",
       surfacePlane: state.surfacePlane || "editorial",
       workspaceMode: state.workspaceMode || "reader",
+      clearCacheArmed: Boolean(state._clearCacheArmed),
     });
   };
   await renderNow();
+  const isRestrictedRegime = /^R[345]$/i.test(String(state?.empiricalRegime || "R1").trim());
+  if (!isRestrictedRegime && !state.distributionMirrors && typeof loadDistributionMirrors === "function") {
+    loadDistributionMirrors({ fetchImpl })
+      .then((m) => {
+        if (m) {
+          state.distributionMirrors = m;
+          void renderNow();
+        }
+      })
+      .catch(() => { });
+  }
 
   if (typeof host.addEventListener === "function" && !host._vaultManagerBound) {
     host._vaultManagerBound = true;
     host.addEventListener("input", async (e) => {
       if (e?.target?.id === "vaultPacksFilterInput") {
+        const selPos = typeof e.target.selectionStart === "number" ? e.target.selectionStart : null;
         state.vaultFilterQuery = String(e.target.value || "");
+        state.vaultPackPage = 1;
         await renderNow();
+        const nextInp = host.querySelector?.("#vaultPacksFilterInput");
+        if (nextInp && typeof nextInp.focus === "function") {
+          nextInp.focus();
+          if (selPos !== null && typeof nextInp.setSelectionRange === "function") {
+            nextInp.setSelectionRange(selPos, selPos);
+          }
+        }
       }
     });
     host.addEventListener("click", async (e) => {
+      const pageBtn = e?.target?.closest ? e.target.closest("[data-vault-page]") : e?.target?.getAttribute?.("data-vault-page") ? e.target : null;
+      const targetPage = Number(pageBtn?.getAttribute?.("data-vault-page"));
+      if (pageBtn && !pageBtn.disabled && Number.isInteger(targetPage) && targetPage >= 1) {
+        state.vaultPackPage = targetPage;
+        await renderNow();
+        return;
+      }
+      const clrBooks = e?.target?.closest ? e.target.closest("[data-vault-clear-cached-books]") : e?.target?.getAttribute?.("data-vault-clear-cached-books") ? e.target : null;
+      if (clrBooks) {
+        state._clearCacheArmed = true;
+        await renderNow();
+        return;
+      }
+      const clrCancel = e?.target?.closest ? e.target.closest("[data-vault-clear-cancel]") : e?.target?.getAttribute?.("data-vault-clear-cancel") ? e.target : null;
+      if (clrCancel) {
+        state._clearCacheArmed = false;
+        await renderNow();
+        return;
+      }
+      const clrConfirm = e?.target?.closest ? e.target.closest("[data-vault-clear-confirm]") : e?.target?.getAttribute?.("data-vault-clear-confirm") ? e.target : null;
+      if (clrConfirm) {
+        state._clearCacheArmed = false;
+        const rows = await listRecordsFromIndexedDb(IDB_STORE_BOOKS, idbOverride);
+        for (const r of rows) {
+          const bkKey = r?.bookKey || r?.key;
+          if (bkKey) await deleteRecordFromIndexedDb(IDB_STORE_BOOKS, bkKey, idbOverride);
+        }
+        await renderNow();
+        return;
+      }
       const delBtn = e?.target?.closest ? e.target.closest("[data-vault-delete]") : e?.target?.getAttribute?.("data-vault-delete") ? e.target : null;
       const delLang = delBtn?.getAttribute?.("data-vault-delete");
       if (delLang) {

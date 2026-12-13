@@ -1,7 +1,7 @@
 // pack_route_resolver.js — Pure ES module routing `.ekpack` assets across primary `/packs/`,
 // embedded `data/packs/matrix_tier0.ekpack`, and regional overflow mounts `packs-r01..packs-r12`.
 
-export const REGIONAL_PACK_SHARD_COUNT = 12;
+const REGIONAL_PACK_SHARD_COUNT = 12;
 
 export const CORE_WEB_BOOK_NAMES_LANGS = Object.freeze(
   new Set([

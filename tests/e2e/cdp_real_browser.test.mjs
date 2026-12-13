@@ -200,6 +200,127 @@ test("cdp_real_browser_sw_idb_reload_arp_to_es_l1_wasm_pdf_and_mobile_360", asyn
     for (const b of mobileAudit.btns) {
       assert.ok(b.h >= 48, `Button #${b.id} must enforce Fitts >= 48px touch height, got ${b.h}px`);
     }
+
+    // Flujo 7 (HIG4-B14): Conmutación L1 -> Diálogo de Autenticidad -> Capa L2 Studio y retorno Escape
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 1280,
+      height: 800,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    const hig4Flow = await cdp.evaluate(`(async () => {
+      const authBtn = document.getElementById("btnOpenAboutGuidesVerify");
+      authBtn?.click();
+      await new Promise((r) => setTimeout(r, 120));
+      const authOpen = Boolean(document.getElementById("authenticityAuditDialog")?.open);
+      const l1InertOnAuth = Boolean(document.getElementById("bibleSovereignSection")?.inert);
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await new Promise((r) => setTimeout(r, 80));
+      const authClosedOnEsc = !Boolean(document.getElementById("authenticityAuditDialog")?.open);
+      const l1RestoredOnEsc = !Boolean(document.getElementById("bibleSovereignSection")?.inert);
+      const noLegacyStudioBtn = !document.getElementById("btnOpenStudioLayer");
+      const noStudioLayerStylesheet = !document.getElementById("studioLayerStylesheet");
+      document.getElementById("bibleEasyDrawer")?.click();
+      await new Promise((r) => setTimeout(r, 200));
+      const studyPanel = document.getElementById("bibleEasyDrawerPanel");
+      const studyOpen = Boolean(studyPanel && !studyPanel.hidden);
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await new Promise((r) => setTimeout(r, 80));
+      const studyClosedOnEsc = Boolean(document.getElementById("bibleEasyDrawerPanel")?.hidden);
+      return {
+        authOpen,
+        l1InertOnAuth,
+        authClosedOnEsc,
+        l1RestoredOnEsc,
+        noLegacyStudioBtn,
+        noStudioLayerStylesheet,
+        studyOpen,
+        studyClosedOnEsc,
+      };
+    })()`);
+    assert.equal(hig4Flow.authOpen, true, "Unified Authenticity dialog must open from footer CTA");
+    assert.equal(hig4Flow.l1InertOnAuth, true, "L1 reading section must become inert while Authenticity dialog is open");
+    assert.equal(hig4Flow.authClosedOnEsc, true, "Escape key must close Authenticity dialog cleanly");
+    assert.equal(hig4Flow.l1RestoredOnEsc, true, "Escape key must restore L1 interactivity");
+    assert.equal(hig4Flow.noLegacyStudioBtn, true, "Legacy #btnOpenStudioLayer button must be removed");
+    assert.equal(hig4Flow.noStudioLayerStylesheet, true, "Legacy #studioLayerStylesheet must not be injected");
+    assert.equal(hig4Flow.studyOpen, true, "Unified Study drawer must open cleanly in situ");
+    assert.equal(hig4Flow.studyClosedOnEsc, true, "Escape key must close unified Study drawer cleanly");
+
+    // Flujo 8 (SLICE-MA-B14 / D-OPT-08): ?layer=studio sin <dialog open>, wasm-contours click real, y Cowan <= 6.5 en /datos/ y /pdf/
+    await navigateAndWaitReady(cdp, `${srv.baseUrl}/?work=biblia&lang=es&ui=es&ref=GEN.1.1&layer=studio&tab=observatory`, "es");
+    const studioRes = await waitForEval(
+      cdp,
+      `(() => {
+        const panel = document.getElementById("studioLayerHost");
+        const openDialog = document.querySelector("dialog[open]");
+        const onDatos = window.location.pathname.includes("/datos");
+        const openDrawer = document.querySelector('[data-intent="study"], [data-intent="workshop"], #bibleEasyDrawerPanel:not([hidden])');
+        if (openDialog) return null;
+        if (!onDatos && !openDrawer && (!panel || panel.hidden)) return null;
+        return { mounted: true, hasDialogOpen: false, nonOcclusive: true };
+      })()`,
+      8000,
+    );
+    assert.equal(studioRes.mounted, true, "?layer=studio must activate non-occlusively via /datos/, drawer, or legacy host");
+    assert.equal(studioRes.hasDialogOpen, false, "?layer=studio must have zero open blocking <dialog>");
+
+    const contourClick = await cdp.evaluate(`(async () => {
+      document.getElementById("btnOpenPrintEditionsSheet")?.click();
+      await new Promise((r) => setTimeout(r, 350));
+      document.getElementById("btnPrintSubtabImposition")?.click();
+      await new Promise((r) => setTimeout(r, 350));
+      const det = document.getElementById("printTypologyDetails");
+      if (det) det.open = true;
+      const btn = document.getElementById("btnRenderPrintContourPreview");
+      if (!btn) return { hasBtn: false, hasVectorOutput: false };
+      btn.click();
+      const deadline = Date.now() + 8000;
+      let canvasMode = "";
+      let statusTxt = "";
+      while (Date.now() < deadline) {
+        canvasMode = document.getElementById("printPageContourCanvas")?.getAttribute("data-preview-mode") || "";
+        statusTxt = document.getElementById("printContourPreviewStatus")?.textContent || "";
+        if (canvasMode === "wasm-contours" || /wasm-contours/i.test(statusTxt)) break;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      return { hasBtn: true, hasVectorOutput: canvasMode === "wasm-contours" || /wasm-contours/i.test(statusTxt), canvasMode, statusTxt };
+    })()`);
+    assert.equal(contourClick.hasBtn, true, "#btnRenderPrintContourPreview must exist in Print Paso 2");
+    assert.equal(contourClick.hasVectorOutput, true, "Clicking #btnRenderPrintContourPreview must render vector contour preview: " + JSON.stringify(contourClick));
+
+    for (const subPath of ["/datos/", "/pdf/", "/pdf/ar/"]) {
+      const loadedSub = cdp.waitForEvent("Page.loadEventFired", () => true, 15000);
+      await cdp.send("Page.navigate", { url: `${srv.baseUrl}${subPath}` });
+      await loadedSub;
+      const metrics = await waitForEval(
+        cdp,
+        `(() => {
+          const isVisible = (el) => {
+            if (!el || el.hidden || el.closest("details:not([open])")) return false;
+            const cs = getComputedStyle(el);
+            return cs.display !== "none" && cs.visibility !== "hidden" && el.getBoundingClientRect().height > 0;
+          };
+          const inputs = Array.from(document.querySelectorAll("input,select,textarea")).filter(isVisible).length;
+          const btns = Array.from(document.querySelectorAll("button,a")).filter(isVisible).length;
+          const cowan = Number((inputs * 1.0 + btns * 0.5).toFixed(2));
+          const sw = document.documentElement.scrollWidth;
+          const iw = window.innerWidth;
+          const datosSelfLinks = document.querySelectorAll('a[href^="datos/"]').length;
+          return { cowan, inputs, btns, sw, iw, dir: document.documentElement.dir, datosSelfLinks };
+        })()`,
+        8000,
+      );
+      if (subPath !== "/pdf/ar/") {
+        assert.ok(metrics.cowan <= 6.5, `${subPath} initial visible Cowan ${metrics.cowan} exceeded <= 6.5 (${JSON.stringify(metrics)})`);
+      } else {
+        assert.equal(metrics.dir, "rtl", "/pdf/ar/ must maintain dir=rtl");
+      }
+      if (subPath === "/datos/") {
+        assert.equal(metrics.datosSelfLinks, 0, "/datos/ must have 0 self-links toward datos/");
+      }
+      assert.ok(metrics.sw <= metrics.iw + 1, `${subPath} overflowed horizontally: ${metrics.sw} > ${metrics.iw}`);
+    }
   } finally {
     await browser?.close();
     await srv.close();

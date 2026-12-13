@@ -15,7 +15,7 @@
     "components": {},
     "lint_emojis": false,
     "max_print_pages": null,
-    "max_gzip_bytes": null,
+    "max_gzip_bytes": 12288,
     "max_file_lines": null,
     "physical_dirs": {
       "web": 30000000
@@ -29,5 +29,11 @@
   },
   "required_ids": [],
   "deferred_ids": [],
-  "components": {}
+  "components": {
+    "mostrador_css": {
+      "path": "web/mostrador.css",
+      "max_gzip_bytes": 12288,
+      "lazy": false
+    }
+  }
 }

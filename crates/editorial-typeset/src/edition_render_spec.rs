@@ -21,6 +21,21 @@ pub mod ext_flags {
     pub const KNUTH_PLASS_STRICT: u8 = 1 << 1;
 }
 
+/// Evangelios V2 options stored in `EditionRenderSpec.reserved[1]` (`SLICE-EVA-V2-03`, SSOT `D-C01`).
+pub mod evangelios_flags {
+    pub const BOOKLET_4N: u8 = 1 << 0;
+    pub const PAPER_LETTER: u8 = 1 << 1;
+    pub const LARGE_PRINT_13PT: u8 = 1 << 2;
+    pub const STUDY_LAYER_V21: u8 = 1 << 3;
+}
+
+const _: () = assert!(
+    evangelios_flags::BOOKLET_4N == 0x01
+        && evangelios_flags::PAPER_LETTER == 0x02
+        && evangelios_flags::LARGE_PRINT_13PT == 0x04
+        && evangelios_flags::STUDY_LAYER_V21 == 0x08
+);
+
 /// Especificación binaria compacta (`16` bytes alineados) para cruzar C-ABI WASM (`D3-V2LE`).
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -138,6 +153,21 @@ impl EditionRenderSpec {
                 50,
                 8,
             ),
+            17 | 18 => Self::new(
+                edition_id,
+                flags::RAGGED_RIGHT | flags::HIGH_CONTRAST_PURE_BLACK | flags::MIRROR_MARGINS,
+                146,
+                16,
+                14,
+                16,
+                0,
+                115,
+                1,
+                0,
+                60,
+                0,
+            )
+            .with_ext_flags(ext_flags::OUTLINE_BOOKMARKS),
             _ => Self::new(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
         }
     }
@@ -209,6 +239,38 @@ impl EditionRenderSpec {
     #[inline]
     pub const fn has_ext_flag(self, flag: u8) -> bool {
         (self.reserved[0] & flag) != 0
+    }
+
+    #[inline]
+    pub const fn with_evangelios_options(
+        mut self,
+        booklet_4n: bool,
+        letter: bool,
+        large_print_13pt: bool,
+    ) -> Self {
+        let mut r1 = 0u8;
+        if booklet_4n {
+            r1 |= evangelios_flags::BOOKLET_4N;
+        }
+        if letter {
+            r1 |= evangelios_flags::PAPER_LETTER;
+            self.paper_code = 1;
+        } else {
+            self.paper_code = 0;
+        }
+        if large_print_13pt {
+            r1 |= evangelios_flags::LARGE_PRINT_13PT;
+            self.font_tenths_pt = 130;
+        } else {
+            self.font_tenths_pt = 115;
+        }
+        self.reserved[1] = r1;
+        self
+    }
+
+    #[inline]
+    pub const fn has_evangelios_flag(self, flag: u8) -> bool {
+        (self.reserved[1] & flag) != 0
     }
 
     #[inline]
@@ -413,5 +475,32 @@ mod tests {
         ).expect("pdf without outlines");
         let ascii_without = String::from_utf8_lossy(&pdf_without);
         assert!(!ascii_without.contains("/Type /Outlines"), "Default reserved[0]=0 must omit /Outlines");
+    }
+
+    #[test]
+    fn test_evangelios_v2_spec_17_18_preserves_16b_abi() {
+        let s17 = EditionRenderSpec::from_edition_id(17).with_evangelios_options(true, true, true);
+        let s18 = EditionRenderSpec::from_edition_id(18).with_evangelios_options(false, false, false);
+        assert_eq!(core::mem::size_of::<EditionRenderSpec>(), 16);
+        assert_eq!(s17.edition_id, 17);
+        assert_eq!(s17.font_tenths_pt, 130);
+        assert_eq!(s17.paper_code, 1);
+        assert!(s17.has_ext_flag(ext_flags::OUTLINE_BOOKMARKS));
+        assert!(s17.has_evangelios_flag(evangelios_flags::BOOKLET_4N));
+        assert!(s17.has_evangelios_flag(evangelios_flags::PAPER_LETTER));
+        assert!(s17.has_evangelios_flag(evangelios_flags::LARGE_PRINT_13PT));
+        assert!(!s17.has_evangelios_flag(evangelios_flags::STUDY_LAYER_V21));
+        assert_eq!(s18.edition_id, 18);
+        assert_eq!(s18.font_tenths_pt, 115);
+        assert_eq!(s18.paper_code, 0);
+        assert_eq!(s18.reserved[1], 0);
+
+        let wire_bytes: [u8; 16] = [17, 0x07, 146, 0, 16, 14, 16, 0, 130, 0, 1, 0, 60, 0, 0x01, 0x05];
+        let parsed = EditionRenderSpec::from_bytes_16(&wire_bytes).expect("16B wire parity");
+        assert!(parsed.has_ext_flag(ext_flags::OUTLINE_BOOKMARKS));
+        assert!(parsed.has_evangelios_flag(evangelios_flags::BOOKLET_4N));
+        assert!(!parsed.has_evangelios_flag(evangelios_flags::PAPER_LETTER));
+        assert!(parsed.has_evangelios_flag(evangelios_flags::LARGE_PRINT_13PT));
+        assert!(!parsed.has_evangelios_flag(evangelios_flags::STUDY_LAYER_V21));
     }
 }

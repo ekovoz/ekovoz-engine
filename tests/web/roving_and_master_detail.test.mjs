@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 
 import {
   attachRovingTabindex,
+  bindTopLayerDialogInspector,
+  enforceAccordionDisclosureBudget,
   renderWordMasterDetailHtml,
 } from "../../web/mostrador/roving_and_master_detail.js";
 
@@ -95,4 +97,31 @@ test("SLICE_EKO_HIG15_09B: renderWordMasterDetailHtml projects horizontal strip 
   assert.match(html, /data-master-idx="1"[^>]*aria-selected="true"/);
   assert.match(html, /<strong>ἀρχῇ<\/strong>/);
   assert.match(html, /data-md-nav="prev"/);
+});
+
+test("SLICE_H17A_17: bindTopLayerDialogInspector enforces Escape/backdrop & <= 8 open details", () => {
+  const details = Array.from({ length: 10 }, () => ({ tagName: "DETAILS", open: true, hidden: false }));
+  const listeners = new Map();
+  let triggerFocused = false;
+  const triggerEl = { focus() { triggerFocused = true; } };
+  const dialogEl = {
+    open: false,
+    attrs: {},
+    showModal() { this.open = true; },
+    close() { this.open = false; },
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    removeAttribute(k) { delete this.attrs[k]; },
+    addEventListener(ev, fn) { listeners.set(ev, fn); },
+    removeEventListener(ev) { listeners.delete(ev); },
+    querySelectorAll: () => details,
+  };
+  const ctl = bindTopLayerDialogInspector(dialogEl, { triggerEl, maxOpenDetails: 8 });
+  assert.ok(ctl);
+  ctl.open();
+  assert.equal(ctl.isOpen(), true);
+  assert.equal(details.filter((d) => d.open).length, 8);
+  listeners.get("cancel")?.({ preventDefault() { } });
+  assert.equal(ctl.isOpen(), false);
+  assert.equal(triggerFocused, true);
+  assert.equal(enforceAccordionDisclosureBudget(dialogEl, 8) <= 8, true);
 });

@@ -256,10 +256,10 @@ test('SLICE_EKO_V3UX_20_headless_chrome_reader_default_vs_studio_mode_boot', asy
         readerDom.includes('id="btnOpenPrintEditionsSheet"'),
       'SLICE-EKO-HIG8-04: retired #printFirstStageRibbon must stay absent and single-owner #btnOpenPrintEditionsSheet present',
     );
-    assert.match(
+    assert.doesNotMatch(
       readerDom,
-      /<button[^>]*id="tabWorkEvangelios"[^>]*\bhidden\b/,
-      'R11 intentional draft gate: #tabWorkEvangelios must stay hidden on default es view',
+      /<button[^>]*id="tabWorkEvangelios"[^>]*(?<!aria-)\bhidden\b/,
+      'Evangelios V2 is now public: #tabWorkEvangelios must be visible on default es view',
     );
     const stpStageDom = await dumpDomWithChrome(`${srv.baseUrl}/?ui=es&lang=stp&ref=MAT.5.1`);
     assert.ok(
@@ -295,32 +295,25 @@ test('SLICE_EKO_V3UX_20_headless_chrome_felices_27_plates_and_evangelios_unified
       'Felices indicator must never render NaN / 27',
     );
 
-    const publicDegradedDom = await dumpDomWithChrome(`${srv.baseUrl}/?work=evangelios&week=s01&ui=es&lang=es`);
-    assert.match(
-      publicDegradedDom,
-      /<button[^>]*id="tabWorkEvangelios"[^>]*\bhidden\b/,
-      'R11 intentional draft gate: public chrome must keep #tabWorkEvangelios hidden',
-    );
-    assert.match(
-      publicDegradedDom,
-      /<body[^>]*data-active-work="biblia"/,
-      'R11 intentional draft gate: ?work=evangelios without ?preview=1 must degrade cleanly to biblia',
-    );
-
-    const evangeliosDom = await dumpDomWithChrome(`${srv.baseUrl}/?work=evangelios&preview=1&ui=es&lang=es`);
-    assert.ok(
-      evangeliosDom.includes('id="sovereignCorpusLangBtn"') && !evangeliosDom.includes('id="evangeliosGlobalLangBadge"'),
-      'Evangelios view must rely on unified #sovereignCorpusLangBtn without duplicate badge',
-    );
-    assert.ok(
-      evangeliosDom.includes('id="evangeliosDraftPreviewBadge"') &&
-        !/<span[^>]*id="evangeliosDraftPreviewBadge"[^>]*\bhidden\b/.test(evangeliosDom),
-      'R11: preview=1 mode must display discrete #evangeliosDraftPreviewBadge',
+    const evangeliosDom = await dumpDomWithChrome(`${srv.baseUrl}/?work=evangelios&ui=es&lang=es`);
+    assert.doesNotMatch(
+      evangeliosDom,
+      /<button[^>]*id="tabWorkEvangelios"[^>]*(?<!aria-)\bhidden\b/,
+      'Evangelios V2 public: #tabWorkEvangelios must be visible',
     );
     assert.match(
       evangeliosDom,
-      /<select[^>]*id="evangeliosLangSelect"[^>]*\bhidden\b/,
-      'Legacy duplicate Evangelios <select> must stay hidden in favor of global corpus pill',
+      /<body[^>]*data-active-work="evangelios"/,
+      'Evangelios V2 public: ?work=evangelios must boot directly into evangelios',
+    );
+    assert.ok(
+      evangeliosDom.includes('id="sovereignCorpusLangBtn"') && evangeliosDom.includes('id="evangeliosV2Host"'),
+      'Evangelios V2 view must mount #evangeliosV2Host cleanly',
+    );
+    assert.equal(
+      evangeliosDom.includes('id="evangeliosLangSelect"') || evangeliosDom.includes('id="evangeliosMainHeading"'),
+      false,
+      'Dead duplicate #evangeliosLangSelect and #evangeliosMainHeading must stay pruned from Evangelios V2 section',
     );
   } finally {
     await srv.close();
@@ -427,14 +420,19 @@ test('SLICE_EKO_HIG6_15_dual_viewport_1440_and_360_parity', async () => {
       assert.doesNotMatch(checkRes.kindOpt, /ROM\.1\.16\s*·\s*H\d+/i, `ROM.1.16 target must not use H... at ${vp.width}px: ${checkRes.kindOpt}`);
 
       const hig7Metrics = await cdp.evaluate(`(() => {
-        const tabs = Array.from(document.querySelectorAll('#bibleProgressiveSheetDoors > button'));
+        const tabs = Array.from(document.querySelectorAll('#sovereignWorkActions > button'));
         const tabTops = tabs.map((b) => Math.round(b.getBoundingClientRect().top));
         const maxTabDeltaY = tabTops.length ? Math.max(...tabTops) - Math.min(...tabTops) : 0;
+        const headerRect = document.getElementById('sovereignTopBar')?.getBoundingClientRect?.();
+        const headerH = headerRect ? Math.round(headerRect.height) : 0;
         const rxPanel = document.getElementById('opticalReceiverRxPanel');
         const detailsLen = Array.from(document.querySelectorAll('details')).filter((d) => !d.closest('[hidden]')).length;
-        return { maxTabDeltaY, rxHidden: rxPanel ? rxPanel.hidden : true, detailsLen };
+        return { maxTabDeltaY, headerH, rxHidden: rxPanel ? rxPanel.hidden : true, detailsLen };
       })()`);
-      assert.ok(hig7Metrics.maxTabDeltaY <= 4, `Inspector 4 tabs must stay on 1 line at ${vp.width}px, deltaY=${hig7Metrics.maxTabDeltaY}`);
+      assert.ok(hig7Metrics.maxTabDeltaY <= 4, `Header action buttons must stay on 1 line at ${vp.width}px, deltaY=${hig7Metrics.maxTabDeltaY}`);
+      if (vp.width >= 1024) {
+        assert.ok(hig7Metrics.headerH <= 64, `Desktop header height (${hig7Metrics.headerH}px) must stay compact <= 64px`);
+      }
       assert.equal(hig7Metrics.rxHidden, true, `opticalReceiverRxPanel must stay hidden in TX at ${vp.width}px`);
       assert.ok(hig7Metrics.detailsLen <= 18, `Live <details> (${hig7Metrics.detailsLen}) must stay <= 18 at ${vp.width}px`);
     }

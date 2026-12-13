@@ -716,32 +716,51 @@ pub fn emit_field_pdf_documents(workspace_root: &Path) -> Result<Value, String> 
         fs::create_dir_all(&p_dir).map_err(|e| format!("create_dir_all {:?}: {}", p_dir, e))?;
         let quine_dst = p_dir.join(format!("lector_offline_{}.html", lang_code));
         let dir_attr = if lang_code == "he" { "rtl" } else { "ltr" };
-        let (page_title, summary_copy, body_copy, vault_cta, reader_cta, dl_cta) = if lang_code == "en" {
-            (
-                "Offline Bible Pack & Portable Copy",
-                "Verified offline scripture pack (66 books · 1,189 chapters · 31,102 verses · CC0 1.0).",
-                "Open the Offline Device Vault below to save your portable single-file HTML reader or download the verified pack.",
-                "🗄️ Open Offline Vault & Portable Copy",
-                "← Read in Ekovoz",
-                "⬇ Download portable pack",
-            )
-        } else {
-            let sum = if lang_code == "stp" {
-                "Paquete bíblico O'dam sin conexión (27 libros del Nuevo Testamento en O'dam + ayuda en español para Antiguo Testamento · CC0 1.0)."
-            } else {
-                "Paquete bíblico verificado sin conexión (66 libros · 1,189 capítulos · 31,102 versículos · CC0 1.0)."
+        let (page_title, summary_copy, body_copy, vault_cta, reader_cta, dl_cta) =
+            match lang_code {
+                "en" => (
+                    "Offline Bible Pack & Portable Copy",
+                    "Verified offline scripture pack (66 books · 1,189 chapters · 31,102 verses · CC0 1.0).",
+                    "Open the Offline Device Vault below to save your portable single-file HTML reader or download the verified pack.",
+                    "🗄️ Open Offline Vault & Portable Copy",
+                    "← Read in Ekovoz",
+                    "⬇ Download portable pack",
+                ),
+                "grc" => (
+                    "Βιβλίον ἐκτὸς δικτύου · Φορητὸν ἀντίγραφον",
+                    "Περιεκτικὸν βιβλικὸν κείμενον (66 βιβλία · 1.189 κεφάλαια · 31.102 στίχοι · CC0 1.0).",
+                    "Ἄνοιξον τὸ θησαυροφυλάκιον ἐκτὸς δικτύου διὰ τὸ φορητὸν HTML ἢ τὴν λῆψιν τοῦ πακέτου.",
+                    "🗄️ Θησαυροφυλάκιον ἐκτὸς δικτύου",
+                    "← Ἀνάγνωσις ἐν Ekovoz",
+                    "⬇ Λῆψις πακέτου",
+                ),
+                "he" => (
+                    "מאגר מקרא לא־מקוון · עותק נייד",
+                    "חבילת מקרא מאומתת (66 ספרים · 1,189 פרקים · 31,102 פסוקים · CC0 1.0).",
+                    "פתח את הכספת הלא־מקוונת לשמירת קורא HTML נייד בקובץ יחיד או להורדת החבילה.",
+                    "🗄️ פתח כספת לא־מקוונת",
+                    "→ קריאה ב־Ekovoz",
+                    "⬇ הורד חבילה ניידת",
+                ),
+                "stp" => (
+                    "<bdi dir=\"ltr\">O'dam Biblia ba'aichim</bdi>",
+                    "<bdi dir=\"ltr\">27 libros Nuevo Testamento O'dam + español · CC0 1.0.</bdi>",
+                    "<bdi dir=\"ltr\">Tu'm bui' ñich: HTML portátil / pakete .ekpack.</bdi>",
+                    "🗄️ <bdi dir=\"ltr\">Bóveda / HTML portátil</bdi>",
+                    "← <bdi dir=\"ltr\">Ekovoz (stp)</bdi>",
+                    "⬇ <bdi dir=\"ltr\">Pakete .ekpack</bdi>",
+                ),
+                _ => (
+                    "Paquete Offline y Lector Portátil",
+                    "Paquete bíblico verificado sin conexión (66 libros · 1,189 capítulos · 31,102 versículos · CC0 1.0).",
+                    "Desde aquí puedes abrir la bóveda sin conexión para guardar o generar tu lector HTML portátil de un solo archivo, o descargar el paquete bíblico verificado.",
+                    "🗄️ Abrir Bóveda sin conexión y Lector portátil",
+                    "← Leer en Ekovoz",
+                    "⬇ Descargar paquete portátil",
+                ),
             };
-            (
-                "Paquete Offline y Lector Portátil",
-                sum,
-                "Desde aquí puedes abrir la bóveda sin conexión para guardar o generar tu lector HTML portátil de un solo archivo, o descargar el paquete bíblico verificado.",
-                "🗄️ Abrir Bóveda sin conexión y Lector portátil",
-                "← Leer en Ekovoz",
-                "⬇ Descargar paquete portátil",
-            )
-        };
         let quine_html = format!(
-            "<!doctype html><html lang=\"{lang}\" dir=\"{dir}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Ekovoz · {page_title} ({lang})</title><style>body{{margin:0;background:#f8f5f0;color:#1c1917;font-family:system-ui,-apple-system,sans-serif;line-height:1.55}}main{{max-width:42rem;margin:0 auto;padding:1.25rem}}h1{{font-size:1.35rem;margin:.5rem 0}}nav{{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1rem}}a{{min-height:48px;display:inline-flex;align-items:center;padding:.55rem .95rem;border-radius:10px;border:1px solid #d6cec2;background:#fff;color:#1c1917;font-weight:600;text-decoration:none}}a.p{{background:#1c1917;color:#fff;border-color:#1c1917}}</style></head><body><main><h1>Ekovoz · {page_title} ({lang})</h1><p>{summary}</p><p>{body}</p><nav><a class=\"p\" href=\"../../../../?work=biblia&ui={lang}&lang={lang}&intent=vault\">{vault_cta}</a><a href=\"../../../../index.html?lang={lang}\">{reader_cta}</a><a href=\"../../../../packs/{lang}.ekpack\" download=\"biblia_{lang}.ekpack\">{dl_cta} ({lang})</a></nav></main></body></html>",
+            "<!doctype html><html lang=\"{lang}\" dir=\"{dir}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Ekovoz · {page_title} ({lang})</title><style>body{{margin:0;background:#f8f5f0;color:#1c1917;font-family:system-ui,-apple-system,sans-serif;line-height:1.55}}main{{max-width:42rem;margin:0 auto;padding:1.25rem}}h1{{font-size:1.35rem;margin:.5rem 0}}nav{{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1rem}}a{{min-height:48px;display:inline-flex;align-items:center;padding:.55rem .95rem;border-radius:10px;border:1px solid #d6cec2;background:#fff;color:#1c1917;font-weight:600;text-decoration:none}}a.p{{background:#1c1917;color:#fff;border-color:#1c1917}}</style></head><body><main><h1><bdi dir=\"ltr\">Ekovoz</bdi> · {page_title} (<bdi dir=\"ltr\">{lang}</bdi>)</h1><p>{summary}</p><p>{body}</p><nav><a class=\"p\" href=\"../../../../?work=biblia&ui={lang}&lang={lang}&intent=vault\">{vault_cta}</a><a href=\"../../../../index.html?lang={lang}\">{reader_cta}</a><a href=\"../../../../packs/{lang}.ekpack\" download=\"biblia_{lang}.ekpack\">{dl_cta} (<bdi dir=\"ltr\">{lang}</bdi>)</a></nav></main></body></html>",
             lang = lang_code,
             dir = dir_attr,
             page_title = page_title,
@@ -770,7 +789,6 @@ pub fn emit_field_pdf_documents(workspace_root: &Path) -> Result<Value, String> 
         "08_bolsillo_misionero",
         "09_atril_liturgico",
         "10_evangelio_14_pericopas",
-        "11_braille_nemeth_b70",
         "12_dislexia_espaciado_amplio",
         "13_contraste_extremo_baja_vision",
         "14_pliego_mural_comunitario",
@@ -791,14 +809,15 @@ pub fn emit_field_pdf_documents(workspace_root: &Path) -> Result<Value, String> 
             "[profile]\nid = \"{}\"\nschema = \"ekovoz.editorial_profile.v1\"\nlicense = \"CC0-1.0\"\n",
             prof_id
         );
-        let p1 = prof_dir.join(format!("{}.toml", prof_id));
-        if !p1.exists() {
-            write_atomic(&p1, toml_body.as_bytes())?;
-        }
         if prof_id.starts_with("G_") {
             let p2 = ramas_dir.join(format!("{}.toml", prof_id));
             if !p2.exists() {
                 write_atomic(&p2, toml_body.as_bytes())?;
+            }
+        } else {
+            let p1 = prof_dir.join(format!("{}.toml", prof_id));
+            if !p1.exists() {
+                write_atomic(&p1, toml_body.as_bytes())?;
             }
         }
     }

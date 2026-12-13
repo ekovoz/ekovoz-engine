@@ -8,7 +8,7 @@ import {
   parseInitialRouteAndLocale,
   resolveDefaultCorpusLangForUi,
   serializeMostradorRouteQuery,
-} from "../../web/mostrador/evangelios.js";
+} from "../../web/mostrador/url_route_lens.js";
 import { bootBrowserMostrador } from "../../web/mostrador.js";
 import {
   WORK_LIFECYCLE,
@@ -24,126 +24,80 @@ const REPO_ROOT = path.resolve(__dirname, "../..");
 const INDEX_HTML = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
 const SW_SRC = fs.readFileSync(path.join(REPO_ROOT, "web/sw.js"), "utf8");
 
-test("SLICE_R11_01: WORK_LIFECYCLE declara evangelios=draft y ?preview=1 solo desbloquea borradores explícitos", () => {
+test("SLICE_EVA_V2_28: WORK_LIFECYCLE declara evangelios=public y todas las obras soberanas son visibles", () => {
   assert.equal(Object.isFrozen(WORK_LIFECYCLE), true);
   assert.equal(WORK_LIFECYCLE.biblia, "public");
   assert.equal(WORK_LIFECYCLE.felices, "public");
-  assert.equal(WORK_LIFECYCLE.evangelios, "draft");
+  assert.equal(WORK_LIFECYCLE.evangelios, "public");
 
   assert.deepEqual(parsePreviewWorksParam(""), []);
   assert.deepEqual(parsePreviewWorksParam("0"), []);
-  assert.deepEqual(parsePreviewWorksParam("1"), ["evangelios"]);
-  assert.deepEqual(parsePreviewWorksParam("true"), ["evangelios"]);
-  assert.deepEqual(parsePreviewWorksParam("evangelios,unknown"), ["evangelios"]);
+  assert.deepEqual(parsePreviewWorksParam("1"), []);
 
   assert.equal(isWorkVisible("biblia", {}), true);
   assert.equal(isWorkVisible("felices", {}), true);
-  assert.equal(isWorkVisible("evangelios", {}), false);
-  assert.equal(isWorkVisible("evangelios", { previewWorks: ["evangelios"] }), true);
-  assert.equal(isWorkVisible("evangelios", { preview: "1" }), true);
+  assert.equal(isWorkVisible("evangelios", {}), true);
 
-  assert.equal(resolvePublicOrPreviewWork("evangelios", {}), "biblia");
-  assert.equal(resolvePublicOrPreviewWork("evangelios", { previewWorks: ["evangelios"] }), "evangelios");
+  assert.equal(resolvePublicOrPreviewWork("evangelios", {}), "evangelios");
 });
 
-test("SLICE_R11_02: Router degrada ?work=evangelios sin ?preview=1 hacia biblia y permite ?preview=1", () => {
-  const blocked = parseInitialRouteAndLocale({
-    search: "?work=evangelios&week=s01&lang=es&ui=es",
+test("SLICE_EVA_V2_21_28: Router resuelve ?work=evangelios, week=s08 y enc=mrk-05 en público sin ?preview=1", () => {
+  const pubEv = parseInitialRouteAndLocale({
+    search: "?work=evangelios&week=s08&enc=mrk-05&lang=es&ui=es",
   });
-  assert.equal(blocked.work, "biblia");
-  assert.equal(blocked.blockedDraftWork, "evangelios");
-  assert.equal(blocked.degradedWeek, "s01");
-  assert.equal(blocked.week, null);
-
-  const allowed = parseInitialRouteAndLocale({
-    search: "?work=evangelios&preview=1&week=s08&lang=es&ui=es",
-  });
-  assert.equal(allowed.work, "evangelios");
-  assert.equal(allowed.blockedDraftWork, null);
-  assert.equal(allowed.week, "s08");
+  assert.equal(pubEv.work, "evangelios");
+  assert.equal(pubEv.blockedDraftWork, null);
+  assert.equal(pubEv.week, "s08");
+  assert.equal(pubEv.encounterId, "mrk-05");
 
   const serPublic = serializeMostradorRouteQuery({
     activeWork: "evangelios",
     evangeliosWeekId: "s08",
+    evangeliosEncounterId: "mrk-05",
     lang: "es",
     uiLocale: "es",
     book: "MAT",
     chapter: 5,
     verse: 3,
   });
-  assert.match(serPublic, /work=biblia/);
+  assert.match(serPublic, /work=evangelios/);
+  assert.match(serPublic, /week=s08/);
+  assert.match(serPublic, /enc=mrk-05/);
   assert.doesNotMatch(serPublic, /preview=/);
-
-  const serPreview = serializeMostradorRouteQuery({
-    activeWork: "evangelios",
-    previewWorks: ["evangelios"],
-    previewParam: "1",
-    evangeliosWeekId: "s08",
-    lang: "es",
-    uiLocale: "es",
-    book: "MAT",
-    chapter: 5,
-    verse: 3,
-  });
-  assert.match(serPreview, /work=evangelios/);
-  assert.match(serPreview, /preview=1/);
-  assert.match(serPreview, /week=s08/);
 });
 
-test("SLICE_R11_03: HTML estatico oculta #tabWorkEvangelios y accesos gn/quc sin ?preview=1", () => {
-  assert.match(INDEX_HTML, /<button[^>]*id="tabWorkEvangelios"[^>]*\bhidden\b/);
-  assert.match(INDEX_HTML, /<button[^>]*id="quickWorkLangGn"[^>]*\bhidden\b/);
-  assert.match(INDEX_HTML, /<button[^>]*id="quickWorkLangQuc"[^>]*\bhidden\b/);
-  assert.match(INDEX_HTML, /<option value="gn"[^>]*data-work-scope="evangelios"[^>]*\bhidden\b/);
-  assert.match(INDEX_HTML, /id="evangeliosDraftPreviewBadge"[^>]*\bhidden\b/);
+test("SLICE_EVA_V2_25_28: HTML estático expone #tabWorkEvangelios público sin '52 Láminas' ni controles V1", () => {
+  assert.doesNotMatch(INDEX_HTML, /<button[^>]*id="tabWorkEvangelios"[^>]*\bhidden\b/);
+  assert.doesNotMatch(INDEX_HTML, /52\s+Láminas|The Gospels \(52\)/);
+  assert.doesNotMatch(INDEX_HTML, /data-work-scope="evangelios"/);
+  assert.match(INDEX_HTML, /id="evangeliosV2Host"/);
 
-  const mkEl = (id, scoped = false) => ({
+  const mkEl = (id) => ({
     id,
     hidden: false,
     disabled: false,
     textContent: "",
-    attrs: scoped ? { "data-work-scope": "evangelios" } : {},
-    setAttribute(k, v) {
-      this.attrs[k] = String(v);
-    },
-    getAttribute(k) {
-      return this.attrs[k] ?? null;
-    },
+    attrs: {},
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    getAttribute(k) { return this.attrs[k] ?? null; },
   });
-
-  const scopedNodes = [
-    mkEl("quickWorkLangGn", true),
-    mkEl("quickWorkLangQuc", true),
-    mkEl("optGn", true),
-  ];
   const nodeMap = new Map([
     ["bibleSovereignSection", mkEl("bibleSovereignSection")],
     ["felicesSovereignSection", mkEl("felicesSovereignSection")],
     ["evangeliosSovereignSection", mkEl("evangeliosSovereignSection")],
     ["tabWorkEvangelios", mkEl("tabWorkEvangelios")],
-    ["evangeliosDraftPreviewBadge", mkEl("evangeliosDraftPreviewBadge")],
   ]);
   const mockDoc = {
     documentElement: mkEl("html"),
     body: mkEl("body"),
     getElementById: (id) => nodeMap.get(id) || null,
-    querySelectorAll: (sel) => (sel === '[data-work-scope="evangelios"]' ? scopedNodes : []),
+    querySelectorAll: () => [],
   };
 
   projectSurfaceLayoutFromState({ activeWork: "evangelios", previewWorks: [], uiLocale: "es" }, mockDoc);
-  assert.equal(nodeMap.get("tabWorkEvangelios").hidden, true);
-  assert.equal(nodeMap.get("evangeliosSovereignSection").hidden, true);
-  assert.equal(nodeMap.get("bibleSovereignSection").hidden, false);
-  assert.equal(nodeMap.get("evangeliosDraftPreviewBadge").hidden, true);
-  assert.equal(scopedNodes.every((n) => n.hidden && n.disabled), true);
-
-  projectSurfaceLayoutFromState({ activeWork: "evangelios", previewWorks: ["evangelios"], uiLocale: "es" }, mockDoc);
   assert.equal(nodeMap.get("tabWorkEvangelios").hidden, false);
   assert.equal(nodeMap.get("evangeliosSovereignSection").hidden, false);
   assert.equal(nodeMap.get("bibleSovereignSection").hidden, true);
-  assert.equal(nodeMap.get("evangeliosDraftPreviewBadge").hidden, false);
-  assert.match(nodeMap.get("evangeliosDraftPreviewBadge").textContent, /Borrador/i);
-  assert.equal(scopedNodes.every((n) => !n.hidden && !n.disabled), true);
 });
 
 test("SLICE_R11_05: Arranque alinea uiLocale con el corpus inicial por defecto sin mezclar en+es", async () => {
@@ -194,36 +148,42 @@ test("SLICE_R11_05: Arranque alinea uiLocale con el corpus inicial por defecto s
   assert.deepEqual([ctrlEs.state.uiLocale, ctrlEs.state.lang], ["es", "es"]);
 });
 
-test("SLICE_R11_04: SW sirve /data/evangelios/corpus.json bajo demanda sin inflar precache inicial y conserva /mostrador/evangelios.js", () => {
+test("SLICE_R11_04: SW sirve artefactos Evangelios V2 cache-first sin /data/evangelios/corpus.json", async () => {
+  const { classifyRequestRoute } = await import("../../web/mostrador/sw_routing_core.js");
   assert.equal(CORE_ROUTER_ASSETS.includes("/data/evangelios/corpus.json"), false);
   assert.equal(CORE_ROUTER_ASSETS.includes("/mostrador/evangelios.js"), true);
-  assert.equal(SW_SRC.includes('"/data/evangelios/corpus.json"'), false);
-  assert.equal(SW_SRC.includes('"/mostrador/evangelios.js"'), true);
+  assert.equal(CORE_ROUTER_ASSETS.includes("/mostrador/evangelios_v2_boot.js"), true);
+  assert.equal(classifyRequestRoute("/data/evangelios/plan_evangelios_v2.json", { offlineOptIn: false }), "cache-first");
+  assert.equal(classifyRequestRoute("/data/archive_evangelios_v2.json", { offlineOptIn: false }), "cache-first");
+  assert.equal(classifyRequestRoute("/data/evangelios/profiles_shelf_v2.json", { offlineOptIn: true }), "cache-first");
+  assert.equal(SW_SRC.includes('"/mostrador/evangelios_v2_boot.js"'), true);
+  assert.match(SW_SRC, /work_shell_router\.js/);
+  const routerMod = await import("../../web/mostrador/work_shell_router.js");
+  assert.equal(routerMod.resolveWorkShellDescriptor("evangelios").drawerAdapter.printMode, "booklet-4n");
+  assert.equal(routerMod.resolveWorkShellDescriptor("biblia").sectionId, "bibleSovereignSection");
 });
 
-test("SLICE_EKO_EXIT_17: ui_capabilities intent_contracts max_hops<=2 and evangelios draft intact", async () => {
+test("SLICE_EKO_EXIT_17: ui_capabilities intent_contracts max_hops<=2 and evangelios public", async () => {
   const { resolveCapabilityIntentLayer, INTENT_CAPABILITY_CONTRACT } = await import(
     "../../web/mostrador/dom_projection_contracts.js"
   );
   assert.ok(INTENT_CAPABILITY_CONTRACT.exit_print.maxHops <= 2);
   assert.equal(resolveCapabilityIntentLayer("share").sheet, "share");
-  assert.equal(WORK_LIFECYCLE.evangelios, "draft");
+  assert.equal(WORK_LIFECYCLE.evangelios, "public");
   const caps = fs.readFileSync(path.join(REPO_ROOT, "web/ui_capabilities.toml"), "utf8");
   assert.match(caps, /\[intent_contracts\][\s\S]*max_hops\s*=\s*2/);
 });
 
-test("SLICE_EKO_HIG3_12: computeSisterWorksCascade enforces R11 gate unless evangelios is in previewWorks", async () => {
+test("SLICE_EKO_HIG3_12: computeSisterWorksCascade includes evangelios in public mode", async () => {
   const { computeSisterWorksCascade } = await import("../../web/mostrador/mejorar_locks_pda.js");
   const publicCascade = computeSisterWorksCascade({ strongId: "H0430", previewWorks: [] });
-  assert.equal(publicCascade.sisterWorks.some((w) => w.workId === "evangelios"), false);
-  const previewCascade = computeSisterWorksCascade({ strongId: "H0430", previewWorks: ["evangelios"] });
-  assert.equal(previewCascade.sisterWorks.some((w) => w.workId === "evangelios"), true);
+  assert.equal(publicCascade.sisterWorks.some((w) => w.workId === "evangelios"), true);
   const { renderCascadeAndLadderHtml, renderWorkshopSubmitTrayHtml } = await import("../../web/mostrador/mejorar_renderers.js");
-  assert.doesNotMatch(renderCascadeAndLadderHtml({ lang: "es", uiLocale: "es" }), /Evangelios/);
+  assert.match(renderCascadeAndLadderHtml({ lang: "es", uiLocale: "es" }), /data-ladder-ref="JHN\.1\.1"/);
   assert.match(renderWorkshopSubmitTrayHtml({ lang: "es", uiLocale: "es", trayItems: [] }), /id="workshopSubmitPanel"/);
   const { renderLocalizedFelicesPlateCardHtml } = await import("../../web/mostrador/felices_stage_controller.js");
   const faCard = renderLocalizedFelicesPlateCardHtml({ plateIndex: 2, lang: "fa", dir: "rtl", uiLocale: "es" });
   assert.match(faCard, /data-active-lang-pill="true"><bdi>[^<]*FA<\/bdi>/);
   const i18nSrc = fs.readFileSync(path.join(REPO_ROOT, "web/i18n_ui.js"), "utf8");
-  assert.match(i18nSrc, /im\.hidden=false/);
+  assert.match(i18nSrc, /im\.hidden=hideSpanishCover/);
 });

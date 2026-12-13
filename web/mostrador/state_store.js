@@ -50,6 +50,7 @@ export const STORE_DOMAIN_OWNERS = Object.freeze({
   activeBranchId: "print",
   activeTypologyId: "print",
   activeStrongId: "study",
+  workshopDraftByKey: "workshop",
 });
 
 export const VALID_ACTIVE_INTENTS = Object.freeze([
@@ -57,17 +58,18 @@ export const VALID_ACTIVE_INTENTS = Object.freeze([
   "study",
   "print",
   "share",
+  "offline",
   "workshop",
 ]);
 
 /**
- * Canónica 3-Intenciones (`D1-HIG8`): colapsa las 5 sub-rutas del store en
- * 3 intenciones de primer nivel con dueño único (`read` | `print` | `studio`).
+ * Canónica de intenciones con dueño único por hoja (`read` | `print` | `study` | `share` | `offline` | `workshop`).
  */
 const PRIMARY_INTENT_GROUPS = Object.freeze({
   read: "read",
   print: "print",
   share: "share",
+  offline: "offline",
   study: "study",
   workshop: "workshop",
 });
@@ -83,6 +85,7 @@ export const VALID_ACTIVE_MODALS = Object.freeze([
   "preview",
   "plate",
   "appearance",
+  "authenticity",
   "spotlight",
   "support",
 ]);
@@ -163,8 +166,15 @@ export function createEkovozStore(initialState = {}, options = {}) {
     printConfig: DEFAULT_PRINT_CONFIG,
     activeBranchId: null,
     activeTypologyId: null,
+    workshopDraftByKey: {},
     corpusLang: initialState.lang || state.lang || "es",
     uiLocale: initialState.uiLocale || state.uiLocale || "en",
+    verifiedOverlaysByOsis: null,
+    overlayRevision: 0,
+    lastWorkshopSubmitMessage: "",
+    lastProsodyAlignment: null,
+    sessionApprovedVerses: [],
+    i18nDict: null,
   };
   for (const [k, v] of Object.entries(defaults)) {
     if (state[k] === undefined) state[k] = v;
@@ -371,13 +381,14 @@ function normalizeSheetId(rawSheetName) {
   const clean = String(rawSheetName).trim().toLowerCase();
   if (clean === "improve" || clean === "workshop") return "field";
   if (clean === "dosis") return "share";
-  if (["study", "print", "field", "share"].includes(clean)) return clean;
+  if (clean === "vault" || clean === "boveda" || clean === "bóveda") return "offline";
+  if (["study", "print", "field", "share", "offline"].includes(clean)) return clean;
   return null;
 }
 
 function sheetToIntentId(sheetId) {
   if (sheetId === "field" || sheetId === "improve") return "workshop";
-  if (sheetId === "study" || sheetId === "print" || sheetId === "share") return sheetId;
+  if (sheetId === "study" || sheetId === "print" || sheetId === "share" || sheetId === "offline") return sheetId;
   return "read";
 }
 
@@ -385,7 +396,7 @@ function normalizeIntentId(rawIntent) {
   if (!rawIntent) return "read";
   const clean = String(rawIntent).trim().toLowerCase();
   if (clean === "field" || clean === "improve" || clean === "workshop") return "workshop";
-  if (clean === "vault") return "print";
+  if (clean === "vault" || clean === "offline" || clean === "boveda" || clean === "bóveda") return "offline";
   if (clean === "dosis" || clean === "share") return "share";
   if (clean === "study" || clean === "print" || clean === "read") return clean;
   return "read";
@@ -440,7 +451,9 @@ export function setActiveIntent(store, rawIntent, opts = {}) {
     closeSheet(store);
     return "read";
   }
-  const sheetId = cleanIntent === "workshop" ? "field" : cleanIntent;
+  const sheetId = Object.prototype.hasOwnProperty.call(opts, "sheetId")
+    ? opts.sheetId
+    : (cleanIntent === "workshop" ? "field" : cleanIntent);
   const mobileOpen =
     typeof opts?.mobileSheetOpen === "boolean"
       ? opts.mobileSheetOpen
@@ -497,7 +510,7 @@ export function toggleSheet(store, rawSheetName) {
 export const WORK_LIFECYCLE = Object.freeze({
   biblia: "public",
   felices: "public",
-  evangelios: "draft", // INTENCIONAL (R11): deshabilitado por defecto; requiere ?preview=1
+  evangelios: "public",
 });
 
 export function isRegisteredWorkId(workId, lifecycle = WORK_LIFECYCLE) {
@@ -505,12 +518,21 @@ export function isRegisteredWorkId(workId, lifecycle = WORK_LIFECYCLE) {
   return Boolean(key && Object.prototype.hasOwnProperty.call(lifecycle, key));
 }
 
+const ALLOWED_SHEETS_BY_WORK = Object.freeze({
+  biblia: new Set(["print", "study", "share", "offline", "field"]),
+  felices: new Set(["print", "share", "offline"]),
+  evangelios: new Set(["print", "share", "offline"]),
+});
+
 export function setActiveWork(store, workId, lifecycle = WORK_LIFECYCLE) {
   if (!store || typeof store.setState !== "function") return "biblia";
   const cleanWork = isRegisteredWorkId(workId, lifecycle) ? String(workId).trim().toLowerCase() : "biblia";
+  const curSheet = store.getState?.()?.activeSheet || null;
+  const allowed = ALLOWED_SHEETS_BY_WORK[cleanWork] || ALLOWED_SHEETS_BY_WORK.biblia;
+  const shouldCloseSheet = Boolean(curSheet && !allowed.has(curSheet));
   store.batch?.(({ setState }) => {
     setState({ activeWork: cleanWork }, "work");
-    if (cleanWork !== "biblia") {
+    if (shouldCloseSheet) {
       setState({ activeSheet: null, mobileSheetOpen: false }, "sheet");
       setState({ activeIntent: "read" }, "surface");
     }

@@ -325,6 +325,26 @@ pub fn render_inglis_4hole_pdf_operators(
     spread_h_mm: f64,
     is_rtl: bool,
 ) -> String {
+    render_inglis_4hole_pdf_operators_styled(spine_x_pt, spread_h_pt, spread_h_mm, is_rtl, false)
+}
+
+/// Variante estrictamente binaria `#000000` (`0%` grises `D30` / `H147a`) para Evangelios V2 `4N`.
+pub fn render_inglis_4hole_pdf_operators_pure_black(
+    spine_x_pt: f64,
+    spread_h_pt: f64,
+    spread_h_mm: f64,
+    is_rtl: bool,
+) -> String {
+    render_inglis_4hole_pdf_operators_styled(spine_x_pt, spread_h_pt, spread_h_mm, is_rtl, true)
+}
+
+fn render_inglis_4hole_pdf_operators_styled(
+    spine_x_pt: f64,
+    spread_h_pt: f64,
+    spread_h_mm: f64,
+    is_rtl: bool,
+    pure_black: bool,
+) -> String {
     const MM_TO_PT: f64 = 72.0 / 25.4;
     let stations_mm = compute_inglis_4hole_spine_stations_mm(spread_h_mm);
     let inset_pt = 4.0 * MM_TO_PT;
@@ -332,7 +352,11 @@ pub fn render_inglis_4hole_pdf_operators(
     let hole_x = (spine_x_pt + sign * inset_pt).clamp(6.0, (spine_x_pt * 2.0 - 6.0).max(12.0));
     let half_tick = 2.4f64;
     let mut ops = String::with_capacity(256);
-    ops.push_str("q 0.55 w 0.25 G\n");
+    if pure_black {
+        ops.push_str("q 0.45 w 0 G\n");
+    } else {
+        ops.push_str("q 0.55 w 0.25 G\n");
+    }
     // Línea tenue de pliegue en el lomo central + 4 cruces de perforación Inglis a 4.0 mm
     ops.push_str(&format!(
         "{:.3} {:.3} m {:.3} {:.3} l S\n",

@@ -1318,5 +1318,750 @@
       "Zuni (zun)",
       "North_Plains_Subarctic"
     ]
-  ]
+  ],
+  "alt_names": {
+    "aig": [
+      "Creole",
+      "Leeward Caribbean Creole",
+      "Patwa",
+      "Antiguan Creole",
+      "앤티가 바부다 크리올 영어",
+      "Антигуа и Барбуда креольский английский"
+    ],
+    "alq": [
+      "Northern Algonquin",
+      "Southern Algonquin",
+      "Anishinaabemowin",
+      "Anishinàbemiwin",
+      "Nipissing",
+      "Algonkin",
+      "Anicinàbemowin",
+      "알곤퀸",
+      "Алгонкин"
+    ],
+    "apw": [
+      "Coyotero",
+      "Cibecue",
+      "San Carlos",
+      "Tonto",
+      "White Mountain",
+      "Ndee biyáti'",
+      "Nnee biyáti'",
+      "아파치, 웨스턴",
+      "Апач, Западная"
+    ],
+    "arp": [
+      "Arrapahoe",
+      "Hinónoʼeitíít",
+      "아라파호",
+      "Арапахо"
+    ],
+    "atj": [
+      "Atihkamekw",
+      "Atikamek",
+      "Attikamek",
+      "Attimewk",
+      "Tête de Boule",
+      "아티카메쿠",
+      "Атикамекув"
+    ],
+    "bcr": [
+      "Babine Carrier",
+      "Lake Babine",
+      "Nadot’en",
+      "Nat’oot’en",
+      "Northern Carrier",
+      "바빈",
+      "Бабина"
+    ],
+    "bea": [
+      "Castor",
+      "Dane-zaa",
+      "Dane-zaa Záágé",
+      "Danezaa",
+      "Dunne-za",
+      "Dunneza",
+      "비버",
+      "Бобр"
+    ],
+    "bla": [
+      "Kainai",
+      "Pikanii",
+      "Blood",
+      "Peigan",
+      "Piegan",
+      "Siksikaipowahsin",
+      "Blackfeet",
+      "Niitsipowahsin",
+      "Pied Noir",
+      "Blackfoot",
+      "블랙풋",
+      "Черноногий"
+    ],
+    "caf": [
+      "Cheslatta",
+      "Nautley",
+      "Prince George",
+      "Stellaquo",
+      "Stoney Creek",
+      "서던 캐리어",
+      "Южный перевозчик"
+    ],
+    "chn": [
+      "Chinook Pidgin",
+      "Chinuk Wawa",
+      "Jargon",
+      "Tsinuk Wawa",
+      "Chinook Wawa",
+      "치누크 와와",
+      "Чинук Вава"
+    ],
+    "cho": [
+      "Chahta",
+      "Chahta Anumpa",
+      "촉토",
+      "Чокто"
+    ],
+    "chp": [
+      "Yellowknife",
+      "Dëne Súline",
+      "Dënesųłıné",
+      "Dene",
+      "모래톱",
+      "Дин"
+    ],
+    "chr": [
+      "Elati",
+      "Keetoowah",
+      "Otali",
+      "Overhill-Middle Cherokee",
+      "Eastern Cherokee",
+      "Kituhwa",
+      "Lower Cherokee",
+      "Middle Cherokee",
+      "Overhill Cherokee",
+      "Underhill Cherokee",
+      "Upper Cherokee",
+      "Western Cherokee",
+      "Aniyunwiya",
+      "Tsalagi",
+      "Tslagi",
+      "체로키",
+      "Чероки"
+    ],
+    "chy": [
+      "Tsėhesenėstsestȯtse",
+      "Tsitsistas",
+      "샤이엔",
+      "Шайенн"
+    ],
+    "ciw": [
+      "Central Minnesota Chippewa",
+      "Minnesota Border Chippewa",
+      "Red Lake Chippewa",
+      "Upper Michigan-Wisconsin Chippewa",
+      "Anishinaabemowin",
+      "Minnesota Ojibwe",
+      "Ojibway",
+      "Ojibwe",
+      "Southwestern Ojibwa"
+    ],
+    "clc": [
+      "Nenqayni Ch'ih",
+      "Tŝinlhqot'in",
+      "Tzilkotin",
+      "칠코틴",
+      "Чилкотин"
+    ],
+    "crj": [
+      "Eastern James Bay Cree Southern,  Mistissini Dialect",
+      "Cree, Southern East",
+      "Cri du Sud-Est",
+      "Eastern James Bay Cree Southern Dialect",
+      "James Bay Cree Southern Dialect",
+      "크리(동부) 남부",
+      "Кри (Восточный) Южный"
+    ],
+    "crk": [
+      "Western Cree",
+      "Northern Alberta Cree",
+      "Western York Cree",
+      "Cri des plaines",
+      "Nēhiyawēwin",
+      "Nehiyaw",
+      "크리, 웨스턴",
+      "Кри, Вестерн"
+    ],
+    "crl": [
+      "Eastern James Bay Cree Northern Dialect",
+      "James Bay Cree",
+      "Cree, Northern East",
+      "Cri du Nord-Est",
+      "East Cree",
+      "East Main Cree",
+      "Iyiyiw-Ayimiwin",
+      "James Bay Cree Northern",
+      "크리(동부) 북부",
+      "Кри (восточный) Северный"
+    ],
+    "crm": [
+      "Cri de Moose",
+      "West Main Cree",
+      "West Shore Cree",
+      "York Cree",
+      "크리, 무스",
+      "Кри, Лось"
+    ],
+    "cro": [
+      "Apsaalooke",
+      "Absaroke",
+      "Absarokee",
+      "Apsaroke",
+      "까마귀",
+      "Ворона"
+    ],
+    "crx": [
+      "Central Carrier",
+      "Grand Rapids",
+      "Middle River",
+      "Necoslie",
+      "Pinchie",
+      "Portage",
+      "Tachie",
+      "Dakelh",
+      "Dakelhne",
+      "Porteur",
+      "Takelne",
+      "Takulie",
+      "캐리어, 중앙",
+      "Перевозчик, Центральный"
+    ],
+    "dak": [
+      "Nakota",
+      "Santee",
+      "Yankton",
+      "Sioux",
+      "Dakhota",
+      "Nakoda",
+      "Santee-Sisseton",
+      "Yankton-Yanktonais",
+      "다코타",
+      "Дакота"
+    ],
+    "dgr": [
+      "Central Dogrib",
+      "Weledeh",
+      "Flanc-de-chien",
+      "Thlingchadine",
+      "Tlicho",
+      "도그립",
+      "Догриб"
+    ],
+    "eng": [
+      "Anglais",
+      "영어",
+      "Английский"
+    ],
+    "esi": [
+      "Eskimo",
+      "Inupiat",
+      "Inupiaq",
+      "North Alaskan Inuktitut",
+      "North Alaskan Inupiat",
+      "North Slope Inupiaq",
+      "West Arctic Inupiatun",
+      "Bulkley Valley",
+      "Mackenzie Delta Inupiatun",
+      "Mackenzie Inupiatun",
+      "Western Iñupiaq",
+      "Inuktitut, North Alaskan",
+      "Anaktuvik Inupiaq",
+      "Kobuk Inupiaq",
+      "Kotzebue Inupiaq",
+      "Malimiutun Inupiaq",
+      "Point Barrow Inupiaq",
+      "Uummarmiutun",
+      "Inupiatun, North Alaskan",
+      "Inupiak",
+      "North Alaskan Inupiaq",
+      "이누피아트",
+      "инупиат"
+    ],
+    "esk": [
+      "Eskimo",
+      "Iñupiatun",
+      "Northwest Alaska Iñupiat",
+      "Bering Strait Inupiaq",
+      "Diomede Inupiaq",
+      "King Island Inupiaq",
+      "Qawiaraq",
+      "Seward Inupiaq",
+      "Wales Inupiaq",
+      "Inupiatun, Northwest Alaska",
+      "Seward Peninsula Inupiaq",
+      "이누피아툰, 알래스카 북서부",
+      "Инупиатун, Северо-Западная Аляска"
+    ],
+    "esu": [
+      "Egegik",
+      "General Central Yupik",
+      "Hooper Bay-Chevak",
+      "Nunivak Island",
+      "Unaliq",
+      "Chevak Yupik",
+      "Hooper Bay-Chevak Yupik",
+      "Central Alaskan Yupik",
+      "Kuskokwim Eskimo",
+      "유픽, 센트럴",
+      "Юпик, Центральный"
+    ],
+    "frc": [
+      "Big Woods French",
+      "Marsh French",
+      "Prairie French",
+      "Acadian",
+      "Cadien",
+      "Cajan",
+      "Cajun",
+      "Louisiana French",
+      "프랑스어, 케이준",
+      "Французский, Каджун"
+    ],
+    "gcf": [
+      "Kreyol",
+      "Patois",
+      "Patwa",
+      "Saint Barthélemy Creole French",
+      "Marie Galante Creole French",
+      "Saint Barth Creole French",
+      "Guadeloupean Creole",
+      "Martiniquan Creole French",
+      "Martinican Creole",
+      "과들루프 크리올 프랑스어",
+      "Гваделупский креольский французский"
+    ],
+    "geh": [
+      "Carinthian German",
+      "Hutterian German",
+      "German, Hutterite",
+      "Tirolean",
+      "Tyrolese",
+      "후터리쉬",
+      "Хуттериш"
+    ],
+    "gul": [
+      "Geechee",
+      "Sea Isaland Creole",
+      "굴라",
+      "Галла"
+    ],
+    "gwi": [
+      "Kutchin",
+      "Arctic Red River",
+      "Arctic Village Gwichꞌin",
+      "Fort Yukon Gwichꞌin",
+      "Western Canada Gwichꞌin",
+      "Loucheux",
+      "Takudh",
+      "Tukudh",
+      "Gwichꞌin",
+      "Dinjii Zhu̦h Ky’a̦a̦",
+      "귀위치인",
+      "Гвичхин"
+    ],
+    "haw": [
+      "'Olelo Hawai'i",
+      "'Olelo Hawai'i Makuahine",
+      "하와이안",
+      "Гавайский"
+    ],
+    "hdn": [
+      "Masset",
+      "Xaad Kil",
+      "Xaat Kíl",
+      "Haida, Northern",
+      "하이다, 북부",
+      "Хайда, Северный"
+    ],
+    "hop": [
+      "First Mesa",
+      "Misongnovi",
+      "Shipaulovi",
+      "Third Mesa",
+      "호피어",
+      "Хопи"
+    ],
+    "hwc": [
+      "Hawai'i Pidgin",
+      "HCE",
+      "Hawai'i Creole",
+      "Hawaiian Creole",
+      "Hawaiian Creole English",
+      "Pidgin",
+      "ōlelo paʻi ʻai",
+      "하와이 피진",
+      "Гавайский пиджин"
+    ],
+    "ike": [
+      "Inuit",
+      "Baffin Inuktitut",
+      "Kivalliq",
+      "Quebec-Labrador Inuktitut",
+      "Rigolet Inuktitut",
+      "Labrador Inuktitut",
+      "Labrador Inuttitut",
+      "Mittimatalik",
+      "Tarramiut",
+      "Labrador Eskimo",
+      "Quebec Eskimo",
+      "Canadian Inuit",
+      "Inuit of Quebec",
+      "이누크티투트, 캐나다 동부",
+      "Инуктитут, Восточная Канада"
+    ],
+    "ikt": [
+      "Western Canada Inuktun",
+      "Western Canadian Inuit",
+      "Western Canadian Inuktitut",
+      "Natsilingmiutut",
+      "Siglitun",
+      "Inuvialuktun",
+      "Natsilik",
+      "Netsilik",
+      "Netsilik Inuit",
+      "Siglit",
+      "이누인낙툰",
+      "Инуиннактун"
+    ],
+    "kwk": [
+      "Gwawaenuk",
+      "Kwagiutl",
+      "Kwak'wala",
+      "Kwakwaka'wakw",
+      "콰키우틀",
+      "Квакиутль"
+    ],
+    "lkt": [
+      "Lakȟótiyapi",
+      "Lakhota",
+      "Teton",
+      "Brulé",
+      "Lakotiyapi",
+      "Teton Sioux",
+      "라코타",
+      "Лакота"
+    ],
+    "mhq": [
+      "만단",
+      "Мандан"
+    ],
+    "mic": [
+      "Northern Micmac",
+      "Southern Micmac",
+      "Miꞌkmaq",
+      "Lꞌnuiꞌsimk",
+      "Miꞌgmaq",
+      "Miꞌgmaw",
+      "Miꞌgmawiꞌsimg",
+      "Micmac",
+      "Miigmao",
+      "Míkmawísimk",
+      "Restigouche",
+      "Miꞌkmaw",
+      "미ꞌ크마크"
+    ],
+    "moe": [
+      "Eastern Montagnais",
+      "Western Montagnais",
+      "Montagnais",
+      "Innu Aimun",
+      "Innu Aionun",
+      "Montagnais Innu",
+      "이누",
+      "Инну"
+    ],
+    "moh": [
+      "Kanien'kehaka",
+      "Kanien'kéha",
+      "Kanienkehaka",
+      "모호크",
+      "Ирокез"
+    ],
+    "nav": [
+      "Navaho",
+      "Diné",
+      "Diné Bizaad",
+      "Naabeehó bizaad",
+      "나바호어",
+      "Навахо"
+    ],
+    "ncg": [
+      "Nass",
+      "Nisgha",
+      "Nishga",
+      "Nishka",
+      "Nisk'a",
+      "Nisqa'a",
+      "Nisgaꞌa",
+      "니스가ꞌa",
+      "Нисгаꞌа"
+    ],
+    "nsk": [
+      "Innu Aimun",
+      "Iyuw Iyimuuun",
+      "Eastern Naskapi",
+      "Western Naskapi",
+      "Kawawachikamach",
+      "Mushua Innu",
+      "Natuashish",
+      "Iyuw Imuun",
+      "Naaskaapii iyuw iyimuuun",
+      "Naskapi Innu",
+      "나스카피",
+      "Наскапи"
+    ],
+    "nuk": [
+      "Ahousaht",
+      "Cheklesaht",
+      "Ehattesaht",
+      "Hesquiaht",
+      "Hupacasath",
+      "Huu-ay-aht",
+      "Kyuquot",
+      "Mowachaht",
+      "Muchalaht",
+      "Nuchatlaht",
+      "Tla-o-qui-aht",
+      "Toquaht",
+      "Tseshaht",
+      "Uchucklesaht",
+      "Ucluelet",
+      "Aht",
+      "Nootka",
+      "Nootkans",
+      "Nutka",
+      "Nuučaan'ul",
+      "Quuquu'aca",
+      "T'aat'aaqsapa",
+      "West Coast",
+      "누-차-눌스",
+      "Нуу-ча-нулт"
+    ],
+    "ojb": [
+      "Albany River Ojibwa",
+      "Berens River Ojibwa",
+      "Lac Seul Ojibwa",
+      "Lake of the Woods Ojibwa",
+      "Rainy River Ojibwa",
+      "Saulteaux",
+      "Nakawēmowin",
+      "Northern Ojibwa",
+      "Ojibway",
+      "Ojibwe",
+      "오지바와, 북서부",
+      "Оджибва , Северо-Западный"
+    ],
+    "ojs": [
+      "Anishinaabemowin",
+      "Cree",
+      "Northern Ojibwa",
+      "Ojibway",
+      "Ojibwe",
+      "Ojicree",
+      "오지 크리",
+      "Оджи-Кри"
+    ],
+    "ojw": [
+      "Ojibway",
+      "Ojibwe",
+      "Plains Ojibway",
+      "Saulteaux",
+      "Anishnaubemowin",
+      "Nahkawēwin",
+      "Nakawēmowin",
+      "Plains Ojibwe",
+      "Saulteau",
+      "Saulteaux Ojibwe",
+      "Western Ojibwe",
+      "오지바와, 서부",
+      "Оджибва, Западная"
+    ],
+    "one": [
+      "오네이다",
+      "Онейда"
+    ],
+    "ori": [
+      "오리야",
+      "Ория"
+    ],
+    "otw": [
+      "Daawaamwin",
+      "Nishnaabemwin",
+      "Odawa",
+      "Ojibway",
+      "Ojibwe",
+      "Chippewa",
+      "Eastern Ojibwa"
+    ],
+    "pao": [
+      "Paviotso",
+      "Bannock",
+      "North Northern Paiute",
+      "South Northern Paiute",
+      "Mcdermitt",
+      "Yerington-Schurz",
+      "파이우트, 북부",
+      "Пайуте, Северный"
+    ],
+    "pdc": [
+      "Die Mudderschprooch",
+      "Pennsilfaani-Deitsch",
+      "Pennsylfaanisch Deitsch",
+      "Pennsylvaanisch Deitsch",
+      "Pennsylvania Deitsh",
+      "Pennsylvanisch-Deitsch",
+      "Pennsylvanish",
+      "펜실베니아 네덜란드어",
+      "Пенсильванский голландский"
+    ],
+    "pdt": [
+      "Low German",
+      "Mennonite German",
+      "Mennoniten Platt",
+      "German",
+      "Mennonite Low German",
+      "Menonita",
+      "플라우트 다이어트",
+      "Плаутдич"
+    ],
+    "pot": [
+      "Neshnabémwen",
+      "Pottawottomi",
+      "Bode'wadmi",
+      "Nishnabek",
+      "Pottawotomi",
+      "포타와토미",
+      "Потаватоми"
+    ],
+    "pqm": [
+      "Maliseet-Passamaquoddy",
+      "Peskotomuhkati Wolastoqewi Latuwewakon",
+      "말레사이트-파사마쿼디",
+      "Малецит-Пассамакводди"
+    ],
+    "sac": [
+      "Fox",
+      "Mesquakie",
+      "Sauk",
+      "Sac and Fox",
+      "Sauk-Fox",
+      "메스크와키",
+      "Мескваки"
+    ],
+    "see": [
+      "Onödowá'ga:",
+      "세네카",
+      "Сенека"
+    ],
+    "sjw": [
+      "Savannah",
+      "Sewanee",
+      "Shawano"
+    ],
+    "sto": [
+      "Nakoda",
+      "Stony",
+      "Northern Stoney",
+      "Southern Stoney",
+      "Dakota",
+      "Ĩyãħé Nakoda",
+      "스토니",
+      "Стоуни"
+    ],
+    "svc": [
+      "Vicentian Creole English",
+      "비센티안 크리올 영어",
+      "Висентийский креольский английский"
+    ],
+    "tau": [
+      "Nabesna",
+      "Tanana, Upper",
+      "Neeꞌaaneegnꞌ",
+      "Northway",
+      "Scottie Creek",
+      "테틀린",
+      "Тетлин"
+    ],
+    "tew": [
+      "Hano",
+      "Nambe",
+      "Pojoaque",
+      "San Ildefonso",
+      "San Juan",
+      "Santa Clara",
+      "Tesuque",
+      "Tano",
+      "테와",
+      "Тева"
+    ],
+    "tix": [
+      "Isleta",
+      "Sandia",
+      "Isleta Pueblo",
+      "티와, 남부",
+      "Тива, Южный"
+    ],
+    "twf": [
+      "Picuris",
+      "Taos",
+      "Tiwa, Northern",
+      "티와, 북부",
+      "Тива, Северная"
+    ],
+    "ute": [
+      "Southern Paiute,",
+      "Ute-Chemehuevi",
+      "Chemehuevi",
+      "Colorado River Numic",
+      "우테-남부 파이우트",
+      "Уте-Южный Пайуте"
+    ],
+    "vic": [
+      "Crucian Creole",
+      "비센티안 크리올 영어",
+      "Висентийский креольский английский"
+    ],
+    "win": [
+      "Nebraska",
+      "Wisconsin",
+      "Hocak Wazijaci",
+      "Hocank",
+      "Hochank",
+      "Hochunk",
+      "Hocák",
+      "Winnebago",
+      "호청크",
+      "Хо-Чанк"
+    ],
+    "xsl": [
+      "Slavey, South",
+      "Acha'otinne",
+      "Deh Gáh Ghotie Zhatie",
+      "Dene",
+      "Dene Tha'",
+      "Denetha",
+      "Esclave du Sud",
+      "Mackenzian",
+      "Slavey",
+      "하녀",
+      "Рабей"
+    ],
+    "zun": [
+      "Ashiwi",
+      "Shiwi",
+      "Shiwiꞌma",
+      "주니 말",
+      "Зуни"
+    ]
+  }
 }

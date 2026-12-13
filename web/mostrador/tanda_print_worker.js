@@ -11,207 +11,46 @@ import {
   resolveNumericEditionId,
 } from "./dosis_editions_catalog.js";
 import { buildClassCStealthSpec } from "./stealth_filename.js";
-import { sha256HexBytes } from "./offline_font_bundle.js";
 import {
-  decodeRfc8878RawZstdFrameJs,
-  loadFontBytesFromVault,
-  storeFontBytesInVault,
-} from "./offline_mesh.js";
+  FONT_FILE_BY_SCRIPT,
+  FONT_HAREL_STATES,
+  cacheLoadedFontInRam,
+  createFontLoadingHarelFsm,
+  ensureFontBytesLoaded,
+  ensureFontManifestLoaded,
+  ensureWorkerWasmExports,
+  extractGlyphContoursWithWorkerWasm,
+  getCachedFontBytes,
+  getOrInitWorkerWasmExportsSync,
+  hasCachedFontBytes,
+  resetFontLoaderCachesForTest,
+  resolveFontFileForLangOrScript,
+  resolveFontManifestEntry,
+  resolveScriptIso15924ForLang,
+  resolveTier0AssetFontFilename,
+} from "./tanda_font_loader.js";
+import {
+  dispatchGlyphContoursWorkerRpc,
+  extractGlyphContoursFromWasmF32,
+  handleExtractGlyphContoursRpc,
+} from "./tanda_worker_wasm_exec.js";
 
 const MAX_WORKER_RAM_CEILING_BYTES = 14 * 1024 * 1024;
 
-const FONT_HAREL_STATES = Object.freeze({
-  IDLE: "IDLE",
-  TIER0_CORE_CHECK: "TIER0_CORE_CHECK",
-  PROBING_VAULT: "PROBING_VAULT",
-  FETCHING_SAME_ORIGIN_ZST: "FETCHING_SAME_ORIGIN_ZST",
-  READY_OPENTYPE: "READY_OPENTYPE",
-  HARFBUZZ_READY: "HARFBUZZ_READY",
-  OFFLINE_CSS_FALLBACK: "OFFLINE_CSS_FALLBACK",
-});
-
-export function createFontLoadingHarelFsm() {
-  let state = FONT_HAREL_STATES.IDLE;
-  const history = [state];
-  return {
-    get state() {
-      return state;
-    },
-    get history() {
-      return history.slice();
-    },
-    transition(nextState) {
-      if (FONT_HAREL_STATES[nextState]) {
-        state = FONT_HAREL_STATES[nextState];
-        history.push(state);
-      }
-      return state;
-    },
-  };
-}
-
-const FONT_FILE_BY_SCRIPT = {
-  Arab: "NotoNaskhArabic-Regular.ttf",
-  Aran: "NotoNastaliqUrdu-Regular.ttf",
-  Syrc: "NotoSansSyriac-Regular.ttf",
-  Hebr: "Cardo-Regular.ttf",
-  Grek: "EBGaramond-Regular.ttf",
-  Cyrl: "NotoSans-Regular.ttf",
-  Deva: "NotoSansDevanagari-Regular.ttf",
-  Beng: "NotoSansBengali-Regular.ttf",
-  Guru: "NotoSansGurmukhi-Regular.ttf",
-  Gujr: "NotoSansGujarati-Regular.ttf",
-  Orya: "NotoSansOriya-Regular.ttf",
-  Taml: "NotoSansTamil-Regular.ttf",
-  Telu: "NotoSansTelugu-Regular.ttf",
-  Knda: "NotoSansKannada-Regular.ttf",
-  Mlym: "NotoSansMalayalam-Regular.ttf",
-  Sinh: "NotoSansSinhala-Regular.ttf",
-  Thaa: "NotoSansThaana-Regular.ttf",
-  Tibt: "NotoSerifTibetan-Regular.ttf",
-  Hans: "NotoSansSC-Regular.ttf",
-  Hant: "NotoSansTC-Regular.ttf",
-  Jpan: "NotoSansJP-Regular.ttf",
-  Hang: "NotoSansKR-Regular.ttf",
-  Kore: "NotoSansKR-Regular.ttf",
-  Thai: "NotoSansThai-Regular.ttf",
-  Laoo: "NotoSansLao-Regular.ttf",
-  Khmr: "NotoSansKhmer-Regular.ttf",
-  Mymr: "NotoSansMyanmar-Regular.ttf",
-  Ethi: "NotoSansEthiopic-Regular.ttf",
-  Tfng: "NotoSansTifinagh-Regular.ttf",
-  Geor: "NotoSerifGeorgian-Regular.ttf",
-  Armn: "NotoSerifArmenian-Regular.ttf",
-  Latn: "CharisSIL-Regular.ttf",
+export {
+  createFontLoadingHarelFsm,
+  dispatchGlyphContoursWorkerRpc,
+  extractGlyphContoursFromWasmF32,
+  extractGlyphContoursWithWorkerWasm,
+  handleExtractGlyphContoursRpc,
+  resolveFontFileForLangOrScript,
+  resolveScriptIso15924ForLang,
+  resolveTier0AssetFontFilename,
 };
 
-// Tabla 3NF completa ISO 639-1 + ISO 639-3 -> ISO 15924 (0 truncamiento a 2 letras, D7-V2G)
-const ISO639_TO_ISO15924 = {
-  ar: "Arab", ara: "Arab", arb: "Arab", arq: "Arab", arz: "Arab",
-  fa: "Arab", fas: "Arab", pes: "Arab", prs: "Arab", ps: "Arab", pus: "Arab", ug: "Arab", uig: "Arab",
-  ur: "Aran", urd: "Aran", pnb: "Aran", ks: "Aran", kas: "Aran",
-  syr: "Syrc", syc: "Syrc", aii: "Syrc",
-  he: "Hebr", heb: "Hebr", hbo: "Hebr", yi: "Hebr", ydd: "Hebr",
-  grc: "Grek", el: "Grek", ell: "Grek", pnt: "Grek",
-  ru: "Cyrl", rus: "Cyrl", uk: "Cyrl", ukr: "Cyrl", be: "Cyrl", bel: "Cyrl", bg: "Cyrl", bul: "Cyrl",
-  sr: "Cyrl", srp: "Cyrl", mk: "Cyrl", mkd: "Cyrl", kk: "Cyrl", kaz: "Cyrl", ky: "Cyrl", kir: "Cyrl",
-  tg: "Cyrl", tgk: "Cyrl", mn: "Cyrl", khk: "Cyrl", tt: "Cyrl", tat: "Cyrl",
-  hi: "Deva", hin: "Deva", mr: "Deva", mar: "Deva", ne: "Deva", nep: "Deva", npi: "Deva",
-  mai: "Deva", bho: "Deva", awa: "Deva", sa: "Deva", san: "Deva",
-  bn: "Beng", ben: "Beng", as: "Beng", asm: "Beng",
-  pa: "Guru", pan: "Guru",
-  gu: "Gujr", guj: "Gujr",
-  or: "Orya", ori: "Orya", ory: "Orya",
-  ta: "Taml", tam: "Taml",
-  te: "Telu", tel: "Telu",
-  kn: "Knda", kan: "Knda",
-  ml: "Mlym", mal: "Mlym",
-  si: "Sinh", sin: "Sinh",
-  dv: "Thaa", div: "Thaa",
-  bo: "Tibt", bod: "Tibt", dz: "Tibt", dzo: "Tibt",
-  zh: "Hans", zho: "Hans", cmn: "Hans", wuu: "Hans", yue: "Hant",
-  ja: "Jpan", jpn: "Jpan",
-  ko: "Hang", kor: "Hang",
-  th: "Thai", tha: "Thai", nod: "Thai", sou: "Thai",
-  lo: "Laoo", lao: "Laoo",
-  km: "Khmr", khm: "Khmr",
-  my: "Mymr", mya: "Mymr", shn: "Mymr", kar: "Mymr",
-  am: "Ethi", amh: "Ethi", ti: "Ethi", tir: "Ethi", gez: "Ethi", wal: "Ethi",
-  tzm: "Tfng", shi: "Tfng", kab: "Latn",
-  ka: "Geor", kat: "Geor",
-  hy: "Armn", hye: "Armn",
-};
-
-let cachedWorkerWasmExports = null;
-let cachedPlayerWasmExports = null;
-const cachedFontBytes = new Map();
-
-export function resolveScriptIso15924ForLang(lang = "es", explicitScript = "") {
-  const cleanScript = String(explicitScript || "").trim();
-  if (cleanScript && FONT_FILE_BY_SCRIPT[cleanScript]) return cleanScript;
-  const raw = String(lang || "es").trim().toLowerCase();
-  if (raw.includes("hant") || raw === "zh-tw" || raw === "zh-hk" || raw === "zh-mo") return "Hant";
-  if (raw.includes("hans") || raw === "zh-cn" || raw === "zh-sg") return "Hans";
-  for (const subtag of raw.split("-")) {
-    if (subtag.length === 4) {
-      const titleCase = subtag[0].toUpperCase() + subtag.slice(1);
-      if (FONT_FILE_BY_SCRIPT[titleCase]) return titleCase;
-    }
-  }
-  const primary = raw.split("-")[0];
-  return ISO639_TO_ISO15924[raw] || ISO639_TO_ISO15924[primary] || "Latn";
-}
-
-export function resolveFontFileForLangOrScript(lang = "es", script = "") {
-  const iso15924 = resolveScriptIso15924ForLang(lang, script);
-  return FONT_FILE_BY_SCRIPT[iso15924] || "CharisSIL-Regular.ttf";
-}
-
-async function ensureWorkerWasmExports(wasmUrlOverride = "", wasmBytesOverride = null) {
-  if (wasmBytesOverride instanceof Uint8Array && wasmBytesOverride.byteLength > 8) {
-    const instantiated = await WebAssembly.instantiate(wasmBytesOverride, {});
-    cachedWorkerWasmExports = instantiated.instance.exports;
-    return cachedWorkerWasmExports;
-  }
-  if (cachedWorkerWasmExports) return cachedWorkerWasmExports;
-  if (typeof fetch === "function" && typeof WebAssembly === "object") {
-    const targetUrl = wasmUrlOverride || new URL("./ekovoz_typeset_worker.wasm", import.meta.url);
-    try {
-      const res = await fetch(targetUrl);
-      if (res && res.ok) {
-        const bytes = await res.arrayBuffer();
-        const instantiated = await WebAssembly.instantiate(bytes, {});
-        cachedWorkerWasmExports = instantiated.instance.exports;
-        return cachedWorkerWasmExports;
-      }
-    } catch {
-      return null;
-    }
-  }
-  return null;
-}
-
-async function ensurePlayerZstdWasmLoaded() {
-  if (cachedPlayerWasmExports) return { exports: cachedPlayerWasmExports };
-  if (typeof fetch === "function" && typeof WebAssembly === "object") {
-    try {
-      const res = await fetch(new URL("../wasm/ekovoz_player_wasm.wasm", import.meta.url));
-      if (res && res.ok) {
-        const bytes = await res.arrayBuffer();
-        const instantiated = await WebAssembly.instantiate(bytes, {});
-        const exports = instantiated.instance.exports;
-        if (typeof exports.ekovoz_wasm_abi_version === "function" && exports.ekovoz_wasm_abi_version() < 25) {
-          return null;
-        }
-        cachedPlayerWasmExports = exports;
-        return { exports: cachedPlayerWasmExports };
-      }
-    } catch {
-      return null;
-    }
-  }
-  return null;
-}
-
-export function resolveTier0AssetFontFilename(fontFile) {
-  if (fontFile === "CharisSIL-Regular.ttf") return "CharisSIL-Regular.ttf";
-  if (fontFile === "CharisSIL-Bold-Subset.ttf") return "CharisSIL-Bold-Subset.ttf";
-  if (
-    fontFile === "Cardo-Regular.ttf" ||
-    fontFile === "Cardo-Hebrew-Biblical.ttf" ||
-    fontFile === "NotoSansHebrew-Regular.ttf"
-  ) {
-    return "Cardo-Hebrew-Biblical.ttf";
-  }
-  if (fontFile === "EBGaramond-Regular.ttf" || fontFile === "EBGaramond-Greek-Biblical.ttf") {
-    return "EBGaramond-Greek-Biblical.ttf";
-  }
-  return null;
-}
-
-function tier0OfflineCandidateForFont(fontFile) {
-  const assetName = resolveTier0AssetFontFilename(fontFile);
-  return assetName ? new URL(`../assets/fonts/${assetName}`, import.meta.url) : null;
+export function resetWorkerCachesForTest() {
+  resetFontLoaderCachesForTest();
+  if (typeof cancelledWorkerJobIds !== "undefined") cancelledWorkerJobIds.clear();
 }
 
 export function encodePaperFormatCode(paper = "a4", orientation = "") {
@@ -242,146 +81,6 @@ function concatUint8Chunks(chunks, totalBytes) {
     offset += part.byteLength;
   }
   return merged;
-}
-
-export function extractGlyphContoursWithWorkerWasm(
-  fontBytes,
-  codepoint,
-  wasmBytesOverride = null,
-) {
-  if (!(fontBytes instanceof Uint8Array) || fontBytes.byteLength < 64) return null;
-  if (!cachedWorkerWasmExports && wasmBytesOverride instanceof Uint8Array && wasmBytesOverride.byteLength > 8) {
-    const mod = new WebAssembly.Module(wasmBytesOverride);
-    cachedWorkerWasmExports = new WebAssembly.Instance(mod, {}).exports;
-  }
-  const wasmExports = cachedWorkerWasmExports;
-  if (
-    !wasmExports ||
-    !wasmExports.memory ||
-    typeof wasmExports.wasm_alloc !== "function" ||
-    typeof wasmExports.wasm_free !== "function" ||
-    typeof wasmExports.wasm_extract_glyph_contours_f32 !== "function"
-  ) {
-    return null;
-  }
-  const fLen = fontBytes.byteLength;
-  const outCap = 32768;
-  const fPtr = wasmExports.wasm_alloc(fLen) >>> 0;
-  const outPtr = wasmExports.wasm_alloc(outCap) >>> 0;
-  if (!fPtr || !outPtr || outPtr < 4096) {
-    if (fPtr) wasmExports.wasm_free(fPtr, fLen);
-    if (outPtr) wasmExports.wasm_free(outPtr, outCap);
-    return null;
-  }
-  try {
-    new Uint8Array(wasmExports.memory.buffer, fPtr, fLen).set(fontBytes);
-    const written = wasmExports.wasm_extract_glyph_contours_f32(
-      fPtr,
-      fLen,
-      Number(codepoint) >>> 0,
-      outPtr,
-      outCap,
-    );
-    if (written < 32) return null;
-    const raw = new Uint8Array(written);
-    raw.set(new Uint8Array(wasmExports.memory.buffer, outPtr, written));
-    return raw;
-  } finally {
-    wasmExports.wasm_free(fPtr, fLen);
-    wasmExports.wasm_free(outPtr, outCap);
-  }
-}
-
-function cacheLoadedFontInRam(fontFile, rawTtfBytes) {
-  if (cachedFontBytes.size >= 4 && !cachedFontBytes.has(fontFile)) {
-    cachedFontBytes.delete(cachedFontBytes.keys().next().value);
-  }
-  cachedFontBytes.set(fontFile, rawTtfBytes);
-  return rawTtfBytes;
-}
-
-async function ensureFontBytesLoaded(
-  fontFile,
-  fontUrlOverride = "",
-  fontBytesOverride = null,
-  fsm = null,
-  manifestEntry = null,
-) {
-  const expectedRawSha = String(manifestEntry?.rawSha256 || "").trim().toLowerCase();
-  const expectedZstSha = String(manifestEntry?.zstSha256 || "").trim().toLowerCase();
-  if (fontBytesOverride instanceof Uint8Array && fontBytesOverride.byteLength > 64) {
-    fsm?.transition("READY_OPENTYPE");
-    return cacheLoadedFontInRam(fontFile, fontBytesOverride);
-  }
-  if (cachedFontBytes.has(fontFile)) {
-    fsm?.transition("READY_OPENTYPE");
-    return cachedFontBytes.get(fontFile);
-  }
-
-  fsm?.transition("PROBING_VAULT");
-  try {
-    const vaulted = await loadFontBytesFromVault(fontFile, { expectedRawSha256: expectedRawSha });
-    if (vaulted instanceof Uint8Array && vaulted.byteLength > 64) {
-      fsm?.transition("READY_OPENTYPE");
-      return cacheLoadedFontInRam(fontFile, vaulted);
-    }
-  } catch {
-    // Vault unavailable in headless/mock environment
-  }
-
-  if (typeof fetch === "function") {
-    fsm?.transition("FETCHING_SAME_ORIGIN_ZST");
-    const tier0 = tier0OfflineCandidateForFont(fontFile);
-    const sameOriginZstUrl = new URL(`../packs/fonts/${fontFile}.zst`, import.meta.url);
-    const rootPacksZstUrl = new URL(`../../packs/fonts/${fontFile}.zst`, import.meta.url);
-    const localAssetsRawUrl = new URL(`../../assets/fonts/${fontFile}`, import.meta.url);
-    const candidates = fontUrlOverride
-      ? [{ url: fontUrlOverride, isZst: String(fontUrlOverride).endsWith(".zst") }]
-      : [
-        tier0 ? { url: tier0, isZst: false } : null,
-        { url: sameOriginZstUrl, isZst: true },
-        { url: rootPacksZstUrl, isZst: true },
-        { url: localAssetsRawUrl, isZst: false },
-      ].filter(Boolean);
-
-    for (const cand of candidates) {
-      try {
-        const res = await fetch(cand.url);
-        if (res && res.ok) {
-          let bytes = new Uint8Array(await res.arrayBuffer());
-          const hasZstdMagic =
-            bytes.byteLength >= 4 &&
-            bytes[0] === 0x28 &&
-            bytes[1] === 0xb5 &&
-            bytes[2] === 0x2f &&
-            bytes[3] === 0xfd;
-          if ((cand.isZst || hasZstdMagic) && hasZstdMagic) {
-            if (expectedZstSha && (await sha256HexBytes(bytes)) !== expectedZstSha) {
-              continue;
-            }
-            const playerWasm = await ensurePlayerZstdWasmLoaded();
-            bytes = decodeRfc8878RawZstdFrameJs(bytes, playerWasm);
-          }
-          if (bytes instanceof Uint8Array && bytes.byteLength > 64) {
-            const actualRawSha = await sha256HexBytes(bytes);
-            if (expectedRawSha && actualRawSha !== expectedRawSha) {
-              continue;
-            }
-            storeFontBytesInVault(fontFile, bytes, {
-              fontFile,
-              rawSha256: expectedRawSha || actualRawSha,
-            }).catch(() => undefined);
-            fsm?.transition("READY_OPENTYPE");
-            return cacheLoadedFontInRam(fontFile, bytes);
-          }
-        }
-      } catch {
-        // Try next Same-Origin candidate
-      }
-    }
-  }
-  fsm?.transition("OFFLINE_CSS_FALLBACK");
-  return null;
 }
 
 function resolveEffectiveEditionSpecBytes(editionId, editionMode, editionRenderSpec, overrides) {
@@ -934,23 +633,20 @@ export function typesetTandaWithCachedWasmSync({
   tertiaryFontBytes: tertiaryFontOverride = null,
 } = {}) {
   const fontFile = resolveFontFileForLangOrScript(lang, script);
-  if (!cachedWorkerWasmExports && wasmBytes instanceof Uint8Array && wasmBytes.byteLength > 8) {
-    const mod = new WebAssembly.Module(wasmBytes);
-    cachedWorkerWasmExports = new WebAssembly.Instance(mod, {}).exports;
-  }
-  if (!cachedFontBytes.has(fontFile) && fontBytesOverride instanceof Uint8Array && fontBytesOverride.byteLength > 64) {
+  const wasmExports = getOrInitWorkerWasmExportsSync(wasmBytes);
+  if (!hasCachedFontBytes(fontFile) && fontBytesOverride instanceof Uint8Array && fontBytesOverride.byteLength > 64) {
     cacheLoadedFontInRam(fontFile, fontBytesOverride);
   }
-  const fontBytes = cachedFontBytes.get(fontFile);
-  if (!cachedWorkerWasmExports || !fontBytes) return null;
+  const fontBytes = getCachedFontBytes(fontFile);
+  if (!wasmExports || !fontBytes) return null;
   const bridgeFont =
     bridgeFontOverride instanceof Uint8Array
       ? bridgeFontOverride
-      : cachedFontBytes.get("CharisSIL-Regular.ttf") || null;
+      : getCachedFontBytes("CharisSIL-Regular.ttf");
   const boldFont =
     boldFontOverride instanceof Uint8Array
       ? boldFontOverride
-      : cachedFontBytes.get("CharisSIL-Bold-Subset.ttf") || null;
+      : getCachedFontBytes("CharisSIL-Bold-Subset.ttf");
   const tertiaryFont =
     tertiaryFontOverride instanceof Uint8Array
       ? tertiaryFontOverride
@@ -960,7 +656,7 @@ export function typesetTandaWithCachedWasmSync({
     ? new TextEncoder().encode(String(bridgeJoinedText))
     : null;
   const paperCode = encodePaperFormatCode(paper, orientation);
-  return executeWasmTandaTypeset(cachedWorkerWasmExports, fontBytes, utf8Bytes, {
+  return executeWasmTandaTypeset(wasmExports, fontBytes, utf8Bytes, {
     bridgeFontBytes: bridgeFont,
     boldFontBytes: boldFont,
     tertiaryFontBytes: tertiaryFont,
@@ -1103,7 +799,8 @@ export async function runWorkerTandaJob(payload = {}, emitProgress = () => { }) 
 
   const paperCode = encodePaperFormatCode(paper, orientation);
   const isLetter = (paperCode & 0x7f) === 1;
-  const resolvedScript = resolveScriptIso15924ForLang(lang, script);
+  const sampleText = Array.isArray(entries) ? entries.slice(0, 8).map((e) => e?.text || "").join(" ") : "";
+  const resolvedScript = resolveScriptIso15924ForLang(lang, script, sampleText);
   const isRtl =
     String(dir || "ltr").toLowerCase() === "rtl" ||
     ["Arab", "Aran", "Hebr", "Syrc", "Thaa"].includes(resolvedScript);
@@ -1318,6 +1015,274 @@ export async function runWorkerTandaJob(payload = {}, emitProgress = () => { }) 
   };
 }
 
+function buildEvangeliosSpecBytes16({
+  editionId = 17,
+  booklet4n = false,
+  letter = false,
+  largePrint13pt = false,
+  studyLayerV21 = false,
+} = {}) {
+  const buf = new Uint8Array(16);
+  const dv = new DataView(buf.buffer);
+  const ed = Number(editionId) === 18 ? 18 : 17;
+  buf[0] = ed;
+  buf[1] = 0x07; // RAGGED_RIGHT | HIGH_CONTRAST_PURE_BLACK | MIRROR_MARGINS
+  dv.setUint16(2, 146, true);
+  buf[4] = 16;
+  buf[5] = 14;
+  buf[6] = 16;
+  buf[7] = 0;
+  dv.setUint16(8, largePrint13pt ? 130 : 115, true);
+  buf[10] = 1;
+  buf[11] = letter ? 1 : 0;
+  buf[12] = 60;
+  buf[13] = 0;
+  buf[14] = 0x01; // ext_flags::OUTLINE_BOOKMARKS (D-C01)
+  let evFlags = 0;
+  if (booklet4n) evFlags |= 0x01;
+  if (letter) evFlags |= 0x02;
+  if (largePrint13pt) evFlags |= 0x04;
+  if (studyLayerV21) evFlags |= 0x08;
+  buf[15] = evFlags;
+  return buf;
+}
+
+export function encodeEvangeliosV2TsvPayload(req = {}, detectedScript = "Latn") {
+  const clean = (s) => String(s ?? "").replace(/[\r\n\t]+/g, " ");
+  const sc = String(req.script || detectedScript || "Latn");
+  const isArab = sc === "Arab" || sc === "Aran";
+  const bookIsRtl = isArab || sc === "Hebr" || sc === "Syrc" || sc === "Thaa" || sc === "Nkoo";
+  const guardaTextIsRtl = Boolean(req.guarda?.textIsRtl ?? req.guarda?.textRtl ?? req.guarda?.isRtl);
+  const modeIcons = Array.isArray(req.marksMode) ? req.marksMode : req.marksMode?.icons;
+  const marksQ = req.guarda?.marks?.icons?.[1] || modeIcons?.[1] || (isArab ? "؟" : "?");
+  const lines = [
+    [
+      "META",
+      clean(req.langCode || "es"),
+      clean(req.bookCode || "MRK"),
+      clean(req.bookTitle || "Evangelio"),
+      clean(req.rangeSubtitle || ""),
+      clean(req.belongsLabel || ""),
+      req.isPortion ? "1" : "0",
+      clean(req.portionLabel || ""),
+      clean(sc),
+      isArab ? "arab" : bookIsRtl ? "hebr" : "ltr",
+      clean(req.vehicularLangCode || ""),
+    ].join("\t"),
+    [
+      "GUARDA",
+      clean(marksQ),
+      clean(req.guarda?.retell || "Contar"),
+      clean(req.guarda?.shine || "Brilla"),
+      clean(req.guarda?.question || "Preguntas"),
+      clean(req.guarda?.step || "Obedecer"),
+      guardaTextIsRtl ? "1" : "0",
+    ].join("\t"),
+  ];
+  const pushEncs = (list, sideTag) => {
+    for (let idx = 0; idx < (Array.isArray(list) ? list : []).length; idx += 1) {
+      const enc = list[idx];
+      lines.push([
+        "ENC",
+        sideTag,
+        clean(enc.encounterId || enc.id || ""),
+        clean(enc.book || req.bookCode || "MRK"),
+        Number(enc.encounterInBook ?? enc.n ?? idx + 1) || 1,
+        Number(enc.station ?? enc.st ?? 1) || 1,
+        Number(enc.annualWeek ?? enc.w ?? idx + 1) || 1,
+        (enc.annualPrimary ?? enc.ap) === true ? "1" : "0",
+        clean(enc.symbolId || enc.sym || "sym-lamp-road"),
+        clean(enc.rangeLabel || enc.range || ""),
+        clean(enc.echoLabel || enc.echoRef || ""),
+        clean(enc.echoText || enc.echoLine || ""),
+        enc.pairSub === 1 || enc.pairSub === 2 ? String(enc.pairSub) : "",
+      ].join("\t"));
+      for (const v of Array.isArray(enc.verses) ? enc.verses : []) {
+        lines.push(["V", sideTag, Number(v.chapter) || 1, Number(v.verse) || 1, v.isAnchor ? "1" : "0", clean(v.text || "")].join("\t"));
+      }
+    }
+  };
+  pushEncs(req.encounters, "M");
+  if (Array.isArray(req.vehicularEncounters) && req.vehicularEncounters.length > 0) {
+    pushEncs(req.vehicularEncounters, "V");
+  }
+  return new TextEncoder().encode(lines.join("\n"));
+}
+
+export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () => {}) {
+  const lang = String(payload.langCode || "es");
+  const sampleText = (payload.encounters || [])
+    .slice(0, 3)
+    .flatMap((e) => (e.verses || []).slice(0, 6).map((v) => v.text || ""))
+    .join(" ");
+  const manifestLoaded = await ensureFontManifestLoaded();
+  const ssotFonts = manifestLoaded.scriptFonts || FONT_FILE_BY_SCRIPT;
+  const detectedScript = resolveScriptIso15924ForLang(lang, payload.script || "", sampleText);
+  const primaryFontFile = payload.fontFile || ssotFonts[detectedScript] || FONT_FILE_BY_SCRIPT[detectedScript] || "CharisSIL-Regular.ttf";
+  const fontFsm = createFontLoadingHarelFsm();
+  const isDiglossic = Number(payload.editionId) === 18 && Array.isArray(payload.vehicularEncounters) && payload.vehicularEncounters.length > 0;
+  const vehSample = isDiglossic
+    ? payload.vehicularEncounters.slice(0, 3).flatMap((e) => (e.verses || []).slice(0, 6).map((v) => v.text || "")).join(" ")
+    : "";
+  const vehScript = isDiglossic
+    ? resolveScriptIso15924ForLang(payload.vehicularLangCode || "es", "", vehSample)
+    : "Latn";
+  const vehFontFile = payload.vehicularFontFile || ssotFonts[vehScript] || FONT_FILE_BY_SCRIPT[vehScript] || "CharisSIL-Regular.ttf";
+  const reuseVehAsF2 = isDiglossic
+    && vehFontFile === "CharisSIL-Regular.ttf"
+    && primaryFontFile !== "CharisSIL-Regular.ttf"
+    && !payload.vehicularFontBytes;
+  const mfMap = payload.fontManifestMap || null;
+  const [f1Meta, f2Meta, vehMeta] = await Promise.all([
+    resolveFontManifestEntry(primaryFontFile, mfMap),
+    primaryFontFile === "CharisSIL-Regular.ttf" ? null : resolveFontManifestEntry("CharisSIL-Regular.ttf", mfMap),
+    isDiglossic && vehFontFile !== primaryFontFile && !reuseVehAsF2 ? resolveFontManifestEntry(vehFontFile, mfMap) : null,
+  ]);
+  const [wasmExports, f1Bytes, f2Bytes, vehBytesRaw] = await Promise.all([
+    ensureWorkerWasmExports(payload.wasmUrl, payload.wasmBytes),
+    ensureFontBytesLoaded(primaryFontFile, payload.fontUrl, payload.fontBytes, fontFsm, f1Meta),
+    primaryFontFile === "CharisSIL-Regular.ttf"
+      ? Promise.resolve(null)
+      : ensureFontBytesLoaded("CharisSIL-Regular.ttf", "", payload.fallbackLatinBytes, null, f2Meta),
+    isDiglossic && vehFontFile !== primaryFontFile && !reuseVehAsF2
+      ? ensureFontBytesLoaded(vehFontFile, "", payload.vehicularFontBytes, null, vehMeta)
+      : Promise.resolve(null),
+  ]);
+  const vehBytes = reuseVehAsF2 ? f2Bytes : vehBytesRaw;
+  const needsFallback = primaryFontFile !== "CharisSIL-Regular.ttf";
+  const needsVehicular = isDiglossic && vehFontFile !== primaryFontFile;
+  if (
+    !wasmExports
+    || !f1Bytes
+    || (needsFallback && !f2Bytes)
+    || (needsVehicular && !vehBytes)
+    || typeof wasmExports.wasm_render_evangelios_v2_manual !== "function"
+  ) {
+    return {
+      type: "evangelios-v2-offline-notice",
+      lang,
+      fontFile: !f1Bytes
+        ? primaryFontFile
+        : (needsFallback && !f2Bytes)
+          ? "CharisSIL-Regular.ttf"
+          : (needsVehicular && !vehBytes)
+            ? vehFontFile
+            : primaryFontFile,
+      detectedScript,
+      wasmReady: Boolean(wasmExports),
+      parts: [],
+    };
+  }
+  const specBytes = buildEvangeliosSpecBytes16({
+    editionId: isDiglossic ? 18 : 17,
+    booklet4n: Boolean(payload.booklet4n),
+    letter: Boolean(payload.letter),
+    largePrint13pt: Boolean(payload.largePrint13pt),
+    studyLayerV21: Boolean(payload.studyLayerV21),
+  });
+  const tsvBytes = encodeEvangeliosV2TsvPayload(payload, detectedScript);
+  let outCap = 6 * 1024 * 1024;
+  let f1Ptr = 0, f2Ptr = 0, vehPtr = 0, specPtr = 0, payPtr = 0, descPtr = 0, outPtr = 0;
+  const parts = [];
+  const readLastError = () => {
+    let rustErr = "";
+    if (typeof wasmExports.wasm_evangelios_v2_last_error === "function") {
+      const errCap = 2048;
+      const errPtr = wasmExports.wasm_alloc(errCap) >>> 0;
+      if (errPtr) {
+        try {
+          const errLen = wasmExports.wasm_evangelios_v2_last_error(errPtr, errCap) >>> 0;
+          if (errLen > 0) {
+            rustErr = new TextDecoder().decode(new Uint8Array(wasmExports.memory.buffer, errPtr, Math.min(errLen, errCap)));
+          }
+        } finally {
+          wasmExports.wasm_free(errPtr, errCap);
+        }
+      }
+    }
+    return rustErr;
+  };
+  try {
+    f1Ptr = wasmExports.wasm_alloc(f1Bytes.byteLength) >>> 0;
+    f2Ptr = f2Bytes ? wasmExports.wasm_alloc(f2Bytes.byteLength) >>> 0 : 0;
+    vehPtr = reuseVehAsF2 && f2Ptr ? f2Ptr : (vehBytes ? wasmExports.wasm_alloc(vehBytes.byteLength) >>> 0 : 0);
+    specPtr = wasmExports.wasm_alloc(16) >>> 0;
+    payPtr = wasmExports.wasm_alloc(tsvBytes.byteLength) >>> 0;
+    descPtr = wasmExports.wasm_alloc(16) >>> 0;
+    outPtr = wasmExports.wasm_alloc(outCap) >>> 0;
+    if (!f1Ptr || (f2Bytes && !f2Ptr) || (vehBytes && !reuseVehAsF2 && !vehPtr) || !specPtr || !payPtr || !descPtr || !outPtr) {
+      throw new Error("WASM alloc failed in runEvangeliosV2WorkerJob");
+    }
+    new Uint8Array(wasmExports.memory.buffer, f1Ptr, f1Bytes.byteLength).set(f1Bytes);
+    if (f2Ptr && f2Bytes) new Uint8Array(wasmExports.memory.buffer, f2Ptr, f2Bytes.byteLength).set(f2Bytes);
+    if (vehPtr && vehBytes && !reuseVehAsF2) new Uint8Array(wasmExports.memory.buffer, vehPtr, vehBytes.byteLength).set(vehBytes);
+    new Uint8Array(wasmExports.memory.buffer, specPtr, 16).set(specBytes);
+    new Uint8Array(wasmExports.memory.buffer, payPtr, tsvBytes.byteLength).set(tsvBytes);
+    let totalParts = 1;
+    for (let pIdx = 0; pIdx < totalParts; pIdx += 1) {
+      let written = wasmExports.wasm_render_evangelios_v2_manual(
+        f1Ptr, f1Bytes.byteLength,
+        f2Ptr, f2Bytes ? f2Bytes.byteLength : 0,
+        vehPtr, vehBytes ? vehBytes.byteLength : 0,
+        specPtr, 16,
+        payPtr, tsvBytes.byteLength,
+        pIdx, descPtr, outPtr, outCap,
+      );
+      if (typeof wasmExports.wasm_evangelios_v2_last_parts_count === "function") {
+        totalParts = wasmExports.wasm_evangelios_v2_last_parts_count() >>> 0;
+      }
+      if (!written && totalParts === 0) {
+        throw new Error(readLastError() || `WASM Evangelios V2 render failed at part ${pIdx + 1}`);
+      }
+      totalParts = Math.max(1, totalParts);
+      if (!written && outCap < 12 * 1024 * 1024) {
+        wasmExports.wasm_free(outPtr, outCap);
+        outPtr = 0;
+        outCap = 12 * 1024 * 1024;
+        outPtr = wasmExports.wasm_alloc(outCap) >>> 0;
+        if (!outPtr) throw new Error("WASM retry alloc failed in runEvangeliosV2WorkerJob");
+        written = wasmExports.wasm_render_evangelios_v2_manual(
+          f1Ptr, f1Bytes.byteLength,
+          f2Ptr, f2Bytes ? f2Bytes.byteLength : 0,
+          vehPtr, vehBytes ? vehBytes.byteLength : 0,
+          specPtr, 16,
+          payPtr, tsvBytes.byteLength,
+          pIdx, descPtr, outPtr, outCap,
+        );
+      }
+      if (!written) {
+        throw new Error(readLastError() || `WASM PDF output overflow or empty at part ${pIdx + 1}/${totalParts}`);
+      }
+      const pdf = new Uint8Array(written);
+      pdf.set(new Uint8Array(wasmExports.memory.buffer, outPtr, written));
+      const dv = new DataView(wasmExports.memory.buffer, descPtr, 16);
+      const totalPages = dv.getUint32(4, true);
+      parts.push({ partIndex: pIdx, totalParts, totalPages, pdfBytes: pdf });
+      emitProgress({ type: "evangelios-v2-progress", partIndex: pIdx + 1, totalParts, bytes: written });
+    }
+    if (parts.length < totalParts) {
+      throw new Error(`WASM PDF truncated: ${parts.length}/${totalParts} parts`);
+    }
+  } finally {
+    if (f1Ptr) wasmExports.wasm_free(f1Ptr, f1Bytes.byteLength);
+    if (f2Ptr && f2Bytes) wasmExports.wasm_free(f2Ptr, f2Bytes.byteLength);
+    if (vehPtr && vehBytes && !reuseVehAsF2) wasmExports.wasm_free(vehPtr, vehBytes.byteLength);
+    if (specPtr) wasmExports.wasm_free(specPtr, 16);
+    if (payPtr) wasmExports.wasm_free(payPtr, tsvBytes.byteLength);
+    if (descPtr) wasmExports.wasm_free(descPtr, 16);
+    if (outPtr) wasmExports.wasm_free(outPtr, outCap);
+  }
+  return {
+    type: "evangelios-v2-complete",
+    lang,
+    bookCode: String(payload.bookCode || "MRK"),
+    detectedScript,
+    fontFile: primaryFontFile,
+    editionId: isDiglossic ? 18 : 17,
+    parts,
+  };
+}
+
 if (typeof self !== "undefined" && typeof self.addEventListener === "function" && typeof self.postMessage === "function") {
   self.addEventListener("message", async (ev) => {
     const data = ev?.data || {};
@@ -1327,8 +1292,17 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function" &
     }
     const activeJobId = data.jobId ? String(data.jobId) : "";
     try {
-      const result = await runWorkerTandaJob(data, (prog) => self.postMessage(prog));
-      self.postMessage(result);
+      const result = data.type === "RENDER_EVANGELIOS_V2"
+        ? await runEvangeliosV2WorkerJob(data, (prog) => self.postMessage(prog))
+        : data.type === "EXTRACT_GLYPH_CONTOURS"
+          ? await handleExtractGlyphContoursRpc(data, ensureWorkerWasmExports)
+          : await runWorkerTandaJob(data, (prog) => self.postMessage(prog));
+      const transferables = result?.type === "evangelios-v2-complete"
+        ? (result.parts || []).map((p) => p?.pdfBytes?.buffer).filter(Boolean)
+        : result?.type === "glyph-contours-ready" && result?.f32Buffer instanceof ArrayBuffer
+          ? [result.f32Buffer]
+          : [];
+      self.postMessage(result, transferables);
     } catch (err) {
       self.postMessage({
         type: "tanda-error",

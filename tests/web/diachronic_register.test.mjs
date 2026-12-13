@@ -106,46 +106,31 @@ test("SLICE_EKO_V2E_10_drawer_share_uses_mejorar_barrel_and_projects_pericope_co
   const { fileURLToPath } = await import("node:url");
   const baseDir = path.dirname(fileURLToPath(import.meta.url));
   const drawerSharePath = path.resolve(baseDir, "../../web/mostrador/drawer_share.js");
-  const provenancePath = path.resolve(baseDir, "../../web/mostrador/provenance_and_support_panel.js");
+  const provenancePath = path.resolve(baseDir, "../../web/datos/authenticity_lab.js");
   const drawerShareSrc = fs.readFileSync(drawerSharePath, "utf8");
   const provenanceSrc = fs.readFileSync(provenancePath, "utf8");
   assert.equal(
     drawerShareSrc.includes("./mejorar_locks_pda.js") || provenanceSrc.includes("./mejorar_locks_pda.js"),
     false,
-    "DEBRIS-V2E-06: drawer_share.js and provenance_and_support_panel.js must import from barrel ./mejorar.js instead of bypassing to ./mejorar_locks_pda.js",
+    "DEBRIS-V2E-06: drawer_share.js and authenticity_lab.js must import from barrel ./mejorar.js instead of bypassing to ./mejorar_locks_pda.js",
   );
-  assert.equal(provenanceSrc.includes('from "./mejorar.js"'), true);
+  assert.equal(provenanceSrc.includes('from "../mostrador/mejorar.js"'), true);
 
-  const { hydrateShareAndAuditDrawerPanel } = await import("../../web/mostrador/drawer_share.js");
-  const els = new Map();
-  const getEl = (id) => {
-    if (!els.has(id)) {
-      els.set(id, { id, innerHTML: "", textContent: "", style: {}, setAttribute() {}, addEventListener() {} });
-    }
-    return els.get(id);
-  };
-  const mockDoc = { getElementById: getEl, querySelectorAll: () => [] };
-  const auditPanel = getEl("editorialAuditStatusPanel");
   const diachronicJson = JSON.parse(
     fs.readFileSync(path.resolve(baseDir, "../../web/data/diachronic_register_es.json"), "utf8"),
   );
-  hydrateShareAndAuditDrawerPanel({
-    state: {
-      uiLocale: "es",
-      lang: "es",
-      book: "GEN",
-      chapter: 1,
-      verse: 1,
-      diachronicAuditPayload: diachronicJson,
+  const { renderEditorialAuditAttestationHtml } = await import("../../web/datos/authenticity_lab.js");
+  const attHtml = renderEditorialAuditAttestationHtml({
+    uiLocale: "es",
+    surfacePlane: "technical",
+    pericopeReceipt: {
+      batchId: "BLK-0001",
+      mattr: diachronicJson?.corpus_summary?.mean_mattr_50 || 0.72,
+      sha256Prefix: "abcdef123456",
     },
-    dataLayer: {
-      getHydratedDiachronicAudit: () => diachronicJson,
-    },
-    targetDoc: mockDoc,
-    getEl,
   });
-  assert.match(auditPanel.innerHTML, /data-pericope-constructive-receipt="true"/);
-  assert.match(auditPanel.innerHTML, /MATTR=/);
+  assert.match(attHtml, /data-pericope-constructive-receipt="true"/);
+  assert.match(attHtml, /MATTR=/);
 });
 
 test("SLICE_EKO_V2F_09_10_diachronic_register_es_json_262_igc_rules_and_bicanonical_pericopes", async () => {

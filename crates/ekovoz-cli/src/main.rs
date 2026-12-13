@@ -1,4 +1,6 @@
 mod cascade_cli;
+mod evangelios_v2_cli;
+mod evangelios_v2_cutoff;
 mod inbox_triage;
 mod plate_markup;
 mod quine_builder;
@@ -194,6 +196,46 @@ enum Commands {
         #[arg(long, default_value_t = false)]
         apply: bool,
     },
+    /// Compila una edición editorial autónoma (A4/Letter) desde packs/<lang>.ekpack y opcionalmente rasteriza canarios PNG via hayro 0.7.1
+    ExportArchivePdf {
+        #[arg(short, long)]
+        lang: String,
+        #[arg(short, long)]
+        out: String,
+        #[arg(long, default_value = "a4")]
+        paper: String,
+        #[arg(long, default_value_t = false)]
+        large_print: bool,
+        #[arg(long)]
+        render_canary_pngs: Option<String>,
+        #[arg(long)]
+        json_receipt: Option<String>,
+    },
+    /// Compila Manuales Continuos de Evangelios V2 (`Libro 1..N`) sobre el motor único (`SLICE-EVA-V2-07`)
+    ExportEvangeliosV2 {
+        #[arg(short, long)]
+        lang: Option<String>,
+        #[arg(long)]
+        langs: Option<String>,
+        #[arg(short, long, default_value = "ALL")]
+        book: String,
+        #[arg(short, long, default_value = ".cache/ekovoz/evangelios_v2")]
+        out_dir: String,
+        #[arg(long, default_value = "a4")]
+        paper: String,
+        #[arg(long, default_value_t = false)]
+        large_print: bool,
+        #[arg(long)]
+        diglossic_lang: Option<String>,
+        #[arg(long)]
+        only_encounters: Option<String>,
+        #[arg(long)]
+        ledger: Option<String>,
+        #[arg(long)]
+        render_canary_pngs: Option<String>,
+        #[arg(long)]
+        json_receipt: Option<String>,
+    },
 }
 
 editorial_core::enforces_here!("REQ-BIB-017", "10C", "24C", "35C");
@@ -266,6 +308,54 @@ fn main() {
                             current_work, e
                         )
                     });
+                    continue;
+                }
+
+                if current_work == "evangelios" || manifest.granularity.as_deref() == Some("encounter") {
+                    let v2_langs: Vec<String> = if lang == "all" {
+                        evangelios_v2_cli::load_active_gospel_langs_from_shelf(&workspace_root)
+                            .unwrap_or_else(|e| {
+                                panic!("Error leyendo lenguas activas de Evangelios V2: {e}")
+                            })
+                    } else {
+                        vec![lang.clone()]
+                    };
+                    let profile_lc = profile.to_ascii_lowercase();
+                    let paper_arg = if profile_lc.contains("booklet") || profile_lc.contains("4n") {
+                        if paper.eq_ignore_ascii_case("letter") {
+                            "4n-letter"
+                        } else {
+                            "4n-a4"
+                        }
+                    } else {
+                        paper.as_str()
+                    };
+                    for target_lang in v2_langs {
+                        let out_dir = workspace_root
+                            .join("dist")
+                            .join(&target_lang)
+                            .join("evangelios_v2");
+                        evangelios_v2_cli::run_export_evangelios_v2(
+                            &evangelios_v2_cli::ExportEvangeliosArgs {
+                                lang: &target_lang,
+                                book: "ALL",
+                                out_dir: &out_dir,
+                                paper: paper_arg,
+                                large_print: profile_lc.contains("large") || profile_lc.contains("13"),
+                                diglossic_lang: None,
+                                only_encounters: None,
+                                ledger_path: None,
+                                render_canary_pngs: None,
+                                json_receipt: None,
+                            },
+                        )
+                        .unwrap_or_else(|e| {
+                            panic!(
+                                "Error compilando Evangelios V2 '{}': {}",
+                                target_lang, e
+                            )
+                        });
+                    }
                     continue;
                 }
 
@@ -945,6 +1035,199 @@ fn main() {
                 report.suggestions.len(),
                 report.approvals.len()
             );
+        }
+        Commands::ExportArchivePdf {
+            lang,
+            out,
+            paper,
+            large_print,
+            render_canary_pngs,
+            json_receipt,
+        } => {
+            let root = editorial_core::language::resolve_workspace_root();
+            let paper_fmt = if paper.eq_ignore_ascii_case("letter")
+                || paper.eq_ignore_ascii_case("us-letter")
+            {
+                editorial_typeset::bible_typeset::PaperFormat::UsLetter
+            } else {
+                editorial_typeset::bible_typeset::PaperFormat::IsoA4
+            };
+            let assembled =
+                editorial_typeset::bible_typeset::dynamic_edition_assembler::assemble_editorial_pdf_from_ekpack(
+                    &root,
+                    lang,
+                    paper_fmt,
+                    *large_print,
+                )
+                .unwrap_or_else(|e| {
+                    eprintln!("Error compilando ExportArchivePdf ({}): {}", lang, e);
+                    std::process::exit(1);
+                });
+
+            let out_path = Path::new(out);
+            if let Some(parent) = out_path.parent().filter(|p| !p.as_os_str().is_empty()) {
+                fs::create_dir_all(parent).expect("Error creando carpeta de salida PDF");
+            }
+            fs::write(out_path, &assembled.pdf_bytes).expect("Error escribiendo PDF exportado");
+
+            let mut h = Sha256::new();
+            h.update(&assembled.pdf_bytes);
+            let digest = h.finalize();
+            let mut sha256_hex = String::with_capacity(64);
+            for b in digest {
+                sha256_hex.push_str(&format!("{:02x}", b));
+            }
+
+            let mut canary_json = Vec::new();
+            if let Some(png_dir) = render_canary_pngs {
+                let rendered =
+                    editorial_typeset::pdf_differential_oracle::render_selected_pages_to_png(
+                        &assembled.pdf_bytes,
+                        &assembled.canary_pages,
+                        Path::new(png_dir),
+                        lang,
+                    )
+                    .unwrap_or_else(|e| {
+                        eprintln!("Error rasterizando PNGs canario ({}): {}", lang, e);
+                        std::process::exit(1);
+                    });
+                for item in rendered {
+                    canary_json.push(serde_json::json!({
+                        "page": item.page,
+                        "width": item.width,
+                        "height": item.height,
+                        "ink_ratio": item.ink_ratio,
+                        "png_path": item.png_path.to_string_lossy(),
+                    }));
+                }
+            }
+
+            let receipt_val = serde_json::json!({
+                "lang": assembled.meta.lang_code,
+                "autonym": assembled.meta.autonym,
+                "english_name": assembled.meta.english_name,
+                "script": assembled.meta.script_iso15924,
+                "scope": assembled.meta.scope.label_en(),
+                "scope_es": assembled.meta.scope.label_es(),
+                "books_count": assembled.books_count,
+                "verses_count": assembled.verses_count,
+                "total_pages": assembled.total_pages,
+                "bytes": assembled.pdf_bytes.len(),
+                "sha256": sha256_hex,
+                "spdx_license": assembled.meta.spdx_license,
+                "spdx_license_url": assembled.meta.spdx_license_url(),
+                "translation_name": assembled.meta.translation_name,
+                "canonical_portal_url": assembled.meta.canonical_portal_url,
+                "first_book": assembled.book_order.first().cloned().unwrap_or_default(),
+                "last_book": assembled.book_order.last().cloned().unwrap_or_default(),
+                "canary_pages": assembled.canary_pages,
+                "canary_pngs": canary_json,
+            });
+            if let Some(r_path) = json_receipt {
+                let rp = Path::new(r_path);
+                if let Some(parent) = rp.parent().filter(|p| !p.as_os_str().is_empty()) {
+                    fs::create_dir_all(parent).expect("Error creando carpeta receipt JSON");
+                }
+                fs::write(
+                    rp,
+                    serde_json::to_string_pretty(&receipt_val).unwrap(),
+                )
+                .expect("Error escribiendo receipt JSON");
+            }
+            println!("{}", serde_json::to_string(&receipt_val).unwrap());
+        }
+        Commands::ExportEvangeliosV2 {
+            lang,
+            langs,
+            book,
+            out_dir,
+            paper,
+            large_print,
+            diglossic_lang,
+            only_encounters,
+            ledger,
+            render_canary_pngs,
+            json_receipt,
+        } => {
+            if let Some(langs_spec) = langs {
+                let root = editorial_core::language::resolve_workspace_root();
+                let target_langs: Vec<String> = if langs_spec.eq_ignore_ascii_case("all-active") {
+                    evangelios_v2_cli::load_active_gospel_langs_from_shelf(&root).unwrap_or_else(|e| {
+                        eprintln!("Error cargando all-active Evangelios V2: {e}");
+                        std::process::exit(1);
+                    })
+                } else {
+                    langs_spec
+                        .split(',')
+                        .map(|s| s.trim().to_string())
+                        .filter(|s| !s.is_empty())
+                        .collect()
+                };
+                if target_langs.is_empty() {
+                    eprintln!("Error en export-evangelios-v2: --langs vacío");
+                    std::process::exit(1);
+                }
+                let mut results = Vec::with_capacity(target_langs.len());
+                for lg in &target_langs {
+                    let item = evangelios_v2_cli::run_export_evangelios_v2(
+                        &evangelios_v2_cli::ExportEvangeliosArgs {
+                            lang: lg,
+                            book,
+                            out_dir: Path::new(out_dir),
+                            paper,
+                            large_print: *large_print,
+                            diglossic_lang: diglossic_lang.as_deref(),
+                            only_encounters: only_encounters.as_deref(),
+                            ledger_path: ledger.as_deref().map(Path::new),
+                            render_canary_pngs: render_canary_pngs.as_deref().map(Path::new),
+                            json_receipt: None,
+                        },
+                    )
+                    .unwrap_or_else(|e| {
+                        eprintln!("Error en export-evangelios-v2 ({lg}): {e}");
+                        std::process::exit(1);
+                    });
+                    results.push(item);
+                }
+                let batch = serde_json::json!({
+                    "schema": "ekovoz.evangelios.v2.batch_receipt",
+                    "langs_count": results.len(),
+                    "results": results,
+                });
+                if let Some(rp) = json_receipt {
+                    let path = Path::new(rp);
+                    evangelios_v2_cutoff::atomic_write(
+                        path,
+                        &serde_json::to_vec_pretty(&batch).unwrap(),
+                    )
+                    .expect("Error escribiendo batch receipt JSON");
+                }
+                println!("{}", serde_json::to_string(&batch).unwrap());
+            } else {
+                let single_lang = lang.as_deref().unwrap_or_else(|| {
+                    eprintln!("Error en export-evangelios-v2: especifique --lang o --langs");
+                    std::process::exit(1);
+                });
+                let receipt = evangelios_v2_cli::run_export_evangelios_v2(
+                    &evangelios_v2_cli::ExportEvangeliosArgs {
+                        lang: single_lang,
+                        book,
+                        out_dir: Path::new(out_dir),
+                        paper,
+                        large_print: *large_print,
+                        diglossic_lang: diglossic_lang.as_deref(),
+                        only_encounters: only_encounters.as_deref(),
+                        ledger_path: ledger.as_deref().map(Path::new),
+                        render_canary_pngs: render_canary_pngs.as_deref().map(Path::new),
+                        json_receipt: json_receipt.as_deref().map(Path::new),
+                    },
+                )
+                .unwrap_or_else(|e| {
+                    eprintln!("Error en export-evangelios-v2 ({single_lang}): {e}");
+                    std::process::exit(1);
+                });
+                println!("{}", serde_json::to_string(&receipt).unwrap());
+            }
         }
     }
 }

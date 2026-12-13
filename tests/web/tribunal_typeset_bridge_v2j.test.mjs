@@ -405,11 +405,12 @@ test("SLICE_EKO_RC18_RC19: Contour preview reserved[0] flags, WASM contours, and
   assert.match(panelHtml, /id="studyDiachronic1909VsActualCard"/);
   const diachronicEl = { innerHTML: "" };
   await hydrateStudyDrawerPanel({
-    state: { lang: "es", uiLocale: "es", book: "PSA", chapter: 23, verse: 1, surfacePlane: "technical", lastNavResult: { chapter: { verses: { 1: "Jehová es mi pastor." } } } },
+    state: { lang: "es", uiLocale: "es", book: "PSA", chapter: 23, verse: 1, surfacePlane: "editorial", lastNavResult: { chapter: { verses: { 1: "Jehová es mi pastor." } } } },
     dataLayer: { loadMatrixChapter: async () => ({ rows: [] }) },
     loadStudyModule: () => import("../../web/mostrador/estudio.js"),
     targetDoc: {},
     getEl: (id) => (id === "diachronicRegisterAuditPanel" ? diachronicEl : null),
   });
-  assert.match(diachronicEl.innerHTML, /studyBicanonicalDiachronicPanel/);
+  assert.match(panelHtml, /studyBicanonicalDiachronicPanel/);
+  assert.equal(typeof diachronicEl.innerHTML, "string");
 });

@@ -30,6 +30,6 @@ flate2       = "1.0"
 
 [dev-dependencies]
 editorial-core          = { path = "../editorial-core" }
-qr-stream-receiver-wasm = { path = "../qr-stream-receiver-wasm" }
+qr-stream-receiver-wasm = { path = "../qr-stream-receiver-wasm", features = ["legacy-optical"] }
 ed25519-compact         = { version = "2.1", default-features = false, features = ["opt_size"] }
 ruzstd                  = { version = "0.9", default-features = false }

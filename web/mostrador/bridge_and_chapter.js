@@ -16,6 +16,7 @@ import { detectContextualCulturalGlossesForVerse } from "./estudio.js";
 import { resolveMasoreticPericopeBreaks } from "./evangelios.js";
 import { formatLocalizedNumeralWeb, isRtlLocale } from "./i18n.js";
 import { lookupIso639MacroRegionO1 } from "./lang_funnel.js";
+import { createSingleFlightLoader, resolveHornOfAfricaOrRegionalBridge } from "./language_capability_core.js";
 import {
   ReverseOrthographyMap,
   resolveCanonicalOrthoProfileId,
@@ -24,6 +25,8 @@ import {
   segmentScriptioContinuaSyllables,
   transduceOrthographyWeb,
 } from "./orthography_wfst.js";
+
+import { svgIcon } from "./svg_icons.js";
 
 export { CROSS_WORK_BRIDGE_TABLE, MOSTRADOR_DOM_BINDINGS, projectCrossWorkCoordinate };
 
@@ -43,6 +46,10 @@ export const HAREL_SHEET_MAP = {
   share: {
     panelId: "bibleShareAndAuditSheet",
     buttonId: "btnOpenShareAndAuditSheet",
+  },
+  offline: {
+    panelId: "bibleOfflineLibrarySheet",
+    buttonId: "btnOpenOfflineLibrarySheet",
   },
 };
 
@@ -87,6 +94,9 @@ export function formatActiveCorpusBadgeText(
   const isUiEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   if (opts?.activeWork === "felices") {
     return isUiEn ? `${langLabel} · 18 languages` : `${langLabel} · 18 idiomas`;
+  }
+  if (opts?.activeWork === "evangelios") {
+    return isUiEn ? `${langLabel} · 253 languages` : `${langLabel} · 253 idiomas`;
   }
   const count = Number(packsCount) > 0 ? Number(packsCount) : SEED_PACKS_FALLBACK_COUNT;
   if (reg === "bilingue") {
@@ -517,7 +527,6 @@ export const REGIONAL_BRIDGE_LANGUAGES_10 = {
 };
 
 let cachedVehicularBridgesSsot = null;
-let pendingVehicularBridgesSsot = null;
 
 function applyVehicularBridgesSsot(doc) {
   if (doc && typeof doc === "object" && doc.bridges && typeof doc.bridges === "object") {
@@ -526,23 +535,30 @@ function applyVehicularBridgesSsot(doc) {
   return cachedVehicularBridgesSsot;
 }
 
-async function loadVehicularBridgesSsot(fetchImpl = globalThis.fetch, url = "./data/vehicular_bridges.json") {
-  if (cachedVehicularBridgesSsot) return cachedVehicularBridgesSsot;
-  if (pendingVehicularBridgesSsot) return pendingVehicularBridgesSsot;
+const loadVehicularBridgesSingleFlight = createSingleFlightLoader(async (url, fetchImpl) => {
   if (typeof fetchImpl !== "function") return null;
-  pendingVehicularBridgesSsot = Promise.resolve(fetchImpl(url, { cache: "no-store" }))
-    .then((r) => (r && r.ok ? r.json() : null))
-    .then((doc) => applyVehicularBridgesSsot(doc))
-    .catch(() => null)
-    .finally(() => {
-      pendingVehicularBridgesSsot = null;
-    });
-  return pendingVehicularBridgesSsot;
+  try {
+    const res = await fetchImpl(url, { cache: "no-store" });
+    if (!res || !res.ok) return null;
+    const doc = await res.json();
+    return applyVehicularBridgesSsot(doc);
+  } catch {
+    return null;
+  }
+});
+
+export async function ensureVehicularBridgesLoaded(
+  fetchImpl = globalThis.fetch,
+  url = "./data/vehicular_bridges.json",
+) {
+  if (cachedVehicularBridgesSsot) return cachedVehicularBridgesSsot;
+  const scope = typeof fetchImpl === "function" ? fetchImpl : null;
+  return loadVehicularBridgesSingleFlight(url, scope);
 }
 
 export function resolveRegionalBridgeLanguage21({ macroRegion = 0, bridgeLang = "", lang = "" } = {}) {
-  if (!cachedVehicularBridgesSsot && !pendingVehicularBridgesSsot && typeof globalThis.fetch === "function" && typeof globalThis.window !== "undefined") {
-    void loadVehicularBridgesSsot();
+  if (!cachedVehicularBridgesSsot && typeof globalThis.fetch === "function" && typeof globalThis.window !== "undefined") {
+    void ensureVehicularBridgesLoaded();
   }
   const rawOverride = String(bridgeLang || "").trim();
   const lowerOverride = rawOverride.toLowerCase();
@@ -562,13 +578,17 @@ export function resolveRegionalBridgeLanguage21({ macroRegion = 0, bridgeLang = 
   if (ssotEntry && ssotEntry.bridge_web_code) {
     return { code: ssotEntry.bridge_web_code, label: ssotEntry.bridge_label || ssotEntry.bridge_web_code };
   }
-  let resolvedRegion = Number(macroRegion) || 0;
-  if (lang) {
+  const regionalFallback = resolveHornOfAfricaOrRegionalBridge(isoKey, ssotEntry);
+  if (regionalFallback?.code) {
+    return regionalFallback;
+  }
+  let resolvedRegion = Number(macroRegion) || Number(regionalFallback?.macroRegionId) || 0;
+  if (lang && (resolvedRegion < 1 || resolvedRegion > 15)) {
     const o1 = lookupIso639MacroRegionO1(lang);
     if (o1.isLusophone) {
       return REGIONAL_BRIDGE_LANGUAGES_10[o1.nibble] || REGIONAL_BRIDGE_LANGUAGES_10[13];
     }
-    if (o1.found && (resolvedRegion < 1 || resolvedRegion > 12)) {
+    if (o1.found) {
       resolvedRegion = o1.macroRegionId;
     }
   }
@@ -585,6 +605,14 @@ export function renderDiglossicParallelBridge(opts = {}) {
     expandAllLeipzig: false,
     ...opts,
   });
+}
+
+export function formatSeBridgeRecommendationChipHtml({ recommendedBridgeCode = "", uiLocale = "es" } = {}) {
+  const code = String(recommendedBridgeCode || "").trim().toUpperCase();
+  if (!code) return "";
+  const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
+  const txt = isEn ? `Read with recommended bridge (${code})` : `Leer con idioma puente recomendado (${code})`;
+  return `<button type="button" class="uls-chip" data-bridge-recommend="${escapeHtml(code.toLowerCase())}">${escapeHtml(txt)}</button>`;
 }
 
 export function renderChapterPreviewHtml(
@@ -616,7 +644,7 @@ export function renderChapterPreviewHtml(
       msg
     )}</p><div class="ek-row-wrap ek-mt-sm"><button type="button" id="btnRetryNavigation" class="uls-chip" data-i18n="mostrador.action.retry">${escapeHtml(
       retryLabel
-    )}</button><button type="button" id="btnOpenCelf250FromUnavailable" class="uls-chip" data-action="open-celf250-workshop">✏️ Iniciar traducción de campo</button></div></div>`;
+    )}</button><button type="button" id="btnOpenCelf250FromUnavailable" class="uls-chip" data-action="open-celf250-workshop">${svgIcon("workshop", { size: 14 })} Iniciar traducción de campo</button></div></div>`;
   }
 
   const selectedVerse = Math.max(1, Number(options.selectedVerse) || 1);

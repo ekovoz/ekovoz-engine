@@ -1,0 +1,277 @@
+# ==============================================================================
+# EVANGELIOS V2 — FUENTE GEOMÉTRICA ÚNICA DE SÍMBOLOS 1:1 (`D51`)
+# 23 glifos vectoriales concretos (16 escenas + 4 micro-íconos + 3 marcas)
+# Solo primitivas PDF nativas en mayúsculas: M (move), L (line), C (bezier), Z (close)
+# Compilado por `cargo xtask compile-evangelios-v2` a:
+#   - `<defs><symbol>` SVG inline web (<= 8 KB)
+#   - `crates/editorial-typeset/src/pdf_symbols_v2.rs` Form XObjects (< 4 KB)
+# ==============================================================================
+
+schema = "ekovoz.evangelios.symbols.v2"
+view_box = [0, 0, 24, 24]
+allowed_primitives = ["M", "L", "C", "Z"]
+min_stroke_pt = 1.2
+
+# ------------------------------------------------------------------------------
+# A. 16 Símbolos Concretos de Escena (coinciden 1:1 con `allowed_symbols`)
+# ------------------------------------------------------------------------------
+
+[[glyphs]]
+id = "sym-boat-net"
+kind = "scene"
+label_es = "Barca y red"
+stroke_width = 1.4
+paths = [
+  "M 3 15 L 21 15 L 18 20 L 6 20 Z",
+  "M 12 4 L 12 15",
+  "M 12 5 L 18 12 L 12 12",
+  "M 4 18 C 7 16 10 20 13 18 C 16 16 18 20 20 18",
+]
+
+[[glyphs]]
+id = "sym-mount-wheat"
+kind = "scene"
+label_es = "Monte y espiga"
+stroke_width = 1.4
+paths = [
+  "M 3 19 L 10 7 L 15 15 L 18 11 L 21 19 Z",
+  "M 15 4 L 15 9",
+]
+
+[[glyphs]]
+id = "sym-lamp-road"
+kind = "scene"
+label_es = "Lámpara y camino"
+stroke_width = 1.4
+paths = [
+  "M 5 17 C 8 14 16 14 19 17 L 17 20 L 7 20 Z",
+  "M 12 9 L 12 12",
+  "M 9 6 C 9 4 11 3 12 3 C 13 3 15 4 15 6 C 15 8 13 9 12 9 C 11 9 9 8 9 6 Z",
+]
+
+[[glyphs]]
+id = "sym-water-vine"
+kind = "scene"
+label_es = "Agua viva y vid"
+stroke_width = 1.4
+paths = [
+  "M 4 18 C 7 16 10 20 13 18 C 16 16 18 20 20 18",
+  "M 12 4 C 9 8 8 11 10 13 C 11 14 13 14 14 13 C 16 11 15 8 12 4 Z",
+  "M 12 13 L 12 17",
+]
+
+[[glyphs]]
+id = "sym-bread"
+kind = "scene"
+label_es = "Pan partido"
+stroke_width = 1.4
+paths = [
+  "M 4 14 C 4 8 8 6 12 6 C 16 6 20 8 20 14 L 20 18 C 20 19 19 19 18 19 L 6 19 C 5 19 4 19 4 18 Z",
+  "M 9 9 L 11 12",
+  "M 14 9 L 16 12",
+]
+
+[[glyphs]]
+id = "sym-seed"
+kind = "scene"
+label_es = "Semilla y brote"
+stroke_width = 1.4
+paths = [
+  "M 12 20 L 12 10",
+  "M 12 13 C 8 12 6 9 7 5 C 10 6 12 9 12 13 Z",
+  "M 12 11 C 15 10 17 7 17 4 C 14 5 12 8 12 11 Z",
+  "M 6 20 L 18 20",
+]
+
+[[glyphs]]
+id = "sym-door"
+kind = "scene"
+label_es = "Puerta abierta"
+stroke_width = 1.4
+paths = [
+  "M 6 20 L 6 5 C 6 4 7 3 8 3 L 16 3 C 17 3 18 4 18 5 L 18 20",
+  "M 4 20 L 20 20",
+  "M 14 12 L 15 12",
+]
+
+[[glyphs]]
+id = "sym-staff"
+kind = "scene"
+label_es = "Cayado del pastor"
+stroke_width = 1.4
+paths = [
+  "M 10 21 L 10 8 C 10 5 12 4 14 4 C 16 4 17 5 17 7",
+  "M 5 18 L 19 18",
+]
+
+[[glyphs]]
+id = "sym-table"
+kind = "scene"
+label_es = "Mesa de comunión"
+stroke_width = 1.4
+paths = [
+  "M 3 9 L 21 9",
+  "M 5 9 L 5 19",
+  "M 19 9 L 19 19",
+  "M 8 6 C 10 5 14 5 16 6",
+]
+
+[[glyphs]]
+id = "sym-cross"
+kind = "scene"
+label_es = "Cruz"
+stroke_width = 1.5
+paths = [
+  "M 12 3 L 12 21",
+  "M 6 9 L 18 9",
+]
+
+[[glyphs]]
+id = "sym-stone"
+kind = "scene"
+label_es = "Piedra angular"
+stroke_width = 1.4
+paths = [
+  "M 4 18 L 7 7 L 14 5 L 20 11 L 18 18 Z",
+  "M 7 7 L 13 13 L 20 11",
+  "M 13 13 L 13 18",
+]
+
+[[glyphs]]
+id = "sym-dove"
+kind = "scene"
+label_es = "Paloma"
+stroke_width = 1.4
+paths = [
+  "M 4 15 C 7 15 9 13 11 10 C 12 7 15 6 18 7 L 20 6 L 19 9 C 19 13 16 17 11 18 C 8 18 6 17 4 15 Z",
+  "M 8 11 C 7 8 9 5 12 5",
+]
+
+[[glyphs]]
+id = "sym-coin"
+kind = "scene"
+label_es = "Moneda"
+stroke_width = 1.4
+paths = [
+  "M 12 4 C 16 4 20 8 20 12 C 20 16 16 20 12 20 C 8 20 4 16 4 12 C 4 8 8 4 12 4 Z",
+  "M 12 8 C 14.2 8 16 9.8 16 12 C 16 14.2 14.2 16 12 16 C 9.8 16 8 14.2 8 12 C 8 9.8 9.8 8 12 8 Z",
+]
+
+[[glyphs]]
+id = "sym-harvest"
+kind = "scene"
+label_es = "Espiga madura"
+stroke_width = 1.4
+paths = [
+  "M 12 21 L 12 5",
+  "M 12 7 L 9 5",
+  "M 12 7 L 15 5",
+  "M 12 11 L 8 9",
+  "M 12 11 L 16 9",
+  "M 12 15 L 8 13",
+  "M 12 15 L 16 13",
+]
+
+[[glyphs]]
+id = "sym-jar"
+kind = "scene"
+label_es = "Cántaro"
+stroke_width = 1.4
+paths = [
+  "M 8 4 L 16 4",
+  "M 9 4 L 9 7 C 7 9 6 12 7 16 L 8 20 L 16 20 L 17 16 C 18 12 17 9 15 7 L 15 4",
+  "M 8 14 C 10 13 14 15 16 14",
+]
+
+[[glyphs]]
+id = "sym-olive"
+kind = "scene"
+label_es = "Rama de olivo"
+stroke_width = 1.4
+paths = [
+  "M 6 19 C 9 14 14 9 19 5",
+  "M 11 13 C 8 12 7 9 9 7 C 11 8 12 11 11 13 Z",
+  "M 15 9 C 14 6 16 4 19 4 C 18 7 17 9 15 9 Z",
+  "M 14 15 C 16 14 18 15 18 17 C 17 19 15 19 14 17 Z",
+]
+
+# ------------------------------------------------------------------------------
+# B. 4 Micro-Íconos de Mesa y Navegación
+# ------------------------------------------------------------------------------
+
+[[glyphs]]
+id = "ico-retell"
+kind = "ui"
+label_es = "Recontar en voz alta"
+stroke_width = 1.4
+paths = [
+  "M 5 10 C 6 6 10 4 15 5 L 18 8",
+  "M 18 4 L 18 8 L 14 8",
+  "M 19 14 C 18 18 14 20 9 19 L 6 16",
+  "M 6 20 L 6 16 L 10 16",
+]
+
+[[glyphs]]
+id = "ico-home"
+kind = "ui"
+label_es = "Casa / Familia"
+stroke_width = 1.4
+paths = [
+  "M 4 11 L 12 4 L 20 11 L 20 20 L 4 20 Z",
+  "M 10 20 L 10 14 L 14 14 L 14 20",
+]
+
+[[glyphs]]
+id = "ico-book"
+kind = "ui"
+label_es = "Libro abierto"
+stroke_width = 1.4
+paths = [
+  "M 12 6 C 9 5 6 5 3 6 L 3 19 C 6 18 9 18 12 19 C 15 18 18 18 21 19 L 21 6 C 18 5 15 5 12 6 Z",
+  "M 12 6 L 12 19",
+]
+
+[[glyphs]]
+id = "ico-print"
+kind = "ui"
+label_es = "Imprimir"
+stroke_width = 1.4
+paths = [
+  "M 6 9 L 6 4 L 18 4 L 18 9",
+  "M 4 9 L 20 9 L 20 16 L 17 16",
+  "M 4 9 L 4 16 L 7 16",
+  "M 7 14 L 17 14 L 17 20 L 7 20 Z",
+]
+
+# ------------------------------------------------------------------------------
+# C. 3 Marcas Universales de Lectura Activa (★ · ? · →)
+# ------------------------------------------------------------------------------
+
+[[glyphs]]
+id = "mark-shine"
+kind = "mark"
+label_es = "Lo que brilló (★)"
+stroke_width = 1.5
+paths = [
+  "M 12 3 L 14.5 9 L 21 9.5 L 16 13.8 L 17.5 20.5 L 12 16.8 L 6.5 20.5 L 8 13.8 L 3 9.5 L 9.5 9 Z",
+]
+
+[[glyphs]]
+id = "mark-question"
+kind = "mark"
+label_es = "Mi pregunta (?)"
+stroke_width = 1.5
+paths = [
+  "M 9 8 C 9 5.5 10.5 4 12.5 4 C 14.5 4 16 5.5 16 7.5 C 16 9.8 12 10.8 12 14",
+  "M 12 18 L 12 19",
+]
+
+[[glyphs]]
+id = "mark-step"
+kind = "mark"
+label_es = "Mi paso (→)"
+stroke_width = 1.5
+paths = [
+  "M 4 12 L 20 12",
+  "M 14 6 L 20 12 L 14 18",
+]

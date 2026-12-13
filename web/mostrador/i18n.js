@@ -472,15 +472,40 @@ export function isRtlLocale(tag) {
   return RTL_LANG_SET.has(language) || script === "Arab" || script === "Hebr" || script === "Aran";
 }
 
+const NUMERAL_SCRIPT_LOCALES = {
+  ar: "ar-EG",
+  arb: "ar-EG",
+  ckb: "ar-EG",
+  fa: "fa-IR",
+  pes: "fa-IR",
+  prs: "fa-IR",
+  ur: "fa-IR",
+  hi: "hi-IN-u-nu-deva",
+  mar: "hi-IN-u-nu-deva",
+  mag: "hi-IN-u-nu-deva",
+  mai: "hi-IN-u-nu-deva",
+  npi: "hi-IN-u-nu-deva",
+  asm: "bn-BD-u-nu-beng",
+  beng: "bn-BD-u-nu-beng",
+  mya: "my-MM-u-nu-mymr",
+  tha: "th-TH-u-nu-thai",
+  lao: "lo-LA-u-nu-laoo",
+  guj: "gu-IN-u-nu-gujr",
+  tam: "ta-IN-u-nu-tamldec",
+  tel: "te-IN-u-nu-telu",
+  kan: "kn-IN-u-nu-knda",
+  knda: "kn-IN-u-nu-knda",
+  mal: "ml-IN-u-nu-mlym",
+  mlym: "ml-IN-u-nu-mlym",
+};
+
 export function formatLocalizedNumeralWeb(n, lang = "en") {
   const num = Number(n);
   if (!Number.isFinite(num)) return String(n ?? "");
-  const clean = String(lang || "en").toLowerCase();
+  const clean = String(lang || "en").trim().toLowerCase().split("-")[0];
   try {
-    if (clean === "ar") return new Intl.NumberFormat("ar-EG", { useGrouping: false }).format(num);
-    if (clean === "fa" || clean === "ur") return new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(num);
-    if (clean === "hi") return new Intl.NumberFormat("hi-IN-u-nu-deva", { useGrouping: false }).format(num);
-    if (clean.startsWith("bn")) return new Intl.NumberFormat("bn-BD-u-nu-beng", { useGrouping: false }).format(num);
+    const numLoc = clean === "bn" ? "bn-BD-u-nu-beng" : NUMERAL_SCRIPT_LOCALES[clean];
+    if (numLoc) return new Intl.NumberFormat(numLoc, { useGrouping: false }).format(num);
   } catch {
     // fallback ASCII
   }
@@ -529,12 +554,11 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
 
   if (isEs) {
     return {
-      bibliaTab: "📖 Biblia (66)",
-      felicesTab: "🎨 Dichas (8)",
-      evangeliosTab: "🌅 Los Evangelios (52)",
+      bibliaTab: "Biblia (66)",
+      felicesTab: "Dichas (8)",
       corpusPrefix: "Biblia",
       uiLabel: "Interfaz",
-      compassBtn: "🧭 Brújula",
+      compassBtn: "Brújula",
       dichaLabels: [
         "1 · Pobres en espíritu (Mt 5:3)",
         "2 · Los que lloran (Mt 5:4)",
@@ -553,25 +577,24 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
         "Lámina 5 · La Cosecha",
         "Lámina 6 · La Plenitud",
       ],
-      openInBible: "📖 Abrir Mateo 5 en Biblia",
+      openInBible: "Abrir Mateo 5 en Biblia",
       registerPulse: {
-        siglo21: "🌡️ Contemporáneo · Lectura clara",
-        clasico: "🏛️ Clásico · Tradición histórica",
-        ninos: "🌱 Niños · Lectura guiada",
-        facil: "🤝 Lectura fácil · Claridad máxima",
-        original: "📜 Texto original · Hebreo y Griego",
+        siglo21: "Contemporáneo · Lectura clara",
+        clasico: "Clásico · Tradición histórica",
+        ninos: "Niños · Lectura guiada",
+        facil: "Lectura fácil · Claridad máxima",
+        original: "Texto original · Hebreo y Griego",
       },
     };
   }
 
   if (isPt) {
     return {
-      bibliaTab: "📖 Bíblia (66)",
-      felicesTab: "🎨 Bem-aventuranças (8)",
-      evangeliosTab: "🌅 Os Evangelhos (52)",
+      bibliaTab: "Bíblia (66)",
+      felicesTab: "Bem-aventuranças (8)",
       corpusPrefix: "Bíblia",
       uiLabel: "Interface",
-      compassBtn: "🧭 Bússola",
+      compassBtn: "Bússola",
       dichaLabels: [
         "1 · Humildes de espírito (Mt 5:3)",
         "2 · Os que choram (Mt 5:4)",
@@ -590,25 +613,24 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
         "Lâmina 5 · A Colheita",
         "Lâmina 6 · A Plenitude",
       ],
-      openInBible: "📖 Abrir Mateus 5 na Bíblia",
+      openInBible: "Abrir Mateus 5 na Bíblia",
       registerPulse: {
-        siglo21: "🌡️ Contemporâneo · Leitura clara",
-        clasico: "🏛️ Clássico · Base histórica",
-        ninos: "🌱 Crianças · Leitura guiada",
-        facil: "🤝 Leitura fácil · Clareza máxima",
-        original: "📜 Texto original · Hebraico e Grego",
+        siglo21: "Contemporâneo · Leitura clara",
+        clasico: "Clássico · Base histórica",
+        ninos: "Crianças · Leitura guiada",
+        facil: "Leitura fácil · Clareza máxima",
+        original: "Texto original · Hebraico e Grego",
       },
     };
   }
 
   if (isFr) {
     return {
-      bibliaTab: "📖 Bible (66)",
-      felicesTab: "🎨 Béatitudes (8)",
-      evangeliosTab: "🌅 Les Évangiles (52)",
+      bibliaTab: "Bible (66)",
+      felicesTab: "Béatitudes (8)",
       corpusPrefix: "Bible",
       uiLabel: "Interface",
-      compassBtn: "🧭 Boussole",
+      compassBtn: "Boussole",
       dichaLabels: [
         "1 · Pauvres en esprit (Mt 5:3)",
         "2 · Ceux qui pleurent (Mt 5:4)",
@@ -627,24 +649,23 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
         "Planche 5 · La Moisson",
         "Planche 6 · La Plénitude",
       ],
-      openInBible: "📖 Ouvrir Matthieu 5 dans la Bible",
+      openInBible: "Ouvrir Matthieu 5 dans la Bible",
       registerPulse: {
-        siglo21: "🌡️ Contemporain · Lecture claire",
-        clasico: "🏛️ Classique · Base historique",
-        ninos: "🌱 Enfants · Lecture guidée",
-        facil: "🤝 Lecture facile · Clarté maximale",
-        original: "📜 Texte original · Hébreu et Grec",
+        siglo21: "Contemporain · Lecture claire",
+        clasico: "Classique · Base historique",
+        ninos: "Enfants · Lecture guidée",
+        facil: "Lecture facile · Clarté maximale",
+        original: "Texte original · Hébreu et Grec",
       },
     };
   }
 
   return {
-    bibliaTab: "📖 Bible (66)",
-    felicesTab: "🎨 Beatitudes (8)",
-    evangeliosTab: "🌅 The Gospels (52)",
+    bibliaTab: "Bible (66)",
+    felicesTab: "Beatitudes (8)",
     corpusPrefix: "Bible",
     uiLabel: "UI",
-    compassBtn: "🧭 Compass",
+    compassBtn: "Compass",
     dichaLabels: [
       "1 · Poor in spirit (Matt 5:3)",
       "2 · Those who mourn (Matt 5:4)",
@@ -663,13 +684,13 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
       "Plate 5 · The Harvest",
       "Plate 6 · The Fullness",
     ],
-    openInBible: "📖 Open Matthew 5 in Bible",
+    openInBible: "Open Matthew 5 in Bible",
     registerPulse: {
-      siglo21: "🌡️ Contemporary · Clear reading",
-      clasico: "🏛️ Classic · Historical baseline",
-      ninos: "🌱 Children · Guided reading",
-      facil: "🤝 Easy read · Maximum clarity",
-      original: "📜 Original text · Hebrew & Greek",
+      siglo21: "Contemporary · Clear reading",
+      clasico: "Classic · Historical baseline",
+      ninos: "Children · Guided reading",
+      facil: "Easy read · Maximum clarity",
+      original: "Original text · Hebrew & Greek",
     },
   };
 }

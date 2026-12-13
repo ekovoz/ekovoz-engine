@@ -451,6 +451,17 @@ pub fn emit_canonical_zstd22_font_closures(workspace_root: &Path) -> Result<Valu
         ));
     }
 
+    let script_fonts: serde_json::Map<String, Value> = CANONICAL_ISO15924_TO_ZST_FONTS
+        .iter()
+        .filter_map(|(sc, files)| {
+            files.first().map(|f| {
+                (
+                    (*sc).to_string(),
+                    Value::String(f.trim_end_matches(".zst").to_string()),
+                )
+            })
+        })
+        .collect();
     let doc = json!({
         "schema": "ekovoz.same_origin_fonts_zst.v1",
         "mount": "packs/fonts",
@@ -459,6 +470,7 @@ pub fn emit_canonical_zstd22_font_closures(workspace_root: &Path) -> Result<Valu
         "bundleUrl": format!("/packs/fonts/{}", bundle_name),
         "bundleBytes": bundle_bytes.len(),
         "bundleSha256": bundle_sha,
+        "script_fonts": script_fonts,
         "total_fonts": manifest_items.len(),
         "total_raw_bytes": total_raw_bytes,
         "total_zst_bytes": total_compressed_bytes,
@@ -573,6 +585,8 @@ pub fn canonical_zst_fonts_for_iso15924(script: &str) -> &'static [&'static str]
         "Hans"
     } else if lc == "jpan" || lc == "japanese" {
         "Jpan"
+    } else if lc == "nkoo" || lc == "nko" || lc == "n'ko" {
+        return &["NotoSansNKo-Regular.ttf.zst"];
     } else {
         return &[];
     };
@@ -581,6 +595,30 @@ pub fn canonical_zst_fonts_for_iso15924(script: &str) -> &'static [&'static str]
         .find(|(k, _)| *k == canon)
         .map(|(_, v)| *v)
         .unwrap_or(&[])
+}
+
+/// Resuelve en disco la fuente canónica exigida para una escritura ISO 15924 o falla cerrado (`SLICE-EV2NB-03`).
+/// Nunca sustituye `Nkoo` por `CharisSIL-Regular.ttf.zst`.
+pub fn require_installed_canonical_font_for_script(
+    script: &str,
+    fonts_dir: &Path,
+) -> Result<&'static str, String> {
+    let candidates = canonical_zst_fonts_for_iso15924(script);
+    if candidates.is_empty() {
+        return Err(format!("Sin perfil tipográfico canónico para '{script}'"));
+    }
+    for &fname in candidates {
+        if fonts_dir.join(fname).is_file() {
+            return Ok(fname);
+        }
+    }
+    if candidates.contains(&"NotoSansNKo-Regular.ttf.zst") {
+        return Err("Fuente Nkoo (NotoSansNKo-Regular.ttf.zst) no instalada".to_string());
+    }
+    Err(format!(
+        "Fuente requerida para '{script}' ({}) no instalada",
+        candidates[0]
+    ))
 }
 
 #[cfg(test)]
@@ -674,5 +712,18 @@ mod tests {
         bundle[last] ^= 0xFF;
         let err = verify_ekfonts_bundle_bytes(&bundle).expect_err("tampered EKF1 must fail");
         assert!(err.contains("SHA-256"), "expected SHA-256 mismatch error, got: {err}");
+    }
+
+    #[test]
+    fn nkoo_closure_has_zero_charissil_fallback_and_fails_closed() {
+        assert_eq!(canonical_zst_fonts_for_iso15924("Nkoo"), &["NotoSansNKo-Regular.ttf.zst"]);
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let fonts_dir = root.join("packs/fonts");
+        let res = require_installed_canonical_font_for_script("Nkoo", &fonts_dir);
+        if fonts_dir.join("NotoSansNKo-Regular.ttf.zst").is_file() {
+            assert_eq!(res.expect("installed Nkoo"), "NotoSansNKo-Regular.ttf.zst");
+        } else {
+            assert_eq!(res.unwrap_err(), "Fuente Nkoo (NotoSansNKo-Regular.ttf.zst) no instalada");
+        }
     }
 }

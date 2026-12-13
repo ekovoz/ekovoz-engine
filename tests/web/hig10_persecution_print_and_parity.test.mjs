@@ -19,18 +19,18 @@ test("SLICE_EKO_HIG10_16: Persecution print funnel <15s, Class-C stealth, SVG du
   assert.doesNotMatch(indexHtml, /id="btnQuickPrintStage"/);
   assert.ok(viewportIdx > 0 && sheetBtnIdx > 0 && sheetBtnIdx < viewportIdx, "#btnOpenPrintEditionsSheet sits in the unified toolbar above viewport");
   assert.doesNotMatch(indexHtml, /id="btnExitTechnicalPlanePill"/);
-  assert.match(indexHtml, /id="aboutGuidesVerifyDialog"/);
+  assert.match(indexHtml, /id="authenticityAuditDialog"/);
+  assert.doesNotMatch(indexHtml, /id="aboutGuidesVerifyDialog"/);
   assert.match(indexHtml, /id="stealthClassCReceiptHost"/);
 
   // 2. ?intent=vault normalization -> share/mesh (SLICE-EKO-RC-02)
   const { WORK_LIFECYCLE, createEkovozStore } = await import("../../web/mostrador/state_store.js");
   const { applyInitialSurfaceModeFromUrl } = await import("../../web/mostrador/surface_compositor.js");
-  assert.equal(WORK_LIFECYCLE.evangelios, "draft", "R11: evangelios must remain strictly in draft");
+  assert.equal(WORK_LIFECYCLE.evangelios, "public", "Evangelios V2.0 is promoted public");
   const store = createEkovozStore({ activeWork: "biblia" });
   const projectedVault = applyInitialSurfaceModeFromUrl({ store, search: "?intent=vault" });
-  assert.equal(projectedVault.activeIntent, "share");
-  assert.equal(projectedVault.activeSheet, "share");
-  assert.equal(store.getState().activeSubtabBySheet.share, "mesh");
+  assert.equal(projectedVault.activeIntent, "offline");
+  assert.equal(projectedVault.activeSheet, "offline");
   assert.equal(projectedVault.vaultRequested, true);
 
   // 3. Appearance badge & Felices language filter
@@ -82,9 +82,11 @@ test("SLICE_EKO_HIG10_16: Persecution print funnel <15s, Class-C stealth, SVG du
   });
   assert.equal(csvBundle.rowCount, 18);
 
-  // 8. Zero ProtonMail in provenance_and_support_panel.js & honest stp PDF portal in catalog_builder.rs/web_builder.rs
-  const supportSrc = fs.readFileSync(path.join(WEB_DIR, "mostrador/provenance_and_support_panel.js"), "utf8");
+  // 8. Zero ProtonMail in support_contact_modal.js & authenticity_lab.js
+  const supportSrc = fs.readFileSync(path.join(WEB_DIR, "mostrador/support_contact_modal.js"), "utf8");
+  const authLabSrc = fs.readFileSync(path.join(WEB_DIR, "datos/authenticity_lab.js"), "utf8");
   assert.doesNotMatch(supportSrc, /ProtonMail/);
+  assert.doesNotMatch(authLabSrc, /ProtonMail/);
   const catalogSrc = fs.readFileSync(path.join(REPO_ROOT, "crates/xtask/src/web_data/catalog_builder.rs"), "utf8");
   assert.match(catalogSrc, /"books_count":\s*(?:books_count|entry\.expected_books)/);
 });

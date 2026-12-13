@@ -5,7 +5,7 @@ language: ja
 direction: ltr
 total_plates: 27
 license: CC-BY-SA-4.0
-canonical_url: https://ekovoz.org/ja//
+canonical_url: https://ekovoz.github.io/ja/
 ---
 
 # Los Felices del Señor Jesús (Japonés)

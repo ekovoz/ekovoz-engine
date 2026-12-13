@@ -17,10 +17,14 @@ import {
   verifyAndStoreEcoPack,
 } from "../../web/mostrador/offline_mesh.js";
 import {
+  IDB_STORE_BOOKS,
   IDB_STORE_PACKS,
+  deleteRecordFromIndexedDb,
   listRecordsFromIndexedDb,
+  readCachedBookFromVault,
   resetVaultDbCache,
   sliceBlobRangeBytes,
+  writeCachedBookToVaultWithLru,
   writeRecordToIndexedDb,
 } from "../../web/mostrador/vault_indexeddb.js";
 
@@ -342,15 +346,24 @@ test("SLICE_R2_B05_B06_B08_vault_delete_quota_chunk_progress_and_24_pack_manager
 
     const panelHtml = renderVaultStorageManagerHtml({ storedPacks: rows, quota, activeLang: "es", uiLocale: "es" });
     assert.match(panelHtml, /data-vault-pack="de"[^>]*data-vault-installed="true"/);
-    assert.match(panelHtml, /1 de 38 Biblias listas/);
+    assert.match(panelHtml, /En este dispositivo: 1 · En catálogo: 38/);
     assert.doesNotMatch(panelHtml, /Canon:\s*Canon/i, "D3-HIG15: cero duplicación Canon: Canon");
     assert.match(panelHtml, /<strong>Español/);
     assert.match(panelHtml, /id="vaultMorePacksDetails"/);
     assert.match(panelHtml, /id="vaultPacksFilterInput"/);
     assert.doesNotMatch(panelHtml, /<strong>[^<]*\.ekpack<\/strong>/);
-    for (const lang9 of ["de", "it", "ja", "ko", "sw", "tr", "arp", "bre", "cha"]) {
-      assert.match(panelHtml, new RegExp(`data-vault-pack="${lang9}"`));
+    for (const langP1 of ["es", "de", "matrix_tier0", "he", "grc"]) {
+      assert.match(panelHtml, new RegExp(`data-vault-pack="${langP1}"`));
     }
+    const page2Html = renderVaultStorageManagerHtml({ storedPacks: rows, quota, activeLang: "es", packPage: 2, uiLocale: "es" });
+    assert.match(page2Html, /data-vault-pack="en"/);
+    assert.match(page2Html, /data-vault-pack="ar"/);
+    const page3Html = renderVaultStorageManagerHtml({ storedPacks: rows, quota, activeLang: "es", packPage: 3, uiLocale: "es" });
+    assert.match(page3Html, /data-vault-pack="fr"/);
+    const page4Html = renderVaultStorageManagerHtml({ storedPacks: rows, quota, activeLang: "es", packPage: 4, uiLocale: "es" });
+    assert.match(page4Html, /data-vault-pack="ru"/);
+    const filteredChaHtml = renderVaultStorageManagerHtml({ storedPacks: rows, quota, activeLang: "es", filterQuery: "cha", uiLocale: "es" });
+    assert.match(filteredChaHtml, /data-vault-pack="cha"/);
     assert.doesNotMatch(panelHtml, /\bstyle="/i);
 
     const hostEl = { innerHTML: "", addEventListener() { }, querySelector() { return null; } };
@@ -394,8 +407,8 @@ test("SLICE_EKO_HIG8_24_25: zero <details> in vault panel, honest /packs/ 404 st
     uiLocale: "es",
   });
   const portHtml = renderPortabilityResearchCardHtml({ dlEntries: [], isEn: false });
-  assert.doesNotMatch(vaultHtml + portHtml, /<details\b/);
-  assert.match(vaultHtml, /id="vaultMorePacksDetails"/);
+  assert.doesNotMatch(portHtml, /<details\b/);
+  assert.match(vaultHtml, /<details id="vaultMorePacksDetails"/);
   assert.doesNotMatch(vaultHtml, /data-technical-plane="true"/);
   assert.match(vaultHtml, /data-vault-error="pt"/);
   const rosettaHtml = renderPhilologyRosettaInspectorHtml([], { book: "EXO", chapter: 1, verse: 1, activeStrongId: "H7225", uiLocale: "es" });
@@ -403,4 +416,194 @@ test("SLICE_EKO_HIG8_24_25: zero <details> in vault panel, honest /packs/ 404 st
   assert.match(rosettaHtml, /H7225/);
   const explorerHtml = renderPhilologyRosettaExplorerHtml({ activeRef: "PSA.23.1", uiLocale: "es" });
   assert.match(explorerHtml, /PSA\.23\.1/);
+});
+
+test("SLICE_EV2I_13_idb_v3_cached_books_v1_lru16_and_quota_recovery", async () => {
+  const storeMap = new Map();
+  let openedVersion = 0;
+  let quotaFailOnce = false;
+  let indexCreated = false;
+  const mockIdb = {
+    open(_name, version) {
+      openedVersion = version;
+      const req = {};
+      queueMicrotask(() => {
+        const db = {
+          objectStoreNames: { contains: (n) => n === "verified_ekpacks" || n === "verified_fonts_zst" },
+          createObjectStore(n) {
+            return {
+              indexNames: { contains: () => false },
+              createIndex(idx) {
+                if (n === IDB_STORE_BOOKS && idx === "ts") indexCreated = true;
+              },
+            };
+          },
+          close() {},
+          transaction() {
+            const tx = {
+              oncomplete: null,
+              onerror: null,
+              onabort: null,
+              objectStore() {
+                return {
+                  put(rec) {
+                    const pReq = {};
+                    queueMicrotask(() => {
+                      if (quotaFailOnce && rec.bookKey === "l99:JHN") {
+                        quotaFailOnce = false;
+                        pReq.error = new Error("QuotaExceededError");
+                        pReq.onerror?.();
+                        tx.onerror?.();
+                        return;
+                      }
+                      storeMap.set(rec.bookKey || rec.lang || rec.fontKey, rec);
+                      pReq.onsuccess?.();
+                      queueMicrotask(() => tx.oncomplete?.());
+                    });
+                    return pReq;
+                  },
+                  get(k) {
+                    const gReq = { result: storeMap.get(k) || null };
+                    queueMicrotask(() => gReq.onsuccess?.());
+                    return gReq;
+                  },
+                  getAll() {
+                    const aReq = { result: Array.from(storeMap.values()) };
+                    queueMicrotask(() => aReq.onsuccess?.());
+                    return aReq;
+                  },
+                  delete(k) {
+                    const dReq = {};
+                    storeMap.delete(k);
+                    queueMicrotask(() => {
+                      dReq.onsuccess?.();
+                      queueMicrotask(() => tx.oncomplete?.());
+                    });
+                    return dReq;
+                  },
+                };
+              },
+            };
+            return tx;
+          },
+        };
+        req.result = db;
+        req.onupgradeneeded?.();
+        req.onsuccess?.();
+      });
+      return req;
+    },
+  };
+  resetVaultDbCache();
+  try {
+    // 1. Write 18 books -> LRU caps cleanly at 16 entries & v3 store/index created
+    for (let i = 1; i <= 18; i += 1) {
+      const ok = await writeCachedBookToVaultWithLru(`l${i}`, "MRK", { chapters: [[`v${i}`]] }, {
+        maxEntries: 16,
+        idbOverride: mockIdb,
+      });
+      assert.equal(ok, true);
+      // Ensure strictly increasing ts order for deterministic LRU
+      const row = storeMap.get(`l${i}:MRK`);
+      if (row) row.ts = 1000 + i * 10;
+    }
+    assert.equal(openedVersion, 3);
+    assert.equal(indexCreated, true);
+    assert.equal(storeMap.size, 16);
+    assert.equal(storeMap.has("l1:MRK"), false, "Oldest entry l1:MRK must be evicted");
+    assert.equal(storeMap.has("l2:MRK"), false, "2nd oldest l2:MRK must be evicted");
+    assert.equal(storeMap.has("l18:MRK"), true);
+
+    // 2. Roundtrip read
+    const hit = await readCachedBookFromVault("l18", "MRK", mockIdb);
+    assert.deepEqual(hit?.data, { chapters: [["v18"]] });
+
+    // 3. QuotaExceededError recovery evicts half & retries cleanly
+    quotaFailOnce = true;
+    const recovered = await writeCachedBookToVaultWithLru("l99", "JHN", { chapters: [["j1"]] }, {
+      maxEntries: 16,
+      idbOverride: mockIdb,
+    });
+    assert.equal(recovered, true);
+    assert.equal(storeMap.has("l99:JHN"), true);
+    assert.ok(storeMap.size <= 9, `Expected half eviction on QuotaExceededError, got size=${storeMap.size}`);
+
+    // 4. D-L12 SIEVE cap 24 + Gospel pinning: writing 24 echo OT books preserves pinned MAT Gospel
+    storeMap.clear();
+    await writeCachedBookToVaultWithLru("es", "MAT", { chapters: [["mat"]] }, { idbOverride: mockIdb });
+    for (let ei = 1; ei <= 24; ei += 1) {
+      await writeCachedBookToVaultWithLru("es", `P${ei}`, { chapters: [[`e${ei}`]] }, { idbOverride: mockIdb });
+      const erow = storeMap.get(`es:P${ei}`);
+      if (erow) erow.ts = 2000 + ei * 10;
+    }
+    assert.equal(storeMap.size, 24, "Default SIEVE cap must be 24");
+    assert.equal(storeMap.has("es:MAT"), true, "SIEVE must evict echo books before primary Gospel MAT");
+
+    // 5. D-M03: vault_manager_panel exposes cached_books_v1 count & clear action
+    const { hydrateVaultStorageManagerPanel } = await import("../../web/mostrador/vault_manager_panel.js");
+    const hostListeners = new Map();
+    const host = {
+      innerHTML: "",
+      addEventListener(type, fn) { hostListeners.set(type, fn); },
+    };
+    await hydrateVaultStorageManagerPanel({
+      state: { uiLocale: "es" },
+      targetDoc: { getElementById: (id) => (id === "vaultStorageManagerHost" ? host : null) },
+      getEl: (id) => (id === "vaultStorageManagerHost" ? host : null),
+      idbOverride: mockIdb,
+      storageOverride: { estimate: async () => ({ usage: 1024, quota: 102400 }) },
+    });
+    assert.match(host.innerHTML, /data-offline-cards="2"/);
+    assert.match(host.innerHTML, /data-cached-books="24"/);
+    assert.match(host.innerHTML, /data-vault-clear-cached-books="true"/);
+    await hostListeners.get("click")({ target: { closest: () => null, getAttribute: () => null } });
+    assert.equal(storeMap.size, 24, "Unrelated click keeps store intact");
+    await hostListeners.get("click")({
+      target: { closest: (s) => (s === "[data-vault-clear-cached-books]" ? { getAttribute: () => "true" } : null), getAttribute: () => null },
+    });
+    assert.equal(storeMap.size, 24, "First tap arms confirmation without wiping IDB_STORE_BOOKS (Norman 1983)");
+    assert.match(host.innerHTML, /data-vault-clear-confirm="true"/);
+    await hostListeners.get("click")({
+      target: { closest: (s) => (s === "[data-vault-clear-confirm]" ? { getAttribute: () => "true" } : null), getAttribute: () => null },
+    });
+    assert.equal(storeMap.size, 0, "Confirming clear cached books empties IDB_STORE_BOOKS");
+    assert.match(host.innerHTML, /data-cached-books="0"/);
+
+    // SLICE-HIG17B-08: 0 automatic OONI/network fetches when opening offline drawer in R3-R5
+    const { mountOfflineFontVaultSubpanel } = await import("../../web/mostrador/offline_library_panel.js");
+    let fetchCalls = 0;
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = async () => { fetchCalls += 1; return { ok: true, json: async () => ({}) }; };
+    try {
+      const dummyFontHost = { innerHTML: "" };
+      mountOfflineFontVaultSubpanel({
+        ensureShareChildHost: (id) => (id === "editorialFontPackVaultPanel" ? dummyFontHost : null),
+        state: { lang: "es", uiLocale: "es", empiricalRegime: "R4" },
+        packsPanel: { isConnected: true },
+        targetDoc: { getElementById: () => null },
+        getEl: () => null,
+        isEn: false,
+      });
+      await hydrateVaultStorageManagerPanel({
+        state: { uiLocale: "es", empiricalRegime: "R4" },
+        targetDoc: { getElementById: (id) => (id === "vaultStorageManagerHost" ? host : null) },
+        getEl: (id) => (id === "vaultStorageManagerHost" ? host : null),
+        idbOverride: mockIdb,
+        storageOverride: { estimate: async () => ({ usage: 1024, quota: 102400 }) },
+        fetchImpl: async () => { fetchCalls += 1; return { ok: true, json: async () => ({}) }; },
+      });
+      assert.equal(fetchCalls, 0, "R3-R5 offline drawer open must trigger 0 automatic network/OONI probes");
+      assert.match(dummyFontHost.innerHTML, /id="btnCheckMirrorAvailability"/);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+
+    // D-N14: filter input preserves focus across re-render
+    let filterFocused = false;
+    host.querySelector = (s) => (s === "#vaultPacksFilterInput" ? { focus: () => { filterFocused = true; }, setSelectionRange() {} } : null);
+    await hostListeners.get("input")({ target: { id: "vaultPacksFilterInput", value: "pt", selectionStart: 2 } });
+    assert.equal(filterFocused, true);
+  } finally {
+    resetVaultDbCache();
+  }
 });

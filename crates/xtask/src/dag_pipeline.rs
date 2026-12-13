@@ -2,8 +2,70 @@
 
 use crate::releases;
 use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
+
+fn snapshot_region_alt_names(workspace_root: &Path) -> BTreeMap<u8, serde_json::Value> {
+    let mut out = BTreeMap::new();
+    let shards_dir = workspace_root.join("web/shards");
+    for reg_id in 1u8..=12u8 {
+        let path = shards_dir.join(format!("region_{:02}.json", reg_id));
+        if let Ok(raw) = fs::read_to_string(&path)
+            && let Ok(val) = serde_json::from_str::<serde_json::Value>(&raw)
+            && let Some(alt) = val.get("alt_names")
+            && alt.is_object()
+        {
+            out.insert(reg_id, alt.clone());
+        }
+    }
+    out
+}
+
+fn restore_region_alt_names(
+    workspace_root: &Path,
+    saved: &BTreeMap<u8, serde_json::Value>,
+) -> Result<(), String> {
+    if saved.is_empty() {
+        return Ok(());
+    }
+    let shards_dir = workspace_root.join("web/shards");
+    for (&reg_id, alt) in saved {
+        let path = shards_dir.join(format!("region_{:02}.json", reg_id));
+        if let Ok(raw) = fs::read_to_string(&path)
+            && let Ok(mut obj) = serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(&raw)
+            && !obj.get("alt_names").is_some_and(|v| v.as_object().is_some_and(|m| !m.is_empty()))
+        {
+            obj.insert("alt_names".to_string(), alt.clone());
+            let updated = serde_json::to_vec_pretty(&obj).map_err(|e| e.to_string())?;
+            editorial_core::web_shards::write_atomic(&path, &updated)?;
+        }
+    }
+    Ok(())
+}
+
+fn fold_census_preserving_alt_names(workspace_root: &Path) -> Result<(), String> {
+    let saved_alt = snapshot_region_alt_names(workspace_root);
+    let _ = editorial_core::polyglot::fold_crdt_wal_and_build_master_census(workspace_root)?;
+    restore_region_alt_names(workspace_root, &saved_alt)
+}
+
+pub fn seal_wasm_manifests_stage7(workspace_root: &Path) -> Result<(), String> {
+    let _ = crate::web_data::publish_federated_cjk_subsets_and_tier0_offline_fonts(workspace_root)?;
+    let _ = crate::web_data::emit_wasm_bridge_artifacts(workspace_root)?;
+    let _ = crate::web_data::emit_field_workshop_stp_artifact(workspace_root)?;
+    let _ = crate::web_data::emit_philology_rosetta_index(workspace_root)?;
+    let specs = crate::web_data::web_lang_specs();
+    let manifest = crate::web_data::build_downloads_manifest(workspace_root, &specs)?;
+    let manifest_bytes =
+        serde_json::to_vec(&serde_json::Value::Array(manifest)).map_err(|e| e.to_string())?;
+    let _ = editorial_core::web_shards::write_downloads_manifest_and_merkle_root(
+        workspace_root,
+        &manifest_bytes,
+    )?;
+    refresh_dag_manifest_hashes_in_place(workspace_root)?;
+    Ok(())
+}
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, PartialEq, Eq)]
 pub struct DagArtifactHash {
@@ -113,6 +175,9 @@ pub fn refresh_dag_manifest_hashes_in_place(workspace_root: &Path) -> Result<(),
     let mut manifest: DagManifest = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
     for stage in &mut manifest.stages {
         for out in &mut stage.outputs {
+            if out.relative_path == "obras/evangelios/gospels_3779_verses.json" {
+                out.relative_path = "web/data/evangelios/plan_evangelios_v2.json".to_string();
+            }
             let live = compute_file_sha256_record(workspace_root, &out.relative_path)?;
             out.sha256 = live.sha256;
             out.size_bytes = live.size_bytes;
@@ -399,7 +464,7 @@ pub fn execute_build_all_dag_at_root(
         return Err("Stage 6 error: 28 scripts ligature trap verification failed".to_string());
     }
     let stage6_outputs = vec![
-        compute_file_sha256_record(workspace_root, "obras/evangelios/gospels_3779_verses.json")?,
+        compute_file_sha256_record(workspace_root, "web/data/evangelios/plan_evangelios_v2.json")?,
         compute_file_sha256_record(workspace_root, "obras/felices/corpus.json")?,
         compute_file_sha256_record(workspace_root, "obras/biblia/MASTER_CENSUS.json")?,
     ];
@@ -501,10 +566,15 @@ pub fn materialize_biblia_tripartite_dist(
         .join("obras/biblia/ediciones")
         .join(lang_code);
     let src_2col = ed_lang_dir.join("02_2col_pastoral.pdf");
-    if !campo_sheets.exists() && src_2col.exists() {
+    let src_2col_valid = fs::metadata(&src_2col).map(|m| m.len() >= 150_000).unwrap_or(false);
+    if (!campo_sheets.exists() || fs::metadata(&campo_sheets).map(|m| m.len() < 150_000).unwrap_or(false))
+        && src_2col_valid
+    {
         let _ = fs::copy(&src_2col, &campo_sheets);
     }
-    if !campo_booklet.exists() && src_2col.exists() {
+    if (!campo_booklet.exists() || fs::metadata(&campo_booklet).map(|m| m.len() < 150_000).unwrap_or(false))
+        && src_2col_valid
+    {
         let _ = fs::copy(&src_2col, &campo_booklet);
     }
     if !campo_quine.exists() {
@@ -1013,7 +1083,7 @@ pub fn materialize_freshness_artifacts(
         }
     }
     if need_nibble_build {
-        let _ = editorial_core::polyglot::fold_crdt_wal_and_build_master_census(workspace_root)?;
+        fold_census_preserving_alt_names(workspace_root)?;
         let (_, funnel_changed) = emit_derived_web_constants_and_nibble_js(workspace_root)?;
         println!(
             "  [MATERIALIZE] iso639_3_region_nibbles.bin + lang_funnel.js B64 sincronizados (js_changed={})",
@@ -1137,7 +1207,7 @@ pub fn materialize_freshness_artifacts(
         )
     {
         let _ = crate::web_data::emit_canonical_ekpacks_and_matrix_tier0(workspace_root)?;
-        let _ = editorial_core::polyglot::fold_crdt_wal_and_build_master_census(workspace_root)?;
+        fold_census_preserving_alt_names(workspace_root)?;
         upstream_rebuilt = true;
         println!("  [MATERIALIZE] ekpacks + matrix_tier0.ekpack + packs_manifest.json sellados");
     } else {
@@ -1156,27 +1226,14 @@ pub fn materialize_freshness_artifacts(
             wasm_out_sha.as_deref(),
         )
     {
-        let _ =
-            crate::web_data::publish_federated_cjk_subsets_and_tier0_offline_fonts(workspace_root)?;
-        let _ = crate::web_data::emit_wasm_bridge_artifacts(workspace_root)?;
-        let _ = crate::web_data::emit_field_workshop_stp_artifact(workspace_root)?;
-        let _ = crate::web_data::emit_philology_rosetta_index(workspace_root)?;
-        let specs = crate::web_data::web_lang_specs();
-        let manifest = crate::web_data::build_downloads_manifest(workspace_root, &specs)?;
-        let manifest_bytes =
-            serde_json::to_vec(&serde_json::Value::Array(manifest)).map_err(|e| e.to_string())?;
-        let _ = editorial_core::web_shards::write_downloads_manifest_and_merkle_root(
-            workspace_root,
-            &manifest_bytes,
-        )?;
+        seal_wasm_manifests_stage7(workspace_root)?;
         println!(
             "  [MATERIALIZE] wasm_manifest + field_workshop_stp + philology_rosetta + downloads_manifest sellados"
         );
     } else {
+        refresh_dag_manifest_hashes_in_place(workspace_root)?;
         println!("  [EARLY-CUTOFF] web_wasm_and_manifests sin cambios");
     }
-
-    refresh_dag_manifest_hashes_in_place(workspace_root)?;
     // Construir lock final midiendo los artefactos resultantes reales en disco
     let mut final_entries = Vec::with_capacity(FRESHNESS_STAGE_SPECS.len());
     for spec in FRESHNESS_STAGE_SPECS {

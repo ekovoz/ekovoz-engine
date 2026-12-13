@@ -162,8 +162,8 @@ test("SLICE_R8A_08_purge_patch_stp_l2_test_9d", () => {
 test("SLICE_R12_08: Compass exposes btnCompassTabConcordance, 66 Libros label, and multi-book vault search finds PSA 23:1 from GEN", async () => {
   const { searchMultiBookConcordance } = await import("../../web/mostrador/concordance_search.js");
   const indexHtml = fs.readFileSync(path.join(ROOT, "web/index.html"), "utf8");
-  assert.match(indexHtml, /id="btnCompassTabBooks"[^>]*>📖 66 Libros<\/button>/);
-  assert.match(indexHtml, /id="btnCompassTabConcordance"[^>]*>🔎 Concordancia<\/button>/);
+  assert.match(indexHtml, /id="btnCompassTabBooks"[^>]*>66 Libros<\/button>/);
+  assert.match(indexHtml, /id="btnCompassTabConcordance"[^>]*>Concordancia<\/button>/);
   assert.match(indexHtml, /id="compassPanelConcordance"/);
   assert.match(indexHtml, /id="compassConcordanceScopeSelect"/);
 

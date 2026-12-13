@@ -110,6 +110,7 @@ test("renders_cascade_preview_and_6_taller_cc0_artifacts_without_raw_i18n_keys",
     false,
     "Improve drawer must never leak raw improve.* i18n keys into visible labels",
   );
+  assert.match(drawerHtml, /id="improveNewSurfaceInput"[^>]*rows="3"/);
   assert.match(drawerHtml, /data-ref="ROM\.1\.16"/);
   assert.match(drawerHtml, /id="btnAddSuggestionToTray"/);
   assert.doesNotMatch(drawerHtml, /improveCommunityVotes|btnApplySuggestedImprovement|improveLevelSelect/);
@@ -121,7 +122,7 @@ test("renders_cascade_preview_and_6_taller_cc0_artifacts_without_raw_i18n_keys",
 
   const queueEs = renderCascadeAndLadderHtml({ lang: "es", currentRef: "JHN.1.1", uiLocale: "es" });
   assert.match(queueEs, /data-workshop-queue-lang="es"/);
-  assert.doesNotMatch(queueEs, /Biblia y Felices|167 ocurrencias/);
+  assert.doesNotMatch(queueEs, /Biblia y Felices|167 ocurrencias|data-celf-rung-filter/);
 });
 
 test("d5_b_plus_pda_quote_balance_llm_metatext_leak_all_8_locks_sister_cascade_and_5_ot_waves", () => {
@@ -182,7 +183,7 @@ test("WSH1_clean_workshop_context_diff_and_submit_tray_contracts", () => {
     uiLocale: "es",
   });
   assert.match(ctxHtml, /id="btnApproveVerseReview"/);
-  assert.match(ctxHtml, /id="btnPrefillEditCurrentVerse"/);
+  assert.doesNotMatch(ctxHtml, /id="btnPrefillEditCurrentVerse"/);
 
   const trayHtml = renderWorkshopSubmitTrayHtml({
     lang: "es",
@@ -195,8 +196,10 @@ test("WSH1_clean_workshop_context_diff_and_submit_tray_contracts", () => {
   assert.match(trayHtml, /id="btnCopyWorkshopBatch"/);
   assert.match(trayHtml, /id="btnDownloadWorkshopBatch"/);
   assert.match(trayHtml, /id="btnClearWorkshopTray"/);
+  assert.match(trayHtml, /id="linkWorkshopOpenDataPortal"/);
   assert.match(trayHtml, /href="datos\/"/);
-  assert.doesNotMatch(trayHtml, /PATCH-WAL-SNAP|Jawatan Dios|ekovoz apply-patch/);
+  assert.match(trayHtml, /data-batch-version="ekovoz-batch-v1"/);
+  assert.doesNotMatch(trayHtml, /PATCH-WAL-SNAP|Jawatan Dios|ekovoz apply-patch|triage-inbox/);
 
   const ladder250 = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "data", "elicitation_ladder_250.json"), "utf8"));
   const queue = selectTopEntropyVerseQueue(ladder250, "GEN.1.1", 4);

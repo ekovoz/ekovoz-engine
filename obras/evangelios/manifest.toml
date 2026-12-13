@@ -1,9 +1,9 @@
 work_id = "evangelios"
-version = 1
+version = 2
 class = "C"
 dict_id = "eco-universal-v1"
-granularity = "season"
-profiles = ["papel", "doc"]
+granularity = "encounter"
+profiles = ["manual", "booklet-4n", "diglossic"]
 papers = ["a4", "letter"]
 creator_commitment_hash = "bdb8423146188e112909c557f25005378b561015101ee3f9ce635751e4b0596c"
 license = "CC-BY-SA-4.0"
@@ -55,4 +55,3 @@ approved = false
 [[translations]]
 lang = "stp"
 approved = true
-

@@ -159,6 +159,9 @@ export function renderMostradorViewportFromState({
     if (overlayProj.bannerHtml) {
       baseHtml = `${overlayProj.bannerHtml}${baseHtml}`;
     }
+    if (res.status !== STATUS.READY && state.lastSeBridgeBannerHtml) {
+      baseHtml = `<section class="ek-se-reader-bridge" data-se-bridge-reader-banner="true">${state.lastSeBridgeBannerHtml}</section>${baseHtml}`;
+    }
     if (res.status !== STATUS.READY && state.lastDiglossicBridgeHtml) {
       baseHtml += state.lastDiglossicBridgeHtml;
     }
@@ -476,6 +479,14 @@ export function updateMostradorSealDom({ sealKey, state, i18nInstance, getEl, ta
     : hasLocalizedRawLabel
       ? rawLabel
       : fallbackHuman;
+  const previewHintEl = getEl("bibleLivePreviewHint", targetDoc);
+  if (previewHintEl) {
+    const isStpNt = verifiedBookCount === 27 || corpusLang === "stp" || corpusLang === "st";
+    const effectiveBooks = isStpNt ? 27 : verifiedBookCount > 0 ? verifiedBookCount : 66;
+    previewHintEl.textContent = isEn
+      ? `${effectiveBooks} books · free reading & print`
+      : `${effectiveBooks} libros · lectura e impresión libre`;
+  }
   if (typeof sealEl.setAttribute === "function") {
     sealEl.setAttribute("role", "button");
     sealEl.setAttribute("tabindex", "0");

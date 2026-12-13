@@ -7,7 +7,6 @@
 // ============================================================================
 
 import {
-  REGIONAL_BRIDGE_LANGUAGES_10,
   escapeHtml,
   isBookHumanVerifiedByEpistemicTier,
   isStpAtAbstentionVerse,
@@ -173,6 +172,34 @@ function normalizeVersesToKeyMap(rawVerses) {
   return {};
 }
 
+function formatHumanFovealGloss(rawNsm, uiLocale = "es") {
+  const raw = String(rawNsm || "").trim();
+  if (!raw || raw === "∅") return "";
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const stripped = raw
+    .replace(/\[[HG]\d{3,5}(?:\+[HG]\d{3,5})*\]/gi, " ")
+    .replace(/(?:^|[|;]\s*)(?:CLICS3|CONCEPTICON|FUNC|SDBH|LN|MACULA|EVID|VOICE|UNIVERSAL_TRANSPARENT):[^|;]*/gi, " ")
+    .replace(/\b(?:EVENT|OBJECT|STATE|RELATION|ENTITY|PROPERTY)[\s_]+[A-Z_]+\(\s*\)/gi, " ")
+    .replace(/\b(?:NSM_65|PRIM):/gi, " ")
+    .replace(/\b\d+(?:\.\d+|\.\.\d+|,\d+)*\b/g, " ");
+  const seen = new Set();
+  const cleanParts = [];
+  for (const seg of stripped.split(/[|;+]+/)) {
+    let piece = seg.replace(/_/g, " ").replace(/\s+/g, " ").trim();
+    if (!piece || piece === "∅" || /^NONE$/i.test(piece)) continue;
+    if (piece.length >= 4 && piece === piece.toUpperCase() && /[A-ZÁÉÍÓÚÜÑ]/.test(piece)) {
+      piece = piece.charAt(0).toUpperCase() + piece.slice(1).toLowerCase();
+    }
+    const humanized = humanizeUiCopy(piece, isEn ? "en" : "es").trim();
+    const key = humanized.toLowerCase();
+    if (humanized && !seen.has(key)) {
+      seen.add(key);
+      cleanParts.push(humanized);
+    }
+  }
+  return cleanParts.join(" · ");
+}
+
 export function renderProgressiveTwoStrataDiglossicBridge({
   lang = "stp",
   book = "GEN",
@@ -205,12 +232,10 @@ export function renderProgressiveTwoStrataDiglossicBridge({
     Number(macroRegion) >= 1 && Number(macroRegion) <= 12 && (Number(macroRegion) !== 1 || !o1Region.found)
       ? Number(macroRegion)
       : o1Region.macroRegionId;
-  const regionalSlot =
-    REGIONAL_BRIDGE_LANGUAGES_10[resolvedMacroRegion] || REGIONAL_BRIDGE_LANGUAGES_10[1];
   const explicitBridge = String(bridgeLang || "").trim();
   const bridgeSpec = resolveRegionalBridgeLanguage21({
     macroRegion: resolvedMacroRegion,
-    bridgeLang: explicitBridge || (o1Region.isLusophone ? "pt" : regionalSlot?.code || ""),
+    bridgeLang: explicitBridge || (o1Region.isLusophone ? "pt" : ""),
     lang,
   });
 
@@ -265,12 +290,23 @@ export function renderProgressiveTwoStrataDiglossicBridge({
       const l1 =
         vRows.map((x) => escapeHtml(x.c05_orig_text || x.morph || "—")).join(" · ") ||
         escapeHtml(matTxt || `— (${osis})`);
-      const l2Human = humanizeUiCopy("L2 Glosa lingüística", "es");
-      const l3 = vRows.map((x) => escapeHtml(humanizeUiCopy(x.c13_nsm_65 || "ALGUIEN / DECIR", "es"))).join(" · ");
+      const l2Human = humanizeUiCopy("L2 Glosa lingüística", uiLocale);
+      const glossList = [];
+      for (const x of vRows) {
+        const cleaned = formatHumanFovealGloss(x.c13_nsm_65, uiLocale);
+        if (cleaned) glossList.push(cleaned);
+      }
+      const fallbackGloss = isEn ? "Community translation draft" : "Borrador comunitario";
+      const l3Full = glossList.join(" · ") || fallbackGloss;
+      const summaryGloss =
+        l3Full.length > 140
+          ? `${l3Full.slice(0, 137).trimEnd()}…`
+          : l3Full;
+      const l3 = escapeHtml(l3Full);
       const openAttr = isExpanded ? " open" : "";
       leftCellHtml =
         `<details class="diglossic-gmis-4line" data-maternal-stratum="GMIS_SCAFFOLD" data-gmis-lines="4" data-stratum="2-leipzig"${openAttr}>` +
-        `<summary class="mostrador-verse bible-verse-line${isSelected ? " is-selected" : ""} diglossic-foveal-summary" data-verse="${vNum}" data-osis="${escapeHtml(osis)}" data-stratum="1-foveal"><sup class="diglossic-verse-sup">${vNum}</sup>&#160;${escapeHtml(matTxt || l3 || `[Semilla ${osis}]`)}</summary>` +
+        `<summary class="mostrador-verse bible-verse-line${isSelected ? " is-selected" : ""} diglossic-foveal-summary" data-verse="${vNum}" data-osis="${escapeHtml(osis)}" data-stratum="1-foveal"><sup class="diglossic-verse-sup">${vNum}</sup>&#160;${escapeHtml(matTxt || summaryGloss || `[Semilla ${osis}]`)}</summary>` +
         `<div data-gmis-line="1"><strong>L1 Palabra original:</strong> ${l1}</div>` +
         `<div data-gmis-line="2"><strong>${escapeHtml(l2Human)}:</strong> Ver análisis completo en Estudio (${escapeHtml(osis)})</div>` +
         `<div data-gmis-line="3"><strong>L3 Sentido universal:</strong> ${l3}</div>` +

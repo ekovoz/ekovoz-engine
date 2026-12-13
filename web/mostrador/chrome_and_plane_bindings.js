@@ -4,8 +4,12 @@
 // Extraído de stage_dom_bindings.js (`D1'`, `D3`, `D4'`, `D13`).
 // ============================================================================
 
+import { getInertRegionRefCount } from "./mobile_dock_and_overlay_guard.js";
 import { resolveWorkSurfaceContract } from "./projection_contract.js";
+import { bindTopLayerDialogInspector } from "./roving_and_master_detail.js";
 import { createNativeDialogController } from "./state_store.js";
+import { getWorkPlugin, listWorkPlugins } from "./work_plugins.js";
+import { mountReadingRegisterControlsInAppearance } from "./reading_register_controls.js";
 
 /**
  * Formatea la insignia compacta del botón `Aa · <ISO>` indicando el idioma de menú activo (`D2-HIG15`).
@@ -23,14 +27,25 @@ export function syncAppearanceTriggerBadge(targetDoc, getEl, uiLocale = "es") {
   if (codeEl) {
     codeEl.textContent = badgeText.replace(/^Aa\s*·\s*/, "");
   } else if (btn) {
-    btn.textContent = badgeText;
+    btn.textContent = "Aa";
+  }
+  const ulsBtn = getEl("ulsTriggerBtn", targetDoc);
+  const iso = String(uiLocale || "es").trim().toUpperCase() || "ES";
+  if (ulsBtn) {
+    const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
+    ulsBtn.setAttribute?.("aria-label", isEn ? `App interface language (${iso})` : `Idioma de menús (${iso})`);
   }
   if (btn) {
     const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
     btn.setAttribute?.(
       "aria-label",
-      isEn ? "Appearance, typography & UI language (Aa)" : "Apariencia, tipografía e idioma de menús (Aa)",
+      isEn ? "Appearance, typography & reading mode (Aa)" : "Apariencia, tipografía y lectura (Aa)",
     );
+  }
+  const moreBtn = getEl("btnMoreWorkActions", targetDoc);
+  if (moreBtn) {
+    const isEnMore = String(uiLocale || "es").toLowerCase().startsWith("en");
+    moreBtn.textContent = isEnMore ? "⋯ More" : "⋯ Más";
   }
   return badgeText;
 }
@@ -41,9 +56,14 @@ export function syncAppearanceTriggerBadge(targetDoc, getEl, uiLocale = "es") {
  */
 export function filterCorpusLanguageDrawerByWork(activeWork = "biblia", targetDoc, getEl) {
   if (!targetDoc || typeof getEl !== "function") return "biblia";
+  const plugin = getWorkPlugin(activeWork);
   const contract = resolveWorkSurfaceContract(activeWork);
-  const work = contract.workId;
+  const work = plugin?.workId || contract.workId;
   const isBible = work === "biblia";
+  const tabsNav = getEl("sovereignWorkTabs", targetDoc);
+  if (tabsNav) {
+    tabsNav.setAttribute?.("data-registered-works", listWorkPlugins().map((p) => p.workId).join(","));
+  }
   const bibleRegisterEl = getEl("bibleRegisterSelector", targetDoc);
   if (bibleRegisterEl) bibleRegisterEl.hidden = !contract.showBibleRegisterSelector;
   const corpusModeTabsEl = getEl("corpusModeTabsBar", targetDoc);
@@ -61,6 +81,8 @@ export function filterCorpusLanguageDrawerByWork(activeWork = "biblia", targetDo
     const el = getEl(id, targetDoc);
     if (el) el.hidden = !isBible;
   }
+  const corpusLangBtn = getEl("sovereignCorpusLangBtn", targetDoc);
+  if (corpusLangBtn) corpusLangBtn.hidden = false;
   const sisterBar = getEl("corpusWorkLanguagesBar", targetDoc);
   if (sisterBar) {
     sisterBar.hidden = isBible;
@@ -85,9 +107,15 @@ export function bindChromeAndPlaneEvents({
   targetDoc,
   getEl,
   isEnRole = false,
+  navigate = null,
+  dataLayer = null,
+  renderViewportFromState = null,
+  syncUrlFromState = null,
+  hydratePrintDrawerPanels = null,
   syncActiveChromeProjection,
   syncBodyWorkAndOverlayAttrs,
   transitionSheet,
+  hydrateShareAndAuditDrawer = null,
   appearances = {},
   onQuickPrintOpen = null,
 } = {}) {
@@ -121,6 +149,42 @@ export function bindChromeAndPlaneEvents({
     syncBodyWorkAndOverlayAttrs?.(targetDoc);
   };
 
+  const openAppearancePopover = ({ focusRegister = false } = {}) => {
+    const corpD = getEl("bibleLanguageAndRegisterDrawer", targetDoc);
+    if (!appearancePopover) return;
+    if (corpD) corpD.open = false;
+    const morePop = getEl("moreWorkActionsPopover", targetDoc);
+    if (morePop && !morePop.hidden) {
+      morePop.hidden = true;
+      getEl("btnMoreWorkActions", targetDoc)?.setAttribute?.("aria-expanded", "false");
+      targetDoc?.body?.setAttribute?.("data-more-actions-open", "false");
+    }
+    appearancePopover.hidden = false;
+    appearanceBtn?.setAttribute?.("aria-expanded", "true");
+    state.activeModal = "appearance";
+    syncBodyWorkAndOverlayAttrs?.(targetDoc);
+    if (appearancePopover.style) {
+      appearancePopover.style.maxHeight = "calc(100dvh - 64px)";
+      appearancePopover.style.overflowY = "auto";
+    }
+    if (focusRegister) {
+      const regTarget = getEl("btnRegIntergeneracional", targetDoc) || getEl("bibleRegisterSelector", targetDoc);
+      try { regTarget?.focus?.({ preventScroll: false }); } catch { }
+    }
+  };
+
+  mountReadingRegisterControlsInAppearance({
+    state,
+    targetDoc,
+    getEl,
+    navigate,
+    dataLayer,
+    renderViewportFromState,
+    syncUrlFromState,
+    hydratePrintDrawerPanels,
+    openAppearancePopover,
+  });
+
   if (appearanceBtn && typeof appearanceBtn.addEventListener === "function") {
     appearanceBtn.addEventListener("click", () => {
       if (!appearancePopover) return;
@@ -128,6 +192,12 @@ export function bindChromeAndPlaneEvents({
       if (!nextHidden) {
         const corpD = getEl("bibleLanguageAndRegisterDrawer", targetDoc);
         if (corpD) corpD.open = false;
+        const morePop = getEl("moreWorkActionsPopover", targetDoc);
+        if (morePop && !morePop.hidden) {
+          morePop.hidden = true;
+          getEl("btnMoreWorkActions", targetDoc)?.setAttribute?.("aria-expanded", "false");
+          targetDoc?.body?.setAttribute?.("data-more-actions-open", "false");
+        }
       }
       appearancePopover.hidden = nextHidden;
       appearanceBtn.setAttribute?.("aria-expanded", nextHidden ? "false" : "true");
@@ -240,20 +310,61 @@ export function bindChromeAndPlaneEvents({
   }
 
   const aboutBtn = getEl("btnOpenAboutGuidesVerify", targetDoc);
-  const aboutDialog = getEl("aboutGuidesVerifyDialog", targetDoc);
-  const aboutCloseBtn = getEl("btnCloseAboutGuidesDialog", targetDoc);
-  if (aboutDialog) {
-    const aboutCtrl = createNativeDialogController(aboutDialog, {
-      modalId: "support",
-      openerFallback: aboutBtn,
+  const statusSealBtn = getEl("epistemicStatusSeal", targetDoc);
+  const authAuditDialog = getEl("authenticityAuditDialog", targetDoc);
+  const authAuditCloseBtn = getEl("btnCloseAuthenticityAuditDialog", targetDoc);
+  if (authAuditDialog) {
+    const mainStageEl = getEl("bibleSovereignSection", targetDoc);
+    const setMainInert = (locked) => {
+      if (mainStageEl && "inert" in mainStageEl) {
+        mainStageEl.inert = Boolean(locked);
+      }
+      targetDoc?.body?.setAttribute?.("data-inert-ref-count", String(getInertRegionRefCount(mainStageEl)));
+    };
+    const authAuditCtrl = createNativeDialogController(authAuditDialog, {
+      modalId: "authenticity",
+      openerFallback: aboutBtn || statusSealBtn,
       targetDoc,
       store,
     });
-    aboutBtn?.addEventListener?.("click", () => {
-      closeAppearancePopover();
-      aboutCtrl.open(aboutBtn);
+    const authAuditInspector = bindTopLayerDialogInspector(authAuditDialog, {
+      triggerEl: aboutBtn || statusSealBtn,
+      maxOpenDetails: 8,
+      controller: authAuditCtrl,
     });
-    aboutCloseBtn?.addEventListener?.("click", () => aboutCtrl.close());
+    const closeUnifiedAudit = () => {
+      setMainInert(false);
+      authAuditInspector.close();
+    };
+    authAuditDialog.addEventListener?.("close", () => setMainInert(false));
+    targetDoc.addEventListener?.("keydown", (ev) => {
+      if (ev?.key === "Escape" && authAuditDialog.open) {
+        ev.preventDefault?.();
+        ev.stopPropagation?.();
+        closeUnifiedAudit();
+      }
+    });
+    const openAuditModal = (opener) => {
+      closeAppearancePopover();
+      const summaryEl = getEl("authenticityAuditSummaryNote", targetDoc);
+      if (summaryEl) {
+        const isEn = String(state.uiLocale || "es").toLowerCase().startsWith("en");
+        const packCount = Number(state.offlinePacksCatalog?.total_packs || state.hydratedPacks24?.length || 262);
+        const curLang = String(state.lang || "es").toUpperCase();
+        summaryEl.innerHTML =
+          `<p class="ek-meta"><strong>${isEn ? "Local Authenticity Verification Active" : "Verificación Local de Autenticidad Activa"}</strong> · ${curLang} (${packCount} ${isEn ? "editions" : "ediciones"})</p>` +
+          `<p class="ek-meta">${isEn
+            ? "Cryptographic verification runs 100% on your device with zero trackers."
+            : "La verificación de integridad corre 100% en tu dispositivo sin rastreadores."}</p>`;
+      }
+      hydrateShareAndAuditDrawer?.(targetDoc);
+      authAuditInspector.open(opener);
+      setMainInert(true);
+    };
+    state.openAuthenticityAuditModal = openAuditModal;
+    aboutBtn?.addEventListener?.("click", () => openAuditModal(aboutBtn));
+    statusSealBtn?.addEventListener?.("click", () => openAuditModal(statusSealBtn));
+    authAuditCloseBtn?.addEventListener?.("click", closeUnifiedAudit);
   }
 
   return closeAppearancePopover;

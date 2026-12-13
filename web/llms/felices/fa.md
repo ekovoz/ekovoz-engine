@@ -5,7 +5,7 @@ language: fa
 direction: rtl
 total_plates: 27
 license: CC-BY-SA-4.0
-canonical_url: https://ekovoz.org/fa//
+canonical_url: https://ekovoz.github.io/fa/
 ---
 
 # Los Felices del Señor Jesús (Persa)

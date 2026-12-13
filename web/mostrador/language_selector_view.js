@@ -29,7 +29,7 @@ export function registerDynamicVerifiedTier1Codes(codes = []) {
  */
 export function partitionLanguagesTier1AndLongTail(
   entries = [],
-  { activeWork = "biblia", previewEvangelios = false, verifiedTier1Codes = null } = {},
+  { activeWork = "biblia", verifiedTier1Codes = null } = {},
 ) {
   const work = String(activeWork || "biblia").trim().toLowerCase();
   const seen = new Set();
@@ -55,7 +55,7 @@ export function partitionLanguagesTier1AndLongTail(
       sisterWorkOnly.push({ ...raw, code, workScope: "felices" });
       continue;
     }
-    if (isEvangOnly && (work !== "evangelios" || !previewEvangelios)) {
+    if (isEvangOnly && work !== "evangelios") {
       sisterWorkOnly.push({ ...raw, code, workScope: "evangelios" });
       continue;
     }
@@ -122,13 +122,11 @@ export function renderDecoupledLanguageSelectorHtml({
   entries = [],
   activeLang = "es",
   activeWork = "biblia",
-  previewEvangelios = false,
   uiLocale = "es",
 } = {}) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const { tier1, longTail, counts } = partitionLanguagesTier1AndLongTail(entries, {
     activeWork,
-    previewEvangelios,
   });
   const activeNorm = String(activeLang || "es").trim().toLowerCase();
 

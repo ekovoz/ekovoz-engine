@@ -9,20 +9,25 @@ import { getActivePlateIndex, setActivePlateIndex, setPaperFormat, syncFelicesWi
 import { HAREL_SHEET_MAP, LIFE_TRAILS_ANCHORS, escapeHtml, lookupWordTokenStrongEntry, projectCrossWorkCoordinate } from "./bridge_and_chapter.js";
 import { SEED_PACKS_FALLBACK_COUNT } from "./catalog_counts_ssot.js";
 import { bindChromeAndPlaneEvents, filterCorpusLanguageDrawerByWork, syncAppearanceTriggerBadge } from "./chrome_and_plane_bindings.js";
+import { bindMobileDockAndOverlayGuard } from "./mobile_dock_and_overlay_guard.js";
 import { searchMultiBookConcordance } from "./concordance_search.js";
 import { bindSurfaceActions } from "./dom_patch.js";
 import { normalizeEditionSlug } from "./dosis.js";
 import { DEFAULT_PRINT_CONFIG } from "./dosis_profiles_schema.js";
+import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_route_tiny.js";
 import { syncActiveStrongInStudyDrawer, bindLifeTrailsNavigation } from "./drawer_hydrators.js";
 import { resolvePrintStageDescriptorsForTier } from "./print_stage_ribbon.js";
 import { bindCorpusPolyglotAndUiPreferences } from "./polyglot_picker_view.js";
 import { resolvePublicOrPreviewWork } from "./projection_contract.js";
-import { bindSupportContactDialog } from "./provenance_and_support_panel.js";
+import { createWorkPluginHost } from "./work_plugin_host.js";
+import { getWorkPlugin } from "./work_plugins.js";
+import { bindSupportContactDialog } from "./authenticity_sheet.js";
 import { ROSETTA_66_BOOKS, parseBiblicalCoordinateReference, searchSpotlightCorpus } from "./reference.js";
 import { attachRovingTabindex } from "./roving_and_master_detail.js";
 import { syncSisterWorksTabsDom } from "./sister_works_controller.js";
 import { APPEARANCE_FONT_BINDINGS, APPEARANCE_SCALE_BINDINGS, APPEARANCE_THEME_BINDINGS, ORTHO_PROFILE_BINDINGS, ROVING_TABLIST_SELECTORS, SISTER_WORK_TAB_BINDINGS } from "./stage_bindings_schema.js";
 import { createNativeDialogController, setActiveWork } from "./state_store.js";
+import { bindUnifiedHeaderSheetButtons, resolveWorkShellRoute } from "./work_shell_router.js";
 
 /**
  * Renderiza el paso actual de la Brújula dentro de `#bibleCoordinateCompassGrid`:
@@ -215,7 +220,7 @@ export function bindStageDomEvents(ctx = {}) {
     bodyEl.setAttribute("data-work", curWork);
     const corpusOpen = Boolean(getEl("bibleLanguageAndRegisterDrawer", docRef)?.open);
     const compassOpen = Boolean(getEl("bibleCoordinateCompassModal", docRef)?.open);
-    const anyOverlay = corpusOpen || compassOpen || Boolean(state.activeModal);
+    const anyOverlay = corpusOpen || compassOpen || Boolean(state.activeModal && state.activeModal !== "more");
     bodyEl.setAttribute("data-overlay-open", anyOverlay ? "true" : "false");
   };
   syncBodyWorkAndOverlayAttrs(targetDoc);
@@ -253,6 +258,16 @@ export function bindStageDomEvents(ctx = {}) {
   if (closeCompassBtn && typeof closeCompassBtn.addEventListener === "function") {
     closeCompassBtn.addEventListener("click", () => {
       closeCompassModalDialog();
+    });
+  }
+  if (targetDoc && typeof targetDoc.addEventListener === "function" && !targetDoc._compassEscBound) {
+    targetDoc._compassEscBound = true;
+    targetDoc.addEventListener("keydown", (ev) => {
+      if (ev?.key === "Escape" && compassModal?.open) {
+        ev.preventDefault?.();
+        ev.stopPropagation?.();
+        closeCompassModalDialog();
+      }
     });
   }
 
@@ -375,7 +390,8 @@ export function bindStageDomEvents(ctx = {}) {
   getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("data-lang-role", "corpus");
   getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("aria-label", isEnRole ? `Bible text language (${activePacksCount} Bibles and 7,164 languages)` : `Idioma del texto bíblico (${activePacksCount} Biblias y 7,164 lenguas)`);
   getEl("ulsTriggerBtn", targetDoc)?.setAttribute?.("data-lang-role", "app-ui");
-  if (getEl("ulsUiCountBadge", targetDoc)) getEl("ulsUiCountBadge", targetDoc).textContent = isEnRole ? "App language · 18" : "Idioma de la app · 18";
+  const uiLocaleCount = getEl("langSelect", targetDoc)?.options?.length || 24;
+  if (getEl("ulsUiCountBadge", targetDoc)) getEl("ulsUiCountBadge", targetDoc).textContent = isEnRole ? `App language · ${uiLocaleCount}` : `Idioma de la app · ${uiLocaleCount}`;
   bindCorpusPolyglotAndUiPreferences({
     state,
     dataLayer,
@@ -390,29 +406,6 @@ export function bindStageDomEvents(ctx = {}) {
     syncUrlFromState,
     hydratePrintDrawerPanels,
   });
-
-  const btnRegInter = getEl("btnRegIntergeneracional", targetDoc);
-  if (btnRegInter && typeof btnRegInter.addEventListener === "function") {
-    btnRegInter.addEventListener("click", async () => {
-      const nextLang = state.lang === "es-1909" ? "es" : state.lang;
-      await navigate({ lang: nextLang, register: "intergeneracional" }, targetDoc);
-    });
-  }
-
-  const btnRegClasica = getEl("btnRegClasica", targetDoc);
-  if (btnRegClasica && typeof btnRegClasica.addEventListener === "function") {
-    btnRegClasica.addEventListener("click", async () => {
-      const baseLang = state.lang === "es-1909" ? "es" : state.lang;
-      await navigate({ lang: baseLang, register: "clasica" }, targetDoc);
-    });
-  }
-
-  const btnRegBilingue = getEl("btnRegBilingue", targetDoc);
-  if (btnRegBilingue && typeof btnRegBilingue.addEventListener === "function") {
-    btnRegBilingue.addEventListener("click", async () => {
-      await navigate({ register: "bilingue" }, targetDoc);
-    });
-  }
 
   const toggleRoll = getEl("toggleRollMode", targetDoc);
   if (toggleRoll && typeof toggleRoll.addEventListener === "function") {
@@ -446,15 +439,23 @@ export function bindStageDomEvents(ctx = {}) {
     targetDoc,
     getEl,
     isEnRole,
+    navigate,
+    dataLayer,
+    renderViewportFromState,
+    syncUrlFromState,
+    hydratePrintDrawerPanels,
     syncActiveChromeProjection: ctx.syncActiveChromeProjection,
     syncBodyWorkAndOverlayAttrs,
     transitionSheet,
+    hydrateShareAndAuditDrawer,
     appearances: {
       themes: APPEARANCE_THEME_BINDINGS,
       fonts: APPEARANCE_FONT_BINDINGS,
       scales: APPEARANCE_SCALE_BINDINGS,
     },
   });
+  state.closeAppearancePopover = closeAppearancePopover;
+  bindMobileDockAndOverlayGuard({ targetDoc, getEl, state, closeAppearancePopover, syncBodyWorkAndOverlayAttrs });
 
   const refInput = getEl("mostradorRefInput", targetDoc);
   const refBtn = getEl("btnGoReference", targetDoc);
@@ -620,12 +621,8 @@ export function bindStageDomEvents(ctx = {}) {
     });
   }
 
-  for (const [sheetKey, cfg] of Object.entries(HAREL_SHEET_MAP)) {
-    const btn = getEl(cfg.buttonId, targetDoc);
-    if (btn && typeof btn.addEventListener === "function") {
-      btn.addEventListener("click", () => transitionSheet(sheetKey, targetDoc, { fromUser: true }));
-    }
-  }
+  const shellRouter = resolveWorkShellRoute({ state, targetDoc, getEl, switchWork: (...args) => state.switchWork?.(...args), transitionSheet, openStudioLayer: ctx.openStudioLayer || state.openStudioLayer });
+  bindUnifiedHeaderSheetButtons({ targetDoc, getEl, sheetMap: HAREL_SHEET_MAP, transitionSheet, shellRouter, state });
 
   const handleDose1Trigger = async () => {
     const pkg = await dispenseDose1();
@@ -731,41 +728,35 @@ export function bindStageDomEvents(ctx = {}) {
   const tskCard = getEl("tskCrossRefsStratumCard", targetDoc);
   if (tskCard && typeof tskCard.addEventListener === "function") {
     tskCard.addEventListener("click", async (e) => {
-      const pill = e?.target?.closest
-        ? e.target.closest("[data-tsk-ref]")
-        : e?.target?.getAttribute?.("data-tsk-ref")
-          ? e.target
-          : null;
+      const pill = e?.target?.closest ? e.target.closest("[data-tsk-ref]") : (e?.target?.getAttribute?.("data-tsk-ref") ? e.target : null);
       const ref = pill?.getAttribute ? pill.getAttribute("data-tsk-ref") : pill?.dataset?.tskRef;
       if (ref) {
         const parsed = parseBiblicalCoordinateReference(ref);
         if (parsed && parsed.bookCode) {
-          await navigate(
-            { book: parsed.bookCode, chapter: parsed.chapter || 1, verse: parsed.verse || 1 },
-            targetDoc,
-          );
+          await navigate({ book: parsed.bookCode, chapter: parsed.chapter || 1, verse: parsed.verse || 1 }, targetDoc);
           hydrateBookAndChapterSelectors(targetDoc);
         }
       }
     });
   }
 
-  const switchWork = async (workId, docRef = targetDoc) => {
+  const workPluginHost = createWorkPluginHost({
+    resolvePlugin: (id) => getWorkPlugin(id),
+  });
+
+  const switchWork = async (workId, docRef = targetDoc, { pushHistory = true } = {}) => {
     const cleanWork = resolvePublicOrPreviewWork(workId, state);
     const prevWork = state.activeWork || "biblia";
-    if (cleanWork !== "biblia" && state.activeSheet) {
-      await transitionSheet(null, docRef);
-    }
-    if (store) {
-      setActiveWork(store, cleanWork);
-    } else {
-      state.activeWork = cleanWork;
-    }
+    if (cleanWork !== "biblia" && state.activeSheet) await transitionSheet(null, docRef);
+    await workPluginHost.activateWork(cleanWork, { doc: docRef, state });
+    if (store) setActiveWork(store, cleanWork);
+    else state.activeWork = cleanWork;
     syncBodyWorkAndOverlayAttrs(docRef);
     syncSisterWorksTabsDom(cleanWork, (id) => getEl(id, docRef));
     filterCorpusLanguageDrawerByWork(cleanWork, docRef, getEl);
     closeAppearancePopover();
 
+    const hadExplicitEvaCoord = Boolean((state.evangeliosEncounterId && String(state.evangeliosEncounterId).trim()) || (state.evangeliosWeekId && state.evangeliosWeekId !== "work"));
     const projected = projectCrossWorkCoordinate({
       fromWork: prevWork,
       toWork: cleanWork,
@@ -774,7 +765,7 @@ export function bindStageDomEvents(ctx = {}) {
       verse: state.verse,
       plateIndex: state.activePlateIndex ?? getActivePlateIndex(),
       dichaIndex: state.activeDichaIndex,
-      weekId: state.evangeliosWeekId || "s01",
+      weekId: hadExplicitEvaCoord ? state.evangeliosWeekId : "",
       evangeliosQuarter: state.evangeliosQuarter || "T1",
     });
     state.book = projected.book;
@@ -782,11 +773,12 @@ export function bindStageDomEvents(ctx = {}) {
     state.verse = projected.verse;
     state.activePlateIndex = projected.plateIndex;
     state.activeDichaIndex = projected.felicesDicha;
-    state.evangeliosWeekId = projected.evangeliosWeekId;
+    state.evangeliosWeekId = cleanWork === "evangelios" && !hadExplicitEvaCoord ? "" : projected.evangeliosWeekId;
     state.evangeliosQuarter = projected.evangeliosQuarter;
 
     if (cleanWork === "evangelios" && typeof hydrateEvangeliosSection === "function") {
-      await hydrateEvangeliosSection(state.evangeliosQuarter || "T1", state.evangeliosWeekId || "s01");
+      const [evaQ, evaTarget] = resolveEvangeliosRehydrateTarget(state);
+      await hydrateEvangeliosSection(evaQ, hadExplicitEvaCoord ? evaTarget : "");
     } else if (cleanWork === "felices") {
       setActivePlateIndex(state.activePlateIndex ?? 24, docRef);
     } else if (cleanWork === "biblia") {
@@ -797,12 +789,13 @@ export function bindStageDomEvents(ctx = {}) {
     updateCompassTriggerDom(docRef);
     syncLifeTrailsActiveState(docRef);
     syncI18nUiFromState(state, docRef);
-    syncUrlFromState(docRef, { push: prevWork !== cleanWork });
+    syncUrlFromState(docRef, { push: Boolean(pushHistory) && prevWork !== cleanWork });
+    shellRouter.projectHeader();
 
     if (state.activeSheet === "study") await hydrateStudyDrawer(docRef);
     else if (state.activeSheet === "field") await hydrateImproveDrawer(docRef);
     else if (state.activeSheet === "print") hydratePrintDrawerPanels(docRef);
-    else if (state.activeSheet === "share") hydrateShareAndAuditDrawer(docRef);
+    else if (state.activeSheet === "share" || state.activeSheet === "offline") hydrateShareAndAuditDrawer(docRef);
     return cleanWork;
   };
 
@@ -821,6 +814,7 @@ export function bindStageDomEvents(ctx = {}) {
       if (listEl) attachRovingTabindex(listEl, '[role="tab"]:not([hidden]), [data-context-sheet]:not([hidden])');
     }
   }
-  bindSupportContactDialog({ state, store: ctx.store, doc: targetDoc, getEl });
+  const rawSearch = typeof globalThis?.location?.search === "string" ? globalThis.location.search : "";
+  bindSupportContactDialog({ state, store: ctx.store, doc: targetDoc, getEl, search: rawSearch });
   return switchWork;
 }

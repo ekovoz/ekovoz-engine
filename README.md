@@ -7,7 +7,7 @@ Motor editorial estocástico y determinista de alta estética para la publicaci�
 ## 📑 Tabla de Contenidos
 
 1. [Arquitectura del Sistema](#-arquitectura-del-sistema)
-2. [Los 17 Idiomas en Disco (`16` Base + `stp`), `18` Locales UI y Contenedores `.ekpack` (`7,164` Lenguas Vivas)](#-los-16-idiomas-de-láminas-17-languages-18-locales-ui-y-contenedores-ekpack-7164-lenguas-vivas)
+2. [Los 17 Idiomas en Disco (`16` Base + `stp`), `24` Locales UI y Contenedores `.ekpack` (`7,164` Lenguas Vivas)](#-los-16-idiomas-de-láminas-17-languages-24-locales-ui-y-contenedores-dinámicos-ekpack-7164-lenguas-vivas)
 3. [Guía Paso a Paso: Cómo Agregar un Nuevo Idioma (Zero-Friction)](#-guía-paso-a-paso-cómo-agregar-un-nuevo-idioma-zero-friction)
    - [Paso 1: Crear el Paquete Declarativo `languages/<lang>/lang.toml`](#paso-1-crear-el-paquete-declarativo-languageslanglangtoml)
    - [Paso 2: Registrar en `manifest.toml` (Gobernanza Editorial V2)](#paso-2-registrar-en-manifesttoml-gobernanza-editorial-v2)
@@ -60,8 +60,9 @@ ekovoz/
 │   │   ├── manifest.toml          # Definición de la obra y compuertas multilingües
 │   │   ├── corpus.json            # Fuente de verdad textual para las 27 láminas
 │   │   └── masks.json             # Coordenadas maestras de parches tipográficos
-│   ├── evangelios/                # Evangelios para Colorear (52 láminas semanales, Clase C)
-│   │   └── manifest.toml          # Definición de la obra del programa anual
+│   ├── evangelios/                # Evangelios V2 (4 Manuales Continuos, 104 encuentros, motor único CLI=WASM, `[V2.0]` público; `[V2.1]` Nodo 5 diferido)
+│   │   ├── EVANGELIOS_V2.md       # Constitución Editorial V2 activa
+│   │   └── manifest.toml          # Definición de la obra del programa continuo
 │   └── biblia/                    # Biblia Políglota (66 libros, 1,189 capítulos, 31,102 versículos, 7,164 lenguas vivas + Tier 0: 2)
 │       ├── BIBLIA_V2.md           # Constitución Editorial V2 activa (<= 25,600 B)
 │       ├── manifest.toml          # Manifiesto de flujo continuo (0 Bytes Audio, 0 Bytes JPG)
@@ -72,26 +73,28 @@ ekovoz/
 │   ├── fonts/                     # Tipografías base SIL OFL 1.1
 │   ├── masks.json                 # Máscaras calibradas milimétricamente
 │   └── plates_clean/              # Láminas normalizadas en escala de grises de 8 bits (300 DPI)
-├── web/                           # SPA estática pura (< 30 MB con 0 exclusiones), 3 planos Apple HIG (`Aa · ES`, cromo unificado `<= 700 px`, `desktopContextActionsBar`), Maestro-Detalle 15-col y bóveda SSOT (38 Biblias, 34 fuentes · 806.5 KB)
-│   ├── index.html                 # Aplicación raíz con 4 gavetas iguales en Biblia, `Aa · ES` unificado, 38 Biblias + selector 7,164 lenguas, Brújula + Concordancia, Evangelios en draft (?preview=1) y .hig-switch
-│   ├── mostrador.css              # Hoja de estilos editorial unificada (<= 51 KB / 52 KB máx., 0 !important, temas Día/Sepia/Noche)
+├── web/                           # SPA estática pura (`< 30 MB` con `0` exclusiones), capa aditiva `L1+L2` (`Aa · ES`, cromo unificado 3-obras `<= 700 px`), Maestro-Detalle 15-col y bóveda SSOT (262 ediciones en `packs_manifest.json` y `packs/`, 34 fuentes `.ttf.zst`)
+│   ├── index.html                 # Aplicación raíz con cromo L1 unificado (`#sovereignTopBar`, `#sovereignWorkActions`, `#btnOpenStudioLayer` -> Capa L2 `?layer=studio`, `#authenticityAuditDialog`), 262 ediciones + selector 7,164 lenguas, Brújula + Concordancia, Evangelios V2 (`4 Manuales`) y .hig-switch
+│   ├── mostrador.css              # Hoja L1 modular (`<= 12,288 B gz9`, `0 !important`, Temas + `.e2`) + `studio_layer.css` perezosa L2 (`<= 4,096 B gz9`)
 │   ├── bible_constants.js         # Constantes SSOT proyectadas 1:1 desde Rust (xtask materialize)
-│   ├── mostrador/                 # Módulos ESM cohesionados (sin Braille/QRBeam/Audiovoz en web; Share card/mesh/graphics; flujo <30s a papel/HTML)
-│   ├── sw.js                      # Service Worker clásico Opt-In (ekovoz-mostrador-v63, 0 export, espejo de sw_routing_core.js, fallback navigate)
+│   ├── mostrador/                 # Módulos ESM cohesionados LCOM4 (`work_shell_router.js`, `studio_layer_host.js`, `tanda_worker_wasm_exec.js`, `tanda_font_loader.js`, `data_layer_editorial.js`, `share_card_panel.js`, `offline_library_panel.js`, `integrity_certificate_panel.js`)
+│   ├── sw.js                      # Service Worker clásico Opt-In (`ekovoz-mostrador-v81`, `0 export`, espejo de `sw_routing_core.js`, fallback navigate)
 │   ├── manifest.webmanifest       # Web App Manifest instalable
-│   ├── sitemap.xml                # Sitemap cartesiano + sitemap_biblia.xml Star-Bridge (7,164 lenguas)
+│   ├── sitemap.xml                # Sitemap canónico 0-404 + sitemap_index.xml (HTML indexable, 0 archivos no-HTML)
+│   ├── pdf/                       # Hub /pdf/ con 24 hreflang + 262 cápsulas vehiculares indexables
+│   ├── evangelios/ & felices/     # Landings estáticas 0-JS ricas para Los 4 Evangelios y Los Felices (CC0)
 │   ├── llms.txt                   # Manifiesto conciso para agentes de IA y LLMs
 │   ├── llms-full.txt              # Corpus textual continuo completo
 │   ├── shards/                    # 12 particiones regionales 3NF (region_01.json .. region_12.json)
 │   └── data/packs/                # matrix_tier0.ekpack bimodal v4 (444,364 tokens, HTTP 206 < 95 KB en frío)
-└── dist/                          # Artefactos físicos emitidos (46 PDFs en disco: 32 PDFs canónicos de Los Felices en 16 idiomas base + paquetes de campo / taller)
+└── dist/                          # Artefactos físicos emitidos (68 PDFs en disco: ediciones canónicas de Los Felices + paquetes de campo / taller)
 ```
 
 ---
 
-## 🌍 Los `16` Idiomas de Láminas (`17` `languages/`), `18` Locales UI y Contenedores Dinámicos `.ekpack` (`7,164` Lenguas Vivas)
+## 🌍 Los `16` Idiomas de Láminas (`17` `languages/`), `24` Locales UI y Contenedores Dinámicos `.ekpack` (`7,164` Lenguas Vivas)
 
-Las obras ilustradas (*Los Felices* de `27` láminas y *Los Evangelios* de `52` semanas) publican ediciones gráficas completas en `16` idiomas base (`17` paquetes declarativos en `languages/` sumando `stp`; `18` locales UI incluyendo `bn-BD` y `bn-IN`), mientras que *La Biblia* ingesta y sella dinámicamente desde `obras/biblia/corpora_registry.toml` + `MASTER_CENSUS.json` (`xtask sweep-open-supply`, `xtask discover-ebible`, `xtask discover-door43`, `xtask promote-queued`, `xtask tier-progress`) las Biblias abiertas humanas vivas en `Tier 0` (`he`, `grc`), `Tier 1` (`66/66`), `Tier 2` (`27 NT + Taller AT`) y `Tier 3` (porciones humanas en Dominio Público), sobre el censo de **`7,164` lenguas vivas `ISO 639-3`** (`0` lenguas muertas o artificiales) con ruteo geográfico $O(1)$ de `0` RTT (`8,788 B` nibble table con exclusividad CPLP):
+*Los Felices* (`27` láminas) publica ediciones gráficas ilustradas en `16` idiomas base (`17` paquetes declarativos en `languages/` sumando `stp`; `24` locales UI en `web/i18n/`), mientras que *Evangelios V2* (`4` Manuales Continuos de Discipulado, `104` encuentros, motor único `CLI = WASM`, `Libro 1..N` / `Cuadernillo 4N`) y *La Biblia* operan directamente desde contenedores dinámicos `.ekpack` (`262` activos en `packs_manifest.json` y `packs/`) y [`obras/biblia/corpora_registry.toml`](obras/biblia/corpora_registry.toml) + `MASTER_CENSUS.json` (`253` lenguas activas en Evangelios V2; Biblias en `Tier 0` `he`/`grc`, `Tier 1` `66/66`, `Tier 2` `27 NT + Taller AT` y `Tier 3` porciones humanas en Dominio Público sobre el censo de **`7,164` lenguas vivas `ISO 639-3`**, `0` lenguas muertas o artificiales, con ruteo geográfico $O(1)$ de `0` RTT `8,788 B` nibble table con exclusividad CPLP):
 
 | Código | Idioma | Autónimo | Dirección | Familia Tipográfica | Calibración Tipográfica |
 | :--- | :--- | :--- | :---: | :--- | :--- |
@@ -231,7 +234,8 @@ obras/
 │   ├── manifest.toml
 │   ├── corpus.json
 │   └── masks.json
-└── evangelios/                # Obra Clase C (52 láminas) -> 53 págs / 28 pliegos
+└── evangelios/                # Evangelios V2 público: 4 Manuales Continuos (104 encuentros, Libro 1..N / Cuadernillo 4N, 253 lenguas)
+    ├── EVANGELIOS_V2.md
     └── manifest.toml
 ```
 
@@ -309,7 +313,7 @@ Adicionalmente, `web/sitemap.xml` se genera nativamente en Rust con una **matriz
 
 ## 🍎 Ergonomía Apple-Grade y Experiencia de Usuario Global
 
-El mostrador web (`web/index.html` y sus 15 subpáginas pre-renderizadas) ha sido diseñado bajo los primeros principios de simplicidad, belleza y utilidad extrema:
+El mostrador web (`web/index.html`, junto con sus portales estáticos `/pdf/` y `/datos/`) ha sido diseñado bajo los primeros principios de simplicidad, belleza y utilidad extrema:
 
 1. **Lienzo Físico y Paleta Editorial Neutra:**
    - Inspirado en papel de lino cálido (*Warm Linen* `#f8f6f0`) con tipografía serif clásica local (`"EB Garamond", Garamond, Georgia, serif`), elevación física con sombra de oclusión ambiental multicapa (`GOLD-176`) y *Gallery Dark Mode* `#121316` puramente en CSS.
@@ -337,9 +341,9 @@ El mostrador web (`web/index.html` y sus 15 subpáginas pre-renderizadas) ha sid
 
 Para permitir la distribución en zonas de conectividad intermitente o redes bajo vigilancia estricta:
 
-- **Service Worker (`web/sw.js`, `ekovoz-mostrador-v50`):** Implementa una estrategia **Cache-First** estricta y transparente (`url_route_lens.js`, `print_unified_options.js`, `polyglot_picker_view.js`, `/data/formulaic_index.json` y `/data/onomasticon_3657.json.zst`) para navegación y `Cowan <= 4.0` sin conexión, excluyendo los PDFs pesados para proteger la cuota local.
+- **Service Worker (`web/sw.js`, `ekovoz-mostrador-v81`):** Implementa una estrategia **Cache-First** transparente (`sw_routing_core.js`, `url_route_lens.js`, `print_unified_options.js`, `polyglot_picker_view.js`, `tanda_font_loader.js`, `data_layer_editorial.js`, `/data/evangelios/*` sin `optIn`, `/data/formulaic_index.json` y `/data/onomasticon_3657.json.zst`) con `ignoreSearch` en `/`, `/datos/` y `/pdf/`, excluyendo los PDFs pesados para proteger la cuota local.
 - **Web App Manifest (`web/manifest.webmanifest`):** Permite instalar la aplicación en teléfonos móviles Android/iOS directamente desde el navegador, sin depender de Google Play Store ni Apple App Store.
-- **Transporte Óptico Pantalla-a-Cámara (`web/mostrador/drawer_share.js`):** Los fragmentos y parches firmados se transfieren por cámara bajo límites físicos de Nyquist (`<= 4 KB` en matriz óptica `ECO-GRID 29×29`: `4` capstones con `PGL(3,ℝ)` + `CRC-16 ∘ RS(n, n-4)` + `LT/GF(2)` + `whitenBlockXor`); cargas mayores (`> 4 KB` y contenedores `.ekpack` completos hasta `<= 1,220 KB`) se transfieren por Quine HTML autónomo de `66` libros (`deflate-raw`) o archivo Sneakernet sin falso umbral óptico.
+- **Distribución Offline Portable (`web/mostrador/drawer_share.js`):** El protocolo óptico en cámara (`qr_stream_receiver_wasm.wasm`) fue retirado de la UI web pública en `HIG14` (preservado en los crates Rust `qr-stream-*`); en navegador la distribución offline se unifica mediante Bóveda `IndexedDB`, descarga `.ekpack`, Quine HTML autónomo de `66` libros (`deflate-raw`) y copias Sneakernet verificadas con `Ed25519`.
 
 ---
 
@@ -380,7 +384,7 @@ Ekovoz implementa una arquitectura de telemetría y monitoreo **100% nativa en e
      ```
 
 5. **Canal Voluntario de Reporte e Integridad Abierta (`#footerContactBtn` + `editorial_provenance.json`):**
-   - El pie de página global expone el botón `#footerContactBtn` que abre un diálogo modal nativo (`#supportContactDialog`) con campo honeypot anti-bot (`INV-EKO-WEB-001`) y respaldo directo offline `mailto:` por correo cifrado (`0` rastreadores, `0` cookies), junto con `#btnOpenAboutGuidesVerify` (`#aboutGuidesVerifyDialog`) que agrupa las 34 guías `llms/*.md` y la verificación Ed25519 / Merkle / DOI Zenodo / Convenio de Berna 15.3.
+   - El pie de página global expone el botón `#footerContactBtn` que abre un diálogo modal nativo (`#supportContactDialog`) con campo honeypot anti-bot (`INV-EKO-WEB-001`) y respaldo directo offline `mailto:` por correo cifrado (`0` rastreadores, `0` cookies), junto con `#btnOpenAboutGuidesVerify` (`#authenticityAuditDialog`) que agrupa las 34 guías `llms/*.md` y la verificación Ed25519 / Merkle / DOI Zenodo / Convenio de Berna 15.3.
    - La pestaña de verificación incluye la tarjeta *Acerca de la Integridad y Licencias Abiertas* alimentada por `web/data/editorial_provenance.json` (Convenio de Berna Art. 15.3, DOI CERN Zenodo, Bitcoin OpenTimestamps y Merkle Root), junto con el gestor visual IndexedDB (`ekovoz_vault_v2`), el explorador del Onomasticon (`3,657`) y el comparador de las 6 tradiciones UBS (`ORG/LXX/VUL/RSC/RSO/ENG`).
 
 ---
@@ -405,14 +409,21 @@ Ekovoz implementa una arquitectura de telemetría y monitoreo **100% nativa en e
 
 ## 🧪 Suite de Pruebas Automatizadas
 
-El proyecto cuenta con `9` crates en Rust (incluyendo `crates/xtask/src/web_data/pericopes_and_sister_works.rs`) y `34` suites automatizadas en Node.js / Chrome Headless (`web/mostrador/felices_stage_controller.js`, `31` en `tests/web/` incl. `state_store_v3ux.test.mjs` + `tests/sw_and_quine.test.mjs` + `tests/e2e/dom_gate.test.mjs` + `tests/e2e/cdp_real_browser.test.mjs`):
+El proyecto cuenta con `9` crates en Rust (incluyendo `crates/xtask/src/web_data/pericopes_and_sister_works.rs`) y `68` suites automatizadas en Node.js / Chrome Headless (`65` en `tests/web/` incl. `evangelios_v2*.test.mjs` y `state_store_v3ux.test.mjs` + `tests/sw_and_quine.test.mjs` + `tests/e2e/dom_gate.test.mjs` + `tests/e2e/cdp_real_browser.test.mjs`):
 
 ```powershell
-# Flujo HRV en 2 velocidades (8 GB RAM, .cargo/config.toml debug=0, Matklad 22->5):
-# 1) Cierre de Fase rápido: solo librería tocada (0 enlaces de integración)
+# Flujo HRV en 2 velocidades (< 15 s preflight + suites Node sin compilar Rust):
+# 1) Bucle rápido web/JS/DOM/contratos Fail-Collect (--skip-build + caché SHA-256)
+node tests/run_gate.mjs
+node scripts/preflight_fast.mjs --max-findings=30
+
+# 2) Cierre de Fase Rust (sin enlaces de integración pesada) y xtask sin wasm-crates
 cargo test --lib -j 1 -p xtask -- --test-threads=1
 
-# 2) Compilación/ejecución de xtask con guarda de frescura mtime (0 Slot0 si está vigente)
+# 3) Giras headless escalonadas (humo rápido vs gira completa)
+`ergos` tour ekovoz --smoke --persona ingeniero_apple_mac
+
+# 4) Compilación/ejecución de xtask con guarda de frescura mtime y linker lld
 .\scripts\run_xtask.ps1 verify-web-budget
 .\scripts\run_xtask.ps1 verify-canon
 .\scripts\run_xtask.ps1 verify-traceability
@@ -429,12 +440,12 @@ cargo run --release -j 1 -p xtask -- build-web-data --no-pdf
 cargo run --release -p xtask -- verify-eight-locks --lang es
 cargo run --release -p xtask -- translate-modernize --lang es --dual-anchor
 
-# Ejecutar las 30 suites web del mostrador/Tribunal fuera de web/ y las compuertas E2E Headless
+# Ejecutar las 65 suites web del mostrador/Tribunal fuera de web/ y las compuertas E2E Headless
 node tests/no_process_runner.mjs
 node --test tests/e2e/dom_gate.test.mjs tests/sw_and_quine.test.mjs tests/e2e/cdp_real_browser.test.mjs
 
-# Rayos-X binarios WASM (< 52 KB combinado) y guardas estrictas de superficie/debris en Ortho + Nexus
-`ortho` wasm-xray web/wasm/qr_stream_receiver_wasm.wasm web/wasm/ekovoz_player_wasm.wasm --max-combined-bytes 52000 --top-monomorphs
+# Rayos-X binarios WASM (< 52 KB) y guardas estrictas de superficie/debris en Ortho + Nexus
+`ortho` wasm-xray web/wasm/ekovoz_player_wasm.wasm --max-combined-bytes 52000 --top-monomorphs
 `ortho` slice-lint .
 `ortho` budget-guard
 `ortho` debris crates --root . --strict
@@ -458,8 +469,8 @@ cargo run -p xtask -- verify-traceability
 ## Arquitectura Editorial V2 (`Escala 7,164 Lenguas Vivas + Tier 0` · `BIBLIA_V2.md`)
 
 - **Constitución Editorial V2 (`D1-V2..D14-V2K`, `V2F–V2LH`, `D1-V2LB..D9-V2LH`, `ARB-EKOVOZ-01..124`, `GOLD-686..739`, `Lock P32`):** Especificación canónica activa en `obras/biblia/BIBLIA_V2.md` (`<= 25,600 B`, `languages/<lang>/lang.toml`) con matriz verificada por `AST` (`syn::visit::Visit` + `JsAstModule`) y oráculo anti-Goodhart en `obras/biblia/traceability_matrix.tsv` (`19 REQ-BIB + 24 BIB-V2 = 43` entradas, sin bypass de backticks), módulos cohesivos (`census_and_nibble_routing.rs`, `ekpack_verifier.rs`, `ekpack_binary_codec.js`, `chrome_static_i18n.js`, `sw_routing_core.js`, `vault_indexeddb.js`, `offline_font_bundle.js`, `nt_onomasticon_resolver.rs`, `stp_attested_lexicon.rs`, `streaming_pdf_shaping.rs`, `rosetta/chrf_and_celf250.rs`) con `0` `pub use *`, `<= 1,600 LOC/archivo` y `0` warnings en `clippy --all-targets`, además de matriz canónica de `15` columnas (`col15_translit` en `MatrixRow14` + `66/66` TSVs + `matrix_tier0.ekpack` v4 `446,741` tokens anotados / `136,489` MACULA NT vía `lcs_by_strong_prefer_key`, proyección `col07[w_idx]` `>= 40` dominios `NSM-65/CLICS3` + `∅`, `H0430`/`H6491`/`G3772` saneados, multi-dominio `LN:93` y `biblical_onomasticon_nt_supplement.tsv` `557` filas tipadas `ONO-NT-P-*`/`ONO-NT-L-*`).
-- **Clasificación Epistémica Honesta (`0%` Ficción Sintética):** `Tier 0` disjunto (`2` testigos clásicos fuera de las `7,164` lenguas vivas: `he` *WLC* AT + *Delitzsch* NT y `grc` *LXX Swete 1909–1930* `CATSS` AT con `grc_lxx_swete_apparatus.tsv` + *SRGNT* NT), `Tier 1` (`18` Biblias humanas completas `66/66` en lenguas vivas: `es` Doble-Ancla Siglo XXI con imperativos `-ad/-ed/-id`, infinitivos `-os` y enclíticos reflexivos intactos + `es-1909` en `Frame 67`, `en` + `16` Biblias abiertas `eBible` limpias bajo `6` tradiciones UBS y `ur`/`fr`/`bn`/`de`/`ar`/`ru`/`fa`/`id`/`tr` saneadas), `Tier 2` (`stp` *O'dam* SIL 2016 `27/66` NT humano con $U(v)=0.02$ + `39/66` Taller `CELF-250` limpio con `0` inyección de español en `corpus/stp` AT, filtro de hubs CLDF `deg <= 6`, rescate de gentilicios `Ng`/Decálogo y `86` versículos de abstención epistémica en biyección 1:1 con `TIER_3_ROJO_ZERO_ATTESTED_ROOTS` en `stp_attention_map.tsv`) y `Tier 3` (`CanonicalPortionAttested`, `3` porciones abiertas en `.ekpack`: `arp`, `bre`, `cha`), auditados en SoA sobre `24/24` `.ekpack` sin tolerancias sintéticas (`verify-eight-locks` con `Lock P32`, $G^2 \ge 10.83$ en $\ge 100$ vv. bloqueante, Dryer `24/24` + sincretismo y PDA de comillas tolerancia cero en `V2L-C`–`V2LH`).
-- **Contenedor Sellado `.ekpack` (`EV3\x01` + `EKPACK-V3-MANIFEST` + custodia única `sign_domain_separated` + `codec_id = 2` `Zstd-22` `PAX v2` + `flags & 0x20` CJK + `meta_zstd_sha256_hex`) + `web/ < 30 MB` (`29,422,532 B`, `0` Exclusiones) + `/packs/` (`D1..D5-V2H`, `D3..D10-V2K`, `D1-V2LB`, `D2..D5-V2LF`, `D4/D9-V2LH`):** Acceso `HTTP 206 Range` (sonda `96 KiB` `0..98303`) sin preflight CORS ni árbol `dist_federation` heredado (`0` `tarjeta.jpg`) sobre `24` `.ekpack` (`20` Biblias humanas `[2 Tier 0 + 18 Tier 1]` + `stp` `Tier 2` + `3` porciones `Tier 3`; `0` `\` USFM crudas, `book_epistemic_tiers` `17 B`), PWA clásico `web/sw.js` (`ekovoz-mostrador-v48`, `sw_routing_core.js`, `0` `export`, `offline_font_bundle.js` en `SHELL_CORE_ASSETS`, `/packs/fonts/*.ekfonts` `cache-first`, opt-in en `CacheStorage`, fallback `mode === "navigate"`), kernels fríos `no_std` `<= 52,000 B` (`50,928 B = 44,058 B + 6,870 B`, `0` custom sections; worker lazy `ekovoz_typeset_worker.wasm` `1,704,416 B`) con `SHA-256` Authenticate-then-Decompress pre-Zstd + Window `<= 8 MiB` + `CRC-32` fail-closed + `Ed25519` sin estado pasivo latente, bóveda ACID `IndexedDB` `ekovoz_vault_v2` [`vault_indexeddb.js`] (`tx.oncomplete`, `store.getAll()`, `Blob.slice` único incl. `matrix_tier0.ekpack`), Quine HTML `66` libros y cámara óptica `requestVideoFrameCallback` + `ECO-GRID 29×29` (`PGL(3,ℝ)` + `CRC-16 ∘ RS(n, n-4)` + `splitmix64 + ECOM + LT/GF(2)`, Nyquist `<= 4 KB` / Quine `> 4 KB`).
-- **Tipografía Universal `GSUB/GPOS/BiDi` de `31` Escrituras Canónicas (`<= 14 MB` Techo WASM / `<= 8 MB` Arena, `StreamingPdfSession` `Identity-H` `#[repr(C)] PDFS` + `EditionRenderSpec` `14+2`) + Oráculo `MTF³` `hayro 300 DPI` + `Sauvola` (`D6..D8-V2H`, `D11-V2K`, `D4-V2LB`, `D1-V2LE`, `V2LF-B1`, `D4/D5-V2LH`):** `34` fuentes `.ttf.zst` en `/packs/fonts/` y paquete offline verificable `ekovoz_fonts_bundle_v1.ekfonts` (`EKF1`, `5,553,019 B`) con verificación `SHA-256` Pre-Zstd al poblar `IndexedDB` y `@font-face` (`data:font/ttf;base64`) embebido 100% offline en Quine HTML y Tanda (`31` primarias + `3` secundarias, runs UAX #24 tri-script `/F1↔/F2↔/F4` en `05_interlineal_estudio` con superíndice y puente `Latn+Hebr+Grek` sin tofu ni duplicar fuentes en `web/`, `0%` Tofu `Hant` `NotoSansTC`, `0` `.step_by(9)` CJK, `UAX #29` aksharas + `UAX #14` Kinsoku), `0` `/WinAnsiEncoding`, biyección de perfiles TOML (`13` ediciones activas + `2` pliegos de campo tras exclusión web HIG14 de B70), `Dosis 3` streaming `16/16` tandas, `93` clases $\mathcal{Q}_{31}$ (`31 × 3`) y oráculo `hayro 300 DPI` multipágina en `verify-eight-locks` (`0` recorte `1600x900`, `Sauvola` `21×21`, $R = 10\text{ px}$, $\sigma_3 = 0.26\text{ mm}$, $\Delta\chi = 0$).
+- **Clasificación Epistémica Honesta (`0%` Ficción Sintética):** `Tier 0` disjunto (`2` testigos clásicos fuera de las `7,164` lenguas vivas: `he` *WLC* AT + *Delitzsch* NT y `grc` *LXX Swete 1909–1930* `CATSS` AT con `grc_lxx_swete_apparatus.tsv` + *SRGNT* NT), `Tier 1` (`82` Biblias humanas completas `66/66` en lenguas vivas: `es` Doble-Ancla Siglo XXI + `es-1909` en `Frame 67`, `en` + `80` Biblias abiertas `eBible/Door43` bajo `6` tradiciones UBS), `Tier 2` (`105` corpus incl. `stp` *O'dam* SIL 2016 `27/66` NT humano con $U(v)=0.02$ + `39/66` Taller `CELF-250` limpio sin inyección de español en `corpus/stp` AT) y `Tier 3` (`74` porciones abiertas en `.ekpack`), sumando `262` entradas activas y `262` `.ekpack` en `packs/` (tras cuarentena de `jid`), auditadas por `verify-eight-locks` (`Lock P32`, $G^2 \ge 10.83$, Dryer y PDA de comillas tolerancia cero).
+- **Contenedor Sellado `.ekpack` (`EV3\x01` + `EKPACK-V3-MANIFEST` + `sign_domain_separated` + `codec_id = 2` `Zstd-22` `PAX v2` + `flags & 0x20` CJK + `meta_zstd_sha256_hex`) + `web/ < 30 MB` + `/packs/`:** Acceso `HTTP 206 Range` (sonda `96 KiB` `0..98303`) sin preflight CORS ni árbol `dist_federation` heredado (`0` `tarjeta.jpg`) sobre `262` packs activos en `packs_manifest.json` (`262` `.ekpack` en `packs/`; `0` `\` USFM crudas, `book_epistemic_tiers` `17 B`), PWA clásico `web/sw.js` (`ekovoz-mostrador-v81`, `sw_routing_core.js`, `0` `export`), kernel frío `no_std` `ekovoz_player_wasm.wasm` (`43,591 B <= 52,000 B`, `0` custom sections; `qr_stream_receiver_wasm` archivado en crates) + worker PDF `ekovoz_typeset_worker.wasm` (`1,859,977 B < 2.0 MB`) con `SHA-256` Authenticate-then-Decompress pre-Zstd + `CRC-32` + `Ed25519` fail-closed, bóveda ACID `IndexedDB` `ekovoz_vault_v2` [`vault_indexeddb.js`] (`v3 SIEVE <= 24`, `Blob.slice` incl. `matrix_tier0.ekpack`) y Quine HTML `66` libros.
+- **Tipografía Universal `GSUB/GPOS/BiDi` de `31` Escrituras Canónicas (`<= 14 MB` Techo WASM / `<= 8 MB` Arena, `StreamingPdfSession` `Identity-H` `#[repr(C)] PDFS` + `EditionRenderSpec` `14+2` + `17/18` Evangelios V2 con colofón dual en portada) + Oráculo `MTF³` `hayro 300 DPI` + `Sauvola`:** `34` fuentes `.ttf.zst` en `/packs/fonts/` (`36` archivos, `10.91 MiB`) y paquete offline verificable `ekovoz_fonts_bundle_v1.ekfonts` (`EKF1`, `5,553,019 B`) con verificación `SHA-256` Pre-Zstd al poblar `IndexedDB` y `@font-face` (`data:font/ttf;base64`) embebido 100% offline en Quine HTML y Tanda (`31` primarias + `3` secundarias, runs UAX #24 tri-script `/F1↔/F2↔/F4`, `0%` Tofu `Hant` `NotoSansTC`, `UAX #29` aksharas + `UAX #14` Kinsoku), `0` `/WinAnsiEncoding`, `Dosis 3` streaming `16/16` tandas, `93` clases $\mathcal{Q}_{31}$ (`31 × 3`) y oráculo `hayro 300 DPI` multipágina en `verify-eight-locks` ($\Delta\chi = 0$).
 - **Puente Diglósico en Vista Única XOR, Exclusividad `CPLP` y Cascada Bimodal `CascadePatchV2` `L1–L5` (`D9..D14-V2K`, `D2/D4-V2LB`, `D8-V2LE`, `ARB-EKOVOZ-112..121`):** Proyección XOR de `1` vista en `#bibleVerseViewport`, taller desbloqueado en `24` lenguas sin respaldo silencioso a `stp`, `content-visibility: auto` en Salmo 119 (`176` vv., `~1,064` palabras en `estudio.js`), segmentación silábica Unicode (`~150 WPM` / `39 bits/s`), semirretículo $\Delta_{L1} > \Delta_{L2} > \Delta_{L3}$ vivo (`< 2 ms`) + `ekovoz-cli -- apply-cascade`, tabla nibble $O(1)$ de `7,164` lenguas vivas `ISO 639-3` con exclusividad `CPLP` (`countries.iter().all(...)`), `0` escritura a `portal_publico/`, aislamiento `TempWorkspaceSandbox` RAII (`0` mutaciones en working tree), `no_process_runner.mjs --all` + CDP `RealBrowser` y `verify-traceability` AST (`syn::visit::Visit`) 100% solo lectura.
-- **V3 Ronda 4–R13 + Plan HIG3–HIG14 (`SLICE-EKO-HIG14-01..18`) + Ola MOD + Ola ESC + Ola HRV + Ola HRV-2 (`SLICE-EKO-HRV2-01..16`):** Arquitectura ortogonal click-only Apple HIG sin modos ocultos (`Imprenta|Colaborar`), `4` gavetas iguales visibles en Biblia, menú tipográfico `Aa` desacoplado de las hojas, `3` sub-pestañas distintas en Compartir (`card`/`mesh`/`graphics`), sigilo Clase C seguro activado por defecto con confirmación explícita, diálogo aislado de doblez en *Los Felices* (`#felicesFoldGuideDialog`), exclusión web de Braille B70 / QRBeam / Audiovoz (`7` módulos purgados en `web/mostrador/` + `tests/web/optical_lt.test.mjs`), ortogonalidad `appLocale ⊥ textLang` (`<bdi>`), CSS modular `< 52 KB` (`0 !important`), `R11` `evangelios=draft` intacto, Service Worker `ekovoz-mostrador-v63`, modernización editorial `0 -ND` (`spdx_and_era_gate.rs` + `usfm_text_hygiene.rs` + `typology_bounds.toml` + `archaic_hold` para pre-1950 + detección empírica `ISO 15924`, cota EV3 adaptativa hasta `1.80 MiB`), demografía L1-only de `7` cubetas (`8,100M` con `53.83%` Tier 1 pleno / `54.51%` Equiv. Canon sobre `124` `.ekpack` activos: `2` T0 + `61` T1 + `35` T2 + `26` T3, auditoría `copr.htm` al `99.70%`), catálogo web slim (`web/data/offline_packs_catalog.json`, `49.0 KB`, `-80.5%` respecto a `packs/packs_manifest.json`), auditoría SoA con recibos `O(Delta)` en `soa_receipt_audit.rs`, catálogo completo de `266` familias SIL/Glottolog y multi-sourcing `eBible + Door43 + Open.Bible` (`25.3 MB` totales en `web/`).
+- **V3 Ronda 4–R13 + Plan HIG3–HIG17 + Ola H17A/B + Evangelios V2 + Olas PM, HIG4 & Ruta Crítica (`v81`):** Arquitectura ortogonal `WorkPlugin` (`L1 /` ↔ `L2 /datos/` ↔ `/pdf/` RTL `border-inline-start`), `mostrador.css` (`<= 12,288 B gz9`), `evangelios_v2_boot.js` (`<= 14,600 B gz9`), `Imprimir` lineal (`80` bloques) y Evangelios V2 restaurado sin `hostedShell`, Registro desacoplado de `Aa`, `Estudio > 3. Raíces` enfocado sin macro I+D en `/`, `Sin conexión ×1` `Cowan <= 6.0`, `OONI` silencioso en `R1`, copy ISO 24495 y `0` violaciones ESM/surface.

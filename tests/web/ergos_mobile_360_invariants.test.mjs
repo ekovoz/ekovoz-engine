@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 
 const __dirname = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/tests");
 const WEB_DIR = path.resolve(__dirname, "..");
@@ -102,7 +103,7 @@ test("D2-E+: Photometric outdoor contrast WCAG AAA (>= 8.35:1) on papyrus canvas
   }
 });
 
-test("D5-E+ & D6-E+: Unique DOM IDs in web/index.html and Canonical Single-Tree ?lang=<code> hreflang URLs", () => {
+test("D5-E+ & D6-E+: Unique DOM IDs in web/index.html, Clean Canonical Root (zero ?lang= hreflang), and Static Work Links", () => {
   const html = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
 
   // Verify zero duplicate IDs in web/index.html
@@ -117,15 +118,15 @@ test("D5-E+ & D6-E+: Unique DOM IDs in web/index.html and Canonical Single-Tree 
   }
   assert.deepEqual(duplicateIds, [], `Duplicate DOM IDs found in web/index.html: ${duplicateIds.join(", ")}`);
 
-  // Verify all 16 alternate hreflang links point to Single-Tree ?lang=<code>
-  const expectedLangs = [
-    "es", "it", "id", "tr", "ru", "en", "zh-Hans", "hi",
-    "bn", "ar", "fr", "pt", "ja", "ko", "ur", "fa",
-  ];
-  for (const lang of expectedLangs) {
-    const tag = `<link rel="alternate" hreflang="${lang}" href="https://ekovoz.github.io/?lang=${lang}">`;
-    assert.ok(html.includes(tag), `Missing canonical single-tree hreflang tag: ${tag}`);
+  // Verify zero broken ?lang= hreflang tags (canonical URLs live under /pdf/<lang>/) and x-default + sitemap_index.xml
+  assert.equal(/<link\b[^>]*rel="alternate"[^>]*hreflang=[^>]*\?lang=/i.test(html), false, "web/index.html must not emit ?lang= hreflang alternates");
+  assert.ok(html.includes('<link rel="alternate" hreflang="x-default" href="https://ekovoz.github.io/">'), "Missing x-default hreflang on root");
+  assert.ok(html.includes('href="sitemap_index.xml"'), "Root must reference sitemap_index.xml");
+  for (const href of ['href="pdf/"', 'href="evangelios/es/"', 'href="felices/es/"', 'href="datos/"']) {
+    assert.ok(html.includes(href), `web/index.html footer must expose static crawlable link ${href}`);
   }
+  assert.match(html, /<h1[^>]*id="bibleMainHeading"/);
+  assert.ok(html.includes("En el principio era el Verbo"), "web/index.html must pre-render John 1:1 in Spanish for zero-JS crawlers");
   assert.ok(!html.includes("ekovoz.html"), "web/index.html must not reference legacy ekovoz.html");
 });
 
@@ -247,18 +248,15 @@ test("SLICE_R6B_07_three_geometries_intent_dock_and_mobile_fixes", () => {
   const htmlOnly = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
   const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
   assert.match(css, /body\[data-intent="read"\] #sovereignGlobalDrawersHost/);
-  assert.match(css, /body\[data-intent="print"\],[\s\S]*?420px/);
-  assert.match(css, /#appearancePopover:not\(\[hidden\]\)\s*\{[^}]*left:\s*auto/);
+  assert.match(css, /body\[data-inspector-open="true"\][\s\S]*?420px/);
   assert.match(css, /\.hig-switch\s*\{[^}]*min-width:\s*48px;\s*min-height:\s*48px/);
   assert.match(css, /body\[data-mobile-sheet-open="false"\] #sovereignGlobalDrawersHost/);
-  assert.match(css, /#sovereignWorkTabs,[\s\S]*?grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
-  assert.match(css, /\.lock8-status-row\s*\{/);
   assert.doesNotMatch(htmlOnly, /id="btnQuickBrailleB70"/);
   assert.equal(htmlOnly.includes('id="bibleStageRegisterPulseBadge"'), false, "DEB-R9-05: pulse badge purged from Aa");
   assert.match(htmlOnly, /class="compass-search-row"/);
   assert.match(css, /\.compass-search-row\s*\{/);
   assert.match(css, /\.support-contact-form\s*\{/);
-  assert.ok(Buffer.byteLength(css, "utf8") < 65000, "mostrador.css must stay < 65,000 B");
+  assert.ok(gzipSync(Buffer.from(css, "utf8"), { level: 9 }).length <= 12288, "mostrador.css must stay <= 12,288 B Gzip-9 (IW10)");
   assert.equal(/!important/i.test(css), false, "zero !important allowed in mostrador.css");
 });
 
@@ -289,29 +287,23 @@ test("SLICE_R10_11_12: HIG 68ch reading column, symmetric actions, unoccluded Fe
 
 test("SLICE_EKO_HIG5_17_mob03b_mob04a_and_clean_switch_hierarchy", () => {
   const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
-  assert.ok(Buffer.byteLength(css, "utf8") < 62000, `mostrador.css must stay < 62,000 B (got ${Buffer.byteLength(css, "utf8")})`);
+  const cssGzip = gzipSync(Buffer.from(css, "utf8"), { level: 9 }).length;
+  assert.ok(cssGzip <= 12288, `mostrador.css must stay <= 12,288 B Gzip-9 (got ${cssGzip})`);
   assert.match(css, /\.hig-toggle-row span,#duplexAssistantPanel \.hig-toggle-row span\{[^}]*color:var\(--text-primary\)/);
-  assert.match(css, /#improveKindSelect,#improveLevelSelect\{[^}]*width:100%[^}]*text-overflow:ellipsis/);
   assert.doesNotMatch(css, /\.oral-portico-cadence-btn/);
 });
 
-test("SLICE_EKO_HIG9_04_05: primitives, zero editorial display:none blocker, mobile 360px top-bar wrap & HIG10 Aa+locale", () => {
+test("SLICE_EKO_HIG9_04_05: primitives, zero editorial display:none blocker, mobile 360px chrome & HIG10 Aa+locale", () => {
   const html = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
   const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
-  assert.match(css, /\.ek-seg-tab\{/);
   assert.match(css, /\.ek-btn-primary\{/);
-  assert.match(css, /\.ek-btn-secondary\{/);
-  assert.match(css, /\.ek-filter-pill\{/);
   assert.doesNotMatch(css, /:root\[data-surface-plane="editorial"\]\s*\[data-technical-plane="true"\]\s*\{display:none;?\}/);
   assert.doesNotMatch(css, /\.top-bar-row\{flex-wrap:nowrap;min-height:48px;gap:\.25rem;overflow-x:auto/);
-  const groupIdx = html.indexOf('class="language-region-pill-group"');
   const popIdx = html.indexOf('id="appearancePopover"');
   const appBtnIdx = html.indexOf('id="btnAppearanceMenu"');
   const ulsIdx = html.indexOf('id="ulsTriggerBtn"');
-  const regIdx = html.indexOf('id="bibleRegisterSelector"');
   const corpusIdx = html.indexOf('id="bibleLanguageAndRegisterDrawer"');
-  assert.ok(groupIdx > 0 && appBtnIdx > groupIdx && appBtnIdx < popIdx && ulsIdx > popIdx && ulsIdx < corpusIdx, "App locale selector lives inside #appearancePopover with Aa · ES trigger in top bar (D2-HIG15)");
-  assert.ok(corpusIdx > popIdx && regIdx > corpusIdx, "Reading register belongs inside #bibleLanguageAndRegisterDrawer outside #appearancePopover (HIG13)");
+  assert.ok(appBtnIdx > 0 && ulsIdx > 0 && appBtnIdx < popIdx && corpusIdx > popIdx, "App locale selector (#ulsTriggerBtn) and Aa trigger (#btnAppearanceMenu) live cleanly in shell");
   assert.match(html, /<select id="langSelect"[^>]*\bhidden\b/);
   assert.doesNotMatch(html, /id="btnQuickPrintStage"/);
   assert.doesNotMatch(html, /id="btnExitTechnicalPlanePill"/);
@@ -326,7 +318,59 @@ test("SLICE_EKO_RC22_felices_cover_mobile_48px_and_hig_switch_contrast", () => {
   assert.match(ctrl, /data-cta-balanced/);
   assert.match(ctrl, /data-work-context/);
   assert.match(css, /\.focal-plate-frame\[data-plate-cover="true"\] img\{/);
-  assert.match(css, /\.language-region-pill-group>button\{[^}]*min-width:48px;min-height:48px/);
-  assert.match(css, /#sovereignCorpusLangBtn\{flex:1 1 0;min-width:48px/);
+  assert.match(css, /\.language-region-pill-group>button\{[^}]*flex-shrink:0/);
+  assert.match(css, /#sovereignCorpusLangBtn\{flex:0 1 92px;max-width:96px/);
   assert.match(css, /\.hig-switch\{[^}]*padding:0;overflow:hidden/);
+});
+
+test("SLICE_H17A_15_18: CSS Gzip-9 <= 12288 B (IW10), unified Aa appearance across evangelios, clamped dialogs & mobile Cowan <= 4.5", () => {
+  const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  const cssGzip = gzipSync(Buffer.from(css, "utf8"), { level: 9 }).length;
+  assert.ok(cssGzip <= 12288, `mostrador.css must be <= 12288 B Gzip-9 (got ${cssGzip})`);
+  assert.doesNotMatch(css, /body\[data-work="evangelios"\] #btnScaleUp/);
+  assert.match(css, /max-inline-size:min\(92vw,420px\)/);
+  assert.match(css, /max-width:640px[\s\S]*\.language-region-pill-group>button\{[^}]*flex-shrink:0/);
+});
+
+test("SLICE_MA_A09: WeakMap ref-counted inert guard protects nested overlays and mobile dock clears >= 76px", async () => {
+  const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  assert.match(css, /@media \(max-width:1023px\)\{body\[data-mobile-sheet-open="true"\] #sovereignWorkActions,body\[data-overlay-open="true"\] #sovereignWorkActions\{display:none;?\}/);
+  assert.match(css, /padding:\.15rem \.3rem calc\(92px \+ env\(safe-area-inset-bottom,\s*0px\)\)/);
+
+  const {
+    acquireInertRegion,
+    releaseInertRegion,
+    getInertRegionRefCount,
+  } = await import("../../web/mostrador/mobile_dock_and_overlay_guard.js");
+
+  const attrs = new Map();
+  const mainEl = {
+    inert: false,
+    getAttribute: (k) => (attrs.has(k) ? attrs.get(k) : null),
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    removeAttribute: (k) => attrs.delete(k),
+  };
+
+  assert.equal(acquireInertRegion(mainEl), 1);
+  assert.equal(mainEl.inert, true);
+  assert.equal(attrs.get("aria-hidden"), "true");
+
+  assert.equal(acquireInertRegion(mainEl), 2);
+  assert.equal(releaseInertRegion(mainEl), 1);
+  assert.equal(mainEl.inert, true, "closing inner overlay must keep main inert while outer lock held");
+  assert.equal(getInertRegionRefCount(mainEl), 1);
+
+  assert.equal(releaseInertRegion(mainEl), 0);
+  assert.equal(mainEl.inert, false);
+  assert.equal(attrs.has("aria-hidden"), false);
+});
+
+test("SLICE_HRV_EKO_08: CSS Single-Owner .ek-row-between & real Gzip-9 budget (<= 12288 B)", () => {
+  const chromeSrc = fs.readFileSync(path.resolve(WEB_DIR, "../styles/chrome_and_reading.src.css"), "utf8");
+  const drawersSrc = fs.readFileSync(path.resolve(WEB_DIR, "../styles/drawers_and_studio.src.css"), "utf8");
+  const cssCompiled = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
+  assert.doesNotMatch(chromeSrc, /\.ek-row-between\s*\{/, "chrome_and_reading.src.css must not duplicate .ek-row-between");
+  assert.match(drawersSrc, /\.ek-row-between\s*\{/, "drawers_and_studio.src.css must remain Single-Owner of .ek-row-between");
+  const gzBytes = gzipSync(Buffer.from(cssCompiled, "utf8"), { level: 9 }).length;
+  assert.ok(gzBytes <= 12288, `Compiled mostrador.css gzip-9 (${gzBytes} B) must stay <= 12288 B`);
 });

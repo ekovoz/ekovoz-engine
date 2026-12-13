@@ -579,7 +579,7 @@ export function listCatalogEditionsForLang(manifestOrLang, maybeLang = "es", opt
         ? manifestOrLang.canonical_9_plus_2_editions
         : CANONICAL_14_PLUS_2_EDITIONS_CATALOG;
 
-  const baseCatalog = (catalogSource || []).filter((item) => item && item.id !== "11_braille_nemeth_b70");
+  const baseCatalog = Array.isArray(catalogSource) ? catalogSource.filter(Boolean) : [];
 
   const tomlLookup = new Map(
     (CANONICAL_14_PRINT_PROFILES || []).map((p, idx) => [p.id, { ...p, index: idx }])
@@ -681,6 +681,7 @@ export function listCatalogEditionsForLang(manifestOrLang, maybeLang = "es", opt
       url: fallbackUrl,
       bytes: fullMatch?.bytes || 0,
       sha256: fullMatch?.sha256 || "",
+      contrastRatio: item.id === "13_contraste_extremo_baja_vision" ? "AAA >= 7:1" : undefined,
     };
   });
 }

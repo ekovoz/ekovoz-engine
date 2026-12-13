@@ -287,6 +287,57 @@ pub struct EkpackCascadeOverlayReceipt {
     pub ed25519_signature_hex: String,
 }
 
+#[derive(serde::Deserialize)]
+struct PlanV2EntryMin {
+    id: String,
+    b: String,
+    s: String,
+    e: String,
+}
+
+#[derive(serde::Deserialize)]
+struct PlanV2Min {
+    encounters: Vec<PlanV2EntryMin>,
+}
+
+fn parse_osis_cv(raw: &str) -> Option<(&str, u16, u16)> {
+    let mut parts = raw.trim().split('.');
+    let book = parts.next()?.trim();
+    let ch: u16 = parts.next()?.trim().parse().ok()?;
+    let vs: u16 = parts.next()?.trim().parse().ok()?;
+    Some((book, ch, vs))
+}
+
+/// Resuelve los IDs reales de Evangelios V2 (`mrk-01..jhn-24`) en `plan_evangelios_v2.json`
+/// cuyo rango inclusivo `[s, e]` contiene `osis`. Retorna vacío para libros sin encuentro (`SLICE-EV2NB-05`).
+pub fn resolve_evangelios_v2_encounters_for_osis(osis: &str) -> Vec<String> {
+    let Some((book, ch, vs)) = parse_osis_cv(osis) else {
+        return Vec::new();
+    };
+    let book_up = book.to_ascii_uppercase();
+    if !matches!(book_up.as_str(), "MRK" | "MAT" | "LUK" | "JHN") {
+        return Vec::new();
+    }
+    static PLAN_V2_JSON: &str = include_str!("../../../web/data/evangelios/plan_evangelios_v2.json");
+    let Ok(plan) = serde_json::from_str::<PlanV2Min>(PLAN_V2_JSON) else {
+        return Vec::new();
+    };
+    let target = (ch, vs);
+    let mut out = Vec::new();
+    for enc in plan.encounters {
+        if !enc.b.eq_ignore_ascii_case(&book_up) {
+            continue;
+        }
+        if let (Some((_, sc, sv)), Some((_, ec, ev))) = (parse_osis_cv(&enc.s), parse_osis_cv(&enc.e))
+            && target >= (sc, sv)
+            && target <= (ec, ev)
+        {
+            out.push(enc.id);
+        }
+    }
+    out
+}
+
 fn upsert_toml_cascade_block(existing: &str, header_comment: &str, kv_block: &str) -> String {
     let mut base = existing.trim_end().to_string();
     if !base.is_empty() {
@@ -436,22 +487,18 @@ pub fn propagate_cascade_l1_to_l5_with_ekpack_overlay(
         }
     }
 
-    // L4 Constitucional: Evangelios (52 semanas) + Perfil real obras/biblia/perfiles_ramas/<clade>.toml
+    // L4 Constitucional: Evangelios V2 (`mrk-01..jhn-24`) + Perfil real obras/biblia/perfiles_ramas/<clade>.toml
     let mut evangelios_weeks_touched = Vec::new();
     let mut branch_profile_toml_updated = None;
     if level_num >= 4 {
-        if target_upper.starts_with("JHN.1.")
-            || formulaic_parallel_refs
-                .iter()
-                .any(|r| r.starts_with("JHN.1."))
+        for cand in std::iter::once(target_upper.as_str())
+            .chain(formulaic_parallel_refs.iter().map(String::as_str))
         {
-            evangelios_weeks_touched.push("s01".to_string());
-        } else if target_upper.starts_with("MAT.5.") {
-            evangelios_weeks_touched.push("s08".to_string());
-        } else if target_upper.starts_with("LUK.15.") {
-            evangelios_weeks_touched.push("s27".to_string());
-        } else {
-            evangelios_weeks_touched.push("s01".to_string());
+            for id in resolve_evangelios_v2_encounters_for_osis(cand) {
+                if !evangelios_weeks_touched.iter().any(|x| x == &id) {
+                    evangelios_weeks_touched.push(id);
+                }
+            }
         }
 
         let clade_slug = crate::language::MasterLanguageCatalog::ensure_and_load(workspace_root)
@@ -1370,5 +1417,30 @@ mod tests {
         sync_matrix_tier0_bytes_in_manifest(&m_root, 987654).unwrap();
         assert!(fs::read_to_string(&m_web).unwrap().contains("987654"));
         assert!(fs::read_to_string(&m_root).unwrap().contains("987654"));
+    }
+
+    #[test]
+    fn test_resolve_evangelios_v2_encounters_for_osis_real_plan_104() {
+        assert_eq!(
+            resolve_evangelios_v2_encounters_for_osis("GEN.1.1"),
+            Vec::<String>::new(),
+            "GEN.1.1 must never map to mrk-01"
+        );
+        assert_eq!(
+            resolve_evangelios_v2_encounters_for_osis("MRK.9.2"),
+            vec!["mrk-10".to_string()]
+        );
+        assert_eq!(
+            resolve_evangelios_v2_encounters_for_osis("MAT.5.1"),
+            vec!["mat-03".to_string()]
+        );
+        assert_eq!(
+            resolve_evangelios_v2_encounters_for_osis("LUK.15.11"),
+            vec!["luk-19".to_string()]
+        );
+        assert_eq!(
+            resolve_evangelios_v2_encounters_for_osis("JHN.1.14"),
+            vec!["jhn-01".to_string()]
+        );
     }
 }

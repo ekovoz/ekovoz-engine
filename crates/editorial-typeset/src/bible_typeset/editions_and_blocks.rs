@@ -503,9 +503,14 @@ pub fn render_one_minute_phonetic_key_typst(lang_code: &str) -> String {
                *1-Minute Reading Key:* Bold dropcap = Chapter · Superscript = Verse · Silent space = Section pause\n\
              ]\n",
         ),
-        _ => String::from(
+        "es" | "spa" => String::from(
             "#block(width: 100%, inset: 5pt, stroke: 0.45pt + rgb(\"444444\"), radius: 2pt)[\n\
                *Clave de Lectura de 1 Minuto:* Número grande = Capítulo · Superíndice = Versículo · Pausa blanca = Cambio de escena\n\
+             ]\n",
+        ),
+        _ => String::from(
+            "#block(width: 100%, inset: 5pt, stroke: 0.45pt + rgb(\"444444\"), radius: 2pt)[\n\
+               *1-Minute Reading Key:* Bold number = Chapter · Superscript = Verse · White pause = Section break\n\
              ]\n",
         ),
     }

@@ -45,7 +45,6 @@ fn is_virama_or_subjoiner(ch: char) -> bool {
         ch as u32,
         0x17D2
             | 0x1039
-            | 0x103A
             | 0x094D
             | 0x09CD
             | 0x0A4D
@@ -201,6 +200,28 @@ pub fn tokenize_uax29_akshara_and_kinsoku(text: &str) -> Vec<(String, bool)> {
                         cluster.push(chars[i]);
                         i += 1;
                         continue;
+                    }
+                }
+                // Coda birmana cerrada con Asat (`U+103A`) sin Virama posterior ni marca Kinzi pendiente
+                if i + 1 < n
+                    && (0x1000..=0x1021).contains(&(chars[i] as u32))
+                    && chars[i + 1] == '\u{103A}'
+                {
+                    cluster.push(chars[i]);
+                    cluster.push(chars[i + 1]);
+                    i += 2;
+                    while i < n && is_dependent_mark_or_medial(chars[i]) {
+                        cluster.push(chars[i]);
+                        i += 1;
+                    }
+                    if i < n && chars[i] == '\u{1039}' {
+                        cluster.push(chars[i]);
+                        i += 1;
+                        if i < n && !chars[i].is_whitespace() {
+                            cluster.push(chars[i]);
+                            i += 1;
+                            continue;
+                        }
                     }
                 }
                 break;
@@ -482,4 +503,18 @@ pub fn compute_knuth_plass_line_breaks_typed(
         idx = end;
     }
     lines
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_myanmar_asat_closes_syllable_instead_of_dragging_next_consonant() {
+        assert!(!is_virama_or_subjoiner('\u{103A}'));
+        assert!(is_virama_or_subjoiner('\u{1039}'));
+        let units = tokenize_uax29_akshara_and_kinsoku("နှုတ်ကပတ်တော်");
+        let toks: Vec<&str> = units.iter().map(|(s, _)| s.as_str()).collect();
+        assert_eq!(toks, vec!["နှုတ်", "က", "ပတ်", "တော်"]);
+    }
 }

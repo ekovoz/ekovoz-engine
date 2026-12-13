@@ -5,6 +5,7 @@
 // ============================================================================
 
 import { simulateFifthGenPhotocopySauvolaBilateral } from "./dosis.js";
+import { svgIcon } from "./svg_icons.js";
 import { formatSauvolaStepLabel } from "./human_labels.js";
 import { ROSETTA_66_BOOKS } from "./reference.js";
 import {
@@ -45,7 +46,7 @@ export function formatPhotocopySimBadgeText(simResult = null) {
   const sim = simResult || simulateKanungoSauvolaGeneration(5, 0.32, 300);
   const genLabel = sim.genIndex === 0 ? "Original 300 DPI" : `${sim.genIndex}ª Gen`;
   const legibleVerdict = sim.wcagPassAaa !== false ? "Legible para fotocopiar" : "Ajustar contraste";
-  return `✅ ${genLabel} · ${legibleVerdict} (Contraste ${sim.contrastLabel} ≥ 7.0:1)`;
+  return `${genLabel} · ${legibleVerdict} (Contraste ${sim.contrastLabel} ≥ 7.0:1)`;
 }
 
 function wrapSvgTextLines(rawText, maxCharsPerLine = 40, maxLines = 4) {
@@ -198,11 +199,11 @@ export function renderEditorialGraphicsAndPrintSpecsCard({
   });
 
   const headerStatusHtml = showHeaderContrastBadge
-    ? `<span id="photocopyActiveStatusBadge" class="uls-badge" data-sauvola-pass="true">✅ ${isEn ? `Copy Gen ${activeSim.genIndex} · Contrast` : `Copia Gen. ${activeSim.genIndex} · Contraste`} ${activeSim.contrastLabel} ≥ 7.0:1 AAA</span>`
+    ? `<span id="photocopyActiveStatusBadge" class="uls-badge" data-sauvola-pass="true">${svgIcon("check", { size: 13 })} ${isEn ? `Copy Gen ${activeSim.genIndex} · Contrast` : `Copia Gen. ${activeSim.genIndex} · Contraste`} ${activeSim.contrastLabel} ≥ 7.0:1 AAA</span>`
     : "";
   const verdictHtml =
     `<span id="photocopyLegibilityVerdict" class="uls-badge" data-sauvola-pass="true">` +
-    `✅ ${isEn ? `Readable through 3rd copy (G${activeSim.genIndex} · ${activeSim.contrastLabel})` : `Legible hasta 3ª fotocopia rural (G${activeSim.genIndex} · ${activeSim.contrastLabel})`}` +
+    `${svgIcon("check", { size: 13 })} ${isEn ? `Readable through 3rd copy (G${activeSim.genIndex} · ${activeSim.contrastLabel})` : `Legible hasta 3ª fotocopia rural (G${activeSim.genIndex} · ${activeSim.contrastLabel})`}` +
     `</span>`;
   const genSliderLabel = isEn
     ? `Photocopy wear simulation (G0–G5): G${activeSim.genIndex}`
@@ -218,16 +219,16 @@ export function renderEditorialGraphicsAndPrintSpecsCard({
     `data-fifth-gen-min-contrast="${fifthGenBilateral.minContrastRatio}" ` +
     `data-social-card-dimensions="${fifthGenBilateral.socialCardDimensions}">` +
     `<div class="photocopy-header-row">` +
-    `<strong>🖼️ ${isEn ? "Print Legibility & Photocopy Resilience" : "Legibilidad en Impresión y Fotocopia Rural"}</strong>` +
+    `<strong>${svgIcon("palette", { size: 14 })} ${isEn ? "Print Legibility & Photocopy Resilience" : "Legibilidad en Impresión y Fotocopia Rural"}</strong>` +
     `${headerStatusHtml || verdictHtml}` +
     `</div>` +
-    `<div class="photocopy-controls-row">` +
-    `<label for="inputPhotocopyGenSlider" class="photocopy-slider-label">🖨️ ${escHtml(genSliderLabel)}</label>` +
+    `<div class="photocopy-controls-row ek-stack-xs">` +
+    `<label for="inputPhotocopyGenSlider" class="photocopy-slider-label">${svgIcon("print", { size: 14 })} ${escHtml(genSliderLabel)}</label>` +
     `<input id="inputPhotocopyGenSlider" class="photocopy-slider-input" type="range" min="0" max="5" step="1" value="${activeSim.genIndex}" aria-label="${escHtml(genSliderLabel)}" />` +
-    `<label for="inputSauvolaK" class="photocopy-slider-label">🎛️ ${isEn ? `Copy contrast level (${activeSim.sauvolaK.toFixed(2)}):` : `Nivel de contraste de copia (${activeSim.sauvolaK.toFixed(2)}):`}</label>` +
+    `<label for="inputSauvolaK" class="photocopy-slider-label">${svgIcon("sliders", { size: 14 })} ${isEn ? `Copy contrast level (${activeSim.sauvolaK.toFixed(2)}):` : `Nivel de contraste de copia (${activeSim.sauvolaK.toFixed(2)}):`}</label>` +
     `<input id="inputSauvolaK" class="photocopy-slider-input" type="range" min="0.15" max="0.40" step="0.01" value="${activeSim.sauvolaK.toFixed(2)}" />` +
     `</div>` +
-    `<div class="ek-mt-xs"><button type="button" id="btnTogglePhotocopyLevels" class="uls-chip" aria-expanded="false" aria-controls="photocopyAdvancedDetails">${isEn ? "🎛️ Photocopy levels (Orig–G5) & steps" : "🎛️ Ver niveles Orig–G5 y pasos"}</button></div>` +
+    `<div class="ek-mt-xs"><button type="button" id="btnTogglePhotocopyLevels" class="uls-chip" aria-expanded="false" aria-controls="photocopyAdvancedDetails">${svgIcon("sliders", { size: 14 })} ${isEn ? "Photocopy levels (Orig–G5) & steps" : "Ver niveles Orig–G5 y pasos"}</button></div>` +
     `<section id="photocopyAdvancedDetails" class="photocopy-gen-details ek-mt-xs" hidden>` +
     `<div class="photocopy-badges-row photocopy-segmented-bar" role="group" aria-label="${isEn ? "Photocopy generations" : "Generaciones de fotocopia"}">${genBadges}</div>` +
     `<div class="photocopy-badges-row ek-mt-xs" data-advanced-audit="true">${stagesBadges}</div>` +
@@ -242,7 +243,7 @@ export function renderEditorialGraphicsAndPrintSpecsCard({
 
 const RTL_OG_LANGS = new Set(["ar", "fa", "ur", "he"]);
 
-export function resolveOpenGraphCardSpec({
+function resolveOpenGraphCardSpec({
   book = "GEN",
   chapter = 1,
   verse = 1,
@@ -368,7 +369,7 @@ export function renderOpenGraphSocialCardPng1200x630(opts = {}, targetDoc = null
   };
 }
 
-export function renderSocialCardFramingPresetSelectorHtml({
+function renderSocialCardFramingPresetSelectorHtml({
   framingPreset = "balanced",
   uiLocale = "es",
 } = {}) {
@@ -424,15 +425,15 @@ export function mountShareOpenGraphSocialCardPanel({
   const pngCard = renderOpenGraphSocialCardPng1200x630(ogCardOpts, targetDoc);
   const imgSrc = pngCard.pngDataUrl || ogCard.svgDataUrl;
   const captionLabel = isEn
-    ? "Visual Verse Card 1200×630 (ready to share):"
-    : "Tarjeta visual 1200×630 lista para compartir:";
-  const shareBtnLabel = isEn ? "📲 Share image" : "📲 Compartir imagen";
-  const downloadBtnLabel = isEn ? "⬇️ Download (PNG)" : "⬇️ Descargar (PNG)";
+    ? "Visual verse card ready to share:"
+    : "Tarjeta del versículo lista para compartir:";
+  const shareBtnLabel = isEn ? `${svgIcon("share", { size: 14 })} Share image` : `${svgIcon("share", { size: 14 })} Compartir imagen`;
+  const downloadBtnLabel = isEn ? `${svgIcon("download", { size: 14 })} Download (PNG)` : `${svgIcon("download", { size: 14 })} Descargar (PNG)`;
   ogHost.innerHTML =
     `<div class="share-opengraph-card" data-social-card-dimensions="1200x630" data-framing-preset="${escHtml(preset)}">` +
     `<span class="share-opengraph-caption">${captionLabel}</span>` +
     `<div class="share-opengraph-framing-wrap">${renderSocialCardFramingPresetSelectorHtml({ framingPreset: preset, uiLocale: state.uiLocale || "es" })}</div>` +
-    `<img class="share-opengraph-img" src="${imgSrc}" alt="OpenGraph 1200x630" />` +
+    `<img class="share-opengraph-img" src="${imgSrc}" alt="${escHtml(`${bookDisplayName} ${state.chapter || 1}:${state.verse || 1}`)}" />` +
     `<div class="ek-row-wrap">` +
     `<button type="button" id="btnShareSocialCardImage" class="btn-modal-action">${shareBtnLabel}</button>` +
     `<a id="btnDownloadSocialCard1200x630" class="uls-chip share-opengraph-dl" href="${imgSrc}" download="${escHtml(ogFilename)}">${downloadBtnLabel}</a>` +
@@ -463,7 +464,7 @@ export function mountShareOpenGraphSocialCardPanel({
         const canShareFiles = typeof globalThis.navigator.canShare !== "function" || globalThis.navigator.canShare({ files: [file] });
         if (canShareFiles) {
           try {
-            await globalThis.navigator.share({ files: [file], title: `${state.book || "GEN"} ${state.chapter || 1}:${state.verse || 1}` });
+            await globalThis.navigator.share({ files: [file], title: `${bookDisplayName} ${state.chapter || 1}:${state.verse || 1}` });
             return;
           } catch { }
         }

@@ -3,6 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+
+import { buildAndVerifyEvangeliosV2Web } from "../../scripts/build_evangelios_v2_web.mjs";
 
 import * as swMod from "../../web/mostrador/sw_routing_core.js";
 import {
@@ -12,6 +15,7 @@ import {
   SUPPORTED_BOOK_NAMES_LANGS,
   buildOptInAssetList,
   classifyRequestRoute,
+  deriveDeterministicCacheName,
   isCacheableResponse,
   isFullBibleOrWorkPdfUrl,
   serializeFieldFeedbackPatchL1L5,
@@ -53,15 +57,42 @@ test("classify_request_routes", () => {
 
 test("no_cache_without_opt_in", () => {
   for (const path of [
-    "/index.html",
-    "/mostrador.js",
     "/data/text/es/ROM.json",
     "/data/blocks/es/2col-a4/B45.pdf",
-    "/i18n/en.json",
+    "/packs/es.ekpack",
   ]) {
     assert.equal(
       swMod.classifyRequestRoute(path, { offlineOptIn: false }),
       "network-only",
+    );
+  }
+  for (const shellPath of [
+    "/",
+    "/index.html",
+    "/mostrador.js",
+    "/mostrador.css",
+    "/mostrador/data_layer.js",
+    "/mostrador/vault_indexeddb.js",
+    "/i18n/en.json",
+    "/data/offline_packs_catalog.json",
+    "/data/catalog.json",
+  ]) {
+    assert.equal(
+      swMod.classifyRequestRoute(shellPath, { offlineOptIn: false }),
+      "network-first",
+    );
+  }
+  for (const lazyEv of [
+    "/data/evangelios/plan_evangelios_v2.json",
+    "/data/evangelios/guarda_3_v2.json",
+    "/data/evangelios/profiles_shelf_v2.json",
+    "/data/archive_evangelios_v2.json",
+    "/wasm/ekovoz_player_wasm.wasm",
+    "/packs/fonts/CharisSIL-Regular.ttf.zst",
+  ]) {
+    assert.equal(
+      swMod.classifyRequestRoute(lazyEv, { offlineOptIn: false }),
+      "cache-first",
     );
   }
 });
@@ -90,17 +121,45 @@ test("zero_legacy_eco_zst_slicing", () => {
 });
 
 test("R45_SLICE_187_shell_core_assets_includes_bible_constants_and_r45_seams", () => {
-  assert.equal(CACHE_NAME, "ekovoz-mostrador-v65");
+  assert.match(CACHE_NAME, /^ekovoz-mostrador-v\d+-[0-9a-f]{8}$/);
+  assert.equal(CACHE_NAME, deriveDeterministicCacheName("ekovoz-mostrador-v84", SHELL_CORE_ASSETS));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/boot.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/work_plugin_host.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/surface_contract_l1.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/lab_and_cli_contract.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/datos/validator_and_census_lab.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/evangelios_v2_boot.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/evangelios_v2_core.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/evangelios_v2_render.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/evangelios_v2_stage.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/uax24_script_core.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/inbox_relay_transport.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/distribution_and_ooni_client.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/study_word_pager.js"));
+  assert.equal(SHELL_CORE_ASSETS.includes("/data/field_workshop_stp.json"), false);
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/support_contact_modal.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/workshop_live_overlay.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/chrome_and_plane_bindings.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/docx_client_reader.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/drawer_pro_boveda.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/datos/authenticity_lab.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/reading_register_controls.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/plugins/felices_plugin.js"));
   assert.equal(SHELL_CORE_ASSETS.includes("/mostrador/oral_audio_crc_verifier.js"), false);
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/print_page_contour_preview.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/study_bicanonical_and_diachronic.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/data/onomasticon_3657.json.zst"), "SHELL_CORE_ASSETS must precache onomasticon_3657.json.zst");
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/evangelios.js"), "D5-R11 (Chesterton): SHELL_CORE_ASSETS keeps evangelios.js shared by Biblia & Felices");
-  assert.equal(SHELL_CORE_ASSETS.includes("/data/evangelios/corpus.json"), false, "D3-R12: SHELL_CORE_ASSETS keeps /data/evangelios/corpus.json on-demand cache-first");
+  assert.equal(SHELL_CORE_ASSETS.includes("/data/evangelios/corpus.json"), false, "Obsolete V1 corpus.json never cached");
+  for (const v2Asset of [
+    "/data/evangelios/plan_evangelios_v2.json",
+    "/data/evangelios/guarda_3_v2.json",
+    "/data/evangelios/profiles_shelf_v2.json",
+    "/data/evangelios/ot_titles_v2.json",
+    "/data/evangelios/symbols_defs_v2.svg",
+    "/data/archive_evangelios_v2.json",
+  ]) {
+    assert.equal(classifyRequestRoute(v2Asset, { offlineOptIn: true }), "cache-first", `Must cache-first ${v2Asset}`);
+  }
   const swSrc = fs.readFileSync(SW_PATH, "utf8");
   const cacheMatch = swSrc.match(/const CACHE_NAME = ["']([^"']+)["'];/);
   assert.equal(cacheMatch?.[1], CACHE_NAME, "web/sw.js CACHE_NAME must match sw_routing_core.js");
@@ -165,7 +224,7 @@ test("R45_SLICE_187_shell_core_assets_includes_bible_constants_and_r45_seams", (
   const zhOptIn = buildOptInAssetList({ uiLocale: "zh-Hans", lang: "zh-Hans" });
   assert.ok(zhOptIn.includes("/i18n/zh-Hans.json"), "zh-Hans must preserve exact case /i18n/zh-Hans.json");
   assert.equal(zhOptIn.includes("/i18n/zh-hans.json"), false, "Lowercase /i18n/zh-hans.json 404 must not be emitted");
-  for (const unlocalizedUi of ["de", "sw", "stp", "he", "grc"]) {
+  for (const unlocalizedUi of ["de", "stp", "he", "grc"]) {
     const list = buildOptInAssetList({ uiLocale: unlocalizedUi, lang: "es" });
     assert.equal(
       list.includes(`/i18n/${unlocalizedUi}.json`),
@@ -365,6 +424,100 @@ test("SLICE_EKO_HIG3_04_study_verse_viewmodel_pure_and_in_sw", async () => {
 
   const compact = buildCompactVersificationSummary({ mtRef: "PSA.23.1", hasDivergence: true }, null, "es");
   assert.match(compact.oneLineText, /PSA 23:1/);
+});
+
+test("SLICE_EV2I_01_sw_cache_parity_and_dynamic_imports_precached", () => {
+  const swSrc = fs.readFileSync(SW_PATH, "utf8");
+  const m = swSrc.match(/const\s+CACHE_NAME\s*=\s*"([^"]+)"/);
+  assert.ok(m && m[1] === CACHE_NAME, `sw.js CACHE_NAME (${m?.[1]}) must match sw_routing_core.js (${CACHE_NAME})`);
+  const evFiles = fs.readdirSync(path.join(WEB_DIR, "mostrador")).filter((f) => /^evangelios_v2_.*\.js$/.test(f));
+  for (const f of evFiles) {
+    const src = fs.readFileSync(path.join(WEB_DIR, "mostrador", f), "utf8");
+    for (const hit of src.matchAll(/\bimport\(\s*["']\.\/([^"']+\.js)["']\s*\)/g)) {
+      const assetPath = `/mostrador/${hit[1]}`;
+      assert.ok(SHELL_CORE_ASSETS.includes(assetPath), `Dynamic import ${assetPath} in ${f} missing from SHELL_CORE_ASSETS`);
+      assert.ok(swSrc.includes(assetPath), `Dynamic import ${assetPath} in ${f} missing from sw.js SHELL_CORE_ASSETS`);
+    }
+  }
+  // SLICE-EV2KA-02: evaluate real generated web/sw.js directly in vm (0 mirror-only blindspot H120)
+  const sandbox = { URL, Response, self: undefined, caches: undefined };
+  const realSw = vm.runInNewContext(
+    `${swSrc}\n({ classifyRequestRoute, buildOptInAssetList, KNOWN_I18N_CATALOG_FILES, SHELL_CORE_ASSETS, EVANGELIOS_LITE_SHELL_ASSETS, ACTIVE_LANG_FONT_ZST_MAP, CACHE_NAME });`,
+    sandbox,
+  );
+  assert.equal(realSw.CACHE_NAME, CACHE_NAME);
+  assert.match(realSw.CACHE_NAME, /^ekovoz-mostrador-v\d+-[0-9a-f]{8}$/);
+  assert.equal(
+    CACHE_NAME,
+    deriveDeterministicCacheName("ekovoz-mostrador-v84", SHELL_CORE_ASSETS),
+    "CACHE_NAME debe derivarse determinísticamente de SHELL_CORE_ASSETS",
+  );
+  for (const evShellUrl of [
+    "/",
+    "/index.html",
+    "/mostrador.js",
+    "/mostrador.css",
+    "/mostrador/data_layer.js",
+    "/i18n/es.json",
+    "/mostrador/evangelios_v2_boot.js",
+    "/mostrador/evangelios_v2_route_tiny.js",
+    "/mostrador/tanda_print_worker.js",
+  ]) {
+    assert.equal(realSw.classifyRequestRoute(evShellUrl, { offlineOptIn: false }), "network-first", `Real web/sw.js must serve ${evShellUrl} without opt-in`);
+  }
+  assert.equal(
+    realSw.classifyRequestRoute("/mostrador/ekovoz_typeset_worker.wasm", { offlineOptIn: false }),
+    "cache-first",
+  );
+  assert.equal(
+    realSw.classifyRequestRoute("/wasm/ekovoz_player_wasm.wasm", { offlineOptIn: false }),
+    "cache-first",
+  );
+  assert.equal(
+    realSw.classifyRequestRoute("/packs/fonts/CharisSIL-Regular.ttf.zst", { offlineOptIn: false }),
+    "cache-first",
+  );
+  assert.equal(
+    realSw.classifyRequestRoute("/assets/fonts/CharisSIL-Regular.ttf", { offlineOptIn: false }),
+    "cache-first",
+  );
+  assert.equal(
+    realSw.classifyRequestRoute("/data/catalog.json", { offlineOptIn: false }),
+    "network-first",
+  );
+  const fManifest = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "data", "fonts_zst_manifest.json"), "utf8"));
+  assert.equal(realSw.ACTIVE_LANG_FONT_ZST_MAP.ar, `${fManifest.script_fonts.Arab}.zst`);
+  assert.equal(realSw.ACTIVE_LANG_FONT_ZST_MAP.ur, `${fManifest.script_fonts.Arab}.zst`);
+  assert.equal(realSw.ACTIVE_LANG_FONT_ZST_MAP.he, `${fManifest.script_fonts.Hebr}.zst`);
+  assert.equal(realSw.ACTIVE_LANG_FONT_ZST_MAP.ru, `${fManifest.script_fonts.Cyrl}.zst`);
+  assert.ok(realSw.EVANGELIOS_LITE_SHELL_ASSETS.includes("/index.html"));
+  assert.match(swSrc, /caches\.match\("\/index\.html",\s*\{\s*ignoreSearch:\s*true\s*\}/);
+  for (const evDataUrl of [
+    "/data/evangelios/plan_evangelios_v2.json",
+    "/data/evangelios/guarda_3_v2.json",
+    "/data/evangelios/profiles_shelf_v2.json",
+    "/data/evangelios/ot_titles_v2.json",
+    "/data/evangelios/symbols_defs_v2.svg",
+    "/data/archive_evangelios_v2.json",
+  ]) {
+    assert.equal(realSw.classifyRequestRoute(evDataUrl, { offlineOptIn: false }), "cache-first", `Real web/sw.js must cache-first ${evDataUrl} without opt-in`);
+    assert.ok(realSw.SHELL_CORE_ASSETS.includes(evDataUrl), `Real web/sw.js SHELL_CORE_ASSETS must include ${evDataUrl}`);
+  }
+  const diskLocales = fs.readdirSync(path.join(WEB_DIR, "i18n")).filter((f) => f.endsWith(".json") && f !== "index.json");
+  for (const locFile of diskLocales) {
+    const key = locFile.replace(/\.json$/i, "").toLowerCase();
+    assert.equal(realSw.KNOWN_I18N_CATALOG_FILES[key], locFile, `Real web/sw.js missing i18n locale ${locFile}`);
+  }
+  buildAndVerifyEvangeliosV2Web({ write: false, check: true });
+});
+
+test("SLICE_HRV_EKO_03_web_input_digest_is_deterministic_without_build", async () => {
+  const { computeWebInputDigest } = await import("../no_process_runner.mjs");
+  const repoRoot = path.resolve(WEB_DIR, "..");
+  const d1 = computeWebInputDigest(repoRoot);
+  const d2 = computeWebInputDigest(repoRoot);
+  assert.match(d1, /^[0-9a-f]{64}$/);
+  assert.equal(d1, d2, "SHA-256 web digest debe ser determinista entre invocaciones");
 });
 
 

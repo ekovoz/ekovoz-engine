@@ -10,12 +10,12 @@ import {
   formatCanonLabel,
   resolvePdfLandingHref,
 } from "../../web/mostrador/catalog_counts_ssot.js";
-import { renderMasterCensusBoardSectionHtml } from "../../web/mostrador/provenance_and_support_panel.js";
+import { renderMasterCensusBoardSectionHtml } from "../../web/datos/authenticity_lab.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
 
-test("SLICE_R13_11_15: corpora_registry, packs_manifest, web/pdf/<lang>/index.html y sitemap.xml mantienen paridad sin Tier 4 doorway", () => {
+test("SLICE_R13_11_15: corpora_registry, packs_manifest, web/pdf/<lang>/index.html y sitemap.xml mantienen paridad sin Tier 4 doorway", async () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "packs/packs_manifest.json"), "utf8"));
   const slimCatalog = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "web/data/offline_packs_catalog.json"), "utf8"));
   assert.ok(!fs.existsSync(path.join(REPO_ROOT, "web/data/packs/packs_manifest.json")), "D2-RC/HRV2: web/data/packs/packs_manifest.json duplicado debe permanecer eliminado");
@@ -68,8 +68,11 @@ test("SLICE_R13_11_15: corpora_registry, packs_manifest, web/pdf/<lang>/index.ht
     assert.match(html, /<blockquote/);
     assert.match(html, /property="og:title"/);
     assert.ok(
-      html.includes(`&amp;lang=${lang}&amp;book=`) || html.includes(`&lang=${lang}&book=`),
-      `web/pdf/${lang}/index.html debe incluir deep-link con book válido`,
+      html.includes(`&amp;lang=${lang}&amp;ref=`) ||
+        html.includes(`&lang=${lang}&ref=`) ||
+        html.includes(`&amp;lang=${lang}&amp;book=`) ||
+        html.includes(`&lang=${lang}&book=`),
+      `web/pdf/${lang}/index.html debe incluir deep-link con ref/book válido`,
     );
     assert.ok(hubHtml.includes(`./${lang}/`), `Hub web/pdf/index.html debe enlazar ./${lang}/`);
     assert.ok(sitemapXml.includes(`${canonicalOrigin}/pdf/${lang}/`), `sitemap.xml debe incluir /pdf/${lang}/`);
@@ -133,4 +136,10 @@ test("SLICE_R13_11_15: corpora_registry, packs_manifest, web/pdf/<lang>/index.ht
   }, "en");
   assert.match(hrvBoardEn, /Canon Eq\. L1: 68\.42%/);
   assert.match(hrvBoardEn, /Top HRV Bottlenecks/);
+
+  const { resolveDatosContextFromSearch } = await import("../../web/datos/datos.js");
+  const ctx = resolveDatosContextFromSearch("?lang=stp&territory=MX", "es");
+  assert.equal(ctx.lang, "stp");
+  assert.equal(ctx.territory, "MX");
+  assert.equal(ctx.backHref, "../?ui=es&lang=stp");
 });

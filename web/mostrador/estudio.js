@@ -4,6 +4,7 @@ export { renderDiglossicParallelBridge, resolveRegionalBridgeLanguage21 };
 // Ekovoz Mostrador Ronda 20 — Cero dependencias de Node.js, cero relleno sintético.
 
 import { MATRIX_ROW_COLUMNS } from "./data_layer.js";
+import { svgIcon } from "./svg_icons.js";
 import {
   aggregateBlindCalibration12Langs,
   detectContextualCulturalGlossesForVerse,
@@ -32,6 +33,7 @@ import {
 import { humanizeUiCopy } from "./human_labels.js";
 import { renderStudyMasterStripHtml, selectStudyMasterWordIndex } from "./roving_and_master_detail.js";
 import { formatNonEmptyCoreMeaning, partitionContentAndFunctionRows, repairGreekTranslitIfCorrupt, resolveDefaultStrongForPassage, resolveTestamentRegime, selectPrimaryLexicalToken } from "./study_verse_viewmodel.js";
+import { renderStudyWordPagerHtml, resolveDefaultStudyPageSize, sliceStudyWordsPage } from "./study_word_pager.js";
 export {
   aggregateBlindCalibration12Langs, CANONICAL_5_RESIDUAL_KINDS, detectContextualCulturalGlossesForVerse, hydrateCulturalGlossesLexicon, hydratePhilologyRosettaIndex, PHILOLOGY_ROSETTA_DEFAULT_INDEX, renderPhilologyRosettaExplorerHtml, renderPhilologyRosettaInspectorHtml, renderPhilologyRosettaResultsRowsHtml, resolveBicanonicalDivergence, resolveConsonantalRootFamily, resolveKetivQereResiduals, resolveLxxMtCognateBridge, resolveParatextEngOrgMapping, searchPhilologyRosettaIndex
 };
@@ -192,9 +194,9 @@ export function humanizeSemanticTagChain(rawTag, uiLocale = "es") {
   const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
   const cleanedRaw = String(rawTag || "")
     .replace(/\[[HG]\d{3,5}(?:\+[HG]\d{3,5})*\]/gi, "")
-    .replace(/\|\s*CLICS3:[^|]+/gi, "");
+    .replace(/(?:\||;|\s)*\b(?:CLICS3|CONCEPTICON|PRED|REF):[^|;]+/gi, "");
   const parts = cleanedRaw
-    .split("|")
+    .split(/[|;]/)
     .map((p) => p.trim())
     .filter((p) => p && !SEMANTIC_TAG_SILENT.has(p.toUpperCase()));
   const human = [];
@@ -238,8 +240,15 @@ export function humanizeSemanticTagChain(rawTag, uiLocale = "es") {
         continue;
       }
     }
+    const rolePrefix = /^(?:ROLE):([a-z0-9_-]+)$/i.exec(p);
+    if (rolePrefix) {
+      const rMap = { v: ["Verbo / acción", "Verb / action"], n: ["Sustantivo", "Noun"], adj: ["Adjetivo", "Adjective"], adv: ["Adverbio", "Adverb"], p: ["Preposición", "Preposition"], conj: ["Conjunción", "Conjunction"], pron: ["Pronombre", "Pronoun"] };
+      const hitRole = rMap[rolePrefix[1].toLowerCase()];
+      human.push(hitRole ? (isEn ? hitRole[1] : hitRole[0]) : rolePrefix[1]);
+      continue;
+    }
     const bare = p
-      .replace(/^(?:NSM_65:)?(?:SDBH|LN|MACULA|EVID|VOICE|PRIM):/i, "")
+      .replace(/^(?:NSM_65:)?(?:SDBH|LN|MACULA|EVID|VOICE|PRIM|ROLE|CLAUSE):/i, "")
       .replace(/_/g, " ")
       .trim()
       .toLowerCase();
@@ -324,8 +333,8 @@ export function formatHumanReadable15ColFields(row = {}, uiLocale = "es") {
   const decodedNsm = decodeSdbhHierarchicalCode(rawNsm, uiLocale);
   const strongBadges = [...new Set([...decodedDomain.strongBadges, ...decodedNsm.strongBadges])];
 
-  const roleHuman = !rawRole || rawRole === "∅" ? (isEn ? "Lexical core" : "Núcleo léxico") : rawRole;
-  const clauseHuman = !rawClause || rawClause === "∅" ? "C1" : rawClause;
+  const roleHuman = !rawRole || rawRole === "∅" ? (isEn ? "Lexical core" : "Núcleo léxico") : humanizeSemanticTagChain(rawRole, uiLocale) || (isEn ? "Lexical core" : "Núcleo léxico");
+  const clauseHuman = !rawClause || rawClause === "∅" ? "C1" : humanizeSemanticTagChain(rawClause, uiLocale) || "C1";
   const domainHuman = humanizeSemanticTagChain(rawDomain, uiLocale) || decodedDomain.label || "General";
 
   let nsmCandidate = resolveCoherentNsm65ForDomain(rawDomain, rawNsm, uiLocale, row);
@@ -386,22 +395,15 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
     options.rosettaIndex || shard?.rosettaIndex || null,
   );
   const bicanon = resolveTestamentRegime(book, chapter, activeVerseNum, rawBicanon, uiLocale);
-  const wordSummaryText = isEn
-    ? `${normalizedRows.length} of ${rawRows.length} words`
-    : `${normalizedRows.length} de ${rawRows.length} palabras`;
-  const scopeVerseLabel = isEn
-    ? `Current verse (v. ${activeVerseNum})`
-    : `Versículo actual (v. ${activeVerseNum})`;
-  const scopeChapterLabel = isEn
-    ? `Full chapter (${rawRows.length})`
-    : `Capítulo completo (${rawRows.length})`;
-  const scopeGmisLabel = isEn
-    ? `4-Line Scaffolding`
-    : `Andamiaje en 4 Líneas`;
+  const wordSummaryText = `${normalizedRows.length} ${isEn ? "of" : "de"} ${rawRows.length} ${isEn ? "words" : "palabras"}`;
+  const scopeVerseLabel = `${isEn ? "Current verse" : "Versículo actual"} (v. ${activeVerseNum})`;
+  const scopeChapterLabel = `${isEn ? "Full chapter" : "Capítulo completo"} (${rawRows.length})`;
+  const scopeGmisLabel = isEn ? "4-Line Interlinear" : "Interlineal de 4 líneas";
+  const showBicanonBadge = bicanon && bicanon.regime !== "identical";
   const scopeBarHtml =
     `<div class="study-scope-bar" role="group" aria-label="${isEn ? "Interlinear Matrix Scope" : "Alcance de Matriz Interlineal"}">` +
     `<span class="study-scope-summary">${escapeHtml(book)} ${chapter}${isVerseScope || isGmisScope ? `:${activeVerseNum}` : ""} · ${wordSummaryText}</span>` +
-    `<span class="uls-badge bicanonical-badge" data-bicanonical-regime="${escapeHtml(bicanon.regime)}" data-bicanonical-mt="${escapeHtml(bicanon.mtRef)}" data-bicanonical-occidental="${escapeHtml(bicanon.occidentalRef)}">⚖️ ${escapeHtml(bicanon.label)}</span>` +
+    (showBicanonBadge ? `<span class="uls-badge bicanonical-badge" data-bicanonical-regime="${escapeHtml(bicanon.regime)}" data-bicanonical-mt="${escapeHtml(bicanon.mtRef)}" data-bicanonical-occidental="${escapeHtml(bicanon.occidentalRef)}">${svgIcon("layers", { size: 13 })} ${escapeHtml(bicanon.label)}</span>` : "") +
     `<div class="study-scope-actions">` +
     `<button type="button" class="uls-chip study-scope-btn" data-study-scope="verse" aria-pressed="${isVerseScope ? "true" : "false"}" data-i18n="study.scope.verse">${scopeVerseLabel}</button>` +
     `<button type="button" class="uls-chip study-scope-btn" data-study-scope="chapter" aria-pressed="${isChapterScope ? "true" : "false"}" data-i18n="study.scope.chapter">${scopeChapterLabel}</button>` +
@@ -414,8 +416,15 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   const masterStrip = useMasterDetail ? renderStudyMasterStripHtml(normalizedRows, options, activeStrongTarget, isEn) : { activeCardIdx: 0, html: "" };
   const activeCardIdx = masterStrip.activeCardIdx;
   const masterStripHtml = masterStrip.html;
-  const wordCardsHtml = normalizedRows
-    .map((r, idx) => {
+  const studyPageLimit = Number(options.pageSize) || resolveDefaultStudyPageSize();
+  const shouldPaginateList = !useMasterDetail && (normalizedRows.length > studyPageLimit || normalizedRows.length >= 5);
+  const wordPager = shouldPaginateList ? sliceStudyWordsPage(normalizedRows, options.studyWordPage || 1, studyPageLimit) : null;
+  const wordPagerHtml = wordPager ? renderStudyWordPagerHtml({ ...wordPager, uiLocale }) : "";
+  const cardsToRender = wordPager && options.studyWordPage != null ? wordPager.items : normalizedRows;
+  const cardIdxOffset = wordPager && options.studyWordPage != null ? wordPager.startIndex : 0;
+  const wordCardsHtml = cardsToRender
+    .map((r, relIdx) => {
+      const idx = cardIdxOffset + relIdx;
       const maculaFrame = classifyMaculaArgumentRole(r.c09_macula_role, r.c08_morph_code);
       const human = formatHumanReadable15ColFields(r, uiLocale);
       const nsmDisplay = formatNsmSentenceCase(human.nsmHuman);
@@ -428,12 +437,13 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
       const isStrongSelected =
         Boolean(activeStrongTarget) &&
         String(r.c07_strong_id || "").trim().toUpperCase() === activeStrongTarget;
-      const isHiddenCard = useMasterDetail && idx !== activeCardIdx;
+      const isHiddenCard = useMasterDetail
+        ? idx !== activeCardIdx
+        : Boolean(wordPager && options.studyWordPage == null && (idx < wordPager.startIndex || idx >= wordPager.endIndex));
       return (
         `<article class="leipzig-14col-card${isStrongSelected ? " is-active-strong" : ""}" data-word-idx="${idx}" tabindex="0" aria-selected="${isStrongSelected ? "true" : "false"}" data-ref="${escapeHtml(r.c02_ref)}" data-osis="${escapeHtml(r.c02_ref)}" data-word-pos="${escapeHtml(r.c04_word_pos)}" data-lemma="${escapeHtml(r.c04_lemma)}" data-strong-id="${escapeHtml(r.c07_strong_id)}" data-macula-frame="${escapeHtml(maculaFrame)}" data-pragmatic-focus="${escapeHtml(r.c12_pragmatic_focus)}" data-realia-flag="${escapeHtml(String(r.c14_realia_flag || "").replace(/\bSDBH:\d+;?/gi, "").replace(/\+sdbh:[^|;\s]+/gi, ""))}"${isHiddenCard ? " hidden" : ""}>` +
         `<header class="leipzig-card-header">` +
         `<span data-col="c01_c02">${escapeHtml(r.c02_ref)} · ${isEn ? "Word" : "Palabra"} #${escapeHtml(r.c04_word_pos)}</span>` +
-        `<span data-col="c03_source_corpus">${escapeHtml(isEn ? "Source word" : "Palabra original")}</span>` +
         `</header>` +
         `<div class="leipzig-orig-text" data-col="c05_orig_text">${escapeHtml(r.c05_orig_text)}</div>` +
         `<div class="leipzig-translit" data-col="c06_translit">${escapeHtml(r.c06_translit)}</div>` +
@@ -443,7 +453,7 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
         `<details class="tech-details leipzig-tech-morph" data-contextual-details="true">` +
         `<summary>${isEn ? "Linguistic codes" : "Códigos lingüísticos"} (${escapeHtml(r.c07_strong_id)})</summary>` +
         `<div class="leipzig-codes-row">` +
-        `<code>${escapeHtml(humanizeUiCopy(r.c03_source_corpus, uiLocale))} · ${escapeHtml(maculaFrame)} · ord ${escapeHtml(r.c01_ordinal_31102)}</code> ` +
+        `<code data-col="c03_source_corpus">${escapeHtml(humanizeUiCopy(r.c03_source_corpus, uiLocale))} · ${escapeHtml(maculaFrame)} · ord ${escapeHtml(r.c01_ordinal_31102)}</code> ` +
         `<code data-col="c07_strong_id">${escapeHtml(r.c07_strong_id)}</code> ` +
         `<code data-col="c08_morph_code">${escapeHtml(r.c08_morph_code)}</code>` +
         (human.strongBadges && human.strongBadges.length > 0
@@ -465,12 +475,6 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   const firstTokenRow = contentRows[0] || normalizedRows.find((r) => r.c07_strong_id && r.c07_strong_id !== "∅") || normalizedRows[0] || null;
   const focusedStrongId = resolveDefaultStrongForPassage(book, contentRows.length ? contentRows : normalizedRows, activeStrongTarget);
   const focusedOsisRef = String(firstTokenRow?.c02_ref || `${book}.${chapter}.${activeVerseNum}`);
-  const focusedActionBarHtml = normalizedRows.length > 0
-    ? `<div id="studyFocusedTokenActionBar" class="study-focused-token-bar ek-row-between ek-mb-xs" data-focused-token-actions="true">` +
-    `<span class="ek-meta">${isEn ? "Selected word" : "Palabra enfocada"}: <code>${escapeHtml(focusedStrongId)}</code></span>` +
-    `<button type="button" id="btnFocusedTokenProposeRoot" class="uls-chip btn-propose-strong-root" data-propose-strong-id="${escapeHtml(focusedStrongId)}" data-osis-ref="${escapeHtml(focusedOsisRef)}">✍️ ${isEn ? "Improve root" : "Mejorar raíz"} (${escapeHtml(focusedStrongId)})</button>` +
-    `</div>`
-    : "";
 
   const nsmEntries = shard?.nsm && typeof shard.nsm === "object" ? Object.values(shard.nsm) : [];
   const rawRealiaEntries = Array.isArray(shard?.realia) ? shard.realia : [];
@@ -482,7 +486,7 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   const nsmHtml =
     nsmEntries.length > 0
       ? `<div class="study-nsm-section">` +
-      `<strong>🧭 ${isEn ? "Universal Semantic Primitives:" : "Conceptos Semánticos Universales:"}</strong>` +
+      `<strong>${svgIcon("compass", { size: 14 })} ${isEn ? "Universal Semantic Primitives:" : "Conceptos Semánticos Universales:"}</strong>` +
       `<ul class="study-list">` +
       nsmEntries
         .map(
@@ -496,7 +500,7 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   const realiaHtml =
     realiaEntries.length > 0 || metrologyEntries.length > 0
       ? `<div class="study-realia-metrology-section">` +
-      `<strong>🏛️ ${isEn ? "Biblical World (Realia) & Faithful Metrology:" : "Mundo Bíblico (Realia) y Metrología Fiel:"}</strong>` +
+      `<strong>${svgIcon("layers", { size: 14 })} ${isEn ? "Biblical World (Realia) & Faithful Metrology:" : "Mundo Bíblico (Realia) y Metrología Fiel:"}</strong>` +
       `<ul class="study-list">` +
       realiaEntries
         .map((re) => {
@@ -509,7 +513,7 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
       metrologyEntries
         .map(
           (me) =>
-            `<li data-metrology-unit="${escapeHtml(me.biblical_name || me.term_es)}"><strong>⚖️ ${escapeHtml(me.biblical_name || me.term_es)}:</strong> ${escapeHtml(me.modern_equivalent || me.si_equivalence)} (${escapeHtml(me.local_illustration || me.everyday_isomorphism || "")})</li>`,
+            `<li data-metrology-unit="${escapeHtml(me.biblical_name || me.term_es)}"><strong>${escapeHtml(me.biblical_name || me.term_es)}:</strong> ${escapeHtml(me.modern_equivalent || me.si_equivalence)} (${escapeHtml(me.local_illustration || me.everyday_isomorphism || "")})</li>`,
         )
         .join("") +
       `</ul></div>`
@@ -551,18 +555,16 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   return (
     `<section class="study-14col-drawer" data-book="${escapeHtml(book)}" data-chapter="${chapter}" data-verse="${activeVerseNum}" data-scope="${effectiveScopeAttr}" data-rows-rendered="${normalizedRows.length}">` +
     scopeBarHtml +
-    focusedActionBarHtml +
     gmisSectionHtml +
     masterStripHtml +
+    wordPagerHtml +
     `<div class="leipzig-14col-grid">` +
     wordCardsHtml +
     `</div>` +
+    wordPagerHtml +
     rosettaSummaryHtml +
     (includeInlineStrata ? nsmHtml + realiaHtml : "") +
-    `<details class="study-attribution-footer">` +
-    `<summary class="ek-meta">${isEn ? "Source & CC BY 4.0 credits" : "Fuente y créditos CC BY 4.0"}</summary>` +
-    `<p class="ek-meta ek-m-0">${escapeHtml(attribution)}</p>` +
-    `</details>` +
+    `<footer class="study-attribution-footer"><p class="ek-meta ek-m-0">${escapeHtml(attribution)}</p></footer>` +
     `</section>`
   );
 }
@@ -616,11 +618,11 @@ export function renderStudyStrataCards(matrixShard, options = {}) {
   const renderNsmLi = (r) => `<li data-nsm-strong="${escapeHtml(r.c07_strong_id)}"><strong>${escapeHtml(r.c05_orig_text)}</strong> · <span class="nsm-lexical-gloss">${escapeHtml(r.c12_gloss_es)}</span> <code>${escapeHtml(r.c07_strong_id)}</code> → <span class="nsm-human-gloss">${escapeHtml(formatNsmSentenceCase(formatHumanReadable15ColFields(r, uiLocale).nsmHuman))}</span></li>`;
   const nsmPrimary = (nsmContent.length > 0 ? nsmContent : nsmFunc).slice(0, 8);
   const nsmExtraFunc = nsmContent.length > 0 ? nsmFunc.slice(0, 6) : [];
-  const nsmHeading = humanizeUiCopy(isEn ? `Stratum 1 · Universal Semantic Primitives NSM-65 (${book} ${chapter}:${verse})` : `Estrato 1 · Primitivos Semánticos Universales NSM-65 (${book} ${chapter}:${verse})`, uiLocale);
+  const nsmHeading = humanizeUiCopy(isEn ? `Universal Core Meanings (${book} ${chapter}:${verse})` : `Sentido básico universal (${book} ${chapter}:${verse})`, uiLocale);
   const nsmEmpty = humanizeUiCopy(isEn ? "No NSM-65 primitives recorded for this verse" : "Sin primitivos NSM-65 registrados en este versículo", uiLocale);
   const nsmHtml =
     `<div class="stratum-card nsm65-stratum" data-stratum="nsm65" data-ref="${escapeHtml(activeOsis)}">` +
-    `<strong class="stratum-title">🧭 ${escapeHtml(nsmHeading)}</strong>` +
+    `<strong class="stratum-title">${svgIcon("compass", { size: 14 })} ${escapeHtml(nsmHeading)}</strong>` +
     (nsmPrimary.length > 0
       ? `<ul class="study-list stratum-list">${nsmPrimary.map(renderNsmLi).join("")}</ul>` +
       (nsmExtraFunc.length > 0 ? `<details class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${isEn ? `Grammatical particles (${nsmExtraFunc.length})` : `Partículas gramaticales (${nsmExtraFunc.length})`}</summary><ul class="study-list stratum-list">${nsmExtraFunc.map(renderNsmLi).join("")}</ul></details>` : "")
@@ -671,7 +673,7 @@ export function renderStudyStrataCards(matrixShard, options = {}) {
   }).slice(0, 4);
   const realiaHtml =
     `<div class="stratum-card realia-metrology-stratum" data-stratum="realia-metrology" data-ref="${escapeHtml(activeOsis)}">` +
-    `<strong class="stratum-title">⚖️ ${isEn ? `Stratum 2 · Material Realia & 24 Everyday Metrological Units (${escapeHtml(book)} ${chapter}:${verse})` : `Estrato 2 · Realia Material y 24 Unidades Metrológicas Cotidianas (${escapeHtml(book)} ${chapter}:${verse})`}</strong>` +
+    `<strong class="stratum-title">${svgIcon("layers", { size: 14 })} ${isEn ? `Biblical culture & everyday measures (${escapeHtml(book)} ${chapter}:${verse})` : `Cultura bíblica y medidas cotidianas (${escapeHtml(book)} ${chapter}:${verse})`}</strong>` +
     `<ul class="study-list stratum-list">` +
     combinedRealia
       .map((re) => {
@@ -694,7 +696,7 @@ export function renderStudyStrataCards(matrixShard, options = {}) {
       .join("") +
     `</ul>` +
     `<details id="studyCulturalGlossesCatalogAccordion" class="cultural-glosses-accordion">` +
-    `<summary class="cultural-glosses-summary">📚 ${isEn ? `All Cultural Glosses (${allCultural.length} terms: Weights, Coins, Crafts & Realia)` : `Catálogo de Glosas Culturales (${allCultural.length} términos: Pesos, Monedas, Oficios y Realia)`}</summary>` +
+    `<summary class="cultural-glosses-summary">${svgIcon("book", { size: 14 })} ${isEn ? `All Cultural Glosses (${allCultural.length} terms: Weights, Coins, Crafts & Realia)` : `Catálogo de Glosas Culturales (${allCultural.length} términos: Pesos, Monedas, Oficios y Realia)`}</summary>` +
     `<ul class="study-list stratum-list cultural-glosses-list">` +
     allCultural
       .map(
@@ -724,12 +726,13 @@ export function renderStudyStrataCards(matrixShard, options = {}) {
   const includeInlineRosettaInTsk = Boolean(options.includeInlineRosettaInTsk);
   const tskHtml =
     `<div class="stratum-card tsk-crossrefs-stratum" data-stratum="tsk" data-ref="${escapeHtml(activeOsis)}" data-primary-strong="${escapeHtml(firstStrong)}">` +
-    `<strong class="stratum-title">🔗 ${isEn ? `Stratum 3 · Intertextual OT↔NT Echoes (TSK · ${escapeHtml(book)} ${chapter}:${verse} · ${escapeHtml(firstStrong)})` : `Estrato 3 · Ecos Intertextuales AT↔NT (TSK · ${escapeHtml(book)} ${chapter}:${verse} · ${escapeHtml(firstStrong)})`}</strong>` +
+    `<strong class="stratum-title">${svgIcon("link", { size: 14 })} ${isEn ? `OT↔NT parallel passages (${escapeHtml(book)} ${chapter}:${verse})` : `Pasajes paralelos AT↔NT (${escapeHtml(book)} ${chapter}:${verse})`}</strong>` +
     `<div class="tsk-pills-row">` +
     baseTsk
+      .slice(0, 3)
       .map(
         (refStr) =>
-          `<button type="button" class="uls-chip mostrador-tsk-pill" data-tsk-ref="${escapeHtml(refStr)}">📖 ${escapeHtml(refStr)}</button>`
+          `<button type="button" class="uls-chip mostrador-tsk-pill" data-tsk-ref="${escapeHtml(refStr)}">${svgIcon("book", { size: 13 })} ${escapeHtml(refStr)}</button>`
       )
       .join("") +
     `</div>` +
@@ -808,7 +811,7 @@ export function renderLeipzig4LineGmisHtml(matrixShard, options = {}) {
   return (
     `<section class="gmis-4line-scaffold" data-gmis-scaffold="true" data-lang="${escapeHtml(lang)}" data-book="${escapeHtml(book)}" data-chapter="${chapter}" data-word-order="${escapeHtml(wordOrder)}">` +
     `<header class="gmis-scaffold-header">` +
-    `<strong>🔬 ${isEn ? "4-Line Interlinear Analysis" : "Análisis Interlineal en 4 Líneas"}</strong> ` +
+    `<strong>${svgIcon("study", { size: 14 })} ${isEn ? "4-Line Interlinear Analysis" : "Análisis Interlineal en 4 Líneas"}</strong> ` +
     `<div class="tech-details" data-advanced-audit="true">` +
     `<code>${escapeHtml(isEn ? "4-Line Interlinear · Leipzig / WLC / SRGNT" : "Interlineal 4 líneas · Leipzig / WLC / SRGNT")}</code>` +
     `</div>` +

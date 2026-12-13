@@ -12,6 +12,7 @@ import {
   verifyEd25519ManifestSignatureWebCrypto,
 } from "./ed25519_field_math.js";
 import { resolvePackRoute } from "./pack_route_resolver.js";
+import { svgIcon } from "./svg_icons.js";
 import {
   MAX_EV3_META_OUT_BYTES,
   buildEkpackSigningMessageV2,
@@ -987,8 +988,8 @@ export function renderOfflineMeshEcoCardHtml({
   );
   const hasFrame67Variant = activePack.lang === "es" || activePack.lang === "es-1909";
   const frame67SummaryHtml = hasFrame67Variant
-    ? `<span>🔄 Frame 67 RLZ Intra-Lengua <code>${activePack.deltaFile || "es-1909.delta"}</code>: embebido en Frame 67 (${isEn ? "2-layer RLZ + Ed25519" : "delta RLZ diacrónico + Ed25519"})</span>`
-    : `<span>📦 Frame 67 RLZ: ${isEn ? "not bundled for this language (standalone Zstd-22 pack)" : "no aplica a esta lengua (pack autónomo Zstd-22)"}</span>`;
+    ? `<span>Frame 67 RLZ Intra-Lengua <code>${activePack.deltaFile || "es-1909.delta"}</code>: embebido en Frame 67 (${isEn ? "2-layer RLZ + Ed25519" : "delta RLZ diacrónico + Ed25519"})</span>`
+    : `<span>Frame 67 RLZ: ${isEn ? "not bundled for this language (standalone Zstd-22 pack)" : "no aplica a esta lengua (pack autónomo Zstd-22)"}</span>`;
   const rebaseHex = `0x${Number(probe.unicodeBlockBase || 0).toString(16).toUpperCase().padStart(4, "0")}`;
 
   const activeKb = Math.max(1, Math.round(Number(activePack.bytes || 0) / 1024));
@@ -998,7 +999,7 @@ export function renderOfflineMeshEcoCardHtml({
     `data-eco-pack-bytes="${activePack.bytes}" ` +
     `data-eco-pack-sha256="${activePack.sha256}" ` +
     `href="${activePack.url}" download="${activePack.file}">` +
-    `📦 ${String(activePack.lang || "es").toUpperCase()} · ${isEn ? "Offline Edition" : "Edición sin internet"} (${activeKb} KB)` +
+    `${svgIcon("download", { size: 14 })} ${String(activePack.lang || "es").toUpperCase()} · ${isEn ? "Offline Edition" : "Edición sin internet"} (${activeKb} KB)` +
     `</a>`;
 
   return (
@@ -1010,31 +1011,31 @@ export function renderOfflineMeshEcoCardHtml({
     `data-eco-decoder-ready="true" ` +
     `data-eco-unicode-rebase="${rebaseHex}" ` +
     `data-ekpack-seekable="0x8F92EAB1">` +
-    `<div class="ek-row-between ek-mb-sm">` +
-    `<strong>📡 ${isEn ? "Offline Reading Packs" : "Paquetes de Lectura sin Internet"}</strong>` +
+    `<div class="ek-row-between ek-row-wrap ek-mb-sm">` +
+    `<strong>${svgIcon("offline", { size: 14 })} ${isEn ? "Offline Reading Packs" : "Paquetes de Lectura sin Internet"}</strong>` +
     `<span class="uls-badge">` +
-    `${storedRecord ? (isEn ? "✅ Verified offline pack" : "✅ Paquete verificado sin conexión") : (isEn ? `⚡ ${packs.length} offline languages ready` : `⚡ ${packs.length} idiomas listos sin conexión`)}` +
+    `${storedRecord ? (isEn ? "Verified offline pack" : "Paquete verificado sin conexión") : (isEn ? `${packs.length} offline languages ready` : `${packs.length} idiomas listos sin conexión`)}` +
     `</span>` +
     `</div>` +
     `<div class="ek-row-wrap ek-mb-sm">${activePackDownloadHtml}</div>` +
     `<div class="ek-row-wrap ek-gap-md">` +
-    `<button type="button" id="btnInstallEcoPackOffline" class="uls-chip eco-action-btn ek-semibold" data-action="install-eco-pack" data-eco-lang="${activePack.lang}" data-i18n="share.mesh.install">⚡ ${isEn ? `Save ${String(activePack.lang || "es").toUpperCase()} for offline reading` : `Guardar ${String(activePack.lang || "es").toUpperCase()} sin internet`}</button>` +
-    `<button type="button" id="btnOfflineOptInSwDownload" class="uls-chip eco-action-btn" data-action="opt-in-offline-pack" data-eco-lang="${activePack.lang}" data-i18n="share.mesh.preload">📥 ${isEn ? "Preload Offline Library" : "Precargar Biblioteca Offline"}</button>` +
-    `<button type="button" id="btnOfflineListIndexedDbPacks" class="uls-chip eco-action-btn" data-action="list-indexeddb-packs" data-eco-lang="${activePack.lang}" data-i18n="share.mesh.savedList">🗄️ ${isEn ? `Saved languages (${vaultPacks.length})` : `Idiomas guardados (${vaultPacks.length})`}</button>` +
-    `<button type="button" id="btnExportSneakernetBundle" class="uls-chip eco-action-btn" data-action="export-sneakernet-bundle" data-eco-lang="${activePack.lang}" data-i18n="share.mesh.exportFile">📤 ${isEn ? "Share Offline File" : "Compartir archivo offline"}</button>` +
-    `<label for="inputImportSneakernetBundle" id="btnImportSneakernetBundle" class="uls-chip eco-action-btn eco-action-label" data-action="import-sneakernet-bundle">📥 ${isEn ? "Load Offline File" : "Cargar archivo offline"}</label>` +
+    `<button type="button" id="btnInstallEcoPackOffline" class="uls-chip eco-action-btn ek-semibold" data-action="install-eco-pack" data-eco-lang="${activePack.lang}" data-i18n="share.mesh.install">${svgIcon("offline", { size: 14 })} ${isEn ? `Save ${String(activePack.lang || "es").toUpperCase()} for offline reading` : `Guardar ${String(activePack.lang || "es").toUpperCase()} sin internet`}</button>` +
+    `<button type="button" id="btnOfflineOptInSwDownload" class="uls-chip eco-action-btn" data-action="opt-in-offline-pack" data-eco-lang="${activePack.lang}" data-i18n="share.mesh.preload">${svgIcon("download", { size: 14 })} ${isEn ? "Preload Offline Library" : "Precargar Biblioteca Offline"}</button>` +
+    `<button type="button" id="btnOfflineListIndexedDbPacks" class="uls-chip eco-action-btn" data-action="list-indexeddb-packs" data-eco-lang="${activePack.lang}" data-i18n="share.mesh.savedList">${svgIcon("book", { size: 14 })} ${isEn ? `Saved languages (${vaultPacks.length})` : `Idiomas guardados (${vaultPacks.length})`}</button>` +
+    `<button type="button" id="btnExportSneakernetBundle" class="uls-chip eco-action-btn" data-action="export-sneakernet-bundle" data-eco-lang="${activePack.lang}" data-i18n="share.mesh.exportFile">${svgIcon("share", { size: 14 })} ${isEn ? "Share Offline File" : "Compartir archivo offline"}</button>` +
+    `<label for="inputImportSneakernetBundle" id="btnImportSneakernetBundle" class="uls-chip eco-action-btn eco-action-label" data-action="import-sneakernet-bundle">${svgIcon("download", { size: 14 })} ${isEn ? "Load Offline File" : "Cargar archivo offline"}</label>` +
     `<input type="file" id="inputImportSneakernetBundle" accept=".ekpack,.json,.sneakernet.json" />` +
     `</div>` +
     `<div id="offlineIndexedDbVaultStatus" class="ek-meta ek-mt-sm" data-vault-packs-count="${vaultPacks.length}" data-static-fallback-notice="${storedRecord ? "false" : "true"}">` +
-    `🗄️ ${isEn ? "Saved offline:" : "Guardados sin conexión:"} <strong>${vaultPacks.length}</strong> ${isEn ? "packs" : "paquetes"}${vaultPacks.length > 0 ? ` (${vaultPacks.map((vp) => vp.lang).join(", ")})` : (isEn ? " · Pure-JS fallback active if packs/ or dist/ is not mounted locally." : " · Respaldo local en JS puro listo si packs/ o dist/ no están montados.")}` +
+    `${isEn ? "Saved offline:" : "Guardados sin conexión:"} <strong>${vaultPacks.length}</strong> ${isEn ? "packs" : "paquetes"}${vaultPacks.length > 0 ? ` (${vaultPacks.map((vp) => vp.lang).join(", ")})` : (isEn ? " · Pure-JS fallback active if packs/ or dist/ is not mounted locally." : " · Respaldo local en JS puro listo si packs/ o dist/ no están montados.")}` +
     `</div>` +
     `<section class="tech-details">` +
     `<strong class="ek-title-sm">${isEn ? "Technical details (Ed25519 · HTTP 206 · .ekpack)" : "Detalles técnicos (Ed25519 · HTTP 206 · .ekpack)"}</strong>` +
     `<div class="ek-meta ek-opacity-muted ek-mt-sm">` +
     `<span id="ecoPackVerificationBadge" class="uls-badge" data-eco-verified="${storedRecord ? "true" : "ready"}">` +
-    `${storedRecord ? `✅ Two-Gate CRC32 ${storedRecord.crc32Hex} + Ed25519 RFC 8032` : `⚡ HTTP 206 · Rebase ${rebaseHex}`}` +
+    `${storedRecord ? `Two-Gate CRC32 ${storedRecord.crc32Hex} + Ed25519 RFC 8032` : `HTTP 206 · Rebase ${rebaseHex}`}` +
     `</span> · ` +
-    `<span>🔍 .ekpack Frame O(1) (${activeVerseRef}): <code>${probe.versePreview}</code></span> · ` +
+    `<span>.ekpack Frame O(1) (${activeVerseRef}): <code>${probe.versePreview}</code></span> · ` +
     frame67SummaryHtml +
     `</div>` +
     `</section>` +

@@ -101,7 +101,7 @@ test("SLICE_R13_03: print_guide_and_progress renders k/66 progress, cancel butto
 test("SLICE_R13_04_05: web/index.html retira #printFirstStageRibbon y consolida impresion 1-toque en dueno unico", async () => {
   const indexHtml = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
   const css = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador.css"), "utf8");
-  assert.match(indexHtml, /id="bibleMainHeading"[^>]*>Holy Scriptures</);
+  assert.match(indexHtml, /<h1[^>]*id="bibleMainHeading"[^>]*>Sagradas Escrituras<\/h1>/);
   assert.match(indexHtml, /id="bibleLivePreviewHint"/);
   assert.doesNotMatch(indexHtml, /id="printFirstStageRibbon"/, "#printFirstStageRibbon debe quedar retirado para mantener cromo movil <= 25%");
   assert.doesNotMatch(indexHtml, /id="btnQuickPrintStage"/, "#btnQuickPrintStage duplicado retirado en favor de #btnOpenPrintEditionsSheet");
@@ -252,4 +252,117 @@ test("S_C77B_04_bridge_uiLocale_propagation_and_mobile_stacked_css", async () =>
   const css = fs.readFileSync(new URL("../../styles/chrome_and_reading.src.css", import.meta.url), "utf8");
   assert.match(css, /\[data-mobile-layout="stacked-verse-pair"\]/);
   assert.match(css, /flex-direction:\s*column/);
+});
+
+test("SLICE_H17B_02: archive_full_editions y contorno vectorial se exponen limpiamente en Impresion", async () => {
+  const { renderArchiveFullEditionsSummaryHtml, renderPrintContourPreviewSectionHtml } = await import("../../web/mostrador/print_page_contour_preview.js");
+  const archiveHtml = renderArchiveFullEditionsSummaryHtml({ editions: [{ lang: "es", title: "Biblia 2col", url: "pdf/es/" }] }, "es", "es");
+  assert.match(archiveHtml, /<details id="printArchiveFullEditionsDetails"/);
+  assert.match(archiveHtml, /262 catálogo/);
+  assert.match(archiveHtml, /Biblia 2col/);
+  assert.doesNotMatch(archiveHtml, /\bstyle="/i);
+  const indexHtml = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
+  const drawerPrintSrc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/drawer_print.js"), "utf8");
+  assert.doesNotMatch(indexHtml, /id="bibleEditionsCatalogGrid"/);
+  assert.match(drawerPrintSrc, /editionObjectUrls/);
+  const contourHtml = renderPrintContourPreviewSectionHtml({ uiLocale: "es" });
+  assert.match(contourHtml, /id="printContourPreviewSection"/);
+  assert.doesNotMatch(contourHtml, /\bstyle="/i);
+});
+
+test("SLICE_HIG4_B05: Worker RPC EXTRACT_GLYPH_CONTOURS transfiere f32Buffer y terminate() rechaza sin fugas", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const { handleExtractGlyphContoursRpc, dispatchGlyphContoursWorkerRpc } = await import("../../web/mostrador/tanda_print_worker.js");
+
+  const wasmBytes = new Uint8Array(fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/ekovoz_typeset_worker.wasm")));
+  const fontBytes = new Uint8Array(fs.readFileSync(path.join(REPO_ROOT, "web/assets/fonts/CharisSIL-Regular.ttf")));
+  const resRpc = await handleExtractGlyphContoursRpc({ reqId: "req-1", codepoint: 65, fontBytes, wasmBytes });
+  assert.equal(resRpc.type, "glyph-contours-ready");
+  assert.equal(resRpc.mode, "wasm-contours");
+  assert.ok(resRpc.f32Buffer instanceof ArrayBuffer);
+  assert.ok(resRpc.byteLength >= 32);
+
+  // Round-trip mock worker with transferable
+  const listeners = new Map();
+  const mockWorker = {
+    addEventListener(type, fn) {
+      if (!listeners.has(type)) listeners.set(type, []);
+      listeners.get(type).push(fn);
+    },
+    removeEventListener(type, fn) {
+      const list = listeners.get(type) || [];
+      const idx = list.indexOf(fn);
+      if (idx >= 0) list.splice(idx, 1);
+    },
+    async postMessage(msg) {
+      const reply = await handleExtractGlyphContoursRpc({ ...msg, wasmBytes });
+      for (const fn of [...(listeners.get("message") || [])]) fn({ data: reply });
+    },
+    terminate() {},
+  };
+  const roundTrip = await dispatchGlyphContoursWorkerRpc(mockWorker, { fontBytes, wasmBytes, codepoint: 66 });
+  assert.equal(roundTrip.mode, "wasm-contours");
+  assert.ok(roundTrip.contourBytes instanceof Uint8Array && roundTrip.contourBytes.byteLength >= 32);
+
+  // Terminate mid-flight must deterministically reject with AbortError
+  const hangWorker = {
+    addEventListener(type, fn) {
+      if (!listeners.has(`h_${type}`)) listeners.set(`h_${type}`, []);
+      listeners.get(`h_${type}`).push(fn);
+    },
+    removeEventListener() {},
+    postMessage() {},
+    terminate() {},
+  };
+  const pending = dispatchGlyphContoursWorkerRpc(hangWorker, { fontBytes, wasmBytes, codepoint: 67, timeoutMs: 5000 });
+  hangWorker.terminate();
+  await assert.rejects(() => pending, (err) => err && err.name === "AbortError");
+});
+
+test("SLICE_MA_A04_A05: createLazyPrintContourWorkerBridge precarga TTF + Worker vivo y 05_interlineal_estudio es fail-closed sin cargándose", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const { createLazyPrintContourWorkerBridge } = await import("../../web/mostrador/print_contour_worker_bridge.js");
+  const { handleExtractGlyphContoursRpc } = await import("../../web/mostrador/tanda_print_worker.js");
+  const { resolveEditionSubstrateForProfile } = await import("../../web/mostrador/print_config_projector.js");
+
+  const wasmBytes = new Uint8Array(fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/ekovoz_typeset_worker.wasm")));
+  const fontDisk = new Uint8Array(fs.readFileSync(path.join(REPO_ROOT, "web/assets/fonts/CharisSIL-Regular.ttf")));
+  const state = {};
+  class LiveTestWorker {
+    constructor() { this.listeners = new Map(); }
+    addEventListener(type, fn) {
+      if (!this.listeners.has(type)) this.listeners.set(type, []);
+      this.listeners.get(type).push(fn);
+    }
+    removeEventListener(type, fn) {
+      const arr = this.listeners.get(type) || [];
+      const i = arr.indexOf(fn);
+      if (i >= 0) arr.splice(i, 1);
+    }
+    async postMessage(msg) {
+      const reply = await handleExtractGlyphContoursRpc({ ...msg, wasmBytes });
+      for (const fn of [...(this.listeners.get("message") || [])]) fn({ data: reply });
+    }
+    terminate() {}
+  }
+  const bridge = createLazyPrintContourWorkerBridge({
+    state,
+    WorkerCtor: LiveTestWorker,
+    fetchImpl: async () => ({ ok: true, async arrayBuffer() { return fontDisk.buffer; } }),
+  });
+  const out = await bridge({ codepoint: 65, wasmBytes });
+  assert.equal(out.mode, "wasm-contours");
+  assert.ok(state.activePrintTtfBytes instanceof Uint8Array && state.activePrintTtfBytes.byteLength >= 64);
+
+  await assert.rejects(
+    () => resolveEditionSubstrateForProfile("05_interlineal_estudio", {
+      state: { lastNavResult: { chapter: { verses: { "1": "En el principio" } } } },
+      dataLayer: { loadChapterMatrix: async () => ({ rows: [] }) },
+      activeBook: "GEN",
+      activeChapter: 1,
+    }),
+    /TIER0_MATRIX_UNAVAILABLE/,
+  );
 });

@@ -418,10 +418,12 @@ pub fn verify_deep_canonical_completeness(workspace_root: &Path) -> Result<(), S
         ));
     }
 
-    // DEB-35 (GAP-F07 & GAP-F08): Sincronización de obras hermanas (evangelios 3,779 versículos + felices stp) y pureza UAX#24 en stp.wal.jsonl
-    let ev_gospels_path = workspace_root.join("obras/evangelios/gospels_3779_verses.json");
-    if !ev_gospels_path.exists() {
-        return Err("DEB-35: Falta obras/evangelios/gospels_3779_verses.json".to_string());
+    // DEB-35 (GAP-F07 & GAP-F08): Sincronización de obras hermanas (Evangelios V2 104 enc. / 3,779 v. + felices stp) y pureza UAX#24 en stp.wal.jsonl
+    let ev_plan_path = workspace_root.join("web/data/evangelios/plan_evangelios_v2.json");
+    let ev_plan_str = fs::read_to_string(&ev_plan_path)
+        .map_err(|_| "DEB-35: Falta web/data/evangelios/plan_evangelios_v2.json".to_string())?;
+    if !ev_plan_str.contains("\"total_canonical_verses\":3779") || !ev_plan_str.contains("\"total_encounters\":104") {
+        return Err("DEB-35: web/data/evangelios/plan_evangelios_v2.json no declara 104 encuentros / 3,779 versículos".to_string());
     }
     let fel_corpus_str = fs::read_to_string(workspace_root.join("obras/felices/corpus.json"))
         .map_err(|e| e.to_string())?;

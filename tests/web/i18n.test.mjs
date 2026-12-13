@@ -13,6 +13,7 @@ import {
   negotiate,
   requestedUiLocales,
   verifyDataI18nCatalogBijection,
+  formatLocalizedNumeralWeb,
 } from "../../web/mostrador/i18n.js";
 import { runWithoutProcess } from "../no_process_runner.mjs";
 
@@ -153,12 +154,12 @@ test("D1_R44_data_i18n_bijection_detects_orphan_keys_and_es_ui_has_no_english_bu
   assert.equal(report.ok, false);
   const es = await loadCatalog("es");
   const en = await loadCatalog("en");
-  for (const key of ["share.btn.copyLink", "share.subtab.card", "print.btn.photocopy3gen", "felices.closeBtn"]) {
+  for (const key of ["share.btn.copyLink", "share.mesh.install", "print.btn.photocopy3gen", "felices.closeBtn"]) {
     assert.notEqual(es.messages[key], en.messages[key], `es.${key} no debe quedar en inglés`);
   }
   const i18n = createI18n({ locale: "es", catalogs: { es, en } });
   const t = typeof i18n.t === "function" ? i18n.t("share.btn.copyLink") : es.messages["share.btn.copyLink"];
-  assert.equal(t, "🔗 Copiar enlace directo a este pasaje");
+  assert.equal(t, "Copiar enlace directo a este pasaje");
 });
 
 test("R45_SLICE_183_internal_versification_and_bcp47_helpers_demoted", async () => {
@@ -187,7 +188,6 @@ test("SLICE_R2_A14_all_buttons_tagged_with_i18n_or_autonym_and_zero_jargon_in_in
 
 test("SLICE_R3_11_18_catalogs_surface_mode_keys_and_no_hardcoded_english_toggle", async () => {
   const requiredKeys = [
-    "share.subtab.card",
     "felices.plateIndex",
     "felices.linkCopied",
     "study.scope.verse",
@@ -208,6 +208,7 @@ test("SLICE_R3_11_18_catalogs_surface_mode_keys_and_no_hardcoded_english_toggle"
     }
     assert.equal(cat.messages["top.btn.readerMode"], undefined, `${code}.json must not retain dead key top.btn.readerMode`);
     assert.equal(cat.messages["top.btn.studioMode"], undefined, `${code}.json must not retain dead key top.btn.studioMode`);
+    assert.equal(cat.messages["share.subtab.card"], undefined, `${code}.json must not retain dead key share.subtab.card`);
   }
   const esCat = await loadCatalog("es");
   assert.doesNotMatch(esCat.messages["print.col.2"], /Horizontal|Landscape/i);
@@ -252,4 +253,13 @@ test("S_C77_07_survival_locales_first_screen_purity", async () => {
       assert.doesNotMatch(cat.messages[k], /\b4N\b/i, `${code}.${k} must not expose raw 4N jargon`);
     }
   }
+});
+
+test("SLICE_EV2LB_08_kan_mal_and_persian_assamese_localized_numerals", () => {
+  assert.equal(formatLocalizedNumeralWeb(12, "kan"), "೧೨");
+  assert.equal(formatLocalizedNumeralWeb(12, "mal"), "൧൨");
+  assert.equal(formatLocalizedNumeralWeb(12, "pes"), "۱۲");
+  assert.equal(formatLocalizedNumeralWeb(12, "prs"), "۱۲");
+  assert.equal(formatLocalizedNumeralWeb(12, "asm"), "১২");
+  assert.equal(formatLocalizedNumeralWeb(12, "beng"), "১২");
 });

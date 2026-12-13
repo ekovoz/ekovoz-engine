@@ -9,3 +9,6 @@ strip = "debuginfo"
 [profile.test]
 debug = 0
 strip = "debuginfo"
+
+[target.x86_64-pc-windows-gnu]
+rustflags = ["-C", "link-arg=-fuse-ld=lld"]

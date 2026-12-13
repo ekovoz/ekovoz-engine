@@ -83,11 +83,11 @@ export function auditFoldedPageOrder({
   };
 }
 
-function formatSlotLabel(pageNumber, isEn) {
+function formatSlotLabel(pageNumber, blankLabel = "[en blanco]", nf = String) {
   if (pageNumber == null) {
-    return isEn ? "[blank]" : "[en blanco]";
+    return blankLabel;
   }
-  return `p. ${pageNumber}`;
+  return `p. ${nf(pageNumber)}`;
 }
 
 export function renderImpositionDuplexSvgDiagram({
@@ -100,8 +100,12 @@ export function renderImpositionDuplexSvgDiagram({
   duplex = true,
   totalPages = 4,
   simpleCaption = false,
+  labels = null,
+  nf = String,
 } = {}) {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const lowLoc = String(uiLocale || "es").trim().toLowerCase(), isEn = lowLoc.startsWith("en"), isEs = lowLoc.startsWith("es");
+  const lb = labels && typeof labels === "object" ? labels : {};
+  const trLb = (k, enText, esText) => (typeof lb[k] === "string" && lb[k].trim() ? lb[k] : (isEn ? enText : esText));
   const safeDir = String(dir || "ltr").trim().toLowerCase() === "rtl" ? "rtl" : "ltr";
   const flipInfo = resolveDuplexFlipEdge(orientation, foliationMode, uiLocale);
   const audit = auditFoldedPageOrder({
@@ -113,74 +117,79 @@ export function renderImpositionDuplexSvgDiagram({
 
   const normPaper = String(paperFormat || "a4").toLowerCase();
   const formatPaper = normPaper.includes("letter")
-    ? (isEn ? "Letter" : "Carta")
+    ? trLb("paperLetter", "Letter", "Carta")
     : (normPaper.includes("a3") ? "A3" : (normPaper.includes("folio") ? "Folio" : "A4"));
-  const orientWord = isEn
-    ? (String(orientation).toLowerCase() === "landscape" ? "Horizontal" : "Portrait")
-    : (String(orientation).toLowerCase() === "landscape" ? "Horizontal" : "Vertical");
+  const orientWord = String(orientation).toLowerCase() === "landscape"
+    ? trLb("orientLandscape", "Landscape", "Horizontal")
+    : trLb("orientPortrait", "Portrait", "Vertical");
   const duplexWord = duplex
-    ? (isEn ? "Double-sided" : "Doble cara")
-    : (isEn ? "Single-sided" : "Una cara");
-  const orientationLine = isEn
-    ? `100% actual size · ${orientWord} (${formatPaper}) · ${duplexWord}`
-    : `100% tamaño real · ${orientWord} (${formatPaper}) · ${duplexWord}`;
+    ? trLb("duplexDouble", "Double-sided", "Doble cara")
+    : trLb("duplexSingle", "Single-sided", "Una cara");
+  const scaleTag = trLb("scaleActual", "100% actual size", "100% tamaño real");
+  const orientationLine = `${scaleTag} · ${orientWord} (${formatPaper}) · ${duplexWord}`;
 
-  const sideALabel = isEn ? "Side A (Front)" : "Cara A (Frente)";
-  const sideBLabel = isEn ? "Side B (Back)" : "Cara B (Reverso)";
+  const sideALabel = trLb("sideA", "Side A (Front)", "Cara A (Frente)");
+  const sideBLabel = trLb("sideB", "Side B (Back)", "Cara B (Reverso)");
   const flipCaption = !duplex
-    ? (isEn ? "Single side only" : "Solo 1 cara")
+    ? trLb("singleSide", "Single side only", "Solo 1 cara")
     : (flipInfo.isShortEdge
-      ? (isEn ? "Flip short edge" : "Volteo por borde corto")
-      : (isEn ? "Flip long edge" : "Volteo por borde largo"));
+      ? trLb("flipShort", "Flip short edge", "Volteo por borde corto")
+      : trLb("flipLong", "Flip long edge", "Volteo por borde largo"));
   const foldCaption = simpleCaption
-    ? (isEn ? "Fold in half" : "Doblar por la mitad")
+    ? trLb("foldHalf", "Fold in half", "Doblar por la mitad")
     : (isEn
       ? `Fold center · Inglis ${audit.inglisMarginMm} mm · Creep ${audit.creepMm} mm`
       : `Doblar al centro · Inglis ${audit.inglisMarginMm} mm · Creep ${audit.creepMm} mm`);
   const dirLabel = simpleCaption
     ? (safeDir === "rtl"
-      ? (isEn ? "Right-to-left" : "Lectura der. a izq.")
-      : (isEn ? "Left-to-right" : "Lectura izq. a der."))
+      ? trLb("dirRtl", "Right-to-left", "Lectura der. a izq.")
+      : trLb("dirLtr", "Left-to-right", "Lectura izq. a der."))
     : (safeDir === "rtl"
-      ? (isEn ? "RTL mirror binding" : "Lectura RTL (der. a izq.)")
-      : (isEn ? "LTR binding" : "Lectura LTR (izq. a der.)"));
+      ? trLb("dirRtlBind", "RTL mirror binding", "Lectura RTL (der. a izq.)")
+      : trLb("dirLtrBind", "LTR binding", "Lectura LTR (izq. a der.)"));
 
-  const aLeft = formatSlotLabel(firstSheet.sideA[0], isEn);
-  const aRight = formatSlotLabel(firstSheet.sideA[1], isEn);
-  const bLeft = formatSlotLabel(firstSheet.sideB[0], isEn);
-  const bRight = formatSlotLabel(firstSheet.sideB[1], isEn);
+  const blankLabel = trLb("blank", "[blank]", "[en blanco]");
+  const aLeft = formatSlotLabel(firstSheet.sideA[0], blankLabel, nf);
+  const aRight = formatSlotLabel(firstSheet.sideA[1], blankLabel, nf);
+  const bLeft = formatSlotLabel(firstSheet.sideB[0], blankLabel, nf);
+  const bRight = formatSlotLabel(firstSheet.sideB[1], blankLabel, nf);
+  const frontWord = trLb("coverFront", "Front", "Portada");
+  const backWord = trLb("coverBack", "Back", "Contraportada");
+  const insideWord = trLb("inside", "Inside", "Interior");
 
-  const svgAria = isEn
+  const svgAria = lb.svgAria || (isEn
     ? `Two-panel duplex folding diagram: ${sideALabel} [${aLeft}, ${aRight}], ${flipCaption}, ${sideBLabel} [${bLeft}, ${bRight}].`
-    : `Diagrama visual de doble cara y doblado: ${sideALabel} [${aLeft}, ${aRight}], ${flipCaption}, ${sideBLabel} [${bLeft}, ${bRight}].`;
+    : (isEs
+      ? `Diagrama visual de doble cara y doblado: ${sideALabel} [${aLeft}, ${aRight}], ${flipCaption}, ${sideBLabel} [${bLeft}, ${bRight}].`
+      : `${sideALabel} [${aLeft}, ${aRight}] · ${flipCaption} · ${sideBLabel} [${bLeft}, ${bRight}]`));
 
   return `
 <div class="imposition-svg-wrap" data-dir="${safeDir}" data-flip="${flipInfo.edge}" data-imposition="${impositionMode}">
   <p class="imposition-spec-line"><strong>${orientationLine}</strong></p>
-  <svg viewBox="0 0 640 205" width="100%" height="auto" role="img" aria-label="${svgAria.replace(/"/g, "&quot;")}" class="imposition-duplex-svg">
-    <rect x="12" y="24" width="248" height="146" rx="6" fill="#fffdf9" stroke="#1c1917" stroke-width="1.5"/>
-    <line x1="136" y1="24" x2="136" y2="170" stroke="#78716c" stroke-width="1.2" stroke-dasharray="4 4"/>
-    <path d="M18 36 L18 30 L24 30 M254 36 L254 30 L248 30 M18 158 L18 164 L24 164 M254 158 L254 164 L248 164" fill="none" stroke="#b45309" stroke-width="1.2"/>
-    <text x="136" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#1c1917">${sideALabel}</text>
-    <text x="74" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1917">${aLeft}</text>
-    <text x="198" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1917">${aRight}</text>
-    <text x="74" y="118" text-anchor="middle" font-size="10" fill="#57534e">${safeDir === "rtl" ? (isEn ? "Front" : "Portada") : (isEn ? "Back" : "Contraportada")}</text>
-    <text x="198" y="118" text-anchor="middle" font-size="10" fill="#57534e">${safeDir === "rtl" ? (isEn ? "Back" : "Contraportada") : (isEn ? "Front" : "Portada")}</text>
+  <svg viewBox="0 0 640 205" width="100%" height="auto" role="img" aria-label="${svgAria.replace(/"/g, "&quot;")}" class="imposition-duplex-svg" color="var(--f,currentColor)">
+    <rect x="12" y="24" width="248" height="146" rx="6" fill="var(--s,var(--card-bg))" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="136" y1="24" x2="136" y2="170" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <path d="M18 36 L18 30 L24 30 M254 36 L254 30 L248 30 M18 158 L18 164 L24 164 M254 158 L254 164 L248 164" fill="none" stroke="var(--a,currentColor)" stroke-width="1.2"/>
+    <text x="136" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">${sideALabel}</text>
+    <text x="74" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${aLeft}</text>
+    <text x="198" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${aRight}</text>
+    <text x="74" y="118" text-anchor="middle" font-size="10" fill="var(--m,currentColor)">${safeDir === "rtl" ? frontWord : backWord}</text>
+    <text x="198" y="118" text-anchor="middle" font-size="10" fill="var(--m,currentColor)">${safeDir === "rtl" ? backWord : frontWord}</text>
 
-    <path d="M276 92 C298 66, 342 66, 364 92" fill="none" stroke="#1c1917" stroke-width="1.8"/>
-    <polygon points="366,95 356,92 362,84" fill="#1c1917"/>
-    <text x="320" y="114" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1c1917">${flipCaption}</text>
+    <path d="M276 92 C298 66, 342 66, 364 92" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <polygon points="366,95 356,92 362,84" fill="currentColor"/>
+    <text x="320" y="114" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor">${flipCaption}</text>
 
-    <rect x="380" y="24" width="248" height="146" rx="6" fill="#fffdf9" stroke="#1c1917" stroke-width="1.5"/>
-    <line x1="504" y1="24" x2="504" y2="170" stroke="#78716c" stroke-width="1.2" stroke-dasharray="4 4"/>
-    <rect x="502" y="28" width="4" height="138" fill="#fef3c7" stroke="#d97706" stroke-width="0.6"/>
-    <text x="504" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#1c1917">${sideBLabel}</text>
-    <text x="442" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1917">${bLeft}</text>
-    <text x="566" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1917">${bRight}</text>
-    <text x="442" y="118" text-anchor="middle" font-size="10" fill="#57534e">${isEn ? "Inside" : "Interior"}</text>
-    <text x="566" y="118" text-anchor="middle" font-size="10" fill="#57534e">${isEn ? "Inside" : "Interior"}</text>
+    <rect x="380" y="24" width="248" height="146" rx="6" fill="var(--s,var(--card-bg))" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="504" y1="24" x2="504" y2="170" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <rect x="502" y="28" width="4" height="138" fill="var(--a,currentColor)" fill-opacity="0.22" stroke="var(--a,currentColor)" stroke-width="0.6"/>
+    <text x="504" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">${sideBLabel}</text>
+    <text x="442" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${bLeft}</text>
+    <text x="566" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${bRight}</text>
+    <text x="442" y="118" text-anchor="middle" font-size="10" fill="var(--m,currentColor)">${insideWord}</text>
+    <text x="566" y="118" text-anchor="middle" font-size="10" fill="var(--m,currentColor)">${insideWord}</text>
 
-    <text x="320" y="192" text-anchor="middle" font-size="10.5" fill="#44403c">${foldCaption} · ${dirLabel}</text>
+    <text x="320" y="192" text-anchor="middle" font-size="10.5" fill="var(--m,currentColor)">${foldCaption} · ${dirLabel}</text>
   </svg>
 </div>`.trim();
 }

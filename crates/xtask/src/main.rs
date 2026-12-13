@@ -241,6 +241,27 @@ fn main() {
             println!("=== Ejecutando tarea: push-index ===");
             push_index();
         }
+        Some("seo-audit") => {
+            let offline = std::env::args().any(|a| a == "--offline");
+            let root = editorial_core::language::resolve_workspace_root();
+            match xtask::seo_audit::run_seo_audit(&root, offline) {
+                Ok(rep) => {
+                    println!(
+                        "  [SEO-AUDIT] sitemap_urls={} | orphans={} | broken_root_hreflang={} | missing_pdf_hub_hreflang={} | overdue={} | snapshot={}",
+                        rep.total_sitemap_urls, rep.orphan_urls.len(), rep.broken_root_hreflang, rep.missing_pdf_hub_hreflang, rep.audit_overdue, rep.snapshot_path
+                    );
+                    for o in &rep.orphan_urls { println!("    ORPHAN: {}", o); }
+                    for f in &rep.live_failures { println!("    LIVE-FAIL: {}", f); }
+                    if !rep.orphan_urls.is_empty() || rep.broken_root_hreflang || rep.missing_pdf_hub_hreflang || !rep.live_failures.is_empty() {
+                        std::process::exit(1);
+                    }
+                }
+                Err(e) => {
+                    eprintln!("Error en seo-audit: {}", e);
+                    std::process::exit(1);
+                }
+            }
+        }
         Some("probe-health") => {
             println!("=== Ejecutando tarea: probe-health ===");
             run_probe_health();
@@ -648,6 +669,65 @@ fn main() {
                 }
                 Err(e) => {
                     eprintln!("Error en probe-open-supply: {}", e);
+                    std::process::exit(1);
+                }
+            }
+        }
+        Some("compile-evangelios-v2") => {
+            let args: Vec<String> = std::env::args().collect();
+            xtask::compile_evangelios_v2::run_cli(&args);
+        }
+        Some("llms") => {
+            let root = editorial_core::language::resolve_workspace_root();
+            let all_works = editorial_core::work::discover_all_works(root.join("obras"))
+                .expect("Debe descubrir obras/");
+            let all_packs = editorial_core::language::load_all_languages(root.join("languages"))
+                .expect("Debe cargar languages/");
+            let web_dir = root.join("web");
+            if let Err(e) = llms::generate_llms_artifacts(&all_works, &all_packs, &web_dir) {
+                eprintln!("Error en llms::generate_llms_artifacts: {}", e);
+                std::process::exit(1);
+            }
+            if let Err(e) = llms::emit_polyglot_bible_llms_files(&root, &web_dir) {
+                eprintln!("Error en llms::emit_polyglot_bible_llms_files: {}", e);
+                std::process::exit(1);
+            }
+            println!("  [LLMS OK] web/llms.txt, web/llms-full.txt y web/llms/evangelios/ regenerados.");
+        }
+        Some("evangelios-profiles") => {
+            let root = editorial_core::language::resolve_workspace_root();
+            match xtask::evangelios_v2_profiles::write_evangelios_v2_profiles(&root) {
+                Ok((packs, gospels, shelf_bytes, ot_bytes)) => println!(
+                    "  [OK] profiles_shelf_v2.json ({} B) + ot_titles_v2.json ({} B) generados: census={} | gospels={}",
+                    shelf_bytes, ot_bytes, packs, gospels
+                ),
+                Err(e) => {
+                    eprintln!("Error generando profiles_shelf_v2.json: {}", e);
+                    std::process::exit(1);
+                }
+            }
+        }
+        Some("audit-evangelios-253") => {
+            let root = editorial_core::language::resolve_workspace_root();
+            match xtask::evangelios_v2_audit::run_audit_evangelios_253(&root) {
+                Ok(rep) => println!(
+                    "  [AUDIT-EVANGELIOS-253 OK] langs={} | failed=0 | safe_guarda_redirects={} | elapsed_ms={}",
+                    rep.total_langs, rep.safe_guarda_redirects, rep.elapsed_ms
+                ),
+                Err(e) => {
+                    eprintln!("Error bloqueante en audit-evangelios-253: {}", e);
+                    std::process::exit(1);
+                }
+            }
+        }
+        Some("seal-wasm-manifests") => {
+            let root = editorial_core::language::resolve_workspace_root();
+            match xtask::dag_pipeline::seal_wasm_manifests_stage7(&root) {
+                Ok(()) => println!(
+                    "  [SEAL-WASM-MANIFESTS OK] Stage 7 sellado (wasm_manifest + downloads_manifest + merkle_root, alt_names intacto)."
+                ),
+                Err(e) => {
+                    eprintln!("Error en seal-wasm-manifests: {}", e);
                     std::process::exit(1);
                 }
             }
@@ -1299,6 +1379,7 @@ fn verify_canon() {
                 .replace("evangeliossovereignsection", "")
                 .replace("sovereigntopbar", "")
                 .replace("sovereignworktabs", "")
+                .replace("sovereignworkactions", "")
                 .replace("sovereigncorpuslangbtn", "")
                 .replace("sovereignactivecorpuslabel", "")
                 .replace("sovereignglobaldrawershost", "");
@@ -1477,6 +1558,10 @@ fn build_web() {
             std::process::exit(1);
         }
     }
+    if let Err(e) = xtask::evangelios_v2_profiles::write_evangelios_v2_profiles(&editorial_core::language::resolve_workspace_root()) {
+        eprintln!("Error generando profiles_shelf_v2.json en build_web: {}", e);
+        std::process::exit(1);
+    }
     match web_builder::emit_verified_pdf_landing_pages(Path::new("."), web_dir) {
         Ok(pdf_langs) => println!(
             "  [OK] {} páginas estáticas verificadas web/pdf/<lang>/index.html (< 4 KB c/u).",
@@ -1487,11 +1572,15 @@ fn build_web() {
             std::process::exit(1);
         }
     }
-    if let Ok(all_packs) = editorial_core::language::load_all_languages("languages")
-        && let Err(e) = sitemap::generate_sitemap(&all_packs, web_dir)
-    {
-        eprintln!("Error regenerando web/sitemap.xml en build_web: {}", e);
-        std::process::exit(1);
+    if let Ok(all_packs) = editorial_core::language::load_all_languages("languages") {
+        if let Err(e) = sitemap::generate_sitemap(&all_packs, web_dir) {
+            eprintln!("Error regenerando web/sitemap.xml en build_web: {}", e);
+            std::process::exit(1);
+        }
+        if let Ok(all_works) = editorial_core::work::discover_all_works("obras") {
+            let _ = llms::generate_llms_artifacts(&all_works, &all_packs, web_dir);
+            let _ = llms::emit_polyglot_bible_llms_files(Path::new("."), web_dir);
+        }
     }
 }
 
