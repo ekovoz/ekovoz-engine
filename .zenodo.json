@@ -1,26 +1,44 @@
 {
-  "title": "Ekovoz: Editorial Platform & Visual Coloring Canon",
-  "description": "Ekovoz is an offline-first editorial platform and publishing canon providing printable, high-density line art coloring books (Felices, Evangelios) across 11 languages with optical relay distribution, cryptographic provenance verification, and zero-tracker static presentation.",
-  "upload_type": "publication",
-  "publication_type": "book",
+  "title": "Ekovoz: Open Multilingual Bibles (262 Editions), Gospels V2 & Printable Beatitudes",
+  "description": "Ekovoz is an offline-first Rust/WASM publishing engine and open scripture library providing 262 verified Bible editions (Tier 0-3 across living ISO 639-3 languages), 4 continuous Gospels V2 manuals across 169+ languages, and 27 clean-line Beatitudes (Matthew 5) coloring plates for Letter/A4 paper printing with Ed25519 provenance and zero trackers at https://ekovoz.github.io/pdf/",
+  "upload_type": "software",
+  "license": "cc-by-sa-4.0",
+  "access_right": "open",
   "creators": [
     {
       "name": "Ekovoz Open Publishing Initiative",
-      "affiliation": "Open Cultural Heritage Collective"
+      "affiliation": "Ekovoz Project"
     }
   ],
-  "access_right": "open",
-  "license": "cc-by-sa-4.0",
   "keywords": [
     "open-access",
-    "childrens-book",
-    "coloring-book",
+    "bible",
+    "multilingual",
     "gospels",
+    "coloring-book",
     "offline-first",
+    "webassembly",
+    "rust",
     "typography",
-    "provenance",
-    "open-publishing"
+    "provenance"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://ekovoz.github.io/",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://ekovoz.github.io/pdf/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/ekovoz/ekovoz-engine",
+      "relation": "isDerivedFrom",
+      "scheme": "url"
+    }
   ],
   "language": "spa",
-  "version": "1.0.0"
+  "version": "2.0.0"
 }
