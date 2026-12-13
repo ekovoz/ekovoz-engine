@@ -365,12 +365,14 @@ test("S_SEO2_hub_hreflang_clean_sitemap_hat_vehicular_and_uncut_verses", () => {
 test("S_CLIR_BCP47_01_diglossic_bcp47_star_bridge_hub_spokes_and_decimal_budget", () => {
   const hatHtml = fs.readFileSync(path.join(webDir, "pdf", "hat", "index.html"), "utf8");
   assert.match(hatHtml, /^<!DOCTYPE html>\s*<html lang="ht" dir="ltr">/);
-  assert.match(hatHtml, /Haitian Creole/);
+  assert.match(hatHtml, /<h1>Kreyòl ayisyen · Créole haïtien · Haitian Creole \(ht\/hat\)<\/h1>/);
+  assert.match(hatHtml, /Bib la/);
   assert.match(hatHtml, /Jean 3:16/);
   assert.equal(hatHtml.includes(">JHN.3.16<"), false);
 
   const polHtml = fs.readFileSync(path.join(webDir, "pdf", "pol", "index.html"), "utf8");
   assert.match(polHtml, /^<!DOCTYPE html>\s*<html lang="pl" dir="ltr">/);
+  assert.match(polHtml, /<h1>Polski · Polish \(pl\/pol\)<\/h1>/);
   assert.match(polHtml, /data-osis="JHN\.3\.16"/);
 
   const stpHtml = fs.readFileSync(path.join(webDir, "pdf", "stp", "index.html"), "utf8");
@@ -378,11 +380,24 @@ test("S_CLIR_BCP47_01_diglossic_bcp47_star_bridge_hub_spokes_and_decimal_budget"
   assert.match(stpHtml, /<blockquote class="qt" lang="stp" dir="ltr" data-osis="JHN\.3\.16">/);
   assert.match(stpHtml, /Juan 3:16/);
   assert.match(stpHtml, /"inLanguage":\["stp","es"\]/);
+  assert.match(stpHtml, /"Tepehuano del Sur"/);
   assert.match(stpHtml, /"isRelatedTo":\{"@id":"https:\/\/ekovoz\.github\.io\/pdf\/es\/#doc"\}/);
+  assert.match(stpHtml, /"translationOfWork":\{"@id":"https:\/\/ekovoz\.github\.io\/pdf\/es\/#book"\}/);
+
+  const esHtml = fs.readFileSync(path.join(webDir, "pdf", "es", "index.html"), "utf8");
+  const esTitle = (esHtml.match(/<title>([\s\S]*?)<\/title>/) || ["", ""])[1];
+  assert.equal(esTitle.includes("Estados Unidos"), false, "/pdf/es/ <title> must not force Estados Unidos");
+  assert.equal(esHtml.includes("(Dual-Anchor)"), false, "/pdf/es/ must not leak (Dual-Anchor)");
+  assert.match(esHtml, /<details class="reg-group" id="hubSpokes" open>/);
+
+  const arHtml = fs.readFileSync(path.join(webDir, "pdf", "ar", "index.html"), "utf8");
+  const arTitle = (arHtml.match(/<title>([\s\S]*?)<\/title>/) || ["", ""])[1];
+  assert.equal(arTitle.includes("Sudan"), false, "/pdf/ar/ <title> must not force Sudan");
+  assert.match(arHtml, /Arabic \(ar\)/);
 
   for (const hub of ["es", "fr"]) {
     const hubHtml = fs.readFileSync(path.join(webDir, "pdf", hub, "index.html"), "utf8");
-    assert.match(hubHtml, /id="hubSpokes"/, `/pdf/${hub}/ must embed Hub->Spokes nav`);
+    assert.match(hubHtml, /<details class="reg-group" id="hubSpokes" open>/, `/pdf/${hub}/ must embed open Hub->Spokes nav`);
   }
 
   for (const rtlSlug of ["ar", "uig", "ckb", "mey"]) {

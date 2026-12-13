@@ -277,6 +277,7 @@ pub fn render_capsule_html_with_evangelios(
     let ui_s = crate::seo_landings_i18n::landing_strings(ui_hint);
     let clir_profile = crate::seo_clir_graph::resolve_clir_profile(spec, ui_hint);
     let dir_attr = clir_profile.root_dir;
+    let display_autonym = clir_profile.display_autonym.as_str();
     let clean_en = if ui_hint == "es" {
         if clir_profile.vehicular_exonym.is_empty() {
             spec.english_name.trim().to_string()
@@ -286,14 +287,14 @@ pub fn render_capsule_html_with_evangelios(
     } else {
         crate::seo_landings_meta::canonical_english_language_name(&spec.lang, &spec.iso3, &spec.english_name)
     };
-    let same_name = clean_en.is_empty() || spec.autonym.eq_ignore_ascii_case(&clean_en);
-    let clir_name = if same_name {
-        format!("{} ({})", spec.autonym, spec.lang)
-    } else {
-        format!("{} · {} ({})", spec.autonym, clean_en, spec.lang)
-    };
+    let clir_name = crate::seo_landings_meta::format_clir_anchor_label(
+        display_autonym,
+        &clean_en,
+        &spec.lang,
+        &clir_profile,
+    );
     let seo_meta = crate::seo_landings_meta::build_localized_seo_meta_with_clir(
-        &spec.autonym,
+        display_autonym,
         &clean_en,
         &spec.lang,
         &clir_profile,
@@ -315,19 +316,24 @@ pub fn render_capsule_html_with_evangelios(
     let stage3 = format!("{}&intent=print&dose=3", app_href);
     let vault = format!("{}&intent=vault", app_href);
 
-    let mut alt_candidates: Vec<String> = Vec::with_capacity(4);
-    for cand in [
-        spec.autonym.as_str(),
-        clean_en.as_str(),
-        clir_profile.vehicular_exonym.as_str(),
-        clir_profile.colloquial_aliases.first().map(String::as_str).unwrap_or(""),
-        spec.lang.as_str(),
-    ] {
-        let t = cand.trim();
-        if !t.is_empty() && !alt_candidates.iter().any(|x| x.eq_ignore_ascii_case(t)) && alt_candidates.len() < 4 {
+    let mut alt_candidates: Vec<String> = Vec::with_capacity(8);
+    let mut push_alt = |s: &str| {
+        let t = s.trim();
+        if !t.is_empty()
+            && !alt_candidates.iter().any(|x| x.eq_ignore_ascii_case(t))
+            && alt_candidates.len() < 8
+        {
             alt_candidates.push(t.to_string());
         }
+    };
+    push_alt(display_autonym);
+    push_alt(&clir_profile.vehicular_exonym);
+    push_alt(&clean_en);
+    for a in &clir_profile.colloquial_aliases {
+        push_alt(a);
     }
+    push_alt(&spec.autonym);
+    push_alt(&spec.lang);
     let alt_name_json = format!(
         "[{}]",
         alt_candidates
@@ -345,14 +351,18 @@ pub fn render_capsule_html_with_evangelios(
             json_escape_inner(&clir_profile.vehicular_bcp47)
         )
     };
-    let is_related_json = if clir_profile.vehicular_slug != spec.lang {
-        format!(
-            ",\"isRelatedTo\":{{\"@id\":\"{}/pdf/{}/#doc\"}}",
+    let (is_related_json, translation_of_work_json) = if clir_profile.vehicular_slug != spec.lang {
+        let base_uri = format!(
+            "{}/pdf/{}/",
             json_escape_inner(origin),
             json_escape_inner(&clir_profile.vehicular_slug)
+        );
+        (
+            format!(",\"isRelatedTo\":{{\"@id\":\"{}#doc\"}}", base_uri),
+            format!(",\"translationOfWork\":{{\"@id\":\"{}#book\"}}", base_uri),
         )
     } else {
-        String::new()
+        (String::new(), String::new())
     };
 
     let mut dist_entries: Vec<String> = Vec::new();
@@ -385,13 +395,14 @@ pub fn render_capsule_html_with_evangelios(
     };
 
     let ld_json = format!(
-        "{{\"@context\":\"https://schema.org\",\"@graph\":[{{\"@type\":\"DigitalDocument\",\"@id\":\"{can}#doc\",\"name\":\"{t}\",\"description\":\"{d}\",\"inLanguage\":{inlang},\"license\":\"{lic}\",\"isAccessibleForFree\":true,\"url\":\"{can}\"{rel}{dist}}},{{\"@type\":\"Book\",\"name\":\"{clir}\",\"alternateName\":{altn},\"inLanguage\":{inlang},\"bookFormat\":\"https://schema.org/EBook\",\"isAccessibleForFree\":true,\"url\":\"{can}\"}},{{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Ekovoz\",\"item\":\"{ori}/\"}},{{\"@type\":\"ListItem\",\"position\":2,\"name\":\"PDF\",\"item\":\"{ori}/pdf/\"}},{{\"@type\":\"ListItem\",\"position\":3,\"name\":\"{l}\",\"item\":\"{can}\"}}]}}]}}",
+        "{{\"@context\":\"https://schema.org\",\"@graph\":[{{\"@type\":\"DigitalDocument\",\"@id\":\"{can}#doc\",\"name\":\"{t}\",\"description\":\"{d}\",\"inLanguage\":{inlang},\"license\":\"{lic}\",\"isAccessibleForFree\":true,\"url\":\"{can}\"{rel}{dist}}},{{\"@type\":\"Book\",\"@id\":\"{can}#book\",\"name\":\"{clir}\",\"alternateName\":{altn},\"inLanguage\":{inlang},\"bookFormat\":\"https://schema.org/EBook\",\"isAccessibleForFree\":true,\"url\":\"{can}\"{tow}}},{{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Ekovoz\",\"item\":\"{ori}/\"}},{{\"@type\":\"ListItem\",\"position\":2,\"name\":\"PDF\",\"item\":\"{ori}/pdf/\"}},{{\"@type\":\"ListItem\",\"position\":3,\"name\":\"{l}\",\"item\":\"{can}\"}}]}}]}}",
         can = json_escape_inner(&canonical),
         t = json_escape_inner(&seo_meta.title),
         d = json_escape_inner(&seo_meta.description),
         inlang = in_language_json,
         lic = json_escape_inner(&spec.spdx_license),
         rel = is_related_json,
+        tow = translation_of_work_json,
         dist = distribution_json,
         clir = json_escape_inner(&clir_name),
         altn = alt_name_json,
@@ -587,18 +598,42 @@ pub fn render_capsule_html_with_evangelios(
     if !fam_clean.is_empty() && fam_clean != "Unclassified" && fam_clean != "Papunesia" {
         desc_html.push_str(&format!(" ({})", escape_html(&fam_clean)));
     }
-    let tr_trimmed = spec.translation_name.trim();
+    let tr_trimmed = crate::seo_landings_meta::sanitize_public_translation_name(&spec.translation_name);
     if dir_attr == "rtl" && !tr_trimmed.is_empty() && tr_trimmed.is_ascii() {
-        let esc_tr = escape_html(tr_trimmed);
+        let esc_tr = escape_html(&tr_trimmed);
         desc_html = desc_html.replace(&esc_tr, &format!("<bdi dir=\"ltr\">{}</bdi>", esc_tr));
     }
-    let clir_html = if dir_attr == "rtl" && !same_name {
-        format!(
-            "<bdi dir=\"auto\">{}</bdi> · <bdi dir=\"ltr\">{} ({})</bdi>",
-            escape_html(&spec.autonym),
-            escape_html(&clean_en),
-            escape_html(&spec.lang),
-        )
+    let clir_html = if dir_attr == "rtl" {
+        let mut rtl_tail: Vec<&str> = Vec::with_capacity(2);
+        for cand in [clir_profile.vehicular_exonym.trim(), clean_en.trim()] {
+            if !cand.is_empty()
+                && !cand.eq_ignore_ascii_case(display_autonym)
+                && !rtl_tail.iter().any(|p| p.eq_ignore_ascii_case(cand))
+            {
+                rtl_tail.push(cand);
+            }
+        }
+        let code_label = if clir_profile.class == crate::seo_clir_graph::PortalLangClass::CongruentIso1B
+            && !clir_profile.native_bcp47.eq_ignore_ascii_case(&spec.lang)
+        {
+            format!("{}/{}", clir_profile.native_bcp47, spec.lang)
+        } else {
+            spec.lang.clone()
+        };
+        if rtl_tail.is_empty() {
+            format!(
+                "<bdi dir=\"auto\">{}</bdi> <bdi dir=\"ltr\">({})</bdi>",
+                escape_html(display_autonym),
+                escape_html(&code_label),
+            )
+        } else {
+            format!(
+                "<bdi dir=\"auto\">{}</bdi> · <bdi dir=\"ltr\">{} ({})</bdi>",
+                escape_html(display_autonym),
+                escape_html(&rtl_tail.join(" · ")),
+                escape_html(&code_label),
+            )
+        }
     } else {
         escape_html(&clir_name)
     };
@@ -652,7 +687,7 @@ pub fn render_capsule_html_with_evangelios(
             })
             .collect();
         format!(
-            "<details class=\"reg-group\" id=\"hubSpokes\"><summary>{} ({})</summary><nav class=\"tags\" aria-label=\"{}\">{}</nav></details>\n",
+            "<details class=\"reg-group\" id=\"hubSpokes\" open><summary>{} ({})</summary><nav class=\"tags\" aria-label=\"{}\">{}</nav></details>\n",
             escape_html(related_summary),
             spokes.len(),
             escape_html(related_summary),
@@ -681,7 +716,7 @@ pub fn render_capsule_html_with_evangelios(
         iso = escape_html(&spec.iso3),
         kb = pack_kb.max(1),
         clir = clir_html,
-        autonym_lbl = escape_html(&spec.autonym),
+        autonym_lbl = escape_html(display_autonym),
         veh_attr = veh_section_attr,
         core_note = core_note_html,
         pbtns = primary_btns,

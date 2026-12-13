@@ -395,6 +395,11 @@ fn evaluate_clir_fail_closed_gates(
                     format!("{} exceeds {} B", path.display(), crate::seo_landings::MAX_SINGLE_LANDING_BYTES)
                 });
             }
+            if html.contains("(Dual-Anchor)") {
+                failure_msg.get_or_insert_with(|| {
+                    format!("Technical label '(Dual-Anchor)' leaked in {}", path.display())
+                });
+            }
             for osis_tok in [">JHN.", ">PSA.", ">GEN.", ">MAT.", ">MRK.", ">ROM."] {
                 if html.contains(osis_tok) {
                     raw_osis_visible_count += 1;

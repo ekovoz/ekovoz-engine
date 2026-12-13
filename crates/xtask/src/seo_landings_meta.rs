@@ -274,6 +274,17 @@ fn meta_template(ui_locale: &str) -> &'static MetaTemplate {
     }
 }
 
+/// Elimina etiquetas técnicas internas (como `(Dual-Anchor)`) antes de emitir texto público.
+pub fn sanitize_public_translation_name(raw: &str) -> String {
+    let mut cleaned = raw.trim().to_string();
+    for pat in ["(Dual-Anchor)", "(dual-anchor)", "(DUAL-ANCHOR)"] {
+        if cleaned.contains(pat) {
+            cleaned = cleaned.replace(pat, "");
+        }
+    }
+    cleaned.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 /// Construye `<title>`, `<meta description>`, OpenGraph y botones de papelería/bilingüe
 /// en la lengua activa combinando identidad `CLIR` (`L1 + puente/ISO`) y nombre real de traducción.
 pub fn build_localized_seo_meta(
@@ -288,7 +299,8 @@ pub fn build_localized_seo_meta(
     _ui_strings: &LandingUiStrings,
 ) -> LocalizedSeoMeta {
     let tmpl = meta_template(ui_locale);
-    let clean_trans = translation_name.trim();
+    let clean_trans_buf = sanitize_public_translation_name(translation_name);
+    let clean_trans = clean_trans_buf.as_str();
     let title = if clean_trans.is_empty() {
         format!("{} | {} — Ekovoz", clir_name, tmpl.bible_label)
     } else {
@@ -395,28 +407,64 @@ fn localized_natural_summary(
         .filter(|a| !a.is_empty() && !display_lang.to_lowercase().contains(&a.to_lowercase()))
         .map(|a| format!(" / {}", a))
         .unwrap_or_default();
-    let trans_note = if clean_trans.is_empty() {
+    let country_note = if country.trim().is_empty() {
+        String::new()
+    } else {
+        format!(" ({})", country.trim())
+    };
+    let trans_note = if clean_trans.is_empty() || clean_trans.eq_ignore_ascii_case(display_lang) {
         String::new()
     } else {
         format!(" ({})", clean_trans)
     };
     match short {
         "es" => format!(
-            "Descarga o imprime gratis {}{} en {}{} ({}), {} libros y {} versículos ({}), sin anuncios ni registro.",
-            scope, trans_note, display_lang, alias_note, country, books_count, verses_count, spdx_license
+            "Descarga o imprime gratis {}{} en {}{}{}, {} libros y {} versículos ({}), sin anuncios ni registro.",
+            scope, trans_note, display_lang, alias_note, country_note, books_count, verses_count, spdx_license
         ),
         "fr" => format!(
-            "Téléchargez ou imprimez gratuitement {} en {}{} ({}) : {} livres, {} versets ({}), sans publicité.",
-            scope, display_lang, alias_note, country, books_count, verses_count, spdx_license
+            "Téléchargez ou imprimez gratuitement {} en {}{}{} : {} livres, {} versets ({}), sans publicité.",
+            scope, display_lang, alias_note, country_note, books_count, verses_count, spdx_license
         ),
         "pt" => format!(
-            "Baixe ou imprima grátis {}{} em {}{} ({}), {} livros e {} versículos ({}), sem anúncios.",
-            scope, trans_note, display_lang, alias_note, country, books_count, verses_count, spdx_license
+            "Baixe ou imprima grátis {}{} em {}{}{}, {} livros e {} versículos ({}), sem anúncios.",
+            scope, trans_note, display_lang, alias_note, country_note, books_count, verses_count, spdx_license
         ),
         _ => format!(
-            "Read or print the {}{} in {}{} ({}) free offline: {} books, {} verses ({}), no ads.",
-            scope, trans_note, display_lang, alias_note, country, books_count, verses_count, spdx_license
+            "Read or print the {}{} in {}{}{} free offline: {} books, {} verses ({}), no ads.",
+            scope, trans_note, display_lang, alias_note, country_note, books_count, verses_count, spdx_license
         ),
+    }
+}
+
+/// Formatea la lista deduplicada de anclas lingüísticas `(Autónimo · Exónimo vehicular · Exónimo EN (código))`.
+pub fn format_clir_anchor_label(
+    display_autonym: &str,
+    clean_english_name: &str,
+    lang_slug: &str,
+    profile: &crate::seo_clir_graph::ClirLangProfile,
+) -> String {
+    let mut parts: Vec<&str> = Vec::with_capacity(3);
+    for cand in [
+        display_autonym.trim(),
+        profile.vehicular_exonym.trim(),
+        clean_english_name.trim(),
+    ] {
+        if !cand.is_empty() && !parts.iter().any(|p| p.eq_ignore_ascii_case(cand)) {
+            parts.push(cand);
+        }
+    }
+    let code_label = if profile.class == crate::seo_clir_graph::PortalLangClass::CongruentIso1B
+        && !profile.native_bcp47.eq_ignore_ascii_case(lang_slug)
+    {
+        format!("{}/{}", profile.native_bcp47, lang_slug)
+    } else {
+        lang_slug.to_string()
+    };
+    if parts.is_empty() {
+        format!("({})", code_label)
+    } else {
+        format!("{} ({})", parts.join(" · "), code_label)
     }
 }
 
@@ -436,7 +484,8 @@ pub fn build_localized_seo_meta_with_clir(
     _ui_strings: &LandingUiStrings,
 ) -> LocalizedSeoMeta {
     let tmpl = meta_template(ui_locale);
-    let clean_trans = translation_name.trim();
+    let clean_trans_buf = sanitize_public_translation_name(translation_name);
+    let clean_trans = clean_trans_buf.as_str();
     let short_ui = ui_locale.trim().to_ascii_lowercase();
     let is_es = short_ui.starts_with("es");
     let country = if is_es {
@@ -445,19 +494,7 @@ pub fn build_localized_seo_meta_with_clir(
         profile.primary_country_en.as_str()
     };
 
-    let exonym = if !clean_english_name.is_empty() && !clean_english_name.eq_ignore_ascii_case(autonym) {
-        clean_english_name
-    } else if !profile.vehicular_exonym.is_empty() && !profile.vehicular_exonym.eq_ignore_ascii_case(autonym) {
-        profile.vehicular_exonym.as_str()
-    } else {
-        ""
-    };
-
-    let anchor_pair = if exonym.is_empty() {
-        format!("{} ({})", autonym, lang_slug)
-    } else {
-        format!("{} · {} ({})", autonym, exonym, lang_slug)
-    };
+    let anchor_pair = format_clir_anchor_label(autonym, clean_english_name, lang_slug, profile);
     let short_bible = if is_es {
         "Biblia PDF Gratis"
     } else if short_ui.starts_with("fr") {
@@ -478,9 +515,17 @@ pub fn build_localized_seo_meta_with_clir(
         spdx_license,
         ui_locale,
     );
-    let title = format!("{} — {} · {} · Ekovoz", anchor_pair, short_bible, country);
+    let title = if country.trim().is_empty() {
+        format!("{} — {} · Ekovoz", anchor_pair, short_bible)
+    } else {
+        format!("{} — {} · {} · Ekovoz", anchor_pair, short_bible, country)
+    };
     let og_title = if clean_trans.is_empty() {
-        format!("{} — {} ({})", anchor_pair, tmpl.bible_label, country)
+        if country.trim().is_empty() {
+            format!("{} — {}", anchor_pair, tmpl.bible_label)
+        } else {
+            format!("{} — {} ({})", anchor_pair, tmpl.bible_label, country)
+        }
     } else {
         format!("{} — {} ({})", anchor_pair, clean_trans, tmpl.bible_label)
     };
@@ -680,6 +725,7 @@ mod tests {
 
         let hat_profile = crate::seo_clir_graph::ClirLangProfile {
             class: crate::seo_clir_graph::PortalLangClass::CongruentIso1B,
+            display_autonym: "Kreyòl ayisyen".to_string(),
             root_html_lang: "ht".to_string(),
             root_dir: "ltr",
             native_bcp47: "ht".to_string(),
@@ -691,7 +737,7 @@ mod tests {
             primary_country_en: "Haiti".to_string(),
             family: "Indo-European".to_string(),
             vehicular_exonym: "Créole haïtien".to_string(),
-            colloquial_aliases: vec!["Kreyol ayisyen".to_string(), "Haitian Creole".to_string()],
+            colloquial_aliases: vec!["Bib la".to_string(), "Kreyol ayisyen".to_string(), "Haitian Creole".to_string()],
             is_class_b_hreflang_eligible: true,
         };
         let m_hat = build_localized_seo_meta_with_clir(
@@ -707,8 +753,46 @@ mod tests {
             "fr",
             landing_strings("fr"),
         );
-        assert!(m_hat.title.contains("Kreyòl ayisyen") && m_hat.title.contains("Haitian Creole") && m_hat.title.contains("Haiti"));
+        assert!(
+            m_hat.title.contains("Kreyòl ayisyen · Créole haïtien · Haitian Creole (ht/hat)")
+                && m_hat.title.contains("Haiti")
+        );
         assert!(!m_hat.description.contains("Tier") && !m_hat.description.contains(".ekpack"));
         assert!(m_hat.description.contains("Haiti") && m_hat.description.contains("66"));
+
+        assert_eq!(sanitize_public_translation_name("Español Siglo XXI (Dual-Anchor)"), "Español Siglo XXI");
+        let es_profile = crate::seo_clir_graph::ClirLangProfile {
+            class: crate::seo_clir_graph::PortalLangClass::CoreA,
+            display_autonym: "Español Siglo XXI".to_string(),
+            root_html_lang: "es".to_string(),
+            root_dir: "ltr",
+            native_bcp47: "es".to_string(),
+            native_dir: "ltr",
+            vehicular_bcp47: "es".to_string(),
+            vehicular_slug: "es".to_string(),
+            primary_country_iso2: String::new(),
+            primary_country_es: String::new(),
+            primary_country_en: String::new(),
+            family: "Indo-European".to_string(),
+            vehicular_exonym: "Spanish".to_string(),
+            colloquial_aliases: vec![],
+            is_class_b_hreflang_eligible: false,
+        };
+        let m_es = build_localized_seo_meta_with_clir(
+            "Español Siglo XXI",
+            "Spanish",
+            "es",
+            &es_profile,
+            "Español Siglo XXI (Dual-Anchor)",
+            "CC-BY-SA-4.0",
+            66,
+            31102,
+            950,
+            "es",
+            landing_strings("es"),
+        );
+        assert!(!m_es.title.contains("·  ·"));
+        assert!(!m_es.description.contains("Dual-Anchor"));
+        assert!(!m_es.description.contains("(Español Siglo XXI) en Español Siglo XXI"));
     }
 }

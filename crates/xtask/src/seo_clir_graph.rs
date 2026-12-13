@@ -37,6 +37,10 @@ pub const HREFLANG_CORE_24_SLUGS: &[(&str, &str)] = &[
 
 pub const VEHICULAR_HUBS_8: &[&str] = &["es", "fr", "pt", "id", "ar", "sw", "hi", "en"];
 
+pub const PLURICENTRIC_GLOBAL_SLUGS: &[&str] = &[
+    "es", "en", "fr", "pt", "ar", "ru", "zh-Hans", "zh-Hant", "de",
+];
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PortalLangClass {
     CoreA,
@@ -47,6 +51,7 @@ pub enum PortalLangClass {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ClirLangProfile {
     pub class: PortalLangClass,
+    pub display_autonym: String,
     pub root_html_lang: String,
     pub root_dir: &'static str,
     pub native_bcp47: String,
@@ -140,12 +145,45 @@ fn ssot_cache() -> &'static SsotLookupCache {
     })
 }
 
+/// Devuelve el autónimo nativo real cuando el manifiesto contiene una etiqueta en inglés.
+pub fn resolve_display_autonym(lang: &str, iso3: &str, raw_autonym: &str) -> String {
+    match (lang.trim().to_ascii_lowercase().as_str(), iso3.trim().to_ascii_lowercase().as_str()) {
+        ("hat", _) | (_, "hat") => "Kreyòl ayisyen".to_string(),
+        ("pol", _) | (_, "pol") => "Polski".to_string(),
+        ("hun", _) | (_, "hun") => "Magyar".to_string(),
+        ("nld", _) | (_, "nld") => "Nederlands".to_string(),
+        ("ron", _) | (_, "ron") => "Română".to_string(),
+        ("tel", _) | (_, "tel") => "తెలుగు".to_string(),
+        ("tam", _) | (_, "tam") => "தமிழ்".to_string(),
+        ("mal", _) | (_, "mal") => "മലയാളം".to_string(),
+        ("kan", _) | (_, "kan") => "ಕನ್ನಡ".to_string(),
+        ("mar", _) | (_, "mar") => "मराठी".to_string(),
+        ("guj", _) | (_, "guj") => "ગુજરાતી".to_string(),
+        ("pan", _) | (_, "pan") => "ਪੰਜਾਬੀ".to_string(),
+        ("ory", _) | (_, "ory") => "ଓଡ଼ିଆ".to_string(),
+        ("asm", _) | (_, "asm") => "অসমীয়া".to_string(),
+        ("lin", _) | (_, "lin") => "Lingála".to_string(),
+        ("nya", _) | (_, "nya") => "Chichewa".to_string(),
+        ("lug", _) | (_, "lug") => "Luganda".to_string(),
+        ("uig", _) | (_, "uig") => "ئۇيغۇرچە".to_string(),
+        ("ckb", _) | (_, "ckb") => "کوردیی ناوەندی".to_string(),
+        ("mey", _) | (_, "mey") => "حسانية".to_string(),
+        ("ydd", _) | (_, "ydd") => "ייִדיש".to_string(),
+        ("ewe", _) | (_, "ewe") => "Eʋegbe".to_string(),
+        ("som", _) | (_, "som") => "Soomaali".to_string(),
+        ("amh", _) | (_, "amh") => "አማርኛ".to_string(),
+        ("uzn", _) | (_, "uzn") => "Oʻzbekcha".to_string(),
+        ("kaz", _) | (_, "kaz") => "Қазақша".to_string(),
+        _ => raw_autonym.trim().to_string(),
+    }
+}
+
 /// Tabla acotada (`<= 45` lenguas prioritarias) para exónimos coloquiales y variantes sin diacríticos.
 pub fn curated_colloquial_aliases(lang: &str, iso3: &str) -> (&'static str, &'static [&'static str]) {
     match (lang.to_ascii_lowercase().as_str(), iso3.to_ascii_lowercase().as_str()) {
-        ("hat", _) | (_, "hat") => ("Créole haïtien", &["Kreyol ayisyen", "Haitian Creole", "Kreyòl"]),
+        ("hat", _) | (_, "hat") => ("Créole haïtien", &["Bib la", "Kreyol ayisyen", "Haitian Creole", "Kreyòl"]),
         ("quc", _) | (_, "quc") => ("Quiché", &["Quiche", "Kiche", "K'iche'"]),
-        ("stp", _) | (_, "stp") => ("Tepehuán del Sureste", &["Tepehuan", "Odam", "Southeastern Tepehuan"]),
+        ("stp", _) | (_, "stp") => ("Tepehuán del Sureste", &["Tepehuano del Sur", "Tepehuan", "Odam", "Southeastern Tepehuan"]),
         ("tzj", _) | (_, "tzj") => ("Tzutujil", &["Tz'utujil", "Tzutuil"]),
         ("ztp", _) | (_, "ztp") => ("Zapoteco de Loxicha", &["Zapoteco", "Zapotec"]),
         ("acu", _) | (_, "acu") => ("Achuar-Shiwiar", &["Achuar", "Shiwiar"]),
@@ -254,24 +292,30 @@ pub fn resolve_clir_profile(spec: &LandingSpec, ui_hint: &str) -> ClirLangProfil
     };
     let (_, countries_csv, _, table_script, _, _, _, _, _, family) =
         editorial_core::language_iso639_3_table::classify_by_iso639_3_primary_key(iso3_key);
-    let primary_iso2 = ssot
-        .lang_primary_country
-        .get(&spec.lang.to_ascii_lowercase())
-        .or_else(|| ssot.lang_primary_country.get(iso3_key))
-        .map(|(_, iso2)| iso2.clone())
-        .unwrap_or_else(|| {
-            countries_csv
-                .split(',')
-                .map(str::trim)
-                .find(|s| !s.is_empty())
-                .unwrap_or("PG")
-                .to_ascii_uppercase()
-        });
-    let (country_es, country_en) = ssot
-        .countries
-        .get(&primary_iso2)
-        .cloned()
-        .unwrap_or_else(|| (primary_iso2.clone(), primary_iso2.clone()));
+    let is_pluricentric = PLURICENTRIC_GLOBAL_SLUGS.contains(&spec.lang.as_str());
+    let (primary_iso2, country_es, country_en) = if is_pluricentric {
+        (String::new(), String::new(), String::new())
+    } else {
+        let iso2 = ssot
+            .lang_primary_country
+            .get(&spec.lang.to_ascii_lowercase())
+            .or_else(|| ssot.lang_primary_country.get(iso3_key))
+            .map(|(_, iso2)| iso2.clone())
+            .unwrap_or_else(|| {
+                countries_csv
+                    .split(',')
+                    .map(str::trim)
+                    .find(|s| !s.is_empty())
+                    .unwrap_or("PG")
+                    .to_ascii_uppercase()
+            });
+        let (c_es, c_en) = ssot
+            .countries
+            .get(&iso2)
+            .cloned()
+            .unwrap_or_else(|| (iso2.clone(), iso2.clone()));
+        (iso2, c_es, c_en)
+    };
 
     let eff_script = if spec.script.trim().is_empty() {
         table_script
@@ -357,15 +401,20 @@ pub fn resolve_clir_profile(spec: &LandingSpec, ui_hint: &str) -> ClirLangProfil
     } else {
         clean_fallback
     };
+    let display_autonym = resolve_display_autonym(&spec.lang, &spec.iso3, &spec.autonym);
     let mut colloquial_aliases = Vec::new();
     for a in raw_aliases {
-        if !a.eq_ignore_ascii_case(&spec.autonym) && !colloquial_aliases.iter().any(|x: &String| x.eq_ignore_ascii_case(a)) {
+        if !a.eq_ignore_ascii_case(&spec.autonym)
+            && !a.eq_ignore_ascii_case(&display_autonym)
+            && !colloquial_aliases.iter().any(|x: &String| x.eq_ignore_ascii_case(a))
+        {
             colloquial_aliases.push((*a).to_string());
         }
     }
 
     ClirLangProfile {
         class,
+        display_autonym,
         root_html_lang,
         root_dir,
         native_bcp47,
@@ -764,6 +813,32 @@ mod tests {
         assert_eq!(p_uig.root_html_lang, "ug");
         assert_eq!(p_uig.root_dir, "rtl");
         assert_eq!(p_uig.native_dir, "rtl");
+
+        let hat_en_auto = sample_spec(
+            "hat",
+            "hat",
+            "Haitian",
+            1,
+            "Latn",
+            "Paske Bondye tèlman renmen lèzòm li bay sèl Pitit li a.",
+        );
+        let p_hat2 = resolve_clir_profile(&hat_en_auto, "fr");
+        assert_eq!(p_hat2.display_autonym, "Kreyòl ayisyen");
+        assert_eq!(p_hat2.vehicular_exonym, "Créole haïtien");
+        assert!(p_hat2.colloquial_aliases.iter().any(|a| a == "Bib la"));
+
+        let pol = sample_spec("pol", "pol", "Polish", 4, "Latn", "Albowiem tak Bóg umiłował świat.");
+        assert_eq!(resolve_clir_profile(&pol, "en").display_autonym, "Polski");
+
+        assert!(p_stp.colloquial_aliases.iter().any(|a| a == "Tepehuano del Sur"));
+
+        let es = sample_spec("es", "spa", "Español Siglo XXI", 1, "Latn", "Porque de tal manera amó Dios al mundo.");
+        let p_es = resolve_clir_profile(&es, "es");
+        assert!(p_es.primary_country_es.is_empty() && p_es.primary_country_en.is_empty());
+
+        let ar = sample_spec("ar", "arb", "العربية", 3, "Arab", "لأنه هكذا أحب الله العالم حتى بذل ابنه الوحيد.");
+        let p_ar = resolve_clir_profile(&ar, "ar");
+        assert!(p_ar.primary_country_es.is_empty() && p_ar.primary_country_en.is_empty());
     }
 
     #[test]
