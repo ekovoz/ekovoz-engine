@@ -810,6 +810,10 @@
 - [toi · LUK (70p · 419 KB)](https://archive.org/download/ekovoz-evangelios-toi/ekovoz_evangelios_toi_luk_a4.pdf): sha256 `0d764e6cef48529265f2daed3e1b5f34454ae5d4d0137ea94590193ad78387ba` · [Item](https://archive.org/details/ekovoz-evangelios-toi)
 - [toi · MAT (68p · 385 KB)](https://archive.org/download/ekovoz-evangelios-toi/ekovoz_evangelios_toi_mat_a4.pdf): sha256 `9430f3eb14cd0a5709e1e86ae9275451cd613c99f0a20b70373d6a9bfa53f531` · [Item](https://archive.org/details/ekovoz-evangelios-toi)
 - [toi · MRK (46p · 259 KB)](https://archive.org/download/ekovoz-evangelios-toi/ekovoz_evangelios_toi_mrk_a4.pdf): sha256 `134ea99f1abce1c21865d2792d1cd811982c2fe94c7844e721d63cf7e83d73b0` · [Item](https://archive.org/details/ekovoz-evangelios-toi)
+- [ton · JHN (52p · 321 KB)](https://archive.org/download/ekovoz-evangelios-ton/ekovoz_evangelios_ton_jhn_a4.pdf): sha256 `15f70436180398352a559a40f0a5434538601775b812f6dcce81fa37c7f01ea5` · [Item](https://archive.org/details/ekovoz-evangelios-ton)
+- [ton · LUK (70p · 424 KB)](https://archive.org/download/ekovoz-evangelios-ton/ekovoz_evangelios_ton_luk_a4.pdf): sha256 `9e522d7a1edf2c467815a51018cbe5037483a98102529da53b1712cc3b193b6c` · [Item](https://archive.org/details/ekovoz-evangelios-ton)
+- [ton · MAT (62p · 390 KB)](https://archive.org/download/ekovoz-evangelios-ton/ekovoz_evangelios_ton_mat_a4.pdf): sha256 `a22c5983588f15db6b30bf1b36857c3aefc3ffb1af30db0ecfe567b8f3f5c724` · [Item](https://archive.org/details/ekovoz-evangelios-ton)
+- [ton · MRK (44p · 256 KB)](https://archive.org/download/ekovoz-evangelios-ton/ekovoz_evangelios_ton_mrk_a4.pdf): sha256 `8cd5d4de6cd9e781a666ee4268e6d9f83a14a1dea31df6c1deaa2d130db17b2f` · [Item](https://archive.org/details/ekovoz-evangelios-ton)
 
 ## Portable Offline Regional ZIP Packs (<= 2.5 MiB, 0-NC/0-ND)
 

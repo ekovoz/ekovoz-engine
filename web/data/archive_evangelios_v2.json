@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-12-14T19:37:02Z",
+  "generated_at_utc": "2026-12-14T19:53:46Z",
   "collection_prefix": "ekovoz-evangelios-",
-  "total_languages": 217,
-  "total_manuals": 771,
+  "total_languages": 218,
+  "total_manuals": 775,
   "languages": {
     "abc": {
       "MRK": {
@@ -11940,6 +11940,68 @@
         "font_pt": 11.5,
         "engine_rev": 2,
         "uploaded_at_utc": "2026-12-14T19:36:29Z"
+      }
+    },
+    "ton": {
+      "JHN": {
+        "book": "JHN",
+        "identifier": "ekovoz-evangelios-ton",
+        "archive_item_url": "https://archive.org/details/ekovoz-evangelios-ton",
+        "archive_pdf_url": "https://archive.org/download/ekovoz-evangelios-ton/ekovoz_evangelios_ton_jhn_a4.pdf",
+        "bytes": 328935,
+        "sha256": "15f70436180398352a559a40f0a5434538601775b812f6dcce81fa37c7f01ea5",
+        "input_fingerprint": "fb7276113c257f903dd350937373a02fc9e8a8300c0419441e7ab2994b19c872",
+        "total_pages": 52,
+        "is_portion": false,
+        "paper": "a4",
+        "font_pt": 11.5,
+        "engine_rev": 2,
+        "uploaded_at_utc": "2026-12-14T19:53:46Z"
+      },
+      "LUK": {
+        "book": "LUK",
+        "identifier": "ekovoz-evangelios-ton",
+        "archive_item_url": "https://archive.org/details/ekovoz-evangelios-ton",
+        "archive_pdf_url": "https://archive.org/download/ekovoz-evangelios-ton/ekovoz_evangelios_ton_luk_a4.pdf",
+        "bytes": 434696,
+        "sha256": "9e522d7a1edf2c467815a51018cbe5037483a98102529da53b1712cc3b193b6c",
+        "input_fingerprint": "900173be984a674c5bfa8c8a17336f732435691baf5879281fb7b3e347fffc2b",
+        "total_pages": 70,
+        "is_portion": false,
+        "paper": "a4",
+        "font_pt": 11.5,
+        "engine_rev": 2,
+        "uploaded_at_utc": "2026-12-14T19:53:33Z"
+      },
+      "MAT": {
+        "book": "MAT",
+        "identifier": "ekovoz-evangelios-ton",
+        "archive_item_url": "https://archive.org/details/ekovoz-evangelios-ton",
+        "archive_pdf_url": "https://archive.org/download/ekovoz-evangelios-ton/ekovoz_evangelios_ton_mat_a4.pdf",
+        "bytes": 399992,
+        "sha256": "a22c5983588f15db6b30bf1b36857c3aefc3ffb1af30db0ecfe567b8f3f5c724",
+        "input_fingerprint": "00a01cae287a10c55225c4d777949f522f6bd6bbcc676bddb3a0163b49ac4517",
+        "total_pages": 62,
+        "is_portion": false,
+        "paper": "a4",
+        "font_pt": 11.5,
+        "engine_rev": 2,
+        "uploaded_at_utc": "2026-12-14T19:53:14Z"
+      },
+      "MRK": {
+        "book": "MRK",
+        "identifier": "ekovoz-evangelios-ton",
+        "archive_item_url": "https://archive.org/details/ekovoz-evangelios-ton",
+        "archive_pdf_url": "https://archive.org/download/ekovoz-evangelios-ton/ekovoz_evangelios_ton_mrk_a4.pdf",
+        "bytes": 262745,
+        "sha256": "8cd5d4de6cd9e781a666ee4268e6d9f83a14a1dea31df6c1deaa2d130db17b2f",
+        "input_fingerprint": "a91e7df67bee22347d572409e9b9b7a0a790c64e4e02a35106171cc6401f78ed",
+        "total_pages": 44,
+        "is_portion": false,
+        "paper": "a4",
+        "font_pt": 11.5,
+        "engine_rev": 2,
+        "uploaded_at_utc": "2026-12-14T19:51:54Z"
       }
     },
     "ydd": {
