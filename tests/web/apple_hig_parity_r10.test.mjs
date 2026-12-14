@@ -207,7 +207,7 @@ test("SLICE_R10_06_07: Sauvola single contrast badge, unified verse ratio, and d
 });
 
 test("SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots, Onomasticon and llms link live in L2 lab (0 in L1 modal)", async () => {
-  const { verifyBerneCommitmentSha256, renderEditorialProvenanceCardHtml } = await import(
+  const { verifyBerneCommitmentSha256, renderEditorialAuditAttestationHtml, renderEditorialProvenanceCardHtml } = await import(
     "../../web/datos/authenticity_lab.js"
   );
   const { renderAuthenticityAndLicenseSheetHtml } = await import(
@@ -227,12 +227,15 @@ test("SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots,
   assert.doesNotMatch(consumerHtml, /llms\.txt|downloads_manifest\.json|10\.5281\/zenodo\.ekovoz|Berna 15\.3|Frame 0/i);
 
   const provHtml = renderEditorialProvenanceCardHtml(null, "es", { includeBerneForm: true });
-  assert.match(provHtml, /id="bernePreimageInput"/);
-  assert.match(provHtml, /id="btnVerifyBerneCommitment"/);
+  assert.doesNotMatch(provHtml.split("<details")[0], /id="bernePreimageInput"|Berna 15\.3|OpenTimestamps/);
+  assert.match(provHtml, /<details[^>]*id="berneForensicDetails"[^>]*data-forensic-berne="true"[^>]*>[\s\S]*id="bernePreimageInput"[\s\S]*id="btnVerifyBerneCommitment"[\s\S]*<\/details>/);
+  assert.doesNotMatch(provHtml, /<details[^>]*id="berneForensicDetails"[^>]*\bopen\b/);
   assert.match(provHtml, /id="distMerkleRootsTable"/);
   assert.match(provHtml, /onomasticon_3657\.json\.zst/);
   assert.match(provHtml, /manifest-version="1\.0\.0"/);
-  assert.doesNotMatch(provHtml.split("<details")[0], /Berna 15\.3|OpenTimestamps/);
+
+  const attTech = renderEditorialAuditAttestationHtml({ uiLocale: "es", surfacePlane: "technical" });
+  assert.doesNotMatch(attTech, /OpticalABI|CoreScore|Fonts28|Bilateral=|CRDT WAL|disk corpora/);
 });
 
 test("SLICE_R10_10: Workshop 3-tab queue stays scoped to active language with zero false Audio/Rung/propagation jargon", async () => {

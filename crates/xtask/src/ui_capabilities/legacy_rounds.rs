@@ -627,7 +627,7 @@ pub fn verify_reactive_router_and_dom_bindings_contract(
 
 /// Ronda 34 (`ARB-EKOVOZ-71` • `GOLD-652`):
 /// Verifica determinísticamente `D1-B+`..`D7-B+` y la erradicación de `DEBRIS-R34-01..08`:
-/// 1. `D1-B+`: `summary` con fondo explícito `background-color:var(--card-bg, #ffffff)` y `#bibleLanguageAndRegisterDrawer > summary { display:none !important; }`.
+/// 1. `D1-B+`: `summary` con fondo explícito `background-color:var(--card-bg, #ffffff)` y `#languagePickerDialog` (antes `#bibleLanguageAndRegisterDrawer`, migrado en `D05-HIG18` / `WAVE-HIG19A`).
 /// 2. `D2-B+`: `#evangeliosLangSelect` oculto (`display:none`) y `#evangeliosQuarterTabs` en rejilla compacta 4-col (`repeat(4, minmax(0, 1fr))`).
 /// 3. `D3-B+`: Los 8 botones de `#bibleShareAndAuditSheet` particionados bajo `data-dosis-subtab-panel="mesh|pdf|graphics"` con `hidden` en los paneles no activos.
 /// 4. `D4-B+`: `#btnSimulatePhotocopy3Gen` acoplado en vivo a `simulateKanungoSauvolaGeneration` + `formatPhotocopySimBadgeText` sin hardcode `4.85:1 PASS`.
@@ -649,7 +649,7 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
     };
     for req_html in [
         "background-color:var(--card-bg);",
-        "#bibleLanguageAndRegisterDrawer>summary{display:none;}",
+        "id=\"languagePickerDialog\"",
         "grid-template-columns:repeat(3,minmax(0,1fr))",
         "id=\"bibleOfflineLibrarySheet\"",
         "id=\"bibleShareAndAuditSheet\"",

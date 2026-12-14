@@ -448,7 +448,6 @@ test("UX_COMPARTIR_ORTOGONAL: Share isolates social sharing while Offline Librar
     ["bibleShareAndAuditSheet", mkNode("bibleShareAndAuditSheet", true)],
     ["bibleOfflineLibrarySheet", mkNode("bibleOfflineLibrarySheet", true)],
     ["shareOpenGraphCardPanel", mkNode("shareOpenGraphCardPanel", false)],
-    ["shareOfflinePacksDetails", mkNode("shareOfflinePacksDetails", false)],
     ["shareFontVaultDetails", mkNode("shareFontVaultDetails", false)],
   ]);
   const fakeDoc = {
@@ -475,9 +474,9 @@ test("UX_COMPARTIR_ORTOGONAL: Share isolates social sharing while Offline Librar
     hydratedPacks: [{ lang: "es", bytes: 1150000, versificationTradition: "Canon español" }],
   });
   assert.match(vaultHtml, /id="vaultStandaloneOfflineReadersCard"/);
-  assert.match(vaultHtml, /id="vaultMorePacksDetails"/);
+  assert.match(vaultHtml, /id="vaultPacksFilterInput"/);
   assert.match(vaultHtml, /data-vault-pack="matrix_tier0"/);
-  assert.match(vaultHtml, /Bóveda sin conexión del dispositivo|Accesos e instaladores sin conexión/);
+  assert.match(vaultHtml, /Bóveda sin conexión del dispositivo|Accesos e instaladores sin conexión|Biblioteca sin conexión/);
 
   const idxOgPanel = INDEX_HTML.indexOf('id="shareOpenGraphCardPanel"');
   const idxVaultHost = INDEX_HTML.indexOf('id="vaultStorageManagerHost"');

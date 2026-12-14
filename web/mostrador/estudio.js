@@ -6,30 +6,9 @@ export { renderDiglossicParallelBridge, resolveRegionalBridgeLanguage21 };
 import { MATRIX_ROW_COLUMNS } from "./data_layer.js";
 import { svgIcon } from "./svg_icons.js";
 import {
-  aggregateBlindCalibration12Langs,
-  detectContextualCulturalGlossesForVerse,
-  getHydratedCulturalGlossesMap,
-  hydrateCulturalGlossesLexicon,
-  hydratePhilologyRosettaIndex,
-  renderPhilologyRosettaExplorerHtml,
-  renderPhilologyRosettaInspectorHtml,
-  renderPhilologyRosettaResultsRowsHtml,
-  resolveBicanonicalDivergence,
-  resolveConsonantalRootFamily,
-  resolveKetivQereResiduals,
-  resolveLxxMtCognateBridge,
-  resolveParatextEngOrgMapping,
-  searchPhilologyRosettaIndex,
+  aggregateBlindCalibration12Langs, detectContextualCulturalGlossesForVerse, getHydratedCulturalGlossesMap, hydrateCulturalGlossesLexicon, hydratePhilologyRosettaIndex, renderPhilologyRosettaExplorerHtml, renderPhilologyRosettaInspectorHtml, renderPhilologyRosettaResultsRowsHtml, resolveBicanonicalDivergence, resolveConsonantalRootFamily, resolveKetivQereResiduals, resolveLxxMtCognateBridge, resolveParatextEngOrgMapping, searchPhilologyRosettaIndex,
 } from "./estudio_rosetta_and_realia.js";
-import {
-  CANONICAL_5_RESIDUAL_KINDS,
-  CANONICAL_TSK_ECHOES,
-  NSM_ES_TO_EN_PHRASES,
-  PHILOLOGY_ROSETTA_DEFAULT_INDEX,
-  SDBH_HIERARCHICAL_PREFIXES,
-  SEMANTIC_TAG_GLOSSARY,
-  VERSE_SPECIFIC_TSK_ECHOES
-} from "./estudio_schemas.js";
+import { CANONICAL_5_RESIDUAL_KINDS, CANONICAL_TSK_ECHOES, NSM_ES_TO_EN_PHRASES, PHILOLOGY_ROSETTA_DEFAULT_INDEX, SDBH_HIERARCHICAL_PREFIXES, SEMANTIC_TAG_GLOSSARY, VERSE_SPECIFIC_TSK_ECHOES } from "./estudio_schemas.js";
 import { humanizeUiCopy } from "./human_labels.js";
 import { renderStudyMasterStripHtml, selectStudyMasterWordIndex } from "./roving_and_master_detail.js";
 import { formatNonEmptyCoreMeaning, partitionContentAndFunctionRows, repairGreekTranslitIfCorrupt, resolveDefaultStrongForPassage, resolveTestamentRegime, selectPrimaryLexicalToken } from "./study_verse_viewmodel.js";
@@ -41,14 +20,34 @@ export {
 const DEFAULT_ATTRIBUTION =
   "Fuentes bíblicas abiertas (Hebreo, Griego y NSM-65 · CC BY 4.0 / CC0)";
 
-function sanitizePublicAttribution(raw) {
-  const s = String(raw || "")
+function splitAttributionClauses(raw) {
+  const clauses = [];
+  let buf = "";
+  let depth = 0;
+  for (let i = 0; i < raw.length; i += 1) {
+    const ch = raw[i];
+    if (ch === "(") depth += 1;
+    else if (ch === ")" && depth > 0) depth -= 1;
+    if (depth === 0 && (ch === "," || ch === "·" || ch === ";" || ch === "|")) {
+      clauses.push(buf);
+      buf = "";
+    } else {
+      buf += ch;
+    }
+  }
+  if (buf) clauses.push(buf);
+  return clauses;
+}
+
+export function sanitizePublicAttribution(raw) {
+  const cleanedRaw = String(raw || "")
     .replace(/\.?\s*Detalle:\s*obras\/[^\s]+/gi, "")
     .replace(/\bATTRIBUTION\.md\b/gi, "")
-    .replace(/(?:,\s*)?[^,.]*\b(?:MACULA|CONCEPTICON|UBSICAP)\b[^,.]*/gi, "")
-    .replace(/\b(?:MACULA|CONCEPTICON|UBSICAP|EVID|REF):[^\s|·]*/gi, "")
-    .replace(/^[\s,.:·-]+|[\s,·-]+$/g, "")
-    .trim();
+    .replace(/\b(?:MACULA|CONCEPTICON|UBSICAP|EVID|REF):[^\s|·,;()]*/gi, "");
+  const kept = splitAttributionClauses(cleanedRaw)
+    .map((part) => part.replace(/^[\s,.:·-]+|[\s,·-]+$/g, "").trim())
+    .filter((part) => part && !/\b(?:MACULA|CONCEPTICON|UBSICAP)\b/i.test(part));
+  const s = kept.join(" · ").replace(/\(\s*\)/g, "").replace(/^[\s,.:·-]+|[\s,·-]+$/g, "").trim();
   return s || DEFAULT_ATTRIBUTION;
 }
 

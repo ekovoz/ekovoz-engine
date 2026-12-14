@@ -84,26 +84,38 @@ export function mountValidatorAndCensusLab({
     });
   }
 
-  const validatorHost = doc.getElementById("datosExternalValidatorHost");
-  if (validatorHost && typeof doc.createElement === "function" && !doc.getElementById("datosCascadeLadderSlot")) {
-    const isEn = String(getUiLocale() || "es").toLowerCase().startsWith("en");
-    const details = doc.createElement("details");
-    details.id = "datosCascadeLadderDetails";
-    details.className = "r9-stratum-accordion ek-mt-xs";
-    const summary = doc.createElement("summary");
-    summary.className = "ek-title-sm";
-    summary.textContent = isEn
+  const existingLadderSlot = doc.getElementById("datosCascadeLadderSlot");
+  const isEnUi = String(getUiLocale() || "es").toLowerCase().startsWith("en");
+  const cascadeTitleEl = doc.getElementById("datosCascadeTitle");
+  if (cascadeTitleEl) {
+    cascadeTitleEl.textContent = isEnUi
       ? "Community Cascade (L1–L5) & 250-Verse Elicitation Ladder"
       : "Cascada Comunitaria (L1–L5) y Escalera de 250 Versículos";
-    const slot = doc.createElement("div");
-    slot.id = "datosCascadeLadderSlot";
-    slot.className = "ek-stack-xs ek-mt-xs";
-    slot.innerHTML =
-      renderCascadeAndLadderHtml({ lang: "stp", uiLocale: isEn ? "en" : "es" }) +
-      renderWorkshopElicitAndCldfSectionHtml({ lang: "stp", uiLocale: isEn ? "en" : "es" });
-    details.appendChild?.(summary);
-    details.appendChild?.(slot);
-    validatorHost.appendChild?.(details);
+  }
+  const ladderContentHtml =
+    renderCascadeAndLadderHtml({ lang: "stp", uiLocale: isEnUi ? "en" : "es" }) +
+    renderWorkshopElicitAndCldfSectionHtml({ lang: "stp", uiLocale: isEnUi ? "en" : "es" });
+  if (existingLadderSlot) {
+    existingLadderSlot.innerHTML = ladderContentHtml;
+  } else {
+    const validatorHost = doc.getElementById("datosExternalValidatorHost");
+    if (validatorHost && typeof doc.createElement === "function") {
+      const details = doc.createElement("details");
+      details.id = "datosCascadeLadderDetails";
+      details.className = "r9-stratum-accordion ek-mt-xs";
+      const summary = doc.createElement("summary");
+      summary.className = "ek-title-sm";
+      summary.textContent = isEnUi
+        ? "Community Cascade (L1–L5) & 250-Verse Elicitation Ladder"
+        : "Cascada Comunitaria (L1–L5) y Escalera de 250 Versículos";
+      const slot = doc.createElement("div");
+      slot.id = "datosCascadeLadderSlot";
+      slot.className = "ek-stack-xs ek-mt-xs";
+      slot.innerHTML = ladderContentHtml;
+      details.appendChild?.(summary);
+      details.appendChild?.(slot);
+      validatorHost.appendChild?.(details);
+    }
   }
 
   return {
@@ -165,10 +177,7 @@ export async function hydrateCalibrationLabSlot({
             const r = await fetchFn("../data/diachronic_register_es.json", { cache: "no-store" });
             return r?.ok ? r.json() : null;
           },
-          loadOnomasticonCatalog: async () => {
-            const r = await fetchFn("../data/onomasticon_index.json", { cache: "no-store" });
-            return r?.ok ? r.json() : null;
-          },
+          loadOnomasticonCatalog: async () => null,
         },
       }).catch(() => {});
     }

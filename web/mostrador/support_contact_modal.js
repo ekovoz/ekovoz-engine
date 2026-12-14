@@ -236,6 +236,17 @@ export function bindSupportContactDialog({
     const copy = activeCopy();
     const draft = state.supportDraft || {};
     openedAtMs = getNow();
+    const regime = String(state.empiricalRegime || "R1").toUpperCase();
+    const isOfflinePrimary =
+      regime === "R3" ||
+      regime === "R4" ||
+      regime === "R5" ||
+      Boolean(state.preferLocalMirror) ||
+      (typeof globalThis?.navigator?.onLine === "boolean" && globalThis.navigator.onLine === false);
+    const submitCls = isOfflinePrimary ? "uls-chip" : "btn-modal-action";
+    const copyCls = isOfflinePrimary ? "btn-modal-action" : "uls-chip";
+    const copyBtnHtml = `<button type="button" id="supportCopyReportBtn" class="${copyCls}"${isOfflinePrimary ? ' data-primary-offline="true"' : ""}>${escapeHtml(copy.copyBtn)}</button>`;
+    const submitBtnHtml = `<button type="submit" id="btnSubmitSupportReport" class="${submitCls}">${escapeHtml(copy.submitBtn)}</button>`;
     body.innerHTML =
       `<form id="supportContactForm" class="support-contact-form">` +
       `<p class="support-intro">${escapeHtml(copy.intro)}</p>` +
@@ -253,8 +264,7 @@ export function bindSupportContactDialog({
       `<input type="text" id="supportReplyContactInput" name="reply_contact" maxlength="160" autocomplete="off" value="${escapeHtml(draft.replyContact || "")}" placeholder="${escapeHtml(copy.replyPlaceholder)}" /></label>` +
       `<label class="support-honeypot-field" hidden aria-hidden="true">Website<input type="text" id="supportHoneypotInput" name="website_hp" tabindex="-1" autocomplete="off" /></label>` +
       `<div class="support-form-actions ek-row-wrap">` +
-      `<button type="submit" id="btnSubmitSupportReport" class="btn-modal-action">${escapeHtml(copy.submitBtn)}</button>` +
-      `<button type="button" id="supportCopyReportBtn" class="uls-chip">${escapeHtml(copy.copyBtn)}</button>` +
+      `${isOfflinePrimary ? copyBtnHtml + submitBtnHtml : submitBtnHtml + copyBtnHtml}` +
       `</div>` +
       `<div id="supportRelayHealthStatus" class="ek-meta" role="status" aria-live="polite"></div>` +
       `<div id="supportReportStatus" role="status" aria-live="polite"></div>` +

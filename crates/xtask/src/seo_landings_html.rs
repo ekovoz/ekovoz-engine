@@ -61,6 +61,40 @@ pub fn truncate_chars(raw: &str, max_chars: usize) -> String {
     }
 }
 
+fn strip_iso_qualifier(raw: &str) -> String {
+    raw.replace(" (individual language)", "")
+        .replace(" (macrolanguage)", "")
+        .trim()
+        .to_string()
+}
+
+fn canonical_native_autonym(lang: &str, raw_autonym: &str) -> String {
+    match lang.trim() {
+        "it" => "Italiano".to_string(),
+        "tr" => "Türkçe".to_string(),
+        "de" => "Deutsch".to_string(),
+        "fr" => "Français".to_string(),
+        "pt" => "Português".to_string(),
+        "ru" => "Русский".to_string(),
+        "id" => "Bahasa Indonesia".to_string(),
+        "sw" => "Kiswahili".to_string(),
+        "vie" => "Tiếng Việt".to_string(),
+        "nld" => "Nederlands".to_string(),
+        "pol" => "Polski".to_string(),
+        "ukr" => "Українська".to_string(),
+        "ces" => "Čeština".to_string(),
+        "hun" => "Magyar".to_string(),
+        "ron" => "Română".to_string(),
+        "nob" => "Norsk".to_string(),
+        "fin" => "Suomi".to_string(),
+        "isl" => "Íslenska".to_string(),
+        "hrv" => "Hrvatski".to_string(),
+        "slk" => "Slovenčina".to_string(),
+        "srp" => "Српски".to_string(),
+        _ => strip_iso_qualifier(raw_autonym),
+    }
+}
+
 pub fn is_rtl_language(lang: &str, script: &str) -> bool {
     let base = lang
         .split(['-', '_'])
@@ -459,7 +493,7 @@ pub fn render_capsule_html_with_evangelios(
 
     let extra_bridge_btn = if let Some(br) = bridge_pair {
         format!(
-            "<a class=\"btn\" href=\"{}&amp;bridge={}\">{} ({} + {})</a>",
+            "<a class=\"btn\" href=\"{}&amp;bridge={}\">{} <bdi dir=\"ltr\">({} + {})</bdi></a>",
             escape_html(&app_href),
             escape_html(br),
             escape_html(seo_meta.bilingual_btn_prefix),
@@ -502,7 +536,7 @@ pub fn render_capsule_html_with_evangelios(
             af.spdx_license.as_str()
         };
         primary_btns.push_str(&format!(
-            "<a class=\"btn p\" href=\"{}\" rel=\"noopener\">{} PDF (<bdi dir=\"ltr\">{}p · {:.1} MB · {}</bdi>)</a>",
+            "<a class=\"btn p\" href=\"{}\" rel=\"noopener\">{} <bdi dir=\"ltr\">PDF ({}p · {:.1} MB · {})</bdi></a>",
             escape_html(&af.archive_pdf_url),
             escape_html(scope_lbl),
             af.total_pages,
@@ -510,7 +544,7 @@ pub fn render_capsule_html_with_evangelios(
             escape_html(spdx_lbl),
         ));
         secondary_btns.push_str(&format!(
-            "<a class=\"btn\" href=\"{}\" rel=\"noopener\">{} ({})</a>",
+            "<a class=\"btn\" href=\"{}\" rel=\"noopener\">{} <bdi dir=\"ltr\">({})</bdi></a>",
             escape_html(&af.archive_item_url),
             escape_html(ui_s.mirror_archive_label),
             escape_html(&sha8),
@@ -521,20 +555,20 @@ pub fn render_capsule_html_with_evangelios(
         let sha8: String = dp.sha256.chars().take(8).collect();
         if !primary_pdf_taken {
             primary_btns.push_str(&format!(
-                "<a class=\"btn p\" href=\"{}\" rel=\"noopener\">PDF (<bdi dir=\"ltr\">{} KB</bdi>)</a>",
+                "<a class=\"btn p\" href=\"{}\" rel=\"noopener\"><bdi dir=\"ltr\">PDF ({} KB)</bdi></a>",
                 escape_html(&dp.release_url),
                 (dp.bytes / 1024).max(1),
             ));
             primary_pdf_taken = true;
         } else {
             secondary_btns.push_str(&format!(
-                "<a class=\"btn\" href=\"{}\" rel=\"noopener\">PDF (<bdi dir=\"ltr\">{} KB</bdi>)</a>",
+                "<a class=\"btn\" href=\"{}\" rel=\"noopener\"><bdi dir=\"ltr\">PDF ({} KB)</bdi></a>",
                 escape_html(&dp.release_url),
                 (dp.bytes / 1024).max(1),
             ));
         }
         secondary_btns.push_str(&format!(
-            "<a class=\"btn\" href=\"{}\" rel=\"noopener\">{} ({})</a>",
+            "<a class=\"btn\" href=\"{}\" rel=\"noopener\">{} <bdi dir=\"ltr\">({})</bdi></a>",
             escape_html(&dp.archive_url),
             escape_html(ui_s.mirror_archive_label),
             escape_html(&sha8),
@@ -566,7 +600,7 @@ pub fn render_capsule_html_with_evangelios(
             if let Some(ev) = eva_map.get(bk) {
                 let tag = if ev.is_portion { "*" } else { "" };
                 secondary_btns.push_str(&format!(
-                    "<a class=\"btn\" href=\"{}\">{}{} (<bdi dir=\"ltr\">{}p</bdi>)</a>",
+                    "<a class=\"btn\" href=\"{}\">{}{} <bdi dir=\"ltr\">({}p)</bdi></a>",
                     escape_html(&ev.archive_pdf_url),
                     escape_html(crate::seo_landings_i18n::localize_book_name(ui_hint, bk)),
                     tag,
@@ -576,7 +610,7 @@ pub fn render_capsule_html_with_evangelios(
         }
     }
     secondary_btns.push_str(&format!(
-        "<a class=\"btn\" href=\"{}\">{}</a><a class=\"btn\" href=\"{}\">{}</a>{}<a class=\"btn\" href=\"{}\">{} (<bdi dir=\"ltr\">{}</bdi>)</a>",
+        "<a class=\"btn\" href=\"{}\">{}</a><a class=\"btn\" href=\"{}\">{}</a>{}<a class=\"btn\" href=\"{}\">{} <bdi dir=\"ltr\">({})</bdi></a>",
         escape_html(&stage2),
         escape_html(ui_s.stage2_booklet),
         escape_html(&stage3),
@@ -604,7 +638,12 @@ pub fn render_capsule_html_with_evangelios(
     let tr_trimmed = crate::seo_landings_meta::sanitize_public_translation_name(&spec.translation_name);
     if dir_attr == "rtl" && !tr_trimmed.is_empty() && tr_trimmed.is_ascii() {
         let esc_tr = escape_html(&tr_trimmed);
-        desc_html = desc_html.replace(&esc_tr, &format!("<bdi dir=\"ltr\">{}</bdi>", esc_tr));
+        let paren_tr = format!("({})", esc_tr);
+        if desc_html.contains(&paren_tr) {
+            desc_html = desc_html.replace(&paren_tr, &format!("<bdi dir=\"ltr\">({})</bdi>", esc_tr));
+        } else {
+            desc_html = desc_html.replace(&esc_tr, &format!("<bdi dir=\"ltr\">{}</bdi>", esc_tr));
+        }
     }
     let clir_html = if dir_attr == "rtl" {
         let mut rtl_tail: Vec<&str> = Vec::with_capacity(2);
@@ -682,9 +721,9 @@ pub fn render_capsule_html_with_evangelios(
             .iter()
             .map(|(slug, auto)| {
                 format!(
-                    "<a href=\"../{}/\">{} ({})</a>",
+                    "<a href=\"../{}/\"><bdi dir=\"auto\">{}</bdi> <bdi dir=\"ltr\">({})</bdi></a>",
                     escape_html(slug),
-                    escape_html(auto),
+                    escape_html(&strip_iso_qualifier(auto)),
                     escape_html(slug)
                 )
             })
@@ -716,7 +755,7 @@ pub fn render_capsule_html_with_evangelios(
         ld = ld_json,
         css = css,
         bnoun = escape_html(ui_s.bible_noun_plural),
-        iso = escape_html(&spec.iso3),
+        iso = escape_html(if spec.lang.len() <= 3 { &spec.lang } else { &spec.iso3 }),
         kb = pack_kb.max(1),
         clir = clir_html,
         autonym_lbl = escape_html(display_autonym),
@@ -841,12 +880,14 @@ pub fn render_hub_html(
             items.len()
         ));
         for s in items {
-            let label = if s.autonym.eq_ignore_ascii_case(&s.english_name) {
-                format!("{} ({}) · {} libros", s.autonym, s.lang, s.books_count)
+            let clean_auto = canonical_native_autonym(&s.lang, &s.autonym);
+            let clean_eng = strip_iso_qualifier(&s.english_name);
+            let label = if clean_auto.eq_ignore_ascii_case(&clean_eng) {
+                format!("{} ({}) · {} libros", clean_auto, s.lang, s.books_count)
             } else {
                 format!(
                     "{} · {} ({}) · {} libros",
-                    s.autonym, s.english_name, s.lang, s.books_count
+                    clean_auto, clean_eng, s.lang, s.books_count
                 )
             };
             sections_html.push_str(&format!(
@@ -871,9 +912,9 @@ pub fn render_hub_html(
         .iter()
         .map(|s| {
             format!(
-                "<li><a href=\"./{}/\"><bdi dir=\"auto\">{}</bdi> ({})</a></li>",
+                "<li><a href=\"./{}/\"><bdi dir=\"auto\">{}</bdi> <bdi dir=\"ltr\">({})</bdi></a></li>",
                 escape_html(&s.lang),
-                escape_html(&s.autonym),
+                escape_html(&canonical_native_autonym(&s.lang, &s.autonym)),
                 escape_html(&s.lang)
             )
         })
@@ -896,7 +937,7 @@ pub fn render_hub_html(
             ));
         }
         format!(
-            "<details id=\"pdfDiasporaZipsDetails\" class=\"reg-group\"><summary>🧳 Paquetes Portátiles para Compartir Offline / Diáspora (&lt;= 2.5 MB ZIP · {} regionales)</summary><p>Descarga 1 ZIP por región con PDFs listos para imprimir 1 cara y reenviar por Bluetooth, WhatsApp o USB: <a href=\"https://archive.org/details/ekovoz-open-bible-john-simplex-24\" rel=\"noopener\">Colección completa en Internet Archive</a></p><ul class=\"hub\">{}</ul></details>",
+            "<details id=\"pdfDiasporaZipsDetails\" class=\"reg-group\"><summary>Paquetes Portátiles para Compartir Offline / Diáspora (&lt;= 2.5 MB ZIP · {} regionales)</summary><p>Descarga 1 ZIP por región con PDFs listos para imprimir 1 cara y reenviar por Bluetooth, WhatsApp o USB: <a href=\"https://archive.org/details/ekovoz-open-bible-john-simplex-24\" rel=\"noopener\">Colección completa en Internet Archive</a></p><ul class=\"hub\">{}</ul></details>",
             regional_zips.len(),
             items
         )
@@ -958,5 +999,58 @@ mod tests {
         assert!(html.contains("<section id=\"pdfFeaturedAccess\""));
         assert!(html.contains("../evangelios/es/"));
         assert!(html.contains("../felices/es/"));
+    }
+
+    #[test]
+    fn capsule_rtl_ar_isolates_bdi_without_dangling_parens_and_strips_individual_language() {
+        let mut ar = sample_spec_for_test("ar", "arb", "العربية", "Arabic");
+        ar.script = "Arab".to_string();
+        let npi = sample_spec_for_test("npi", "npi", "Nepali (individual language)", "Nepali (individual language)");
+        let it_spec = sample_spec_for_test("it", "ita", "Italian", "Italian");
+        let tr_spec = sample_spec_for_test("tr", "tur", "Turkish", "Turkish");
+        let hub = render_hub_html(&[ar.clone(), npi, it_spec, tr_spec], "https://ekovoz.github.io", &[]);
+        assert!(!hub.contains("(individual language)"), "hub must strip (individual language)");
+        assert!(hub.contains("<bdi dir=\"auto\">Italiano</bdi> <bdi dir=\"ltr\">(it)</bdi>"), "hub must prefer native autonym Italiano");
+        assert!(hub.contains("<bdi dir=\"auto\">Türkçe</bdi> <bdi dir=\"ltr\">(tr)</bdi>"), "hub must prefer native autonym Türkçe");
+        assert!(!hub.contains("🧳"), "hub must not emit bag emoji");
+        let af = crate::seo_landings::ArchiveFullEditionEntry {
+            lang: "ar".to_string(),
+            identifier: "ekovoz-bible-ar".to_string(),
+            archive_item_url: "https://archive.org/details/ekovoz-bible-ar".to_string(),
+            archive_pdf_url: "https://archive.org/download/ekovoz-bible-ar/ekovoz-bible-ar.pdf".to_string(),
+            bytes: 41_382_470,
+            sha256: "c13c0ca8b2ff0d0d".to_string(),
+            total_pages: 394,
+            scope: "Full Bible".to_string(),
+            scope_es: "Biblia completa".to_string(),
+            spdx_license: "CC-BY-SA-4.0".to_string(),
+        };
+        let html = render_capsule_html_with_evangelios(&ar, "https://ekovoz.github.io", &[], 262, None, Some(&af), None);
+        assert!(html.contains("<bdi dir=\"ltr\">PDF (394p · 39.5 MB · CC-BY-SA-4.0)</bdi>"));
+        assert!(!html.contains("</bdi>)"), "RTL output must not leave dangling closing paren outside </bdi>");
+        assert!(html.contains("<span class=\"bdg\"><bdi dir=\"ltr\">ar ·"));
+    }
+
+    fn sample_spec_for_test(lang: &str, iso3: &str, autonym: &str, english: &str) -> LandingSpec {
+        LandingSpec {
+            lang: lang.to_string(),
+            iso3: iso3.to_string(),
+            autonym: autonym.to_string(),
+            english_name: english.to_string(),
+            translation_name: "Open Bible".to_string(),
+            script: "Latn".to_string(),
+            spdx_license: "CC0-1.0".to_string(),
+            tier: 1,
+            books_count: 66,
+            verses_count: 31102,
+            pack_bytes: 1_100_000,
+            l1_speakers: 10_000_000,
+            macro_region_id: 6,
+            sha256_prefix: "abcdef012345".to_string(),
+            first_book: "JHN".to_string(),
+            first_chapter: 1,
+            available_books: vec!["GEN".to_string(), "JHN".to_string()],
+            excerpts: vec![("JHN.3.16".to_string(), "يوحنا 3:16".to_string())],
+        }
     }
 }

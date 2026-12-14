@@ -4,7 +4,7 @@
 // Referencia: D2-V2LD + D10-V2LD / ARB-EKOVOZ-115 + HIG14 + WSH1 + HIG16 + D14-SEO + OLA-INB1 (v66).
 // ============================================================================
 
-export const CACHE_NAME = "ekovoz-mostrador-v84-220c2153";
+export const CACHE_NAME = "ekovoz-mostrador-v84-9d618c72";
 export const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 export function deriveDeterministicCacheName(basePrefix, assets = []) {
@@ -116,7 +116,6 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/print_contour_worker_bridge.js",
   "/mostrador/print_page_contour_preview.js",
   "/mostrador/register_control_view.js",
-  "/mostrador/reading_register_controls.js",
   "/mostrador/svg_icons.js",
   "/mostrador/work_plugin_host.js",
   "/mostrador/work_plugins.js",

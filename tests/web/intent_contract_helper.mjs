@@ -5,15 +5,20 @@ export function assertRegisterSelectorContract(html) {
   assert.ok(headerEnd > 0, "Missing primary stage #bibleSovereignSection");
   const chromeSlice = html.slice(0, headerEnd);
   assert.match(chromeSlice, /id="languagePickerDialog"/, "Language picker dialog missing outside <header>");
-  assert.match(chromeSlice, /id="bibleRegisterSelector"/, "Reading register control must live inside languagePickerDialog");
+  assert.match(chromeSlice, /id="bibleRegisterSelector"/, "Reading register control missing");
   assert.match(chromeSlice, /id="btnRegClasica"/, "Classic 1909 register trigger missing");
   assert.match(chromeSlice, /id="bibleBridgeLangSelect"/, "Bridge language selector missing");
   const appearanceStart = chromeSlice.indexOf('id="appearancePopover"');
   const appearanceEnd = chromeSlice.indexOf('</header>', appearanceStart);
+  assert.match(
+    chromeSlice.slice(appearanceStart, appearanceEnd),
+    /id="bibleRegisterSelector"/,
+    "Reading register & orthography controls belong inside Aa (#appearancePopover)",
+  );
   assert.doesNotMatch(
     chromeSlice.slice(appearanceStart, appearanceEnd),
-    /id="langSelect"|id="bibleRegisterSelector"/,
-    "App locale & reading register selectors must NOT bloat Aa appearancePopover",
+    /id="langSelect"/,
+    "App locale selector #langSelect must remain inside #languagePickerDialog",
   );
 }
 

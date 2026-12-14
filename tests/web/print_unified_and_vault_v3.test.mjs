@@ -285,7 +285,13 @@ test("SLICE_EKO_HIG10_PHASE2: SVG duplex LTR/RTL/[en blanco], Class-C receipt, c
     hydratedPacks: [{ lang: "es", booksCount: 66, merkleRootSha256: "abc" }],
   });
   assert.doesNotMatch(esVault, /Canon:<\/strong>\s*eng/);
-  assert.match(esVault, /<details id="vaultMorePacksDetails"/);
+  assert.match(esVault, /id="vaultMorePacksDetails"/);
+
+  const { renderUnified13Plus2SelectorHtml } = await import("../../web/mostrador/print_unified_options.js");
+  const pastoralHtml = renderUnified13Plus2SelectorHtml({ activeProfileId: "02_2col_pastoral", uiLocale: "es" });
+  const highVisHtml = renderUnified13Plus2SelectorHtml({ activeProfileId: "13_contraste_extremo_baja_vision", uiLocale: "es" });
+  assert.match(pastoralHtml, /id="printBrailleWebFallbackNote"[^>]*\bhidden>/);
+  assert.doesNotMatch(highVisHtml, /id="printBrailleWebFallbackNote"[^>]*\bhidden>/);
 
   // SLICE-HIG4-B03 & SLICE-HIG17B-07: single unified Archive accordion + Delgado step note + object editions map
   const { listAll14PrintEditionsForLang } = await import("../../web/mostrador/dosis.js");

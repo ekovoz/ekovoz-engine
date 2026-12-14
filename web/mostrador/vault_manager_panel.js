@@ -252,8 +252,8 @@ export function renderVaultStorageManagerHtml({
       `</div>` +
       `<div class="vault-pack-actions">` +
       (!downloaded
-        ? `<button type="button" class="uls-chip vault-download-btn" data-vault-download="${escapeHtml(langCode)}" data-vault-url="${escapeHtml(url)}" aria-label="${escapeHtml(isEn ? `Download ${langCode}` : `Descargar ${langCode}`)}">${svgIcon("download", { size: 14 })} ${isEn ? "Get" : "Bajar"} ${isMatrix ? (isEn ? "matrix" : "matriz") : escapeHtml(langCode.toUpperCase())}</button>`
-        : `<button type="button" class="uls-chip vault-delete-btn" data-vault-delete="${escapeHtml(langCode)}" aria-label="${escapeHtml(isEn ? `Free ${langCode}` : `Liberar ${langCode}`)}">${isEn ? "Free" : "Quitar"} ${isMatrix ? (isEn ? "matrix" : "matriz") : escapeHtml(langCode.toUpperCase())}</button>`) +
+        ? `<button type="button" class="uls-chip vault-download-btn" data-vault-download="${escapeHtml(langCode)}" data-vault-url="${escapeHtml(url)}" aria-label="${escapeHtml(isEn ? `Download ${langCode}` : `Descargar ${langCode}`)}">${svgIcon("download", { size: 14 })} ${isEn ? (isMatrix ? "Download source texts" : `Download ${escapeHtml(langCode.toUpperCase())}`) : (isMatrix ? "Descargar textos originales" : `Descargar ${escapeHtml(langCode.toUpperCase())}`)}</button>`
+        : `<button type="button" class="uls-chip vault-delete-btn" data-vault-delete="${escapeHtml(langCode)}" aria-label="${escapeHtml(isEn ? `Free ${langCode}` : `Liberar ${langCode}`)}">${isEn ? (isMatrix ? "Remove source texts" : `Remove ${escapeHtml(langCode.toUpperCase())}`) : (isMatrix ? "Quitar textos originales" : `Quitar ${escapeHtml(langCode.toUpperCase())}`)}</button>`) +
       `</div>` +
       `</li>`
     );
@@ -288,11 +288,12 @@ export function renderVaultStorageManagerHtml({
     )
     .join("");
   const remainingRowsHtml = packWindow.items.map((lc) => renderPackRow(lc)).join("");
+  const cachedBooksCount = Array.isArray(cachedBooks) ? cachedBooks.length : 0;
   const showQuotaCap = totalQuota > 0 && totalQuota <= 512 * 1024 * 1024;
   const quotaSuffix = showQuotaCap ? ` / ${formatMegabytes(totalQuota)} (${pct}%)` : "";
   const summaryLabel = isEn
-    ? `On this device: ${installedBiblesCount} · In catalog: ${mergedLangs.length} · ${formatMegabytes(usedBytes)}${quotaSuffix}`
-    : `En este dispositivo: ${installedBiblesCount} · En catálogo: ${mergedLangs.length} · ${formatMegabytes(usedBytes)}${quotaSuffix}`;
+    ? `Complete Bibles: ${installedBiblesCount} · Cached chapters: ${cachedBooksCount} · In catalog: ${mergedLangs.length} · ${formatMegabytes(usedBytes)}${quotaSuffix}`
+    : `Biblias completas: ${installedBiblesCount} · Capítulos en caché: ${cachedBooksCount} · En catálogo: ${mergedLangs.length} · ${formatMegabytes(usedBytes)}${quotaSuffix}`;
   const standaloneReadersHtml = [
     ["es", "Español"],
     ["en", "English"],
@@ -316,7 +317,6 @@ export function renderVaultStorageManagerHtml({
       `</section>`
     : `<section id="vaultDiasporaZipsCard" class="ek-card ek-stack-xs ek-mt-xs" data-regional-zips="link"><a class="ek-meta" href="pdf/">${isEn ? "Browse regional offline bundles →" : "Explorar paquetes regionales por idioma →"}</a></section>`;
 
-  const cachedBooksCount = Array.isArray(cachedBooks) ? cachedBooks.length : 0;
   const clearArmed = Boolean(clearCacheArmed);
   const cachedBooksSummaryHtml =
     `<div id="vaultCachedBooksRow" class="ek-row-between ek-row-wrap ek-mt-xs" data-cached-books-count="${cachedBooksCount}">` +

@@ -204,10 +204,6 @@
     min-width: 0;
   }
 
-  .e2aa[hidden] {
-    display: none;
-  }
-
   .e2h {
     justify-content: space-between;
   }

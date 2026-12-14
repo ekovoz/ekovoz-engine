@@ -180,7 +180,7 @@ function resolveCorpusPackTier(pack = {}) {
 
 export function renderVerifiedCorpusPillsHtml(
   packs = [],
-  { activeLang = "es", activeTier = "all", query = "", uiLocale = "es", limit = 12 } = {},
+  { activeLang = "es", activeTier = "all", query = "", uiLocale = "es", limit = 6 } = {},
 ) {
   const isEnUi = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const cleanTier = String(activeTier || "all").trim();
@@ -531,15 +531,19 @@ export function bindCorpusPolyglotAndUiPreferences({
     bar.hidden = !anyVisible;
   };
   syncWorkLanguagesBarScope();
+  const hydratePickerOnOpen = () => {
+    syncWorkLanguagesBarScope();
+    projectOnDemandSilWindow(langFilterInput?.value || "").catch(() => { });
+    if (langFilterInput && typeof langFilterInput.focus === "function") {
+      setTimeout(() => { try { langFilterInput.focus({ preventScroll: true }); } catch { } }, 0);
+    }
+  };
   if (corpusDrawer && typeof corpusDrawer.addEventListener === "function") {
-    corpusDrawer.addEventListener("toggle", () => {
-      if (!corpusDrawer.open) return;
-      syncWorkLanguagesBarScope();
-      projectOnDemandSilWindow(langFilterInput?.value || "").catch(() => { });
-      if (langFilterInput && typeof langFilterInput.focus === "function") {
-        setTimeout(() => { try { langFilterInput.focus({ preventScroll: true }); } catch { } }, 0);
-      }
-    });
+    corpusDrawer.addEventListener("toggle", () => { if (corpusDrawer.open) hydratePickerOnOpen(); });
+  }
+  const corpusLangOpenBtn = getEl("sovereignCorpusLangBtn", targetDoc);
+  if (corpusLangOpenBtn && typeof corpusLangOpenBtn.addEventListener === "function") {
+    corpusLangOpenBtn.addEventListener("click", () => { hydratePickerOnOpen(); });
   }
 
   if (langFilterInput && typeof langFilterInput.addEventListener === "function") {

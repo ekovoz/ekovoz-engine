@@ -63,6 +63,7 @@ test("SLICE_EKO_HIG12_CLOSURE_01_workspace_bidi_and_pro_boards", async () => {
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/print_catalog_actions.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/inbox_relay_transport.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/support_contact_modal.js"));
+  assert.equal(SHELL_CORE_ASSETS.includes("/mostrador/reading_register_controls.js"), false, "DEB-HIG19-02: reading_register_controls.js must stay absorbed into register_control_view.js");
 
   // 7. LN:33 verb vs noun disambiguation (G2564 vs G3686 in MAT 1:23)
   const { formatHumanReadable15ColFields } = await import("../../web/mostrador/estudio.js");

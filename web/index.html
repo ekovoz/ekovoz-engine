@@ -109,6 +109,56 @@
                 <button type="button" id="toggleRollMode" class="uls-chip" data-i18n="mostrador.register.roll_toggle"
                     aria-pressed="false">Vista en página ↔ Rollo continuo</button>
             </div>
+            <div id="bibleRegisterSelector" class="appearance-group register-selector-group ek-row-wrap ek-mt-xs" role="group"
+                data-register-host="appearance" aria-label="Reading Register">
+                <button type="button" id="btnRegIntergeneracional" class="uls-chip"
+                    data-register="intergeneracional" data-i18n="mostrador.register.intergenerational" aria-pressed="true">Lectura clara contemporánea</button>
+                <button type="button" id="btnRegClasica" class="uls-chip" data-register="clasica"
+                    data-i18n="mostrador.register.classic" aria-pressed="false">Tradición clásica (1909)</button>
+                <button type="button" id="btnRegBilingue" class="uls-chip" data-register="bilingue"
+                    data-i18n="mostrador.register.bilingual" aria-pressed="false">Side-by-side bilingual (62/38)</button>
+                <select id="bibleBridgeLangSelect" aria-label="Bridge Language (62/38)">
+                    <option value="">Puente: Automático</option>
+                    <option value="es">Puente: ES</option>
+                    <option value="en">Puente: EN</option>
+                    <option value="fr">Puente: FR</option>
+                    <option value="pt">Puente: PT</option>
+                    <option value="ar">Puente: AR</option>
+                    <option value="hi">Puente: HI</option>
+                    <option value="id">Puente: ID</option>
+                    <option value="ru">Puente: RU</option>
+                    <option value="sw">Puente: SW</option>
+                    <option value="zh-Hans">Puente: ZH</option>
+                </select>
+            </div>
+            <div id="bibleOrthographyPills" class="chip-wrap-row ortho-pills-bar ek-mt-xs"
+                data-ortho-host="appearance" aria-label="Script Variants" hidden>
+                <button type="button" id="btnOrthoInali" class="uls-chip" data-i18n="ortho.inali" data-ortho="INALI"
+                    data-ortho-lang="stp" data-ortho-profile="INALI_2018">School orthography (INALI)</button>
+                <button type="button" id="btnOrthoTradicional" class="uls-chip" data-i18n="ortho.tradicional"
+                    data-ortho="Tradicional" data-ortho-lang="stp" data-ortho-profile="ILV_1950">Traditional
+                    orthography</button>
+                <button type="button" id="btnOrthoFonetica" class="uls-chip" data-i18n="ortho.fonetica"
+                    data-ortho="Fonética" data-ortho-lang="stp" data-ortho-profile="FONETICA_IPA">Everyday
+                    orthography
+                    (WhatsApp)</button>
+                <button type="button" id="btnOrthoBnBd" class="uls-chip" data-i18n-autonym="true" data-ortho="bn-BD"
+                    data-ortho-lang="bn" data-ortho-profile="bn-BD" hidden><span class="ek-iso-tag">BD</span> বাংলা
+                    বাংলাদেশ (ঈসা মসীহ)</button>
+                <button type="button" id="btnOrthoBnIn" class="uls-chip" data-i18n-autonym="true" data-ortho="bn-IN"
+                    data-ortho-lang="bn" data-ortho-profile="bn-IN" hidden><span class="ek-iso-tag">IN</span> বাংলা
+                    ভারত/প্রচলিত (প্রভু যীশু)</button>
+                <button type="button" id="btnOrthoArbTashkeel" class="uls-chip" data-i18n-autonym="true"
+                    data-ortho="TASHKEEL_STRIPPED" data-ortho-lang="arb" data-ortho-profile="TASHKEEL_STRIPPED"
+                    data-ortho-alt-profile="VOWELIZED" hidden><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 19h16M4 5h16M4 12h10"/></svg> العربية بدون تشكيل (Tashkeel ↔ Vocalizado)</button>
+                <button type="button" id="btnOrthoUznCyrl" class="uls-chip" data-i18n-autonym="true"
+                    data-ortho="CYRL" data-ortho-lang="uzn" data-ortho-profile="CYRL" data-ortho-alt-profile="LATN"
+                    hidden><span class="ek-iso-tag">UZ</span> Ўзбек Кирилл (CYRL ↔ LATN)</button>
+                <button type="button" id="btnOrthoTzmTfng" class="uls-chip" data-i18n-autonym="true"
+                    data-ortho="TFNG" data-ortho-lang="tzm" data-ortho-profile="TFNG" data-ortho-alt-profile="LATN"
+                    hidden>ⵣ ⵜⴰⵎⴰⵣⵉⵖⵜ Tifinagh
+                    (TFNG ↔ LATN)</button>
+            </div>
         </div>
     </header>
     <dialog id="languagePickerDialog" class="sovereign-dialog" closedby="closerequest" role="dialog" aria-modal="true"
@@ -152,56 +202,6 @@
                     <option value="sw">Kiswahili</option>
                     <option value="hau">Hausa</option>
                 </select>
-            </div>
-            <div id="bibleRegisterSelector" class="appearance-group register-selector-group ek-row-wrap ek-mb-sm" role="group"
-                data-register-host="dialog" aria-label="Reading Register">
-                <button type="button" id="btnRegIntergeneracional" class="uls-chip"
-                    data-register="intergeneracional" data-i18n="mostrador.register.intergenerational" aria-pressed="true">Lectura clara contemporánea</button>
-                <button type="button" id="btnRegClasica" class="uls-chip" data-register="clasica"
-                    data-i18n="mostrador.register.classic" aria-pressed="false">Tradición clásica (1909)</button>
-                <button type="button" id="btnRegBilingue" class="uls-chip" data-register="bilingue"
-                    data-i18n="mostrador.register.bilingual" aria-pressed="false">Side-by-side bilingual (62/38)</button>
-                <select id="bibleBridgeLangSelect" aria-label="Bridge Language (62/38)">
-                    <option value="">Puente: Automático</option>
-                    <option value="es">Puente: ES</option>
-                    <option value="en">Puente: EN</option>
-                    <option value="fr">Puente: FR</option>
-                    <option value="pt">Puente: PT</option>
-                    <option value="ar">Puente: AR</option>
-                    <option value="hi">Puente: HI</option>
-                    <option value="id">Puente: ID</option>
-                    <option value="ru">Puente: RU</option>
-                    <option value="sw">Puente: SW</option>
-                    <option value="zh-Hans">Puente: ZH</option>
-                </select>
-            </div>
-            <div id="bibleOrthographyPills" class="chip-wrap-row ortho-pills-bar ek-mb-sm"
-                data-ortho-host="dialog" aria-label="Script Variants" hidden>
-                <button type="button" id="btnOrthoInali" class="uls-chip" data-i18n="ortho.inali" data-ortho="INALI"
-                    data-ortho-lang="stp" data-ortho-profile="INALI_2018">School orthography (INALI)</button>
-                <button type="button" id="btnOrthoTradicional" class="uls-chip" data-i18n="ortho.tradicional"
-                    data-ortho="Tradicional" data-ortho-lang="stp" data-ortho-profile="ILV_1950">Traditional
-                    orthography</button>
-                <button type="button" id="btnOrthoFonetica" class="uls-chip" data-i18n="ortho.fonetica"
-                    data-ortho="Fonética" data-ortho-lang="stp" data-ortho-profile="FONETICA_IPA">Everyday
-                    orthography
-                    (WhatsApp)</button>
-                <button type="button" id="btnOrthoBnBd" class="uls-chip" data-i18n-autonym="true" data-ortho="bn-BD"
-                    data-ortho-lang="bn" data-ortho-profile="bn-BD" hidden><span class="ek-iso-tag">BD</span> বাংলা
-                    বাংলাদেশ (ঈসা মসীহ)</button>
-                <button type="button" id="btnOrthoBnIn" class="uls-chip" data-i18n-autonym="true" data-ortho="bn-IN"
-                    data-ortho-lang="bn" data-ortho-profile="bn-IN" hidden><span class="ek-iso-tag">IN</span> বাংলা
-                    ভারত/প্রচলিত (প্রভু যীশু)</button>
-                <button type="button" id="btnOrthoArbTashkeel" class="uls-chip" data-i18n-autonym="true"
-                    data-ortho="TASHKEEL_STRIPPED" data-ortho-lang="arb" data-ortho-profile="TASHKEEL_STRIPPED"
-                    data-ortho-alt-profile="VOWELIZED" hidden><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 19h16M4 5h16M4 12h10"/></svg> العربية بدون تشكيل (Tashkeel ↔ Vocalizado)</button>
-                <button type="button" id="btnOrthoUznCyrl" class="uls-chip" data-i18n-autonym="true"
-                    data-ortho="CYRL" data-ortho-lang="uzn" data-ortho-profile="CYRL" data-ortho-alt-profile="LATN"
-                    hidden><span class="ek-iso-tag">UZ</span> Ўзбек Кирилл (CYRL ↔ LATN)</button>
-                <button type="button" id="btnOrthoTzmTfng" class="uls-chip" data-i18n-autonym="true"
-                    data-ortho="TFNG" data-ortho-lang="tzm" data-ortho-profile="TFNG" data-ortho-alt-profile="LATN"
-                    hidden>ⵣ ⵜⴰⵎⴰⵣⵉⵖⵜ Tifinagh
-                    (TFNG ↔ LATN)</button>
             </div>
             <div>
                 <div id="corpusTabPanelBibles" role="region" aria-label="262 Verified Bibles and 7,164 Languages">
@@ -628,7 +628,7 @@
         <div id="stickyDrawerContextHeader" class="sticky-drawer-context-header" hidden>
             <span id="stickyActiveVersePill">JHN 1:1</span>
             <div class="ek-row-wrap">
-                <button type="button" id="btnStickyJumpToCanvas" class="uls-chip" data-i18n="nav.jumpToCanvas">↑
+                <button type="button" id="btnStickyJumpToCanvas" class="uls-chip" data-i18n="nav.jumpToCanvas" hidden>↑
                     Volver al texto</button>
                 <button type="button" id="btnCloseMobileSheet" class="uls-chip mobile-sheet-close-btn"
                     data-i18n-autonym="true" aria-label="Cerrar panel">✕</button>
@@ -641,11 +641,10 @@
             <nav id="studyHarelSubtabsBar" class="subtabs-bar" role="tablist"
                 aria-label="Word Study and Philology Subtabs">
                 <button type="button" id="btnStudySubtabWords" class="uls-chip" role="tab" data-study-subtab-btn="words"
-                    data-i18n="study.subtab.words" aria-selected="true" aria-pressed="true">1. Words (15-Col) &amp;
-                    Lexicon</button>
+                    data-i18n="study.subtab.words" aria-selected="true" aria-pressed="true">1. Palabras</button>
                 <button type="button" id="btnStudySubtabRosetta" class="uls-chip" role="tab"
                     data-study-subtab-btn="rosetta" data-i18n="study.subtab.diachronic" aria-selected="false"
-                    aria-pressed="false">2. Strata &amp; Glosses</button>
+                    aria-pressed="false">2. Contexto</button>
                 <button type="button" id="btnStudySubtabCalibrate" class="uls-chip" role="tab"
                     data-study-subtab-btn="calibrate" data-i18n="study.subtab.calibrate" aria-selected="false"
                     aria-pressed="false">3. Ortografía y época</button>
@@ -660,13 +659,13 @@
                     aria-selected="true" tabindex="0">Paralelos AT↔NT</button>
                 <button type="button" role="tab" class="uls-chip" data-i18n-autonym="true"
                     data-stratum-target="studyOnomasticonAccordion"
-                    aria-selected="false" tabindex="-1">Onomasticon 3,657</button>
+                    aria-selected="false" tabindex="-1">Nombres propios (3,657)</button>
                 <button type="button" role="tab" class="uls-chip" data-i18n-autonym="true"
                     data-stratum-target="studyUbsAccordion"
-                    aria-selected="false" tabindex="-1">6 Tradiciones UBS</button>
+                    aria-selected="false" tabindex="-1">Ediciones clásicas (6)</button>
                 <button type="button" role="tab" class="uls-chip" data-i18n-autonym="true"
                     data-stratum-target="studyRealiaAccordion"
-                    aria-selected="false" tabindex="-1">Realia y contexto</button>
+                    aria-selected="false" tabindex="-1">Cultura y medidas</button>
             </div>
             <div id="studyStrataPanelsHost" data-study-subtab-panel="rosetta" hidden>
                 <details id="studyTskFormulaicAccordion" class="r9-stratum-accordion">
@@ -677,22 +676,22 @@
                 </details>
                 <div id="nsm65StratumCard"></div>
                 <section id="studyUbsAccordion" class="r9-stratum-accordion" hidden>
-                    <h4 data-i18n="study.acc.ubs">UBS 6 Bicanonical Traditions</h4>
+                    <h4 data-i18n="study.acc.ubs">Ediciones clásicas (6)</h4>
                     <div id="studyUbsComparatorHost"></div>
                 </section>
                 <section id="studyOnomasticonAccordion" class="r9-stratum-accordion" hidden>
-                    <h4 data-i18n="study.acc.onomasticon">Onomasticon (3,657 Proper Names)</h4>
+                    <h4 data-i18n="study.acc.onomasticon">Nombres propios (3,657)</h4>
                     <div id="studyOnomasticonExplorerHost"></div>
                 </section>
                 <section id="studyRealiaAccordion" class="r9-stratum-accordion" hidden>
-                    <h4 data-i18n="study.acc.realia">Biblical Culture, Objects &amp; Measures (1,800)</h4>
+                    <h4 data-i18n="study.acc.realia">Cultura, objetos y medidas (1,800)</h4>
                     <div id="realiaMetrologyStratumCard"></div>
                 </section>
             </div>
             <div id="bibleAnalyticalThermometerPanel" data-study-subtab-panel="calibrate" hidden></div>
             <details id="studyOrthographyAccordion" class="r9-stratum-accordion" data-study-subtab-panel="calibrate"
                 hidden>
-                <summary data-i18n="study.acc.orthography">Conditional Orthography &amp; Scriptio Continua</summary>
+                <summary data-i18n="study.acc.orthography">Ortografía y escritura</summary>
                 <div id="wfstAndScriptioContinuaHost"></div>
             </details>
             <div id="proBovedaStudyAccordionSlot" data-study-subtab-panel="calibrate" hidden></div>
@@ -702,7 +701,7 @@
                     <option value="roots" data-i18n="rosetta.filter.roots">1. Semitic Consonantal Roots</option>
                     <option value="cognates" data-i18n="rosetta.filter.cognates">2. LXX ↔ MT Cognate Bridge</option>
                     <option value="ketiv_qere" data-i18n="rosetta.filter.ketiv">Variantes de lectura hebrea (1,318)</option>
-                    <option value="versification" data-i18n="rosetta.filter.versification">ENG/ORG Versification (1,842)
+                    <option value="versification" data-i18n="rosetta.filter.versification">Numeración de versículos (1,842)
                     </option>
                     <option value="tr_supplement" data-i18n="rosetta.filter.tr">Byzantine / Traditional Supplement (512)</option>
                     <option value="surface_variant" data-i18n="rosetta.filter.variant">Textual Variant (284)</option>
@@ -747,6 +746,14 @@
                         <option value="3">Biblia completa (66 libros)</option>
                     </select>
                 </label>
+                <div id="printUnified13Plus2Host" data-print-subtab-panel="doses" data-print-step="1"></div>
+                <div data-print-subtab-panel="doses" data-print-step="1" data-slot-order="3">
+                    <label class="hig-toggle-row">
+                        <input type="checkbox" id="chkStealthPackMode" class="hig-switch">
+                        <span data-i18n="print.stealthMode">Discreet copy (neutral cover &amp; filename)</span>
+                    </label>
+                    <div id="stealthClassCReceiptHost" class="class-c-stealth-receipt" role="status" hidden></div>
+                </div>
                 <div class="dose-card" data-dose="1">
                     <div class="dose-card-meta">
                         <strong data-i18n="dose.1.title">Dose 1 · Sheets around this verse</strong>
@@ -776,13 +783,7 @@
                 </div>
             </div>
             <div id="printFieldPdfsHost" data-print-subtab-panel="doses"></div>
-            <div id="printUnified13Plus2Host" data-print-subtab-panel="doses" data-print-step="1"></div>
             <div data-print-subtab-panel="doses" data-print-step="1" data-slot-order="3">
-                <label class="hig-toggle-row">
-                    <input type="checkbox" id="chkStealthPackMode" class="hig-switch">
-                    <span data-i18n="print.stealthMode">Discreet copy (neutral cover &amp; filename)</span>
-                </label>
-                <div id="stealthClassCReceiptHost" class="class-c-stealth-receipt" role="status" hidden></div>
                 <button type="button" id="btnPrintCssPagedMedia" class="uls-chip"
                     data-i18n="print.btn.cssPagedMedia">Print from browser</button>
             </div>
@@ -873,28 +874,23 @@
                 <div id="tallerArtifactsDynamicList" class="taller-artifacts-dynamic-list"></div>
             </div>
         </section>
-        <!-- Drawer 4: Share Passage & Postal A6 -->
+        <!-- Drawer 4: Share Passage, Portable HTML & Postal A6 -->
         <section id="bibleShareAndAuditSheet" class="apple-sheet" data-sheet="share" hidden>
             <h3 class="sr-only" data-i18n="mostrador.door.share">Compartir</h3>
             <div class="ek-row-wrap">
                 <button type="button" id="btnCopyDirectShareLink" class="uls-chip"
                     data-i18n="share.btn.copyLink">Copiar enlace directo a este pasaje</button>
+                <button type="button" id="btnShareQuine" class="uls-chip"
+                    data-i18n="mostrador.offline.save_cta">Export portable HTML copy (USB / Bluetooth)</button>
             </div>
             <div id="shareOpenGraphCardPanel" data-slot-order="0"></div>
             <div id="stationeryCardPanel" class="ek-card ek-mt-sm" data-slot-order="1" data-status-visible="true"></div>
         </section>
-        <!-- Drawer 5: Offline Library, Portable HTML & Fonts Vault -->
+        <!-- Drawer 5: Offline Library & Fonts Vault -->
         <section id="bibleOfflineLibrarySheet" class="apple-sheet ek-stack-sm" data-sheet="offline" hidden>
             <h3 class="sr-only" data-i18n="mostrador.door.offline">Sin conexión</h3>
             <div id="vaultStorageManagerHost"></div>
-            <div>
-                <button type="button" id="btnShareQuine" class="uls-chip"
-                    data-i18n="mostrador.offline.save_cta">Export portable HTML copy (USB / Bluetooth)</button>
-            </div>
-            <details id="shareOfflinePacksDetails" class="r9-stratum-accordion">
-                <summary class="ek-title-sm" data-i18n="share.packs.details_title">Más idiomas sin conexión (261)</summary>
-                <div id="offlinePacksCatalogPanel"></div>
-            </details>
+            <div id="offlinePacksCatalogPanel"></div>
             <details id="shareFontVaultDetails" class="r9-stratum-accordion">
                 <summary class="ek-title-sm" data-i18n="share.fonts.details_title">Tipografías para leer e imprimir sin conexión (34 fuentes)</summary>
                 <div id="editorialFontPackVaultPanel"></div>

@@ -24,7 +24,7 @@ function esc(val) {
 export const IMPROVE_I18N_FALLBACKS = {
   "workshop.subtab.patch": "1. Suggest",
   "workshop.subtab.ladder": "2. To review",
-  "workshop.subtab.audit": "3. Send",
+  "workshop.subtab.audit": "2. Send",
   "improve.title": "Suggest a translation improvement",
   "improve.subtitle": "Anonymous community contribution · No account required",
   "improve.current": "Current verse text:",
@@ -37,7 +37,7 @@ export const IMPROVE_I18N_FALLBACKS = {
 export const IMPROVE_I18N_FALLBACKS_ES = {
   "workshop.subtab.patch": "1. Sugerir",
   "workshop.subtab.ladder": "2. Por revisar",
-  "workshop.subtab.audit": "3. Enviar",
+  "workshop.subtab.audit": "2. Enviar",
   "improve.title": "Sugerir una mejora de traducción",
   "improve.subtitle": "Aporte comunitario anónimo · Sin cuenta ni correo",
   "improve.current": "Texto actual del versículo:",

@@ -120,8 +120,8 @@ export function renderAuthenticityAndLicenseSheetHtml({
   const license = String(prov.license || prov.license_primary || "CC0 1.0");
   const statusState = "verified";
   const pendingText = isEn
-    ? "CC0 Public Domain · Verified locally"
-    : "Edición libre CC0 · Verificada localmente";
+    ? "Public domain verified locally"
+    : "Edición libre verificada localmente";
   const datosAuthHref = `datos/?work=${encodeURIComponent(activeWork)}&lang=${encodeURIComponent(activeLang)}#autenticidad`;
   return (
     `<div id="authenticityLicenseIsolationNotice" class="ek-mt-xs ek-stack-xs ek-text-secondary" data-authenticity-unified="true" data-authenticity-isolated="true" data-authenticity-state="${statusState}" data-primary-cta="btnVerifyEd25519Signature" data-work="${escapeHtml(activeWork)}" data-lang="${escapeHtml(activeLang)}">` +

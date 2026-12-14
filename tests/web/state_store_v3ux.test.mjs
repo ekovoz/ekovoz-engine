@@ -202,7 +202,7 @@ test("SLICE_EKO_V3UX_05_06_07_native_dialog_opener_focus_restore_backdrop_and_no
 });
 
 test("SLICE_EKO_V3UX_06_07_sovereign_corpus_lang_tabs_and_store_dom_projection", async () => {
-  const langDrawer = { id: "bibleLanguageAndRegisterDrawer", open: false };
+  const langDrawer = { id: "languagePickerDialog", open: false };
   let corpusClicks = 0;
   const corpusListeners = {};
   const corpusBtn = {
@@ -223,7 +223,7 @@ test("SLICE_EKO_V3UX_06_07_sovereign_corpus_lang_tabs_and_store_dom_projection",
     },
     getElementById(id) {
       if (id === "sovereignCorpusLangBtn") return corpusBtn;
-      if (id === "bibleLanguageAndRegisterDrawer") return langDrawer;
+      if (id === "languagePickerDialog" || id === "bibleLanguageAndRegisterDrawer") return langDrawer;
       if (id === "btnCorpusTabBibles") return tabBibles;
       if (id === "corpusTabPanelBibles") return panelBibles;
       return null;

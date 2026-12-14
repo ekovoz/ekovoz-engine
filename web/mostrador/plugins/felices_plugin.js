@@ -48,10 +48,17 @@ export function createFelicesWorkPlugin({ defaultStageMount } = {}) {
       const resolve = typeof getEl === "function" ? getEl : (id) => targetDoc?.getElementById?.(id) || null;
       return { mounted: Boolean(resolve("appearancePopover")), workId: "felices" };
     },
-    mountPrint({ targetDoc, getEl }) {
+    mountPrint({ state = {}, targetDoc, getEl }) {
       const resolve = typeof getEl === "function" ? getEl : (id) => targetDoc?.getElementById?.(id) || null;
       const host = resolve("evangeliosHostedPrintSheetHost");
       if (host) host.hidden = true;
+      const sheetEl = resolve("biblePrintEditionsSheet");
+      if (sheetEl) {
+        const lCode = String(state?.lang || "es").toLowerCase();
+        const isRtl = /^(ar|fa|ur|he|ps|sd|ug)/.test(lCode);
+        sheetEl.setAttribute?.("data-felices-rtl", isRtl ? "true" : "false");
+        sheetEl.setAttribute?.("data-print-work-mode", "felices");
+      }
       return { mounted: true, workId: "felices", printMode: "plate-and-booklet" };
     },
     mountStudy({ state }) {

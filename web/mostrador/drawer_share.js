@@ -99,8 +99,6 @@ export function hydrateShareAndAuditDrawerPanel(ctx = {}) {
     shareSheetEl.setAttribute?.("data-work-share-target", workAdapter.shareTarget || "biblia_quine");
     shareSheetEl.setAttribute?.("data-unified-offline-vault", "true");
   }
-  const sharePacksDetailsEl = getEl("shareOfflinePacksDetails", targetDoc);
-  sharePacksDetailsEl?.setAttribute?.("data-vault-unified", "true");
   bindAuthenticitySheetIsolation({ targetDoc, getEl });
   const authHost = getEl("editorialProvenanceCardHost", targetDoc);
   if (authHost && typeof targetDoc?.createElement === "function") {

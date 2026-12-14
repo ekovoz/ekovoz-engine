@@ -33,6 +33,9 @@ const TIER_1_ARCHAIC_LEXICON = [
   ["galardón", "recompensa"],
   ["ósculo", "beso"],
   ["aproche", "acerque"],
+  ["potestad", "autoridad"],
+  ["empero", "pero"],
+  ["diese", "diera"],
 ];
 
 const TIER_2_MORPHOLOGICAL_RULES = [
@@ -343,6 +346,8 @@ export function modernizeVerseDiachronic(
 
   // Etapa 0 (D2-V2E / 2B+): Apertura en doble mayúscula 1909, ortografía RAE-1959 y giros hase / de con
   const preNormalized = out
+    .replace(/(?<![\p{L}\p{N}])EN el principio(?![\p{L}\p{N}])/gu, "En el principio")
+    .replace(/(?<![\p{L}\p{N}])mas las tinieblas(?![\p{L}\p{N}])/gu, "pero las tinieblas")
     .replace(/(?<![\p{L}\p{N}])Y HE AQUÍ que(?![\p{L}\p{N}])/gu, "Y miren que")
     .replace(/(?<![\p{L}\p{N}])Y HE AQUÍ(?![\p{L}\p{N}])/gu, "Y miren,")
     .replace(/(?<![\p{L}\p{N}])Y HE aquí que(?![\p{L}\p{N}])/gu, "Y miren que")

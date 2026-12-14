@@ -85,8 +85,11 @@ test("SLICE_EKO_HIG10_16: Persecution print funnel <15s, Class-C stealth, SVG du
   // 8. Zero ProtonMail in support_contact_modal.js & authenticity_lab.js
   const supportSrc = fs.readFileSync(path.join(WEB_DIR, "mostrador/support_contact_modal.js"), "utf8");
   const authLabSrc = fs.readFileSync(path.join(WEB_DIR, "datos/authenticity_lab.js"), "utf8");
+  const datosIndexSrc = fs.readFileSync(path.join(WEB_DIR, "datos/index.html"), "utf8");
   assert.doesNotMatch(supportSrc, /ProtonMail/);
   assert.doesNotMatch(authLabSrc, /ProtonMail/);
+  assert.doesNotMatch(authLabSrc, /OpticalABI|CoreScore|Fonts28|CRDT WAL/);
+  assert.equal((datosIndexSrc.match(/<details\b[^>]*class="[^"]*\br9-stratum-accordion\b/g) || []).length, 5, "/datos/ must have strictly 5 top-level accordions");
   const catalogSrc = fs.readFileSync(path.join(REPO_ROOT, "crates/xtask/src/web_data/catalog_builder.rs"), "utf8");
   assert.match(catalogSrc, /"books_count":\s*(?:books_count|entry\.expected_books)/);
 });

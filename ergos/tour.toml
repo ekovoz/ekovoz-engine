@@ -9,6 +9,7 @@ id            = "01_cromo_unificado"
 name          = "Cromo Global Superior y Lectura Foveal"
 smoke         = true
 path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=GEN.1.1"
+action_js     = "(() => { const ids = ['tabWorkBiblia','languagePickerDialog','btnCorpusTabBibles','btnCorpusTabExplorer','bibleCoordinateCompassModal','btnCompassTabBooks','btnCompassTabConcordance','btnCompassTabTrails','authenticityAuditDialog','supportContactDialog']; return ids.every((id) => Boolean(document.getElementById(id))); })()"
 wait_selector = "html[data-ekovoz-ready='true']"
 
 [[acts]]
@@ -16,7 +17,7 @@ id            = "02_estudio_pasaje"
 name          = "Gaveta Estudiar · Léxico ligado al pasaje"
 smoke         = true
 path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=ROM.8.28&sheet=study&subtab=words"
-action_js     = "(() => { const s = document.getElementById('bibleEasyDrawerPanel'); const o = document.getElementById('bibleEasyDrawer'); if (s && s.hidden && o) o.click(); return Boolean(s && !s.hidden); })()"
+action_js     = "(() => { const s = document.getElementById('bibleEasyDrawerPanel'); const o = document.getElementById('bibleEasyDrawer'); if (s && s.hidden && o) o.click(); const tabsOk = ['btnStudySubtabWords','btnStudySubtabRosetta','btnStudySubtabCalibrate'].every((id) => Boolean(document.getElementById(id))); return Boolean(s && !s.hidden && tabsOk); })()"
 wait_selector = "#bibleEasyDrawerPanel"
 
 [[acts]]
@@ -24,14 +25,14 @@ id            = "03_imprimir_dosis"
 name          = "Gaveta Imprimir · Alcance y Copia Discreta"
 smoke         = true
 path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=GEN.1.1&sheet=print&subtab=doses"
-action_js     = "(() => { const s = document.getElementById('biblePrintEditionsSheet'); const o = document.getElementById('btnOpenPrintEditionsSheet'); if (s && s.hidden && o) o.click(); return Boolean(s && !s.hidden); })()"
+action_js     = "(() => { const s = document.getElementById('biblePrintEditionsSheet'); const o = document.getElementById('btnOpenPrintEditionsSheet'); if (s && s.hidden && o) o.click(); const tabsOk = ['btnPrintSubtabDoses','btnPrintSubtabImposition'].every((id) => Boolean(document.getElementById(id))); return Boolean(s && !s.hidden && tabsOk); })()"
 wait_selector = "#biblePrintEditionsSheet"
 
 [[acts]]
 id            = "04_taller_comunitario"
 name          = "Gaveta Taller · 3 pasos de corrección"
 path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=ROM.1.16&sheet=field&subtab=patch"
-action_js     = "(() => { const s = document.getElementById('bibleFieldWorkshopSheet'); const o = document.getElementById('btnOpenFieldWorkshopSheet'); if (s && s.hidden && o) o.click(); return Boolean(s && !s.hidden); })()"
+action_js     = "(() => { const s = document.getElementById('bibleFieldWorkshopSheet'); const o = document.getElementById('btnOpenFieldWorkshopSheet'); if (s && s.hidden && o) o.click(); const tabsOk = ['btnWorkshopSubtabPatch','btnWorkshopSubtabLadder','btnWorkshopSubtabAudit'].every((id) => Boolean(document.getElementById(id))); return Boolean(s && !s.hidden && tabsOk); })()"
 wait_selector = "#bibleFieldWorkshopSheet"
 
 [[acts]]
@@ -47,7 +48,7 @@ id            = "06_felices_27_laminas"
 name          = "Los Felices · Escenario con PDFs 1-clic"
 smoke         = true
 path_or_hash  = "/index.html?work=felices&lang=es&ui=es&plate=24"
-action_click  = "#tabWorkFelices"
+action_js     = "(() => { const tab = document.getElementById('tabWorkFelices'); if (tab) tab.click(); return Boolean(document.getElementById('felicesSovereignSection') && document.getElementById('plateModal') && document.getElementById('previewModal')); })()"
 wait_selector = "#felicesSovereignSection"
 
 [[acts]]

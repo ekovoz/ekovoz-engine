@@ -113,8 +113,8 @@ export function mountOfflineFontVaultSubpanel({
     `<section id="offlineSimplexAndDiasporaZipsSummary" class="ek-card-muted ek-mt-xs" data-offline-package-tiers="true">` +
     `<div class="ek-row-wrap"><strong class="ek-title-sm">${isEn ? "Quick offline downloads" : "Descargas rápidas sin conexión"}</strong> ${ooniBadge}</div>` +
     `<p class="ek-meta ek-m-0">${isEn
-      ? `Gospel of John (≤ 2.5 MB, ${escapeHtml(String(state?.lang || "es").toUpperCase())}) · 7 regional ZIPs · ${effectiveFontCount} offline fonts`
-      : `Evangelio de Juan (≤ 2.5 MB, ${escapeHtml(String(state?.lang || "es").toUpperCase())}) · 7 ZIPs regionales · ${effectiveFontCount} fuentes sin conexión`}</p>` +
+      ? `Gospel of John (≤ 2.5 MB, ${escapeHtml(String(state?.lang || "es").toUpperCase())}) — single offline booklet ready to share`
+      : `Evangelio de Juan (≤ 2.5 MB, ${escapeHtml(String(state?.lang || "es").toUpperCase())}) — cuadernillo rápido listo para compartir`}</p>` +
     `<div class="ek-row-wrap ek-mt-xs"><button type="button" id="btnCheckMirrorAvailability" class="uls-chip">${isEn ? "Check mirror status" : "Verificar espejos"}</button></div>` +
     (state?.distributionMirrors?.direct_simplex_pdfs
       ? (() => {

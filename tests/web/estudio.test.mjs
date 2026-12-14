@@ -19,6 +19,7 @@ import {
   resolveLxxMtCognateBridge,
   resolveParatextEngOrgMapping,
   resolveRegionalBridgeLanguage21,
+  sanitizePublicAttribution,
 } from "../../web/mostrador/estudio.js";
 import { projectCrossWorkCoordinate } from "../../web/mostrador/cross_work_bridge.js";
 import { resolveEchoCascade4Level } from "../../web/mostrador/evangelios_v2_core.js";
@@ -996,4 +997,16 @@ test("SLICE_HIG4_B02: Study drawer projects strictly 1 active stratum panel at a
   const activeCount = stratumIds.filter((id) => panels.get(id).hidden === false).length;
   assert.equal(activeCount, 1, "Only 1 study stratum panel must remain expanded at once");
   assert.equal(leipzigHost.attrs["data-single-active-stratum"], "studyTskFormulaicAccordion");
+});
+
+test("SLICE_HIG19B_01: sanitizePublicAttribution preserves balanced (CC BY 4.0) without truncation", () => {
+  const mixed = sanitizePublicAttribution("OpenScriptures Hebrew, MACULA Greek (CC BY 4.0), STEPBible (CC BY 4.0)");
+  assert.equal(mixed, "OpenScriptures Hebrew · STEPBible (CC BY 4.0)");
+  assert.doesNotMatch(mixed, /(?:^|[^\d])\.0\)|\)\.0\)/);
+
+  const singleLicense = sanitizePublicAttribution("STEPBible Data (CC BY 4.0) · UBSICAP (CC BY 4.0)");
+  assert.equal(singleLicense, "STEPBible Data (CC BY 4.0)");
+
+  const allInternal = sanitizePublicAttribution("MACULA Greek (CC BY 4.0) · CONCEPTICON:123");
+  assert.match(allInternal, /\(Hebreo, Griego y NSM-65 · CC BY 4\.0 \/ CC0\)/);
 });

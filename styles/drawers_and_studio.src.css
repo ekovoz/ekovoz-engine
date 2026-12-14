@@ -139,7 +139,20 @@
 @layer components {
 
   .vault-pack-row {
+    display: flex;
     flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .45rem;
+  }
+
+  .vault-pack-info {
+    min-width: 0;
+    flex: 1 1 200px;
+  }
+
+  .vault-pack-info .ek-badge-compact {
+    white-space: nowrap;
   }
 
   .vault-download-btn,
@@ -156,7 +169,6 @@
     min-width: 0;
   }
 
-  #offlinePacksCatalogPanel,
   #editorialFontPackVaultPanel {
     max-height: 36vh;
     overflow-y: auto;
@@ -490,14 +502,6 @@
     border-radius: 8px;
     cursor: pointer;
     min-height: 48px;
-  }
-
-  #bibleLanguageAndRegisterDrawer>summary {
-    display: none;
-  }
-
-  #bibleLanguageAndRegisterDrawer:not([open])>div {
-    display: none;
   }
 
   details.r9-stratum-accordion:not([open])>:not(summary),
@@ -960,8 +964,7 @@
     text-decoration: none;
   }
 
-  #appearancePopover:not([hidden]),
-  #bibleLanguageAndRegisterDrawer[open] {
+  #appearancePopover:not([hidden]) {
     background: var(--cb);
     border: var(--bd1);
     border-radius: 14px;

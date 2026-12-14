@@ -210,11 +210,12 @@ export function renderUnified13Plus2SelectorHtml({
     const title = isEn ? (ed.labelEn || ed.label || ed.id) : (ed.label || ed.id);
     return `<option value="${escapeHtml(ed.id)}"${sel}>${escapeHtml(title)}</option>`;
   }).join("");
+  const isHighVisibility = curId.startsWith("13_") || curId.includes("baja_vision");
   return (
     `<div id="printUnified13Plus2Card" class="ek-stack-xs ek-mt-xs" data-print-catalog-unified="13+2">` +
     `<label class="ek-label-sm" for="printEdition13Plus2Select">${svgIcon("sliders", { size: 14 })} ${isEn ? "Edition style (Pastoral · Reading · Large print · Interlinear)" : "Estilo de edición (Pastoral · Lectura · Letra grande · Interlineal)"}</label>` +
     `<select id="printEdition13Plus2Select" class="ek-select-compact">${opts}</select>` +
-    `<p id="printBrailleWebFallbackNote" class="ek-meta ek-m-0" data-braille-redirect="13_contraste_extremo_baja_vision" data-profile-id="13_baja_vision_18pt">` +
+    `<p id="printBrailleWebFallbackNote" class="ek-meta ek-m-0" data-braille-redirect="13_contraste_extremo_baja_vision" data-profile-id="13_baja_vision_18pt"${isHighVisibility ? "" : " hidden"}>` +
     `${isEn
       ? "High visibility: 18 pt large print and high contrast"
       : "Alta visibilidad: letra grande (18 pt) y alto contraste para imprimir"}</p>` +

@@ -1,5 +1,9 @@
 /* chrome_and_reading.src.css — Plan HIG13 (D1-HIG13, D6-HIG13, D13-HIG13) */
 @layer layout {
+  html {
+    scroll-padding-top: 64px;
+  }
+
   .top-bar-shell {
     position: relative;
     width: 100%;
@@ -90,7 +94,11 @@
   }
 
   @media (min-width:768px) {
-    .top-bar-shell {
+    html {
+    scroll-padding-top: 64px;
+  }
+
+  .top-bar-shell {
       padding: .1rem .5rem;
       min-height: 48px;
       max-height: 56px;
@@ -109,7 +117,7 @@
     z-index: 98;
     display: flex;
     flex-direction: column;
-    gap: .3rem;
+    gap: .35rem;
     padding: .5rem;
     background: var(--cb);
     border: var(--bd1);
@@ -161,6 +169,12 @@
     border: var(--bd1);
     border-radius: 16px;
     background: var(--cb);
+    font-size: calc(1rem * var(--bible-font-scale, 1));
+  }
+
+  #evangeliosV2Host [data-eva-action="toggle-opts"],
+  #evangeliosV2Host .e2aa {
+    display: none;
   }
 
   #bibleSovereignSection,
@@ -808,9 +822,8 @@
       bottom: 0;
       z-index: 94;
       width: auto;
-      max-height: 52px;
+      height: 52px;
       box-sizing: border-box;
-      min-height: 52px;
       padding: .1rem .15rem calc(.1rem + env(safe-area-inset-bottom, 0));
       background: var(--cb);
       border-top: var(--bd1);
@@ -841,7 +854,7 @@
       text-overflow: ellipsis;
     }
     #sovereignWorkActions .ek-ico { width: 13px; height: 13px; flex-shrink: 0; }
-    #moreWorkActionsPopover:not([hidden]) { top: auto; bottom: calc(100% + 6px); right: 0; z-index: 110; }
+    #moreWorkActionsPopover:not([hidden]) { top: auto; bottom: calc(100% + 6px); z-index: 110; }
     #sovereignWorkTabs>button, .language-region-pill-group>button { padding: .12rem .22rem; font-size: .66rem; white-space: nowrap; }
     .language-region-pill-group>button { flex-shrink: 0; }
     #sovereignCorpusLangBtn { flex: 0 1 92px; max-width: 96px; overflow: hidden; text-overflow: ellipsis; }

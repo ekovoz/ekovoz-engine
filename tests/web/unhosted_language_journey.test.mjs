@@ -180,6 +180,7 @@ describe("OLA-LC1 E2E Oracle: unhosted language journey (tzh, hch/Wixarika, amh)
     };
     let navigatedLang = null;
     const els = {
+      languagePickerDialog: drawer,
       bibleLanguageAndRegisterDrawer: drawer,
       sovereignCorpusLangBtn: corpusBtn,
       polyglotRecycledListHost: windowHost,

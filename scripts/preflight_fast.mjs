@@ -184,6 +184,24 @@ export async function runPreflightFast({
     });
   } else {
     const capText = fs.readFileSync(capPath, "utf8");
+    const capLines = capText.split(/\r?\n/);
+    let inSection = false;
+    capLines.forEach((rawLine, idx) => {
+      const trimmed = rawLine.trim();
+      if (!trimmed || trimmed.startsWith("#")) return;
+      if (trimmed.startsWith("[")) {
+        inSection = true;
+        return;
+      }
+      if (!inSection && /^[A-Za-z0-9_]+\s*=/.test(trimmed)) {
+        pushFinding({
+          rule: "ui_capabilities_top_level_key",
+          severity: "error",
+          file: `web/ui_capabilities.toml:${idx + 1}`,
+          message: `Clave TOML desplazada fuera de tabla: '${trimmed}'`,
+        });
+      }
+    });
     const caps = extractTomlCapabilities(capText);
     const seenSelectors = new Map();
     const corpus = collectSearchableWebCorpus(rootDir);
@@ -218,6 +236,36 @@ export async function runPreflightFast({
             message: `Modulo '${cap.module}' de capability '${cap.id}' no existe en web/`,
           });
         }
+      }
+    }
+  }
+
+  // 2b. Cruce estatico CSS :not([open]) vs etiqueta HTML real (evita vaciado por migracion <details> -> <div>)
+  const indexHtmlForCss = fs.existsSync(path.join(rootDir, "web", "index.html"))
+    ? fs.readFileSync(path.join(rootDir, "web", "index.html"), "utf8")
+    : "";
+  const cssForCheckPath = path.join(rootDir, "web", "mostrador.css");
+  const stylesDirPath = path.join(rootDir, "styles");
+  const cssInputs = [];
+  if (fs.existsSync(cssForCheckPath)) cssInputs.push(["web/mostrador.css", fs.readFileSync(cssForCheckPath, "utf8")]);
+  if (fs.existsSync(stylesDirPath)) {
+    for (const ent of fs.readdirSync(stylesDirPath, { withFileTypes: true })) {
+      if (ent.isFile() && ent.name.endsWith(".css")) {
+        cssInputs.push([`styles/${ent.name}`, fs.readFileSync(path.join(stylesDirPath, ent.name), "utf8")]);
+      }
+    }
+  }
+  for (const [cssRel, cssTxt] of cssInputs) {
+    for (const m of cssTxt.matchAll(/#([A-Za-z0-9_-]+)\s*:not\(\[open\]\)/g)) {
+      const targetId = m[1];
+      const tagMatch = indexHtmlForCss.match(new RegExp(`<([A-Za-z0-9-]+)\\b[^>]*\\bid=["']${targetId}["']`, "i"));
+      if (tagMatch && !/^(details|dialog)$/i.test(tagMatch[1])) {
+        pushFinding({
+          rule: "css_open_selector_tag_mismatch",
+          severity: "error",
+          file: cssRel,
+          message: `Selector '#${targetId}:not([open])' apunta a <${tagMatch[1]}> (no <details>/<dialog>)`,
+        });
       }
     }
   }

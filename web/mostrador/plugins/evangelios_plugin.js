@@ -203,6 +203,8 @@ export function createEvangeliosWorkPlugin({ defaultStageMount } = {}) {
     mountStage(ctx = {}) {
       const { targetDoc, getEl, state } = ctx;
       const resolve = typeof getEl === "function" ? getEl : (id) => targetDoc?.getElementById?.(id) || null;
+      const hostEl = resolve("evangeliosV2Host");
+      hostEl?.classList?.add?.("bible-stage-card");
       const studyBtn = resolve("bibleEasyDrawer");
       const fieldBtn = resolve("btnOpenFieldWorkshopSheet");
       if (studyBtn) studyBtn.hidden = true;

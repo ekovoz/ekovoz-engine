@@ -90,7 +90,9 @@ export function renderCountryContextCardHtml({
     ? ` · ${isEn ? "Bridge/Pack" : "Pack/Puente"}: ${escapeHtml(String(bridgeIso).toUpperCase())}`
     : "";
   const l1Text = l1List.length > 0 ? ` · L1: ${escapeHtml(l1List.slice(0, 3).map((x) => String(x).toUpperCase()).join(", "))}` : "";
-  const datosHref = `datos/?${new URLSearchParams({ ...(iso2 ? { territory: iso2 } : {}), ui: cleanUi })}#cobertura`;
+  const inDatosPortal = String(globalThis.location?.pathname || "").includes("/datos");
+  const datosBase = inDatosPortal ? "?" : "datos/?";
+  const datosHref = `${datosBase}${new URLSearchParams({ ...(iso2 ? { territory: iso2 } : {}), ui: cleanUi })}#cobertura`;
   return (
     `<div class="ek-stack-xs" data-country-context-iso2="${escapeHtml(iso2)}">` +
     `<div class="ek-row-between"><strong>${escapeHtml(cName)} (${escapeHtml(iso2 || "--")})</strong><span class="uls-badge">${popM}M</span></div>` +
@@ -202,7 +204,7 @@ export function mountCensusGeoExplorer({
   };
 
   const projectCountryContextCard = async (rawCountryValue = "") => {
-    const hostEl = getEl("corpusCountryContextCard", targetDoc);
+    const hostEl = getEl("countryContextCardHost", targetDoc) || getEl("corpusCountryContextCard", targetDoc);
     if (!hostEl) return;
     const rawQ = String(rawCountryValue || "").trim();
     if (!rawQ) {

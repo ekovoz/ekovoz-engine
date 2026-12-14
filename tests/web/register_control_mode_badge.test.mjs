@@ -7,12 +7,12 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
 
-test("SLICE-HIG17B-06 / OPT-B08: Passive register indicator prevents mode confusion and controls live inside languagePickerDialog", async () => {
+test("SLICE-HIG17B-06 / OPT-B08: Passive register indicator prevents mode confusion and controls live inside Aa (#appearancePopover)", async () => {
   const {
     formatRegisterModeBadgeState,
     syncRegisterModeBadgeDom,
     mountReadingRegisterControlsInAppearance,
-  } = await import("../../web/mostrador/reading_register_controls.js");
+  } = await import("../../web/mostrador/register_control_view.js");
 
   const normal = formatRegisterModeBadgeState({ register: "intergeneracional", lang: "es", bridgeLang: "", uiLocale: "es" });
   assert.equal(normal.hidden, false);
@@ -94,8 +94,8 @@ test("SLICE-HIG17B-06 / OPT-B08: Passive register indicator prevents mode confus
   const regSelIdx = html.indexOf('id="bibleRegisterSelector"');
   const orthoIdx = html.indexOf('id="bibleOrthographyPills"');
   assert.ok(langDialogStart > appPopStart, "#languagePickerDialog debe situarse fuera de <header> y después de #appearancePopover");
-  assert.ok(regSelIdx > langDialogStart, "#bibleRegisterSelector debe residir dentro de #languagePickerDialog (Aa puro)");
-  assert.ok(orthoIdx > langDialogStart, "#bibleOrthographyPills debe residir dentro de #languagePickerDialog (Aa puro)");
+  assert.ok(regSelIdx > appPopStart && regSelIdx < langDialogStart, "#bibleRegisterSelector debe residir dentro de #appearancePopover (Aa)");
+  assert.ok(orthoIdx > appPopStart && orthoIdx < langDialogStart, "#bibleOrthographyPills debe residir dentro de #appearancePopover (Aa)");
   assert.match(html, /<span[^>]*id="activeRegisterModeBadge"[^>]*passive-register-indicator/);
   assert.match(html, /id="linkOpenCensusFromFunnel"[^>]*href="datos\/#censo"/);
   assert.doesNotMatch(html, /Biblias listas \(100\)|Biblias verificadas \(100\)|"100 Verified Bibles/);

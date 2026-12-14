@@ -50,11 +50,17 @@ function getTrayCountForLang(trayItems, lang) {
 }
 
 function syncWorkshopTabBadgeCounts(state, targetDoc, getEl, trayItems) {
+  const ladderBtn = getEl?.("btnWorkshopSubtabLadder", targetDoc);
+  if (ladderBtn) {
+    ladderBtn.setAttribute?.("hidden", "");
+    ladderBtn.setAttribute?.("aria-hidden", "true");
+    ladderBtn.setAttribute?.("tabindex", "-1");
+  }
   const submitBtn = getEl?.("btnWorkshopSubtabAudit", targetDoc);
   if (!submitBtn) return;
   const count = getTrayCountForLang(trayItems, state?.lang || "es");
   const isEn = String(state?.uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const baseLabel = isEn ? "3. Send" : "3. Enviar";
+  const baseLabel = isEn ? "2. Send" : "2. Enviar";
   submitBtn.textContent = count > 0 ? `${baseLabel} (${count})` : baseLabel;
   submitBtn.setAttribute?.("data-tray-count", String(count));
 }
@@ -79,14 +85,10 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
       : ["stp"];
     const isStpWorkshopLang = activeLang === "stp";
     const isTier2WorkshopLang = isStpWorkshopLang || knownTier2List.includes(activeLang);
-    const hasTallerPack = isTier2WorkshopLang || TALLER_32_ZST_LANGS.has(activeLang);
 
-    const [matSettled, primaryStrongSettled, ladderSettled, fwSettled, stpLexSettled] = await Promise.allSettled([
+    const [matSettled, primaryStrongSettled] = await Promise.allSettled([
       !state.lastNavResult?.matrix?.rows && loadMatFn ? loadMatFn(state.book || "GEN", state.chapter || 1) : Promise.resolve(null),
       resolvePrimaryStrongForVerse(state, dataLayer),
-      Promise.resolve([]),
-      Promise.resolve(null),
-      Promise.resolve(null),
     ]);
     if (matSettled.status === "fulfilled" && matSettled.value) {
       const matRes = matSettled.value;
@@ -100,19 +102,11 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
     const existingStrong = String(state.activeStrongId || "").trim().toUpperCase();
     const activeStrongId = (existingStrong && (verseStrongs.size === 0 || verseStrongs.has(existingStrong)) ? existingStrong : "") || (firstContentStrong && firstContentStrong !== "∅" ? firstContentStrong : "") || rawPrimaryStrong || resolveDefaultStrongForPassage(state.book, contentRows, "");
     state.activeStrongId = activeStrongId;
-    const rawLadder250 = ladderSettled.status === "fulfilled" ? ladderSettled.value : [];
-    const ladder250 = Array.isArray(rawLadder250) ? rawLadder250 : Array.isArray(rawLadder250?.items) ? rawLadder250.items : [];
-    state.celfLadder250 = ladder250;
-    const fwData = fwSettled.status === "fulfilled" ? fwSettled.value : null;
-    if (fwData) {
-      hydrateFieldWorkshopData(fwData, ladder250);
-      state.topUncertaintyQueue = Array.isArray(fwData.top_uncertainty_queue) ? fwData.top_uncertainty_queue : [];
-    } else {
-      state.topUncertaintyQueue = [];
+    const fwData = typeof dataLayer?.getHydratedFieldWorkshopData === "function" ? dataLayer.getHydratedFieldWorkshopData() : null;
+    if (Array.isArray(fwData?.stp_ot_lexicon_600) && fwData.stp_ot_lexicon_600.length > 0) {
+      hydrateFieldWorkshopStpLexicon(fwData.stp_ot_lexicon_600);
     }
-    if (stpLexSettled.status === "fulfilled" && Array.isArray(stpLexSettled.value) && stpLexSettled.value.length > 0) {
-      hydrateFieldWorkshopStpLexicon(stpLexSettled.value);
-    }
+    state.celfLadder250 = Array.isArray(state.celfLadder250) ? state.celfLadder250 : [];
     if (!isCurrent()) return "";
     const trayItems = loadWorkshopTray();
     const i18nInstance = typeof getI18n === "function" ? getI18n() : null;
@@ -125,7 +119,11 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
       const safeLangCss = String(activeLang || "").replace(/"/g, "");
       const safeRefCss = String(osis || "").toUpperCase().replace(/"/g, "");
       const existingDrawer = container.querySelector?.(`.improve-drawer[data-lang="${safeLangCss}"][data-ref="${safeRefCss}"]`);
-      if (!existingDrawer) {
+      const oldInputBefore = getEl?.("improveOldSurfaceInput", targetDoc);
+      const staleVerseInDom = Boolean(
+        existingDrawer && currentVerseText && (!oldInputBefore || oldInputBefore.value !== currentVerseText),
+      );
+      if (!existingDrawer || staleVerseInDom) {
         const prevNew = getEl?.("improveNewSurfaceInput", targetDoc)?.value;
         const prevReason = getEl?.("improveReasonSelect", targetDoc)?.value;
         const prevNote = getEl?.("improveNoteInput", targetDoc)?.value;
@@ -146,7 +144,7 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
       container.setAttribute?.("data-active-work", workCtx.activeWork);
       container.setAttribute?.("data-taller-32-packs", String(TALLER_32_ZST_LANGS.size));
       container.setAttribute?.("data-eight-locks", "8");
-      container.setAttribute?.("data-celf-ladder", String(ladder250.length || 250));
+      container.setAttribute?.("data-celf-ladder", String(state.celfLadder250.length || 250));
     }
 
     const queueEl = getEl?.("cascadeImpactPreviewList", targetDoc);
@@ -158,7 +156,7 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
         `<p class="ek-meta ek-m-0">${String(state.uiLocale || "es").startsWith("en")
           ? "Full 250-item elicitation ladder & multi-language cascade diagnostics live in the Open Data lab."
           : "La escalera completa de 250 preguntas y los diagnósticos de cascada viven en el portal de Datos Abiertos."}</p>` +
-        `<a class="uls-chip ek-btn-link" href="datos/#validador">${String(state.uiLocale || "es").startsWith("en") ? "Open Validator Lab in Datos →" : "Abrir Validador completo en Datos →"}</a>` +
+        `<a class="uls-chip ek-btn-link" href="datos/#datosCascadeLadderDetails">${String(state.uiLocale || "es").startsWith("en") ? "Open Validator Lab in Datos →" : "Abrir Validador completo en Datos →"}</a>` +
         `</section>`;
     }
 
@@ -185,7 +183,7 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
     renderSubmitTray(state.lastWorkshopSubmitMessage || "");
 
     bindImproveFormControlsInDrawer(null, ctx);
-    getEl?.("bibleFieldWorkshopSheet", targetDoc)?.setAttribute?.("data-workshop-tasks", "3");
+    getEl?.("bibleFieldWorkshopSheet", targetDoc)?.setAttribute?.("data-workshop-tasks", "2");
     projectSurfaceLayoutFromState(state, targetDoc, getEl);
     return contextHtml + formHtml;
   });
@@ -266,7 +264,7 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
       const nextItems = enqueueWorkshopApproval({ lang: activeLang, ref: osis, strongId: state.activeStrongId || "", oldText: oldInput?.value || "" });
       approveBtn.setAttribute?.("aria-pressed", "true");
       approveBtn.textContent = isEn ? "Added: Sounds clear" : "Agregado: Se entiende claro";
-      state.refreshWorkshopSubmitTray?.(isEn ? `Added confirmation for ${osis}. Open «3. Send» when finished.` : `Confirmación de ${osis} agregada. Abre «3. Enviar» cuando termines.`);
+      state.refreshWorkshopSubmitTray?.(isEn ? `Added confirmation for ${osis}. Open «2. Send» when finished.` : `Confirmación de ${osis} agregada. Abre «2. Enviar» cuando termines.`);
       syncWorkshopTabBadgeCounts(state, targetDoc, getEl, nextItems);
     });
   }
@@ -288,7 +286,7 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
         showNotice(res.error?.message || validateWorkshopProposalInput({ oldText: oldInput?.value, newText: newInput?.value, uiLocale: state?.uiLocale }).message);
         return;
       }
-      showNotice(isEn ? `Added suggestion for ${osis} to tab «3. Send».` : `Propuesta de ${osis} agregada a «3. Enviar».`);
+      showNotice(isEn ? `Added suggestion for ${osis} to tab «2. Send».` : `Propuesta de ${osis} agregada a «2. Enviar».`);
       state.refreshWorkshopSubmitTray?.("");
       ctx.renderViewportFromState?.(targetDoc);
     });
@@ -298,12 +296,6 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
   if (queueHost && typeof queueHost.addEventListener === "function" && !queueHost._wshQueueBound) {
     queueHost._wshQueueBound = true;
     queueHost.addEventListener("click", async (ev) => {
-      const filterBtn = ev?.target?.closest?.("[data-celf-rung-filter]");
-      if (filterBtn) {
-        state.activeCelfRung = filterBtn.getAttribute("data-celf-rung-filter") || "ALL";
-        await hydrateImproveDrawerPanel(ctx);
-        return;
-      }
       const refBtn = ev?.target?.closest?.("[data-ladder-ref]");
       const refStr = refBtn?.getAttribute?.("data-ladder-ref");
       if (refStr && typeof navigate === "function") {

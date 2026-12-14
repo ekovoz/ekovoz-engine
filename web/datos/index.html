@@ -17,7 +17,6 @@
       </div>
       <div class="ek-row-wrap">
         <button type="button" id="datosUiToggleBtn" class="uls-chip workshop-chip-btn" data-datos-lang-toggle="true">English</button>
-        <a id="datosStudioObservatoryLink" class="uls-chip workshop-chip-btn" href="#calibracion"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6"/></svg> Calibración y Hashes I+D</a>
         <a id="datosBackLink" class="uls-chip workshop-chip-btn" data-datos-back="true" data-intent="back-to-reader" href="../">← Volver al lector</a>
       </div>
     </header>
@@ -26,24 +25,23 @@
       <strong>Cargando Censo Maestro Universal (7,164 lenguas)…</strong>
     </section>
 
-    <details id="datosCoberturaDisclosure" class="ek-card ek-stack-sm r9-stratum-accordion">
-      <summary id="datosOpenLicensingRadarTitle" class="ek-title-sm">Cobertura Mundial y Arca de Noé (Top 10 sin edición abierta)</summary>
-      <section id="cobertura" class="ek-stack-sm ek-mt-xs" aria-live="polite">
-        <div id="datosOpenLicensingRadarHost" class="ek-stack-sm">
-          <p id="datosOpenLicensingRadarDesc" class="ek-meta ek-m-0">Lenguas con mayor población materna sin texto abierto (distinguiendo puente vehicular de Nivel 1 activo).</p>
-          <div id="datosOpenLicensingRadarSlot" class="ek-mt-xs">Cargando objetivos de licenciamiento abierto…</div>
-        </div>
-      </section>
-    </details>
-
     <details id="datosCensusGeoDetails" class="ek-card ek-stack-sm r9-stratum-accordion">
-      <summary id="datosCensusGeoTitle" class="ek-title-sm" data-i18n="corpus.geo_selector">Explorar 7,164 lenguas por región y país</summary>
+      <summary id="datosCensusGeoTitle" class="ek-title-sm" data-i18n="corpus.geo_selector">Explorar 7,164 lenguas por región y país y cobertura mundial</summary>
       <section id="censo" class="ek-stack-sm ek-mt-xs">
         <div class="ek-row-wrap">
           <select id="bibleSelectRegion" class="ek-select-compact" aria-label="Macrorregión geográfica"></select>
           <select id="bibleSelectCountry" class="ek-select-compact" aria-label="País o territorio"></select>
         </div>
         <div id="countryContextCardHost" class="ek-mt-xs" hidden></div>
+        <div id="datosCoberturaDisclosure" class="ek-stack-sm ek-mt-xs">
+          <h3 id="datosOpenLicensingRadarTitle" class="ek-title-sm ek-m-0">Cobertura Mundial y Arca de Noé (Top 10 sin edición abierta)</h3>
+          <div id="cobertura" class="ek-stack-sm" aria-live="polite">
+            <div id="datosOpenLicensingRadarHost" class="ek-stack-sm">
+              <p id="datosOpenLicensingRadarDesc" class="ek-meta ek-m-0">Lenguas con mayor población materna sin texto abierto (distinguiendo puente vehicular de Nivel 1 activo).</p>
+              <div id="datosOpenLicensingRadarSlot" class="ek-mt-xs">Cargando objetivos de licenciamiento abierto…</div>
+            </div>
+          </div>
+        </div>
       </section>
     </details>
 
@@ -76,21 +74,25 @@
       </section>
     </details>
 
-    <details id="datosCalibrationDetails" class="ek-card ek-stack-sm r9-stratum-accordion">
-      <summary id="datosProBovedaTitle" class="ek-title-sm">Bóveda Pro · Calibración Lingüística y Matriz de Anotación</summary>
-      <section id="calibracion" class="ek-stack-sm ek-mt-xs">
-        <div id="datosProBovedaCalibrationHost" class="ek-stack-sm">
-          <p id="datosProBovedaDesc" class="ek-meta ek-m-0">Métricas I+D completas (fidelidad textual, clases residuales, hashes SHA-256 y calibración comparativa) para investigadores.</p>
-          <div id="datosProBovedaCalibSlot" class="ek-mt-xs">Cargando métricas de calibración…</div>
-        </div>
+    <details id="datosCascadeLadderDetails" class="ek-card ek-stack-sm r9-stratum-accordion">
+      <summary id="datosCascadeTitle" class="ek-title-sm">Cascada Comunitaria (L1–L5) y Escalera de 250 Versículos</summary>
+      <section id="cascada" class="ek-stack-sm ek-mt-xs">
+        <div id="datosCascadeLadderSlot" class="ek-stack-xs"></div>
       </section>
     </details>
 
     <details id="datosBerneDisclosure" class="ek-card ek-stack-sm r9-stratum-accordion">
-      <summary id="datosBerneTitle" class="ek-title-sm"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg> Verificación de Autenticidad y Autoría</summary>
+      <summary id="datosBerneTitle" class="ek-title-sm"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg> Autenticidad, Bóveda Pro y Calibración I+D</summary>
       <section id="autenticidad" class="ek-stack-sm ek-mt-xs">
         <div id="berneVerifyHost" class="ek-stack-sm">
           <div id="datosBerneCardSlot" class="ek-mt-xs"></div>
+        </div>
+        <div id="calibracion" class="ek-stack-sm ek-mt-sm">
+          <div id="datosProBovedaCalibrationHost" class="ek-stack-sm">
+            <h3 id="datosProBovedaTitle" class="ek-title-sm ek-m-0">Bóveda Pro · Calibración Lingüística y Matriz de Anotación</h3>
+            <p id="datosProBovedaDesc" class="ek-meta ek-m-0">Métricas I+D completas (fidelidad textual, clases residuales, hashes SHA-256 y calibración comparativa) para investigadores.</p>
+            <div id="datosProBovedaCalibSlot" class="ek-mt-xs">Cargando métricas de calibración…</div>
+          </div>
         </div>
       </section>
     </details>

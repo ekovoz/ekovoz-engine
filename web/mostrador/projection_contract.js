@@ -376,6 +376,7 @@ export function syncStickyDrawerContextHeader(state = {}, getEl, targetDoc) {
   const jumpBtn = getEl("btnStickyJumpToCanvas", targetDoc);
   if (jumpBtn) {
     jumpBtn.textContent = isEs ? "↑ Volver al texto" : "↑ Back to text";
+    jumpBtn.setAttribute?.("hidden", "");
   }
   return visible;
 }

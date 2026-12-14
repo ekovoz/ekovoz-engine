@@ -106,7 +106,7 @@ export const CLI_BRIDGE_SURFACE_MAP = Object.freeze({
   StealthPack: Object.freeze({ kind: "web-live", surface: "print:doses", tier: "l1" }),
   VerifyPack: Object.freeze({ kind: "web-live", surface: "share:verify", tier: "l1" }),
   ModernizeAudit: Object.freeze({ kind: "web-live", surface: "datos:audit", tier: "l2" }),
-  ElicitSession: Object.freeze({ kind: "web-live", surface: "workshop:ladder", tier: "l1" }),
+  ElicitSession: Object.freeze({ kind: "web-live", surface: "datos:cascade", tier: "l2" }),
   ApplyCascade: Object.freeze({ kind: "l2-only", surface: "datos:cascade", tier: "l2" }),
   SyncJsConstants: Object.freeze({ kind: "cli-ci-only", surface: "ci", tier: "cli" }),
   TriageInbox: Object.freeze({ kind: "cli-ci-only", surface: "datos:inbox-triage", tier: "l2" }),

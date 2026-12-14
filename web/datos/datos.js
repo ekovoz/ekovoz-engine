@@ -211,7 +211,6 @@ function applyDatosPortalLocaleChrome(uiLocale) {
     datosTitle: isEn ? "Open Data & Linguistic Research (CC0)" : "Datos Abiertos e Investigación Lingüística (CC0)",
     datosSubtitle: isEn ? "Public-domain field resources for linguists, translators, and researchers." : "Recursos de campo libres para lingüistas, traductores e investigadores.",
     datosUiToggleBtn: isEn ? "Español" : "English",
-    datosStudioObservatoryLink: isEn ? "Pro Calibration & Hashes" : "Calibración y Hashes I+D",
     datosBackLink: isEn ? "← Back to reader" : "← Volver al lector",
     datosCc0Title: isEn
       ? "Open translation artifacts (CC0-1.0) · Field workshop packs (SSOT)"
@@ -376,11 +375,12 @@ async function bootDatosPortal() {
     const cleanHash = String(hashVal || globalThis.location?.hash || "").toLowerCase();
     const targetDetailByHash = {
       "#validador": "datosValidatorDetails",
-      "#calibracion": "datosCalibrationDetails",
+      "#cascada": "datosCascadeLadderDetails",
+      "#calibracion": "datosBerneDisclosure",
       "#autenticidad": "datosBerneDisclosure",
       "#berneverifyhost": "datosBerneDisclosure",
       "#censo": "datosCensusGeoDetails",
-      "#cobertura": "datosCoberturaDisclosure",
+      "#cobertura": "datosCensusGeoDetails",
     };
     const activeDetId = targetDetailByHash[cleanHash] || "";
     for (const det of Array.from(document.querySelectorAll("details.r9-stratum-accordion") || [])) {
@@ -474,11 +474,17 @@ async function bootDatosPortal() {
       targetDoc: document,
       getEl: (id) => document.getElementById(id),
       dataLayer: {
+        loadJson: (rel) => readJsonRel(rel),
         loadCatalog: () => readJsonRel("data/catalog.json"),
-        loadAllRegionShards: () => readJsonRel("data/region_shards.json").catch(() => []),
+        loadAllRegionShards: () =>
+          Promise.all(
+            Array.from({ length: 12 }, (_, idx) =>
+              readJsonRel(`shards/region_${String(idx + 1).padStart(2, "0")}.json`).catch(() => null),
+            ),
+          ).then((list) => list.filter(Boolean)),
         loadOpenLicensingTargets: () => readJsonRel("data/open_licensing_targets.json"),
         loadCountryNoahsArk: () => readJsonRel("data/country_noahs_ark.json"),
-        loadOoniReachability: () => readJsonRel("data/ooni_reachability.json"),
+        loadOoniReachability: () => readJsonRel("data/ooni_reachability_snapshot.json"),
       },
     });
     return geoExplorerCtrl;

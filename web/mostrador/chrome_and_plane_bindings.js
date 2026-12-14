@@ -9,7 +9,7 @@ import { resolveWorkSurfaceContract } from "./projection_contract.js";
 import { bindTopLayerDialogInspector } from "./roving_and_master_detail.js";
 import { createNativeDialogController } from "./state_store.js";
 import { getWorkPlugin, listWorkPlugins } from "./work_plugins.js";
-import { mountReadingRegisterControlsInAppearance } from "./reading_register_controls.js";
+import { mountReadingRegisterControlsInAppearance } from "./register_control_view.js";
 
 /**
  * Formatea la insignia compacta del botón `Aa · <ISO>` indicando el idioma de menú activo (`D2-HIG15`).

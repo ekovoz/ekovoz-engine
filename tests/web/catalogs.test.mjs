@@ -151,8 +151,8 @@ test("R45_SLICE_175_zero_dead_i18n_keys_and_accurate_diachronic_subtab_label", (
   assert.deepEqual(deadKeys, [], `DEB-R45-02: expected 0 dead i18n keys in en.json, found ${deadKeys.join(", ")}`);
 
   const es = read("es");
-  assert.equal(en.messages["study.subtab.diachronic"], "2. Strata");
-  assert.equal(es.messages["study.subtab.diachronic"], "2. Estratos");
+  assert.equal(en.messages["study.subtab.diachronic"], "2. Context");
+  assert.equal(es.messages["study.subtab.diachronic"], "2. Contexto");
   assert.equal("study.subtab.rosetta" in en.messages, false);
 });
 

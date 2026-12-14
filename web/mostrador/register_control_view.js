@@ -100,7 +100,7 @@ export function syncRegisterModeBadgeDom(targetDoc, getEl, state = {}, { dataLay
 }
 
 /** Enlaza controles de registro, idioma puente, badge anti-error de modo y chip Se-Bridge. */
-export function bindRegisterAndBridgeControls({
+function bindRegisterAndBridgeControls({
   state = {}, targetDoc = null, getEl = null, navigate = null, dataLayer = null,
   renderViewportFromState = null, syncUrlFromState = null, hydratePrintDrawerPanels = null, openAppearancePopover = null,
 } = {}) {
@@ -146,12 +146,9 @@ export function bindRegisterAndBridgeControls({
   if (badgeEl && typeof badgeEl.addEventListener === "function" && !badgeEl._registerBadgeBound) {
     badgeEl._registerBadgeBound = true;
     badgeEl.addEventListener("click", () => {
-      if (typeof openAppearancePopover === "function") {
-        openAppearancePopover({ focusRegister: true });
-      }
+      if (typeof openAppearancePopover === "function") openAppearancePopover({ focusRegister: true });
     });
   }
-
   const slotEl = getEl("registerBridgeChipSlot", targetDoc);
   if (slotEl && typeof slotEl.addEventListener === "function" && !slotEl._bridgeChipBound) {
     slotEl._bridgeChipBound = true;
@@ -162,13 +159,15 @@ export function bindRegisterAndBridgeControls({
       state.bridgeLang = bridgeCode;
       state.lastBridgeLang = bridgeCode;
       if (bridgeSelect) bridgeSelect.value = bridgeCode;
-      if (typeof navigate === "function") {
-        await navigate({ lang: state.lang, register: "bilingue" }, targetDoc);
-      }
+      if (typeof navigate === "function") await navigate({ lang: state.lang, register: "bilingue" }, targetDoc);
       syncDom();
     });
   }
-
   syncDom();
   return syncDom;
+}
+export function mountReadingRegisterControlsInAppearance(opts = {}) {
+  opts?.getEl?.("bibleRegisterSelector", opts?.targetDoc)?.setAttribute?.("data-register-host", "appearance");
+  opts?.getEl?.("bibleOrthographyPills", opts?.targetDoc)?.setAttribute?.("data-ortho-host", "appearance");
+  return bindRegisterAndBridgeControls(opts);
 }

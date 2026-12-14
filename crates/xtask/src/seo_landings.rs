@@ -664,7 +664,16 @@ pub fn isolate_bidi_inline_html(html: &str) -> String {
 }
 
 fn collapse_and_cap_rtl_capsule(mut html: String, max_bytes: usize) -> String {
-    html = html.replace("<bdi dir=\"ltr\">PDF</bdi> (<bdi dir=\"ltr\">", "<bdi dir=\"ltr\">PDF (");
+    while let Some(pos) = html.find("<bdi dir=\"ltr\">PDF</bdi> (<bdi dir=\"ltr\">") {
+        let after_start = pos + "<bdi dir=\"ltr\">PDF</bdi> (<bdi dir=\"ltr\">".len();
+        if let Some(rel_end) = html[after_start..].find("</bdi>)") {
+            let inner = html[after_start..after_start + rel_end].to_string();
+            let full_end = after_start + rel_end + "</bdi>)".len();
+            html.replace_range(pos..full_end, &format!("<bdi dir=\"ltr\">PDF ({})</bdi>", inner));
+        } else {
+            break;
+        }
+    }
     if let Some(bdg_s) = html.find("<span class=\"bdg\"><bdi dir=\"ltr\">")
         && let Some(bdg_e_rel) = html[bdg_s..].find("</bdi></span>")
     {

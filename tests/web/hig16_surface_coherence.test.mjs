@@ -96,7 +96,8 @@ test("INV-ERG-45: bilingual /datos/ & /pdf/, 32 taller selector, Berne form in d
   assert.doesNotMatch(datosHtml + datosJs, /ekovoz-cli audit-external/);
   assert.match(datosJs, /TALLER_PACK_ZST_32_LANGS/);
   assert.match(datosJs, /renderEditorialProvenanceCardHtml/);
-  assert.match(datosHtml, /id="datosStudioObservatoryLink"[^>]*href="#calibracion"/);
+  assert.doesNotMatch(datosHtml, /id="datosStudioObservatoryLink"/);
+  assert.match(datosHtml, /id="calibracion"/);
   assert.match(datosJs, /export function buildDatosTargetHref/);
   assert.match(datosJs, /renderOpenLicensingRadarSection/);
   assert.match(pdfHtml, /Printable Bible PDF/);

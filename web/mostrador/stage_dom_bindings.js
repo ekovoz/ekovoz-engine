@@ -66,9 +66,8 @@ export function renderCompassBooksOrChaptersGridHtml({ state = {}, resolveLocali
     }).join("");
     return `<div class="ek-span-full ek-meta"><strong>${escapeHtml(groupHeading)}</strong></div>${cells}`;
   };
-  const otBooks = ROSETTA_66_BOOKS.slice(0, 39);
-  const ntBooks = ROSETTA_66_BOOKS.slice(39);
-  return `${renderBooksGroup(otBooks, isEn ? "Old Testament (39)" : "Antiguo Testamento (39)")}${renderBooksGroup(ntBooks, isEn ? "New Testament (27)" : "Nuevo Testamento (27)")}`;
+  const bookGroups = [[0, 5, "Pentateuco (5)", "Pentateuch (5)"], [5, 17, "Históricos (12)", "History (12)"], [17, 22, "Poéticos (5)", "Poetry (5)"], [22, 27, "Profetas Mayores (5)", "Major Prophets (5)"], [27, 39, "Profetas Menores (12)", "Minor Prophets (12)"], [39, 44, "Evangelios y Hechos (5)", "Gospels & Acts (5)"], [44, 65, "Cartas (21)", "Letters (21)"], [65, 66, "Apocalipsis (1)", "Revelation (1)"]];
+  return bookGroups.map(([s, e, esLbl, enLbl]) => renderBooksGroup(ROSETTA_66_BOOKS.slice(s, e), isEn ? enLbl : esLbl)).join("");
 }
 
 /**

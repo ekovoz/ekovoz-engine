@@ -142,7 +142,7 @@ test("R45_SLICE_187_shell_core_assets_includes_bible_constants_and_r45_seams", (
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/chrome_and_plane_bindings.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/docx_client_reader.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/datos/authenticity_lab.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/reading_register_controls.js"));
+  assert.equal(SHELL_CORE_ASSETS.includes("/mostrador/reading_register_controls.js"), false);
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/plugins/felices_plugin.js"));
   assert.equal(SHELL_CORE_ASSETS.includes("/mostrador/oral_audio_crc_verifier.js"), false);
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/print_page_contour_preview.js"));

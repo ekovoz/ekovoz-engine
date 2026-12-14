@@ -161,7 +161,7 @@ export function bindSisterWorksStageEvents(ctx = {}) {
       initialWeek: initialWeekExplicit,
       catalog: resolvedCatalog,
       t: typeof t === "function" ? t : null,
-      onRouteChange: ({ lang: rLang, encounterId = "", weekId = "", startRef = "", otRef = "", echoLabel = "", echoText = "", push = true } = {}) => {
+      onRouteChange: ({ lang: rLang, encounterId = "", weekId = "", startRef = "", push = true } = {}) => {
         if (rLang) {
           state.lang = String(rLang);
           state.evangeliosLang = String(rLang);
@@ -169,7 +169,6 @@ export function bindSisterWorksStageEvents(ctx = {}) {
         state.evangeliosEncounterId = String(encounterId || "");
         state.evangeliosWeekId = String(weekId || "");
         if (startRef) {
-          state.evangeliosAnchorRef = String(startRef);
           const parsedStart = parseBiblicalCoordinateReference(startRef);
           if (parsedStart?.bookCode) {
             state.book = parsedStart.bookCode;
@@ -177,8 +176,6 @@ export function bindSisterWorksStageEvents(ctx = {}) {
             state.verse = parsedStart.verse || 1;
           }
         }
-        state.evangeliosEchoRef = String(otRef || "");
-        state.evangeliosEchoLabel = String(echoLabel || "");
         syncUrlFromState?.(targetDoc, { push: Boolean(push) });
       },
       onChangeLang: async (newLang, targetEnc = "") => {

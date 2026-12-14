@@ -9,10 +9,9 @@ import { listOrthographyProfilesForLang, renderWfstAndScriptioContinuaInspectorH
 import { bindSurfaceActions, patchStoreState, patchTextAndAttrs, reconcileKeyedList } from "./dom_patch.js";
 import { highlightStudyCardByStrongId, hydrateCulturalGlossesLexicon, hydratePhilologyRosettaIndex, isClosedClassFunctionTag, renderPhilologyRosettaExplorerHtml, renderPhilologyRosettaInspectorHtml, renderPhilologyRosettaResultsRowsHtml, searchPhilologyRosettaIndex } from "./estudio.js";
 import { hydratePericopesAndGlosses } from "./evangelios.js";
-import { resolveActiveWorkDrawerContext, resolveSurfacePlane } from "./projection_contract.js";
+import { resolveSurfacePlane } from "./projection_contract.js";
 import { parseBiblicalCoordinateReference } from "./reference.js";
 import { attachRovingTabindex, selectStudyMasterWordIndex } from "./roving_and_master_detail.js";
-import { FELICES_PLATE_TO_BIBLE_COORDINATE } from "./url_route_lens.js";
 import { hydrateOnomasticonAndUbsPanels, renderFormulaicParallelsCardHtml, bindLifeTrailsNavigation, hydrateLifeTrailsFromPericopesArtifact } from "./study_onomasticon_and_ubs.js";
 export { bindLifeTrailsNavigation, hydrateLifeTrailsFromPericopesArtifact };
 import { buildRosettaMultiPivotCompareHtml } from "./study_verse_viewmodel.js";
@@ -130,28 +129,6 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
     hydrateBookAndChapterSelectors,
     transitionSheet,
   } = ctx;
-  if (state.activeWork === "felices") {
-    const felCoord = FELICES_PLATE_TO_BIBLE_COORDINATE?.[Number(state.activePlateIndex) || 1] || null;
-    if (felCoord && (!state.book || String(state.book).toUpperCase() !== felCoord.book || Number(state.chapter) !== felCoord.chapter)) {
-      state.book = felCoord.book;
-      state.chapter = felCoord.chapter;
-      state.verse = felCoord.verse;
-    }
-  } else if (state.activeWork === "evangelios") {
-    const evaHost = getEl("evangeliosV2Host", targetDoc);
-    const stash = evaHost?._evaStash || null;
-    const rawAnchor = state.evangeliosAnchorRef || stash?.sr || stash?.startRef || "";
-    const parsedAnchor = parseBiblicalCoordinateReference(rawAnchor);
-    if (parsedAnchor?.bookCode) {
-      state.book = parsedAnchor.bookCode;
-      state.chapter = parsedAnchor.chapter || 1;
-      state.verse = parsedAnchor.verse || 1;
-    }
-    const otRef = stash?.ot || stash?.otRef;
-    if (otRef && !state.evangeliosEchoRef) state.evangeliosEchoRef = otRef;
-    if (stash?.echoLabel && !state.evangeliosEchoLabel) state.evangeliosEchoLabel = stash.echoLabel;
-  }
-  const isEnStudySync = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
   const profilesSync = listOrthographyProfilesForLang(state.lang);
   const wfstHostSync = getEl("wfstAndScriptioContinuaHost", targetDoc);
   if (wfstHostSync) wfstHostSync.innerHTML = renderWfstAndScriptioContinuaInspectorHtml({ lang: state.lang, profileId: state.orthographyProfile || profilesSync[0]?.id || "INALI_PRACTICAL", sampleText: state.lastNavResult?.chapter?.verses?.[String(state.verse)] || undefined, uiLocale: state.uiLocale || "es" });
@@ -184,16 +161,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
     includeInlineStrata: false, includeRosettaInspector: !staticRosettaHostEl, includeExplorer: !staticRosettaHostEl,
     i18n: i18nInstance, t: i18nInstance ? (k, p) => i18nInstance.t(k, p) : undefined,
   };
-  const workCtx = resolveActiveWorkDrawerContext(state);
-  const echoLabel = String(state.evangeliosEchoLabel || state.evangeliosEchoRef || "").trim();
-  const echoParsed = state.evangeliosEchoRef ? parseBiblicalCoordinateReference(String(state.evangeliosEchoRef).split("-")[0]) : null;
-  const echoHtml = workCtx.activeWork === "evangelios" && echoLabel
-    ? ` · <button type="button" class="uls-chip" data-study-evangelios-echo="${escHtml(echoParsed ? `${echoParsed.bookCode}.${echoParsed.chapter}.${echoParsed.verse}` : "")}">${isEnStudySync ? "OT Echo:" : "Eco AT:"} ${escHtml(echoLabel)}</button>`
-    : "";
-  const workBannerHtml = workCtx.isSisterWork
-    ? `<aside class="work-context-drawer-banner" data-work-context="${escHtml(workCtx.activeWork)}"><strong>${escHtml(workCtx.bannerText)}</strong>${echoHtml}</aside>`
-    : "";
-  const html = workBannerHtml + mod.renderStudy14ColDrawerHtml(matrixChapter, studyOpts);
+  const html = mod.renderStudy14ColDrawerHtml(matrixChapter, studyOpts);
   const container =
     getEl("leipzig14ColStratumAction", targetDoc) ||
     getEl("bibleEasyDrawerPanel", targetDoc);

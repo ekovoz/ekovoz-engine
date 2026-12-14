@@ -69,11 +69,11 @@ test("SLICE_R9_06_07: drawer_print < 1000 LOC, SSOT A4/Letter, Sauvola unified, 
   assert.match(vaultHostEl.innerHTML, /34 escrituras|34 scripts/i);
 });
 
-test("SLICE_R9_08_09: Share Vault promoted above accordions, Workshop audit moved to Revisión, Formulaic parallels exposed", async () => {
+test("SLICE_R9_08_09: Share Vault promoted to Offline Library, Workshop audit moved to Revisión, Formulaic parallels exposed", async () => {
   const idxVault = INDEX_HTML.indexOf('id="vaultStorageManagerHost"');
-  const idxOfflineAcc = INDEX_HTML.indexOf('id="shareOfflinePacksDetails"');
-  const idxFontAcc = INDEX_HTML.indexOf('id="shareFontVaultDetails"');
-  assert.ok(idxVault > 0 && idxOfflineAcc > idxVault && idxFontAcc > idxOfflineAcc);
+  const idxShareSheet = INDEX_HTML.indexOf('id="bibleShareAndAuditSheet"');
+  const idxOfflineSheet = INDEX_HTML.indexOf('id="bibleOfflineLibrarySheet"');
+  assert.ok(idxVault > 0 && idxShareSheet > 0 && idxOfflineSheet > 0);
 
   assert.match(
     INDEX_HTML,

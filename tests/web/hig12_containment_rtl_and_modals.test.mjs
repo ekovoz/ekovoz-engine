@@ -43,7 +43,7 @@ function makeFakeDoc() {
   const map = new Map();
   for (const id of [
     "bibleSovereignSection", "bibleVerseViewport", "bibleSelectBook", "bibleSelectChapter",
-    "bibleCoordinateCompassGrid", "sovereignCorpusLangBtn", "bibleLanguageAndRegisterDrawer",
+    "bibleCoordinateCompassGrid", "sovereignCorpusLangBtn", "languagePickerDialog",
     "bibleEasyDrawer", "evangeliosV2Host", "sovereignActiveCorpusLabel", "focalPlateImg",
     "focalPlateFrame", "focalPlateVerse", "bibleSelectLang", "btnFelicesOpenInBible",
   ]) {
@@ -102,9 +102,6 @@ test("SLICE_EKO_HIG12_01_04: C5 print click stealth safety, orthogonal RTL, CSS 
     bridgeChapterData: { verses: { "1": "En el principio" } },
   });
   assert.match(biHtml, /<bdi[^>]*dir="rtl"/, "bilingual mode must wrap RTL source text with <bdi dir=\"rtl\">");
-
-  const shareSrc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/drawer_share.js"), "utf8");
-  assert.equal(/sharePacksDetailsEl\?\.setAttribute\?\.\("hidden"/.test(shareSrc), false, "drawer_share.js must not hide #shareOfflinePacksDetails");
 
   const stageSrc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/stage_dom_bindings.js"), "utf8");
   assert.match(stageSrc, /const isConcordanceTab = state\.activeCompassTab === "concordance"/, "stage_dom_bindings must enforce single active search results owner");

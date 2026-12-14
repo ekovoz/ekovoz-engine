@@ -346,10 +346,10 @@ test("SLICE_R2_B05_B06_B08_vault_delete_quota_chunk_progress_and_24_pack_manager
 
     const panelHtml = renderVaultStorageManagerHtml({ storedPacks: rows, quota, activeLang: "es", uiLocale: "es" });
     assert.match(panelHtml, /data-vault-pack="de"[^>]*data-vault-installed="true"/);
-    assert.match(panelHtml, /En este dispositivo: 1 · En catálogo: 38/);
+    assert.match(panelHtml, /Biblias completas: 1 · Capítulos en caché: 0 · En catálogo: 38/);
+    assert.doesNotMatch(panelHtml, /Bajar matriz/);
     assert.doesNotMatch(panelHtml, /Canon:\s*Canon/i, "D3-HIG15: cero duplicación Canon: Canon");
     assert.match(panelHtml, /<strong>Español/);
-    assert.match(panelHtml, /id="vaultMorePacksDetails"/);
     assert.match(panelHtml, /id="vaultPacksFilterInput"/);
     assert.doesNotMatch(panelHtml, /<strong>[^<]*\.ekpack<\/strong>/);
     for (const langP1 of ["es", "de", "matrix_tier0", "he", "grc"]) {
@@ -408,7 +408,7 @@ test("SLICE_EKO_HIG8_24_25: zero <details> in vault panel, honest /packs/ 404 st
   });
   const portHtml = renderPortabilityResearchCardHtml({ dlEntries: [], isEn: false });
   assert.doesNotMatch(portHtml, /<details\b/);
-  assert.match(vaultHtml, /<details id="vaultMorePacksDetails"/);
+  assert.match(vaultHtml, /id="vaultStorageManagerPanel"/);
   assert.doesNotMatch(vaultHtml, /data-technical-plane="true"/);
   assert.match(vaultHtml, /data-vault-error="pt"/);
   const rosettaHtml = renderPhilologyRosettaInspectorHtml([], { book: "EXO", chapter: 1, verse: 1, activeStrongId: "H7225", uiLocale: "es" });
