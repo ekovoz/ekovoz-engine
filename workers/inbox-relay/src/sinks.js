@@ -12,7 +12,7 @@ import {
 
 const DEFAULT_RESEND_FROM = "Ekovoz Relay <onboarding@resend.dev>";
 
-export async function sendResendPlainEmail({
+async function sendResendPlainEmail({
   apiKey,
   to,
   from = DEFAULT_RESEND_FROM,
@@ -69,7 +69,7 @@ export async function sendResendPlainEmail({
   };
 }
 
-export async function createGithubInboxIssue({
+async function createGithubInboxIssue({
   token,
   owner = "ekovoz",
   repo = "ekovoz-inbox",

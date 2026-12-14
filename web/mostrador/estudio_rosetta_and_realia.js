@@ -436,16 +436,13 @@ export function renderPhilologyRosettaInspectorHtml(activeRows = [], options = {
 
   return (
     `<div class="stratum-card philology-rosetta-stratum" data-stratum="philology-rosetta" data-ref="${escapeHtml(activeOsis)}" data-chrf-plus-plus="${escapeHtml(chrfScore)}" data-residuals-total="${totalResiduals}" data-annotation-tokens="${totalTokens}">` +
-    `<strong class="ek-title-md">${svgIcon("layers", { size: 15 })} ${isEn ? `Philological Rosetta Inspector · Consonantal Root Family, LXX↔MT Bridge, 5 Residual Classes (${totalResiduals.toLocaleString("en-US")}), ${totalTokens.toLocaleString("en-US")} Tokens & 12-Language Calibration (${escapeHtml(book)} ${chapter}:${verse})` : `Inspector Rosetta Filológico · Familia de Raíces Consonánticas, Puente LXX↔MT, 5 Clases de Residuos (${totalResiduals.toLocaleString("en-US")}), ${totalTokens.toLocaleString("en-US")} Tokens y Calibración 12 Lenguas (${escapeHtml(book)} ${chapter}:${verse})`}</strong>` +
+    `<strong class="ek-title-md">${svgIcon("layers", { size: 15 })} ${isEn ? `Root Family & Manuscript Parallels (${escapeHtml(book)} ${chapter}:${verse})` : `Familia de Raíces y Paralelos de Manuscrito (${escapeHtml(book)} ${chapter}:${verse})`}</strong>` +
     `<ul>` +
     rootsHtml +
     bridgeHtml +
     ketivQereHtml +
-    residualClassesLine +
-    annotationLine +
-    blindCalibrationLine +
-    engOrgLine +
     `</ul>` +
+    `<p class="ek-meta ek-mt-xs"><a class="ek-btn-link" href="datos/#calibracion">${isEn ? "Open full corpus alignment & calibration lab in Open Data →" : "Abrir laboratorio de calibración y alineación en Datos Abiertos →"}</a></p>` +
     explorerHtml +
     `</div>`
   );

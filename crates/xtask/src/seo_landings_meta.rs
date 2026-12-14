@@ -378,6 +378,33 @@ fn localized_scope_phrase(ui_locale: &str, books_count: usize) -> String {
                 format!("Kitab Suci ({} buku)", books_count)
             }
         }
+        "ar" => {
+            if books_count >= 66 {
+                "الكتاب المقدس كاملًا".to_string()
+            } else if books_count == 27 {
+                "العهد الجديد".to_string()
+            } else {
+                format!("أسفار كتابية ({})", books_count)
+            }
+        }
+        "fa" => {
+            if books_count >= 66 {
+                "کتاب مقدس کامل".to_string()
+            } else if books_count == 27 {
+                "عهد جدید".to_string()
+            } else {
+                format!("بخش‌هایی از کتاب مقدس ({})", books_count)
+            }
+        }
+        "ur" => {
+            if books_count >= 66 {
+                "مکمل بائبل".to_string()
+            } else if books_count == 27 {
+                "نیا عہد نامہ".to_string()
+            } else {
+                format!("مقدس صحیفے ({})", books_count)
+            }
+        }
         _ => {
             if books_count >= 66 {
                 "Complete Bible".to_string()
@@ -428,6 +455,18 @@ fn localized_natural_summary(
         ),
         "pt" => format!(
             "Baixe ou imprima grátis {}{} em {}{}{}, {} livros e {} versículos ({}), sem anúncios.",
+            scope, trans_note, display_lang, alias_note, country_note, books_count, verses_count, spdx_license
+        ),
+        "ar" => format!(
+            "اقرأ أو اطبع {}{} باللغة {}{}{} مجانًا دون اتصال: {} سفرًا و{} آية ({})، بلا إعلانات.",
+            scope, trans_note, display_lang, alias_note, country_note, books_count, verses_count, spdx_license
+        ),
+        "fa" => format!(
+            "{}{} به زبان {}{}{} را رایگان و آفلاین بخوانید یا چاپ کنید: {} کتاب، {} آیه ({})، بدون تبلیغات.",
+            scope, trans_note, display_lang, alias_note, country_note, books_count, verses_count, spdx_license
+        ),
+        "ur" => format!(
+            "{}{} زبان {}{}{} میں مفت اور آف لائن پڑھیں یا پرنٹ کریں: {} کتابیں، {} آیات ({})، بغیر اشتہارات۔",
             scope, trans_note, display_lang, alias_note, country_note, books_count, verses_count, spdx_license
         ),
         _ => format!(

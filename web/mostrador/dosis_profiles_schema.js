@@ -44,7 +44,7 @@ export const CANONICAL_14_PLUS_2_EDITIONS_CATALOG = [
   { id: "13_contraste_extremo_baja_vision", editionSlug: "13_contraste_extremo_baja_vision", label: `13. Baja Visión Contraste Extremo (1 col · ${((Number(BIBLE_CONSTANTS?.LOW_VISION_MIN_FONT_PT_X10) || 180) / 10).toFixed(1)}pt)`, label_en: `13. Low Vision High Contrast (1 col · ${((Number(BIBLE_CONSTANTS?.LOW_VISION_MIN_FONT_PT_X10) || 180) / 10).toFixed(1)}pt)`, kind: "edition", columns: 1, fontPt: (Number(BIBLE_CONSTANTS?.LOW_VISION_MIN_FONT_PT_X10) || 180) / 10 },
   { id: "14_pliego_mural_comunitario", editionSlug: "14_pliego_mural_comunitario", label: "14. Pliego Mural Comunitario A3 (3 col · 11.0pt)", label_en: "14. Community Mural Sheet A3 (3 col · 11.0pt)", kind: "edition", columns: 3, fontPt: 11.0 },
   { id: "15_refugio_4_hojas", editionSlug: "refugio_4_hojas", label: "15. Refugio de Emergencia (4 Hojas · PDF)", label_en: "15. Emergency Pocket Refuge (4 Sheets · PDF)", kind: "field_pdf", url: "obras/biblia/campo/refugio_4_hojas.pdf", bytes: 54308 },
-  { id: "16_checklist_80_bloques", editionSlug: "checklist_80_bloques", label: "16. Checklist de 80 Bloques de Campo (PDF)", label_en: "16. 80 Canonical Field Blocks Checklist (PDF)", kind: "field_pdf", url: "obras/biblia/campo/checklist_80_bloques.pdf", bytes: 12312 },
+  { id: "16_checklist_80_bloques", editionSlug: "checklist_80_bloques", label: "16. Lista de 80 Cuadernillos de Campo (PDF)", label_en: "16. 80 Field Booklets Checklist (PDF)", kind: "field_pdf", url: "obras/biblia/campo/checklist_80_bloques.pdf", bytes: 12312 },
 ];
 
 export const DEFAULT_PRINT_CONFIG = Object.freeze({

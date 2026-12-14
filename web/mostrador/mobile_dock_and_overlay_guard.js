@@ -51,7 +51,7 @@ export function getInertRegionRefCount(el) {
   return el ? INERT_REGION_LOCKS.get(el)?.count || 0 : 0;
 }
 
-function releaseAllTrackedRegions(heldSet) {
+export function releaseAllTrackedRegions(heldSet) {
   for (const el of heldSet) {
     releaseInertRegion(el);
   }
@@ -118,6 +118,8 @@ export function bindMobileDockAndOverlayGuard({
   const openMorePopover = () => {
     if (!morePop) return;
     closeAppearancePopover?.();
+    const langDlg = getEl("languagePickerDialog", doc);
+    if (langDlg?.open) langDlg.close?.();
     const corpusDrawer = getEl("bibleLanguageAndRegisterDrawer", doc);
     if (corpusDrawer) corpusDrawer.open = false;
     morePop.hidden = false;

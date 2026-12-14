@@ -172,12 +172,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
     state.diachronicRegisterLoaded = true;
     try { const drData = await dataLayer.loadDiachronicRegisterAudit(); if (drData) { hydrateDiachronicRegister(drData); } } catch { /* Non-fatal */ }
   }
-  if (!state.annotationIndexReport && typeof dataLayer?.loadAnnotationIndexReport === "function") {
-    try { const ann = await dataLayer.loadAnnotationIndexReport(); if (ann) state.annotationIndexReport = ann; } catch { /* Non-fatal */ }
-  }
-  if (!state.blindCalibrationReport && typeof dataLayer?.loadBlindCalibrationReport === "function") {
-    try { const br = await dataLayer.loadBlindCalibrationReport(); if (br) state.blindCalibrationReport = br; } catch { /* Non-fatal */ }
-  }
+  // L2 reports (annotationIndexReport, blindCalibrationReport) load exclusively in /datos/#calibracion
   const i18nInstance = typeof getI18n === "function" ? getI18n() : null;
   const staticRosettaHostEl = getEl("philologyRosettaStaticHost", targetDoc);
   const studyOpts = {

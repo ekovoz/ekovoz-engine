@@ -168,7 +168,7 @@ test("SLICE_R8B_02_03_strata_nsm65_sentence_case_and_18_catalog_guided_reading_p
 test("SLICE_R10_02: es.json has zero unintended EN copies and #quickLangFilterInput carries data-i18n-attr", async () => {
   const es = JSON.parse(fs.readFileSync(path.join(I18N_DIR, "es.json"), "utf8")).messages;
   const en = JSON.parse(fs.readFileSync(path.join(I18N_DIR, "en.json"), "utf8")).messages;
-  const allowedShared = new Set(["Braille", "Braille B70", "B70 Braille", "♿ Braille B70", "♿ Braille B70 (.brf)", "MX / US / CA", "📜 Sepia", "1..N A4", "4N A4", "{n} PDF"]);
+  const allowedShared = new Set(["Braille", "Braille B70", "B70 Braille", "♿ Braille B70", "♿ Braille B70 (.brf)", "MX / US / CA", "📜 Sepia", "{n} PDF"]);
   for (const [k, v] of Object.entries(es)) {
     if (allowedShared.has(String(v))) continue;
     if (String(v).length > 6 && k in en) {

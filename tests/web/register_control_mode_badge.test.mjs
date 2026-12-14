@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
 
-test("SLICE-HIG17B-06 / OPT-B08: Register mode badge prevents mode confusion and houses controls inside Aa popover", async () => {
+test("SLICE-HIG17B-06 / OPT-B08: Passive register indicator prevents mode confusion and controls live inside languagePickerDialog", async () => {
   const {
     formatRegisterModeBadgeState,
     syncRegisterModeBadgeDom,
@@ -16,15 +16,15 @@ test("SLICE-HIG17B-06 / OPT-B08: Register mode badge prevents mode confusion and
 
   const normal = formatRegisterModeBadgeState({ register: "intergeneracional", lang: "es", bridgeLang: "", uiLocale: "es" });
   assert.equal(normal.hidden, false);
-  assert.match(normal.text, /Lectura clara/);
+  assert.equal(normal.text, "Lectura clara");
 
   const classic = formatRegisterModeBadgeState({ register: "clasica", lang: "es", bridgeLang: "", uiLocale: "es" });
   assert.equal(classic.hidden, false);
-  assert.match(classic.text, /Clásica 1909/);
+  assert.equal(classic.text, "Clásica 1909");
 
   const bilingual = formatRegisterModeBadgeState({ register: "bilingue", lang: "stp", bridgeLang: "es", uiLocale: "en" });
   assert.equal(bilingual.hidden, false);
-  assert.match(bilingual.text, /Bilingual \(STP\+ES\)/);
+  assert.equal(bilingual.text, "Bilingual (STP+ES)");
 
   const mkEl = (id) => ({
     id,
@@ -75,9 +75,7 @@ test("SLICE-HIG17B-06 / OPT-B08: Register mode badge prevents mode confusion and
   assert.match(nodes.get("activeRegisterModeBadge").textContent, /Clásica 1909/);
   assert.equal(nodes.get("btnRegClasica").attrs["aria-pressed"], "true");
   assert.equal(nodes.get("btnRegIntergeneracional").attrs["aria-pressed"], "false");
-
-  nodes.get("activeRegisterModeBadge").listeners.click();
-  assert.equal(popOpened, true);
+  assert.equal(popOpened, false);
 
   syncRegisterModeBadgeDom(doc, (id) => nodes.get(id) || null, {
     lang: "es",
@@ -92,12 +90,13 @@ test("SLICE-HIG17B-06 / OPT-B08: Register mode badge prevents mode confusion and
 
   const html = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
   const appPopStart = html.indexOf('id="appearancePopover"');
-  const langDrawerStart = html.indexOf('id="bibleLanguageAndRegisterDrawer"');
+  const langDialogStart = html.indexOf('id="languagePickerDialog"');
   const regSelIdx = html.indexOf('id="bibleRegisterSelector"');
   const orthoIdx = html.indexOf('id="bibleOrthographyPills"');
-  assert.ok(regSelIdx > appPopStart && regSelIdx < langDrawerStart, "#bibleRegisterSelector debe residir dentro de #appearancePopover (Aa)");
-  assert.ok(orthoIdx > appPopStart && orthoIdx < langDrawerStart, "#bibleOrthographyPills debe residir dentro de #appearancePopover (Aa)");
-  assert.equal(html.slice(langDrawerStart).includes('id="bibleRegisterSelector"'), false);
+  assert.ok(langDialogStart > appPopStart, "#languagePickerDialog debe situarse fuera de <header> y después de #appearancePopover");
+  assert.ok(regSelIdx > langDialogStart, "#bibleRegisterSelector debe residir dentro de #languagePickerDialog (Aa puro)");
+  assert.ok(orthoIdx > langDialogStart, "#bibleOrthographyPills debe residir dentro de #languagePickerDialog (Aa puro)");
+  assert.match(html, /<span[^>]*id="activeRegisterModeBadge"[^>]*passive-register-indicator/);
   assert.match(html, /id="linkOpenCensusFromFunnel"[^>]*href="datos\/#censo"/);
   assert.doesNotMatch(html, /Biblias listas \(100\)|Biblias verificadas \(100\)|"100 Verified Bibles/);
 });

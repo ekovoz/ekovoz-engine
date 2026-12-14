@@ -23,26 +23,26 @@ export function formatRegisterModeBadgeState({
   const isClassic = normReg === "clasica" || String(lang || "").toLowerCase() === "es-1909";
   const isBilingual = normReg === "bilingue" || Boolean(cleanBridge);
   if (!isClassic && !isBilingual) {
-    const text = isEn ? "Clear reading · Change" : "Lectura clara · Cambiar";
+    const text = isEn ? "Clear reading" : "Lectura clara";
     const ariaLabel = isEn
-      ? "Active reading mode: Clear reading. Open language and register options to switch"
-      : "Modo de lectura activo: Lectura clara. Abrir idiomas y registro para cambiar";
+      ? "Active reading mode: Clear reading"
+      : "Modo de lectura activo: Lectura clara";
     return { hidden: false, mode: "intergeneracional", text, ariaLabel };
   }
   if (isBilingual) {
     const srcIso = String(lang || "es").split("-")[0].toUpperCase();
     const brIso = cleanBridge ? cleanBridge.toUpperCase() : "";
     const pair = brIso ? `${srcIso}+${brIso}` : srcIso;
-    const text = isEn ? `Bilingual (${pair}) · Change` : `Bilingüe (${pair}) · Cambiar`;
+    const text = isEn ? `Bilingual (${pair})` : `Bilingüe (${pair})`;
     const ariaLabel = isEn
-      ? `Active reading mode: Bilingual (${pair}). Open reading options to switch`
-      : `Modo de lectura activo: Bilingüe (${pair}). Abrir opciones para cambiar`;
+      ? `Active reading mode: Bilingual (${pair})`
+      : `Modo de lectura activo: Bilingüe (${pair})`;
     return { hidden: false, mode: "bilingue", text, ariaLabel };
   }
-  const text = isEn ? "Classic 1909 · Change" : "Clásica 1909 · Cambiar";
+  const text = isEn ? "Classic 1909" : "Clásica 1909";
   const ariaLabel = isEn
-    ? "Active reading mode: Classic 1909. Open reading options to switch"
-    : "Modo de lectura activo: Clásica 1909. Abrir opciones para cambiar";
+    ? "Active reading mode: Classic 1909"
+    : "Modo de lectura activo: Clásica 1909";
   return { hidden: false, mode: "clasica", text, ariaLabel };
 }
 

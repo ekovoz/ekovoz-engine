@@ -12,7 +12,7 @@ import {
   clearWorkshopTray, enqueueWorkshopApproval, enqueueWorkshopSuggestion, formatWorkshopBatchHumanText,
   hydrateFieldWorkshopData, loadWorkshopTray,
   removeWorkshopTrayItem,
-  renderCascadeAndLadderHtml, renderImproveDrawerHtml,
+  renderImproveDrawerHtml,
   renderWorkshopSubmitTrayHtml,
   serializeWorkshopBatchJson,
   submitWorkshopBatch, syncWorkshopBeforeAfterPreview, validateWorkshopProposalInput,
@@ -26,7 +26,6 @@ import { projectSurfaceLayoutFromState } from "./surface_compositor.js";
 import {
   bindElicitAndModernizeControls,
   filterElicitationItemsByCorpus,
-  renderWorkshopElicitAndCldfSectionHtml,
 } from "./workshop_elicit_and_cldf.js";
 import { projectLiveChapterWithOverlays, resolveLiveOverlayEntryForOsis, resolveLiveVerseWithOverlay } from "./workshop_live_overlay.js";
 
@@ -85,9 +84,9 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
     const [matSettled, primaryStrongSettled, ladderSettled, fwSettled, stpLexSettled] = await Promise.allSettled([
       !state.lastNavResult?.matrix?.rows && loadMatFn ? loadMatFn(state.book || "GEN", state.chapter || 1) : Promise.resolve(null),
       resolvePrimaryStrongForVerse(state, dataLayer),
-      isStpWorkshopLang && typeof dataLayer?.loadElicitationLadder250 === "function" ? dataLayer.loadElicitationLadder250() : Promise.resolve([]),
-      hasTallerPack && typeof dataLayer?.loadFieldWorkshopData === "function" ? dataLayer.loadFieldWorkshopData(activeLang) : Promise.resolve(null),
-      isStpWorkshopLang && typeof dataLayer?.loadFieldWorkshopStpLexicon === "function" ? dataLayer.loadFieldWorkshopStpLexicon() : Promise.resolve(null),
+      Promise.resolve([]),
+      Promise.resolve(null),
+      Promise.resolve(null),
     ]);
     if (matSettled.status === "fulfilled" && matSettled.value) {
       const matRes = matSettled.value;
@@ -155,29 +154,12 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
       const ladderSrc = isStpWorkshopLang ? filterElicitationItemsByCorpus(state.celfLadder250 || [], { lang: activeLang }) : [];
       const effectiveBook = activeLang === "stp" && (!state.book || state.book === "GEN") ? "MAT" : (state.book || "GEN");
       queueEl.innerHTML =
-        renderCascadeAndLadderHtml({
-          ladderItems: isStpWorkshopLang ? ladderSrc : [],
-          lang: activeLang,
-          currentRef: osis,
-          osis,
-          activeRung: state.activeCelfRung || "ALL",
-          limit: 3,
-          uiLocale: state.uiLocale || "es",
-          topUncertaintyQueue: filterElicitationItemsByCorpus(state.topUncertaintyQueue || [], { lang: activeLang }),
-        }) +
-        renderWorkshopElicitAndCldfSectionHtml({
-          lang: activeLang,
-          book: effectiveBook,
-          chapter: Number(state.chapter || 1),
-          ladderItems: ladderSrc,
-          masterCensusSummary: state.masterCensusSummary || null,
-          elicitSessionIndex: state.elicitSessionIndex || 0,
-          previewWorks: state.previewWorks || [],
-          activeStrongId: state.activeStrongId || "H0430",
-          osis,
-          uiLocale: state.uiLocale || "es",
-        });
-      bindElicitAndModernizeControls({ hostId: "cascadeImpactPreviewList", state, targetDoc, getEl, refreshFn: () => hydrateImproveDrawerPanel(ctx), switchToPatchFn: () => switchSubtab?.("patch") });
+        `<section class="ek-card ek-stack-xs">` +
+        `<p class="ek-meta ek-m-0">${String(state.uiLocale || "es").startsWith("en")
+          ? "Full 250-item elicitation ladder & multi-language cascade diagnostics live in the Open Data lab."
+          : "La escalera completa de 250 preguntas y los diagnósticos de cascada viven en el portal de Datos Abiertos."}</p>` +
+        `<a class="uls-chip ek-btn-link" href="datos/#validador">${String(state.uiLocale || "es").startsWith("en") ? "Open Validator Lab in Datos →" : "Abrir Validador completo en Datos →"}</a>` +
+        `</section>`;
     }
 
     const renderSubmitTray = (statusMsg = "") => {

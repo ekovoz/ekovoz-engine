@@ -146,8 +146,8 @@ test("SLICE_EKO_HIG5_16_lector_offline_and_pdf_landing_apple_papyrus_parity", ()
     assert.match(html, new RegExp(`href="\\.\\.\\/\\.\\.\\/\\.\\.\\/\\.\\.\\/\\?work=biblia&ui=${lang}&lang=${lang}&intent=(?:vault|offline)"`));
     assert.match(html, new RegExp(`href="\\.\\.\\/\\.\\.\\/\\.\\.\\/\\.\\.\\/packs\\/${lang}\\.ekpack"`));
     if (lang === "stp") {
-      assert.doesNotMatch(html, /66 libros/);
-      assert.match(html, /27 libros (?:NT O'dam|Nuevo Testamento O'dam \+ español)/);
+      assert.doesNotMatch(html, /66 libros|Pakete|Copia sin conexi/i);
+      assert.match(html, /O'dam \(27 · CC0 1\.0\)/);
     }
     if (lang === "grc") {
       assert.doesNotMatch(html, /Paquete bíblico verificado sin conexión/);

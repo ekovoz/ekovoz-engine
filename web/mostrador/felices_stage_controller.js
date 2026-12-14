@@ -38,17 +38,21 @@ export function renderLocalizedFelicesPlateCardHtml({
   lang = "en",
   uiLocale = "es",
   verseText = "",
-  refLabel = "MAT 5:1",
+  refLabel = "",
   dir = "ltr",
 } = {}) {
   const cleanLang = String(lang || "en").trim();
   const cleanUi = String(uiLocale || cleanLang || "es").trim().toLowerCase();
+  const baseUi = cleanUi.split("-")[0];
   const cleanDir = dir === "rtl" ? "rtl" : "ltr";
-  const plateWord = cleanLang.toLowerCase().startsWith("bn") || cleanUi.startsWith("bn")
+  const PLATE_WORDS = {
+    es: "Lámina", pt: "Lâmina", fr: "Planche", it: "Tavola", tr: "Levha", id: "Lembar",
+    ar: "لوحة", fa: "لوحه", ur: "لوح", bn: "পাতা", hi: "पत्र", npi: "पत्र",
+    ja: "図版", ko: "도판", zh: "图版", ru: "Лист", mya: "ပုံ", lao: "ຮູບ", vie: "Tranh", sw: "Ukurasa", hau: "Shafi",
+  };
+  const plateWord = (cleanLang.toLowerCase().startsWith("bn") || baseUi === "bn")
     ? "পাতা"
-    : cleanUi.startsWith("es")
-      ? "Lámina"
-      : "Plate";
+    : (PLATE_WORDS[cleanUi] || PLATE_WORDS[baseUi] || "Plate");
   const badgeLang = cleanLang.toUpperCase();
   return (
     `<article class="felices-localized-plate-card is-unoccluded" data-hides-overlay-duplicate="true" lang="${escapeHtml(cleanLang)}" dir="${cleanDir}" data-localized-plate="${Number(plateIndex) || 1}" data-plate-lang="${escapeHtml(cleanLang)}">` +

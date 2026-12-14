@@ -20,15 +20,16 @@ test("INV-ERG-41: single unified #bibleProgressiveSheetDoors toolbar and single 
   assert.match(html, /<main\b[^>]*id="bibleSovereignSection"/);
   assert.match(html, /<section\b[^>]*id="felicesSovereignSection"/);
   for (const requiredId of [
+    "languagePickerDialog",
     "corpusTierFilterBar",
     "verifiedBiblesFilterInput",
-    "bibleSelectRegion",
-    "bibleSelectCountry",
     "focalLocalizedPlateCard",
     "studyStrataPanelsHost",
   ]) {
     assert.match(html, new RegExp(`id="${requiredId}"`), `Missing SSR control #${requiredId}`);
   }
+  assert.doesNotMatch(html, /id="bibleSelectRegion"/, "L2 geo funnel #bibleSelectRegion must not live in L1 index.html");
+  assert.doesNotMatch(html, /id="bibleSelectCountry"/, "L2 geo funnel #bibleSelectCountry must not live in L1 index.html");
 });
 
 test("INV-ERG-42: CSS Gzip-9 <= 12288 B (IW10), 0 !important, valid calc(100% + 6px), 0 .desktop-context-bar", () => {

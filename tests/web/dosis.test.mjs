@@ -951,8 +951,8 @@ test("SLICE_MA_B01_B02: Step 1 Print has 1 primary CTA + 13+2/05_interlineal + B
     uiLocale: "es",
   });
   assert.match(selHtml, /value="05_interlineal_estudio"/);
-  assert.doesNotMatch(selHtml, /11_braille_nemeth_b70/);
+  assert.doesNotMatch(selHtml, /11_braille_nemeth_b70|diseño web|Archive\.org/);
   assert.match(selHtml, /13_baja_vision_18pt/);
-  assert.match(selHtml, /Archive\.org \(6\)/);
+  assert.match(selHtml, /Alta visibilidad: letra grande \(18 pt\)/);
   assert.match(formatPhotocopyPassageScopeNote({ book: "MAT", chapter: 5, verse: 6, uiLocale: "es" }), /MAT 5:6/);
 });

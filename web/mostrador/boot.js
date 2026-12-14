@@ -204,7 +204,7 @@ export function createMostradorBootstrap({ createMostradorController }) {
       const intentLayer = resolveCapabilityIntentLayer(controller.state.activeIntent || "read");
       doc?.body?.setAttribute?.("data-capability-intent-hops", String(intentLayer.maxHops));
       if (route.layer === "studio" && typeof controller.state.openStudioLayer === "function") {
-        await controller.state.openStudioLayer({ activeTab: route.studioTab || "observatory" });
+        await controller.state.openStudioLayer({ activeTab: route.studioTab || "observatory", redirect: true });
       } else if (route.authRequested) {
         controller.hydrateShareAndAuditDrawer?.(doc);
         const aboutBtn = doc?.getElementById?.("btnOpenAboutGuidesVerify");

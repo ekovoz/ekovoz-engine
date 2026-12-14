@@ -45,7 +45,9 @@ export function syncAppearanceTriggerBadge(targetDoc, getEl, uiLocale = "es") {
   const moreBtn = getEl("btnMoreWorkActions", targetDoc);
   if (moreBtn) {
     const isEnMore = String(uiLocale || "es").toLowerCase().startsWith("en");
-    moreBtn.textContent = isEnMore ? "⋯ More" : "⋯ Más";
+    const lblSpan = moreBtn.querySelector?.("[data-more-label]");
+    if (lblSpan) lblSpan.textContent = isEnMore ? "More" : "Más";
+    else if (!moreBtn.innerHTML?.includes?.("<svg")) moreBtn.textContent = isEnMore ? "⋯ More" : "⋯ Más";
   }
   return badgeText;
 }
@@ -149,7 +151,9 @@ export function bindChromeAndPlaneEvents({
     syncBodyWorkAndOverlayAttrs?.(targetDoc);
   };
 
-  const openAppearancePopover = ({ focusRegister = false } = {}) => {
+  const openAppearancePopover = () => {
+    const langDlg = getEl("languagePickerDialog", targetDoc);
+    if (langDlg?.open) langDlg.close?.();
     const corpD = getEl("bibleLanguageAndRegisterDrawer", targetDoc);
     if (!appearancePopover) return;
     if (corpD) corpD.open = false;
@@ -166,10 +170,6 @@ export function bindChromeAndPlaneEvents({
     if (appearancePopover.style) {
       appearancePopover.style.maxHeight = "calc(100dvh - 64px)";
       appearancePopover.style.overflowY = "auto";
-    }
-    if (focusRegister) {
-      const regTarget = getEl("btnRegIntergeneracional", targetDoc) || getEl("bibleRegisterSelector", targetDoc);
-      try { regTarget?.focus?.({ preventScroll: false }); } catch { }
     }
   };
 
@@ -292,14 +292,43 @@ export function bindChromeAndPlaneEvents({
   }
 
   const corpusLangBtn = getEl("sovereignCorpusLangBtn", targetDoc);
+  const langPickerDlg = getEl("languagePickerDialog", targetDoc);
   const corpusDrawer = getEl("bibleLanguageAndRegisterDrawer", targetDoc);
   if (corpusLangBtn && typeof corpusLangBtn.addEventListener === "function") {
     corpusLangBtn.addEventListener("click", () => {
       closeAppearancePopover();
+      filterCorpusLanguageDrawerByWork(state.activeWork || "biblia", targetDoc, getEl);
+      if (langPickerDlg) {
+        const nextOpen = !Boolean(langPickerDlg.open);
+        if (nextOpen) {
+          if (typeof langPickerDlg.showModal === "function") {
+            try { langPickerDlg.showModal(); } catch { langPickerDlg.open = true; langPickerDlg.setAttribute?.("open", ""); }
+          } else {
+            langPickerDlg.open = true;
+            langPickerDlg.setAttribute?.("open", "");
+          }
+          if (corpusDrawer) corpusDrawer.open = true;
+          state.activeModal = "language";
+          setTimeout(() => {
+            try { (getEl("verifiedBiblesFilterInput", targetDoc) || getEl("quickLangFilterInput", targetDoc))?.focus?.({ preventScroll: true }); } catch { }
+          }, 0);
+        } else {
+          if (typeof langPickerDlg.close === "function") {
+            try { langPickerDlg.close(); } catch { langPickerDlg.open = false; }
+          } else {
+            langPickerDlg.open = false;
+            langPickerDlg.removeAttribute?.("open");
+          }
+          if (corpusDrawer) corpusDrawer.open = false;
+          if (state.activeModal === "language") state.activeModal = null;
+        }
+        corpusLangBtn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        syncBodyWorkAndOverlayAttrs?.(targetDoc);
+        return;
+      }
       if (!corpusDrawer) return;
       corpusDrawer.open = !corpusDrawer.open;
       corpusLangBtn.setAttribute("aria-expanded", corpusDrawer.open ? "true" : "false");
-      filterCorpusLanguageDrawerByWork(state.activeWork || "biblia", targetDoc, getEl);
       if (corpusDrawer.open) {
         setTimeout(() => {
           try { getEl("quickLangFilterInput", targetDoc)?.focus({ preventScroll: true }); } catch { }

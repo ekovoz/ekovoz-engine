@@ -261,16 +261,16 @@ test("corpusWorkLanguagesBar_in_index_html_has_exact_1_to_1_bijection_with_18_la
   const regionIdx = indexRegionShards([shard01], { languages: [] });
   assert.ok(regionIdx.totalUniqueIso > 100 && listLanguagesInCountry(regionIdx, 1).length > 50, "SLICE-EKO-RC-06: region_01.json shard loads and indexes live languages");
   const expectedByLang = {
-    en: /Offline Pack Installer/,
-    es: /Instalador \/ Puente de Paquete Offline/,
-    he: /התקנה וגשר לחבילת אופליין/,
-    grc: /Γέφυρα Πακέτου Ἐκτὸς Δικτύου/,
-    stp: /Instalador \/ Puente Offline/,
+    en: /Offline Bible Pack & Portable Copy/,
+    es: /Paquete Offline y Lector Portátil/,
+    he: /מאגר מקרא לא־מקוון/,
+    grc: /Βιβλίον ἐκτὸς δικτύου/,
+    stp: /O'dam Biblia ba'aichim/,
   };
   for (const l of ["es", "en", "he", "grc", "stp"]) {
     const readerHtml = fs.readFileSync(path.join(WEB_DIR, "obras", "biblia", "packs", l, `lector_offline_${l}.html`), "utf8");
     assert.match(readerHtml, expectedByLang[l]);
-    assert.match(readerHtml, new RegExp(`\\?work=biblia&ui=${l}&lang=${l}&intent=offline`));
+    assert.match(readerHtml, new RegExp(`\\?work=biblia&ui=${l}&lang=${l}&intent=(?:vault|offline)`));
   }
 });
 

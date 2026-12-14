@@ -171,7 +171,7 @@ test("SLICE_EKO_V3UX_09_dual_pane_400px_positive_polarity_dark_sepia_aaa_and_no_
   assert.equal(hasDesktopDualPane, true, "Desktop >= 1024px must define unified 420px side inspector layout");
   assert.equal(/\sstyle="/i.test(htmlOnly), false, "D1-R2: web/index.html App Shell must have 0 inline style= attributes");
   assert.match(css, /\.hig-toggle-row\s*\{[^}]*min-height:\s*48px;\s*min-width:\s*48px/);
-  assert.match(css, /grid-template-rows:\s*auto(?:\s+auto)?\s+(?:minmax\(0,\s*1fr\)|1fr)/);
+  assert.match(css, /\.workspace-grid[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+420px/);
   assert.match(htmlOnly, /<footer\b[\s\S]*id="footerContactBtn"/);
 });
 
@@ -248,7 +248,7 @@ test("SLICE_R6B_07_three_geometries_intent_dock_and_mobile_fixes", () => {
   const htmlOnly = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
   const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
   assert.match(css, /body\[data-intent="read"\] #sovereignGlobalDrawersHost/);
-  assert.match(css, /body\[data-inspector-open="true"\][\s\S]*?420px/);
+  assert.match(css, /body\[data-inspector-open="true"\] \.workspace-grid[\s\S]*?420px/);
   assert.match(css, /\.hig-switch\s*\{[^}]*min-width:\s*48px;\s*min-height:\s*48px/);
   assert.match(css, /body\[data-mobile-sheet-open="false"\] #sovereignGlobalDrawersHost/);
   assert.doesNotMatch(htmlOnly, /id="btnQuickBrailleB70"/);
@@ -279,7 +279,7 @@ test("SLICE_R10_11_12: HIG 68ch reading column, symmetric actions, unoccluded Fe
   assert.match(css, /\.vault-manager-header\s*\{[^}]*flex-wrap:\s*wrap/);
   assert.match(css, /#bibleVerifiedCorpusPills[\s\S]*flex-wrap:\s*nowrap;\s*overflow-x:\s*auto/);
   assert.match(css, /\.ek-chip-rail>\*,[\s\S]*flex:\s*0 0 auto;\s*white-space:\s*nowrap/);
-  assert.match(css, /\.geo-funnel-row\s*\{[^}]*display:\s*grid/);
+  assert.doesNotMatch(css, /\.geo-funnel-row\s*\{/, "geo-funnel-row CSS purged from L1 mostrador.css");
   assert.match(css, /#felicesSovereignSection\s+\.focal-quick-actions\s+\.btn-micro-action\s*\{[^}]*justify-content:\s*center/);
   assert.doesNotMatch(css, /#bibleOpticalQrStreamPanel/);
   assert.match(css, /#felicesSovereignSection,\s*#evangeliosSovereignSection\s*\{[^}]*padding-bottom:\s*calc\(9rem/);
@@ -302,8 +302,8 @@ test("SLICE_EKO_HIG9_04_05: primitives, zero editorial display:none blocker, mob
   const popIdx = html.indexOf('id="appearancePopover"');
   const appBtnIdx = html.indexOf('id="btnAppearanceMenu"');
   const ulsIdx = html.indexOf('id="ulsTriggerBtn"');
-  const corpusIdx = html.indexOf('id="bibleLanguageAndRegisterDrawer"');
-  assert.ok(appBtnIdx > 0 && ulsIdx > 0 && appBtnIdx < popIdx && corpusIdx > popIdx, "App locale selector (#ulsTriggerBtn) and Aa trigger (#btnAppearanceMenu) live cleanly in shell");
+  const langDlgIdx = html.indexOf('id="languagePickerDialog"');
+  assert.ok(appBtnIdx > 0 && ulsIdx > 0 && appBtnIdx < popIdx && ulsIdx > langDlgIdx, "App locale selector (#ulsTriggerBtn) lives inside #languagePickerDialog and #btnAppearanceMenu controls Aa appearance only");
   assert.match(html, /<select id="langSelect"[^>]*\bhidden\b/);
   assert.doesNotMatch(html, /id="btnQuickPrintStage"/);
   assert.doesNotMatch(html, /id="btnExitTechnicalPlanePill"/);

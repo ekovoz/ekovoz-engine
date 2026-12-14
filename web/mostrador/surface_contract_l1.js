@@ -16,12 +16,16 @@ export const FORBIDDEN_L1_LEAK_TOKENS = Object.freeze([
   "MACULA:",
   "concepticon",
   "ATTRIBUTION.md",
+  "ubsicap",
   "chrF++",
   "Zstd -54%",
   "Juan Simplex",
   "screen-to-camera",
   "optical_qr_rx",
   "braille_nemeth_b70",
+  "13 web + 2 campo",
+  "Tipología 12×16",
+  "Berna 15.3",
 ]);
 
 /**
@@ -82,17 +86,17 @@ export function validateTwoLayerContract(detailsCount = 0, contract = INTENT_LAY
  * Dueño único por capacidad en L1 (cromo simplificado + hojas por intención).
  */
 export const SINGLE_OWNER_CAPABILITY_MAP = Object.freeze({
-  appLocale: Object.freeze({ owner: "#ulsTriggerBtn", storeKey: "uiLocale", plane: "editorial" }),
-  corpusLang: Object.freeze({ owner: "#sovereignCorpusLangBtn", storeKey: "lang", plane: "editorial" }),
-  register: Object.freeze({ owner: "#bibleRegisterSelector", storeKey: "register", plane: "editorial" }),
+  appLocale: Object.freeze({ owner: "#languagePickerDialog", storeKey: "uiLocale", plane: "editorial" }),
+  corpusLang: Object.freeze({ owner: "#languagePickerDialog", storeKey: "lang", plane: "editorial" }),
+  register: Object.freeze({ owner: "#languagePickerDialog", storeKey: "register", plane: "editorial" }),
   paperFormat: Object.freeze({ owner: "#kindlePaperFormatSelector", storeKey: "paperFormat", plane: "editorial" }),
   editions16: Object.freeze({ owner: "#printUnified13Plus2Host", storeKey: "edition", plane: "editorial" }),
-  typology12x16: Object.freeze({ owner: "#bibleBranchAndTypologyPanel", storeKey: "activeTypologyId", plane: "editorial" }),
+  typology12x16: Object.freeze({ owner: "#printUnified13Plus2Host", storeKey: "activeTypologyId", plane: "editorial" }),
   studySheetPrimary: Object.freeze({ owner: "#bibleEasyDrawer", storeKey: "activeSheet", plane: "editorial" }),
   printSheetPrimary: Object.freeze({ owner: "#btnOpenPrintEditionsSheet", storeKey: "activeSheet", plane: "editorial" }),
-  workshopSheetPrimary: Object.freeze({ owner: "#btnOpenFieldWorkshopSheet", storeKey: "activeSheet", plane: "editorial" }),
-  shareSheetPrimary: Object.freeze({ owner: "#btnOpenShareAndAuditSheet", storeKey: "activeSheet", plane: "editorial" }),
   offlineSheetPrimary: Object.freeze({ owner: "#btnOpenOfflineLibrarySheet", storeKey: "activeSheet", plane: "editorial" }),
+  shareSheetPrimary: Object.freeze({ owner: "#btnOpenShareAndAuditSheet", storeKey: "activeSheet", plane: "editorial" }),
+  workshopSheetSecondary: Object.freeze({ owner: "#btnOpenFieldWorkshopSheet", storeKey: "activeSheet", plane: "editorial" }),
 });
 
 /**
@@ -100,10 +104,10 @@ export const SINGLE_OWNER_CAPABILITY_MAP = Object.freeze({
  */
 export const CHROME_DRAWER_PRIORITY = Object.freeze({
   print: "primary",
-  share: "primary",
-  offline: "primary",
   study: "primary",
-  field: "primary",
+  offline: "primary",
+  share: "primary",
+  field: "secondary",
 });
 
 export function resolveDrawerChromePriority(sheetKey = "") {

@@ -8,7 +8,7 @@ export const CONTACT_VERSION = "ekovoz-contact-v1";
 export const MAX_BODY_BYTES = 32768;
 export const MAX_CONTACT_BODY_BYTES = 20480; // 20 KB = 160 kbit certificado (9D)
 export const MAX_ITEMS_PER_BATCH = 40;
-export const MAX_URLS_PER_MESSAGE = 3;
+const MAX_URLS_PER_MESSAGE = 3;
 
 export const ECOSYSTEM_ALLOWED_HOSTS = new Set([
   "ekovoz.github.io",
@@ -19,7 +19,7 @@ export const ECOSYSTEM_ALLOWED_HOSTS = new Set([
   "unfoldingword.org",
 ]);
 
-export const VALID_REASON_TAGS = new Set([
+const VALID_REASON_TAGS = new Set([
   "naturalness",
   "archaic",
   "original_meaning",
@@ -27,7 +27,7 @@ export const VALID_REASON_TAGS = new Set([
   "other",
 ]);
 
-export const VALID_CONTACT_TOPICS = new Set([
+const VALID_CONTACT_TOPICS = new Set([
   "bug",
   "translation",
   "language_request",
@@ -40,7 +40,7 @@ const OSIS_REF_RE = /^[1-3]?[A-Z]{2,3}\.\d+\.\d+$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const URL_TOKEN_RE = /(?:https?:\/\/[^\s<>"'`]+|www\.[^\s<>"'`]+)/gi;
 
-export function stripCrlf(value, maxLen = 2500) {
+function stripCrlf(value, maxLen = 2500) {
   const cleaned = String(value ?? "")
     .replace(/[\r\n\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]+/g, " ")
     .replace(/\s+/g, " ")
@@ -48,7 +48,7 @@ export function stripCrlf(value, maxLen = 2500) {
   return cleaned.slice(0, maxLen);
 }
 
-export function stripMultilineControl(value, maxLen = 2500) {
+function stripMultilineControl(value, maxLen = 2500) {
   const cleaned = String(value ?? "")
     .replace(/\r\n?/g, "\n")
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]+/g, "")
@@ -67,7 +67,7 @@ function isAllowedEcosystemHost(hostname) {
   return false;
 }
 
-export function validateUrlPolicy(text, maxUrls = MAX_URLS_PER_MESSAGE) {
+function validateUrlPolicy(text, maxUrls = MAX_URLS_PER_MESSAGE) {
   const matches = String(text || "").match(URL_TOKEN_RE) || [];
   if (matches.length > maxUrls) {
     return { ok: false, error: `Contains too many URLs (max ${maxUrls}).` };

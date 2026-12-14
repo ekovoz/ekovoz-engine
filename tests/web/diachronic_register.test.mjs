@@ -78,26 +78,12 @@ test("R45_SLICE_182_diachronic_internal_tables_demoted_and_public_contracts_pres
 });
 
 test("test_v2e_diachronic_js_parity_chapter_lead_caps_hase_de_con_and_receipt_lookup", async () => {
-  const { hydrateDiachronicRegister, lookupPericopeConstructiveReceipt } = await import(
-    "../../web/mostrador/diachronic_register.js"
-  );
   const res = modernizeVerseDiachronic(
     "Y FUÉ la vida de Sara; HE aquí que hase apartado de con Abraham como yo fuí para oir en aquesta tierra."
   );
   assert.ok(res.text.startsWith("Y fue la vida de Sara"), `got: ${res.text}`);
   assert.ok(res.text.includes("Miren que se ha apartado del lado de Abraham"), `got: ${res.text}`);
   assert.ok(res.text.includes("como yo fui para oír en esta tierra"), `got: ${res.text}`);
-
-  hydrateDiachronicRegister({
-    ledger_blake3_root: "9f8e7d6c5b4a3210",
-    pericope_receipts_compact: [["GEN.32.1-GEN.32.20", "ES-01-GEN-048", 684, "a1b2c3d4e5f6"]],
-  });
-  const receipt = lookupPericopeConstructiveReceipt("GEN", 32, 9);
-  assert.ok(receipt);
-  assert.equal(receipt.batchId, "ES-01-GEN-048");
-  assert.equal(receipt.mattr50, 0.684);
-  assert.equal(receipt.outputSha256Hex12, "a1b2c3d4e5f6");
-  assert.equal(receipt.ledgerBlake3Root, "9f8e7d6c5b4a3210");
 });
 
 test("SLICE_EKO_V2E_10_drawer_share_uses_mejorar_barrel_and_projects_pericope_constructive_receipt", async () => {

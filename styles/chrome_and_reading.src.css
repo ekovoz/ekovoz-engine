@@ -799,7 +799,7 @@
       gap: .12rem;
     }
 
-    .top-bar-brand, #sovereignWorkActions .ek-ico, #bibleMainHeading { display: none; }
+    .top-bar-brand, #bibleMainHeading { display: none; }
 
     #sovereignWorkActions {
       position: fixed;
@@ -811,13 +811,13 @@
       max-height: 52px;
       box-sizing: border-box;
       min-height: 52px;
-      padding: .14rem .2rem calc(.14rem + env(safe-area-inset-bottom, 0));
+      padding: .1rem .15rem calc(.1rem + env(safe-area-inset-bottom, 0));
       background: var(--cb);
       border-top: var(--bd1);
       flex-wrap: nowrap;
       overflow: visible;
       justify-content: space-between;
-      gap: .1rem;
+      gap: 2px;
     }
     body[data-overlay-open="true"] #sovereignWorkActions {
       display: none;
@@ -826,7 +826,21 @@
     #sovereignWorkTabs, .top-bar-work-tabs { flex: 1 1 auto; min-width: 0; width: auto; max-width: none; gap: .1rem; overflow: visible; }
     .language-region-pill-group { width: auto; display: inline-flex; flex-wrap: nowrap; justify-content: flex-end; flex: 0 1 auto; gap: .1rem; min-width: 0; }
     #sovereignWorkActions>button, #btnMoreWorkActions, #sovereignWorkTabs>button, .language-region-pill-group>button { box-sizing: border-box; }
-    #sovereignWorkActions>button, #btnMoreWorkActions { width: 100%; padding: .12rem .16rem; font-size: .68rem; overflow: hidden; text-overflow: ellipsis; }
+    #sovereignWorkActions>button, #btnMoreWorkActions {
+      width: 100%;
+      min-height: 48px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: .1rem .12rem;
+      font-size: .62rem;
+      line-height: 1.05;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #sovereignWorkActions .ek-ico { width: 13px; height: 13px; flex-shrink: 0; }
     #moreWorkActionsPopover:not([hidden]) { top: auto; bottom: calc(100% + 6px); right: 0; z-index: 110; }
     #sovereignWorkTabs>button, .language-region-pill-group>button { padding: .12rem .22rem; font-size: .66rem; white-space: nowrap; }
     .language-region-pill-group>button { flex-shrink: 0; }
@@ -851,8 +865,9 @@
       margin-bottom: .1rem;
     }
 
-    .stage-heading-row { margin-bottom: .08rem; }
-    #epistemicStatusSeal, #activeRegisterModeBadge { padding: .12rem .4rem; font-size: .7rem; line-height: 1.2; }
+    .stage-heading-row { margin-bottom: .04rem; }
+    #epistemicStatusSeal { min-height: 48px; padding: .2rem .5rem; font-size: .74rem; line-height: 1.2; }
+    #activeRegisterModeBadge { padding: .1rem .35rem; font-size: .68rem; line-height: 1.15; }
 
     #bibleLivePreviewHint {
       display: none;
@@ -981,21 +996,17 @@
     }
   }
 
-  body[data-work="evangelios"] #evangeliosV2Host [data-eva-control="lang"],
-  body[data-work="evangelios"] #evangeliosV2Host [data-eva-filter="lang"],
-  body[data-work="evangelios"] #evangeliosV2Host #evaV2PrintBtn {
-    display: none;
-  }
-
   @media (min-width:1024px) {
     #bibleVerseViewport:not(.is-bilingual) {
       max-width: 68ch;
       margin-inline: auto;
     }
 
-    #felicesSovereignSection .focal-viewer { margin: .25rem auto .55rem; }
-    #felicesSovereignSection .focal-plate-frame { max-height: 44vh; padding: .5rem; }
+    #felicesSovereignSection .focal-viewer { margin: .15rem auto .35rem; }
+    #felicesSovereignSection .focal-plate-frame { max-height: 36vh; padding: .35rem; }
     #felicesSovereignSection .focal-plate-frame img,
-    #felicesSovereignSection .focal-plate-frame[data-plate-cover="true"] img { max-height: min(370px, 40vh); }
+    #felicesSovereignSection .focal-plate-frame[data-plate-cover="true"] img { max-height: min(280px, 32vh); }
+    #felicesSovereignSection .focal-controls,
+    #felicesSovereignSection .focal-quick-actions { margin-top: .35rem; }
   }
 }

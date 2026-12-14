@@ -1,0 +1,81 @@
+/* workspace_layout.src.css — Retícula Split-Pane Escritorio & Sheet Móvil (GOLD-230 + D04-HIG18) */
+@layer layout {
+  .workspace-grid {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: .75rem 1rem;
+  }
+
+  @media (min-width:1024px) {
+    .workspace-grid {
+      padding: .25rem 1.25rem;
+    }
+
+    body[data-inspector-open="true"] .workspace-grid {
+      grid-template-columns: minmax(0, 1fr) 420px;
+    }
+
+    body[data-intent="read"] #sovereignGlobalDrawersHost {
+      width: min(72ch, calc(100vw - 2rem));
+      margin: 0 auto;
+    }
+
+    body[data-intent="read"] #sovereignGlobalDrawersHost:not([data-inspector-open="true"]) {
+      padding: 0;
+      border: none;
+      background: transparent;
+      min-height: 0;
+    }
+
+    #sovereignGlobalDrawersHost {
+      max-width: 420px;
+      width: 100%;
+    }
+  }
+
+  @media (max-width:1023px) {
+    body[data-mobile-sheet-open="false"][data-work="felices"],
+    body[data-mobile-sheet-open="false"][data-work="felices"] #felicesSovereignSection {
+      padding-bottom: .75rem;
+    }
+
+    body[data-mobile-sheet-open="false"] #sovereignGlobalDrawersHost:not([data-inspector-open="true"]) {
+      margin: 0;
+      padding: 0;
+      min-height: 0;
+      border: none;
+    }
+
+    body[data-mobile-sheet-open="true"] #sovereignGlobalDrawersHost {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: 10dvh;
+      max-width: 100%;
+      margin: 0;
+      padding: .55rem .65rem;
+      z-index: 40;
+      background: var(--cb);
+      border-top: 2px solid var(--accent-secondary-border);
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, .22);
+      display: block;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    body[data-mobile-sheet-open="true"] #sovereignGlobalDrawersHost #stickyDrawerContextHeader {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      flex: 0 0 auto;
+      background: var(--cb);
+    }
+  }
+}

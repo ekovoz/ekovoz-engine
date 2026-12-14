@@ -287,10 +287,10 @@ export function renderBranchAndTypologyInspectorHtml({
         : `[S: Dios] [V: creó] [O: los cielos y la tierra] · Cópula=${specimenCopula} · Neg=${specimenNeg}`;
   return (
     `<div id="bibleBranchAndTypologyInspector" class="branch-typology-inspector-card" data-branch-count="${branches.length}" data-typology-count="${typologies.length}" data-active-branch="${matchedBranch.id}" data-active-typology="${matchedTypology.id}">` +
-    `<div class="ek-bold ek-mb-sm">${svgIcon("compass", { size: 15 })} ${isEn ? "12 Script Branches Inspector (G_01–G_12) & 16 Typological Sheets" : "Inspector de 12 Ramas de Escritura (G_01–G_12) y 16 Hojas Tipológicas"}</div>` +
+    `<div class="ek-bold ek-mb-sm">${svgIcon("compass", { size: 15 })} ${isEn ? "Script & Typography Adjustment" : "Ajuste automático por escritura y formato"}</div>` +
     `<div class="ek-row-wrap ek-mb-sm">` +
-    `<label>${isEn ? "Branch (12)" : "Rama (12)"}: <select id="branchProfileSelect" aria-label="${isEn ? "Typographic Branch G_01 to G_12" : "Rama Tipográfica G_01 a G_12"}">${branchOptions}</select></label>` +
-    `<label>${isEn ? "Typology (16)" : "Tipología (16)"}: <select id="typologySheetSelect" aria-label="${isEn ? "Linguistic Typology Sheet (16)" : "Hoja de Tipología Lingüística (16)"}">${typologyOptions}</select></label>` +
+    `<label>${isEn ? "Script family" : "Escritura"}: <select id="branchProfileSelect" aria-label="${isEn ? "Script family" : "Familia de escritura"}">${branchOptions}</select></label>` +
+    `<label>${isEn ? "Editorial style" : "Formato"}: <select id="typologySheetSelect" aria-label="${isEn ? "Editorial layout format" : "Formato de maquetación"}">${typologyOptions}</select></label>` +
     `</div>` +
     `<div class="ek-row-wrap ek-text-secondary">` +
     `<span class="uls-chip ek-badge-compact" data-branch-meta="${matchedBranch.id}">${isEn ? "Branch" : "Rama"}: <strong>${bParsed.name_es || matchedBranch.id}</strong> · ${isEn ? "Order" : "Orden"}=${bParsed.word_order || "SVO"} · ${isEn ? "Morphology" : "Morfología"}=${bParsed.morphology || "FUSIONAL"} · ${isEn ? "Alignment" : "Alineamiento"}=${bParsed.alignment || "NOM_ACC"}</span>` +
@@ -333,7 +333,7 @@ export function renderMultiSignatureAndPocketRefugeHtml({
     `<div class="ek-bold ek-mb-sm">${svgIcon("print", { size: 15 })} ${isEn ? `4n Multi-Signature Imposition (${multiSig.summary})` : `Imposición Multi-Pliego 4n (${multiSig.summary})`}</div>` +
     `<div class="ek-row-wrap ek-mb-sm">${sigRows}</div>` +
     `<div class="ek-row-wrap ek-mb-sm">` +
-    `<label for="canonicalBlockSelect" class="ek-semibold">${isEn ? "Explore 80 Canonical Blocks:" : "Explorar 80 Bloques Canónicos:"}</label>` +
+    `<label for="canonicalBlockSelect" class="ek-semibold">${isEn ? "Explore 80 booklets:" : "Explorar 80 cuadernillos:"}</label>` +
     `<select id="canonicalBlockSelect" data-action="select-canonical-block" aria-label="${isEn ? "Select Canonical Block (1 to 80)" : "Seleccionar Bloque Canónico (1 a 80)"}">${blockOptionsHtml}</select>` +
     `</div>` +
     `<div class="ek-row-between ek-text-secondary">` +

@@ -478,7 +478,7 @@ test("study_drawer_populates_3_semantic_strata_and_field_share_drawers_populate"
 
   await ctrl.transitionSheet("field", mockDoc);
   assert.ok(
-    mockDoc.getElementById("cascadeImpactPreviewList").innerHTML.includes('data-workshop-queue-lang="es"')
+    mockDoc.getElementById("cascadeImpactPreviewList").innerHTML.includes("datos/#validador")
   );
   assert.ok(
     (mockDoc.getElementById("tallerArtifactsDynamicList").innerHTML ||
@@ -488,7 +488,7 @@ test("study_drawer_populates_3_semantic_strata_and_field_share_drawers_populate"
   await ctrl.navigate({ lang: "stp", book: "GEN", chapter: 1, verse: 1 });
   await ctrl.transitionSheet("field", mockDoc);
   assert.ok(
-    mockDoc.getElementById("cascadeImpactPreviewList").innerHTML.includes('data-workshop-queue-lang="stp"')
+    mockDoc.getElementById("cascadeImpactPreviewList").innerHTML.includes("datos/#validador")
   );
 
   await ctrl.transitionSheet("share", mockDoc);
@@ -751,7 +751,7 @@ test("D1_to_D9_S21_plus_ARB_EKOVOZ_63_complete_section_2_1_backend_surface_proje
   // 4. D7-S21+ / WSH1: Field Workshop 3-tab queue & submit tray for stp
   await ctrl.navigate({ lang: "stp", book: "GEN", chapter: 1, verse: 1 }, mockDoc);
   await ctrl.transitionSheet("field", mockDoc);
-  assert.ok(mockDoc.getElementById("cascadeImpactPreviewList").innerHTML.includes("data-celf-rung-filter="));
+  assert.ok(mockDoc.getElementById("cascadeImpactPreviewList").innerHTML.includes("datos/#validador"));
   assert.ok((mockDoc.getElementById("tallerArtifactsDynamicList").innerHTML || "").includes('id="workshopSubmitPanel"'));
 
   // 6. D8-S21+: Diachronic Tier 1/2/3 Breakdown + BOOK_VECTORS_66 + INTERGENERATIONAL_CORE_RULES

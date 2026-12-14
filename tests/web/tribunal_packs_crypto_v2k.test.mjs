@@ -371,7 +371,7 @@ test("MR_Crypto_SLICE_EKO_V2K_08_bit_flips_reject_before_idb_write_across_ekpack
       hydrateShareAndAuditDrawer: () => { },
     });
     assert.equal(auditPanelEl.getAttribute("data-ed25519-verified"), "false");
-    assert.match(auditPanelEl.innerHTML, /⛔ Ed25519 REJECTED/);
+    assert.match(auditPanelEl.innerHTML, /(?:⛔ Ed25519 REJECTED|⛔ Verificación local fallida|⛔ Local verification failed)/);
     assert.doesNotMatch(auditPanelEl.innerHTML, /⏳ Ed25519 PENDING/);
   } finally {
     offlineMod.STORED_ECO_PACKS.clear();

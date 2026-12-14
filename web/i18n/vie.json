@@ -274,7 +274,7 @@
     "share.fonts.details_title": "Offline typography fonts (34 fonts)",
     "footer.open_data": "Dữ liệu mở (CC0)",
     "about.guides.summary": "Public domain edition (CC0 1.0) · Local offline authenticity & integrity verification with zero trackers.",
-    "about.guides.open_datos": "Kiểm chứng đầy đủ, Berne 15.3 và tài liệu mở tại trang Dữ liệu →",
+    "about.guides.open_datos": "Kiểm chứng đầy đủ và tài liệu mở tại trang Dữ liệu →",
     "mostrador.status.unavailable": "Ngôn ngữ hoặc đoạn này hiện chưa có sẵn.",
     "mostrador.action.retry": "Thử lại",
     "support.intro": "Discreet support & contact channel. Anonymous by default, zero trackers or cookies.",
@@ -312,10 +312,10 @@
     "evangelios.pace2y": "2 năm",
     "evangelios.optsAria": "Tùy chọn đọc",
     "evangelios.bookLabel": "Phúc Âm",
-    "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Thư",
-    "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Thư",
+    "evangelios.formatBookA4": "Continuous book A4",
+    "evangelios.formatBookLetter": "Continuous book Letter",
+    "evangelios.format4nA4": "Folded booklet A4",
+    "evangelios.format4nLetter": "Folded booklet Letter",
     "evangelios.yesLabel": "Có",
     "evangelios.noLabel": "Không",
     "evangelios.readyPdfBtn": "PDF sẵn sàng",
@@ -327,8 +327,8 @@
     "evangelios.diglossicFallbackNotice": "Ngôn ngữ cầu nối đang ngoại tuyến; chỉ hiển thị văn bản chính.",
     "evangelios.pagesUnit": "tr.",
     "evangelios.sheetsUnit": "tờ",
-    "evangelios.impositionTableTitle": "Sắp trang 4N",
-    "evangelios.recommendLibro1N": "nên dùng Sách 1..N",
+    "evangelios.impositionTableTitle": "Folded booklet sheets",
+    "evangelios.recommendLibro1N": "use Continuous book",
     "evangelios.noWorker": "Trình xử lý ngoại tuyến không sẵn sàng",
     "evangelios.wasmError": "Lỗi tạo PDF cục bộ",
     "evangelios.pdfCount": "{n} PDF",
@@ -360,6 +360,7 @@
     "evangelios.offlineBookNotice": "Dữ liệu ngoại tuyến chưa khả dụng cho đoạn này.",
     "evangelios.studyNotes4nBtn": "Back notes (thicker)",
     "mostrador.door.offline": "Offline",
-    "corpus.open_census": "Xem danh mục đầy đủ (7.164 ngôn ngữ) tại Dữ liệu →"
+    "corpus.open_census": "Xem danh mục đầy đủ (7.164 ngôn ngữ) tại Dữ liệu →",
+    "mostrador.door.more": "Thêm"
   }
 }

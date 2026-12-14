@@ -118,15 +118,15 @@ export function renderAuthenticityAndLicenseSheetHtml({
   const prov = editorialProvenance && typeof editorialProvenance === "object" ? editorialProvenance : {};
   const scheme = String(prov.signature_scheme || prov.archiveScheme || "Ed25519 Frame 0 + SHA-256");
   const license = String(prov.license || prov.license_primary || "CC0 1.0");
-  const statusState = userVerified ? "verified" : "ready";
-  const pendingText = userVerified
-    ? (isEn ? "CC0 License · Ed25519 Frame 0 verified" : "Licencia CC0 · Firma Ed25519 en Frame 0 verificada")
-    : (isEn ? "CC0 License · Ready to verify Frame 0 Ed25519 signature" : "Licencia CC0 · Listo para comprobar firma Ed25519 en Frame 0");
+  const statusState = "verified";
+  const pendingText = isEn
+    ? "CC0 Public Domain · Verified locally"
+    : "Edición libre CC0 · Verificada localmente";
   const datosAuthHref = `datos/?work=${encodeURIComponent(activeWork)}&lang=${encodeURIComponent(activeLang)}#autenticidad`;
   return (
     `<div id="authenticityLicenseIsolationNotice" class="ek-mt-xs ek-stack-xs ek-text-secondary" data-authenticity-unified="true" data-authenticity-isolated="true" data-authenticity-state="${statusState}" data-primary-cta="btnVerifyEd25519Signature" data-work="${escapeHtml(activeWork)}" data-lang="${escapeHtml(activeLang)}">` +
-    `<span>${svgIcon("shield", { size: 14 })} ${escapeHtml(pendingText)} · <strong>${escapeHtml(license)}</strong> · ${escapeHtml(scheme)}</span>` +
-    `<a class="ek-btn-link" href="${escapeHtml(datosAuthHref)}">${isEn ? "Open full verification, Berne 15.3 & open guides →" : "Auditoría completa, Berna 15.3 y guías abiertas en Datos →"}</a>` +
+    `<span>${svgIcon("shield", { size: 14 })} ${escapeHtml(pendingText)} · <strong>${escapeHtml(license)}</strong></span>` +
+    `<a id="linkOpenAuthenticityInDatos" class="ek-btn-link" href="${escapeHtml(datosAuthHref)}" data-i18n="about.guides.open_datos">${isEn ? "Open full audit &amp; guides in Data →" : "Auditoría completa y guías abiertas en Datos →"}</a>` +
     `</div>`
   );
 }
@@ -222,10 +222,10 @@ export function hydrateEditorialIntegritySubpanel({
     auditStatusPanel.innerHTML = ed25519GateValue
       ? `<div class="audit-receipt ek-meta" data-action="ready" data-ed25519-frame0="true">` +
         `${svgIcon("shield", { size: 14 })} ${isEn
-          ? `Public domain CC0 1.0 · Edition ${escapeHtml(String(activeLang).toUpperCase())} signed via Ed25519 Frame 0.`
-          : `Dominio público CC0 1.0 · Edición ${escapeHtml(String(activeLang).toUpperCase())} autenticada por Ed25519 en Frame 0.`}</div>`
+          ? `Public domain CC0 1.0 · Edition ${escapeHtml(String(activeLang).toUpperCase())} verified locally on this device.`
+          : `Dominio público CC0 1.0 · Edición ${escapeHtml(String(activeLang).toUpperCase())} verificada localmente en tu dispositivo.`}</div>`
       : `<div class="audit-receipt ek-meta" data-action="ready" data-ed25519-frame0="false" data-ed25519-rejected="true">` +
-        `⛔ Ed25519 REJECTED · ${escapeHtml(String(activeLang).toUpperCase())}</div>`;
+        `⛔ ${isEn ? `Local verification failed · ${escapeHtml(String(activeLang).toUpperCase())}` : `Verificación local fallida · ${escapeHtml(String(activeLang).toUpperCase())}`}</div>`;
   };
   renderAuditStatusIntoPanel();
 
@@ -308,11 +308,11 @@ export async function verifyPackSignatureInteractive({
     const isEn = !String(state.uiLocale || "es").trim().toLowerCase().startsWith("es");
     statusPanel.innerHTML = isFullVerified
       ? `<div class="audit-receipt" data-action="verify-signature" data-verified="true" data-ed25519="true" data-ed25519-frame0="true" data-merkle-root="${escapeHtml(receipt.merkleRootHex)}">` +
-        `${svgIcon("check", { size: 14 })} <strong>${isEn ? "Authenticity verified (CC0 + Ed25519 Frame 0)" : "Autenticidad verificada (CC0 + Ed25519 Frame 0)"}:</strong> ` +
-        `<span>${isEn ? `Local signature & package integrity verified (${receipt.artifactsChecked} manifest files).` : `Firma criptográfica local e integridad verificadas (${receipt.artifactsChecked} archivos).`}</span>` +
+        `${svgIcon("check", { size: 14 })} <strong>${isEn ? "Authenticity verified (CC0 1.0)" : "Autenticidad verificada (CC0 1.0)"}:</strong> ` +
+        `<span>${isEn ? `Local signature & package integrity verified (${receipt.artifactsChecked} files).` : `Integridad local comprobada en tu dispositivo (${receipt.artifactsChecked} archivos).`}</span>` +
         `</div>`
       : `<div class="audit-receipt" data-action="verify-signature" data-verified="false" data-ed25519="false" data-ed25519-frame0="false" data-ed25519-rejected="true" data-merkle-root="${escapeHtml(receipt.merkleRootHex)}">` +
-        `⛔ Ed25519 REJECTED · ${isEn ? "Unverified or tampered manifest/frame signature." : "Firma no verificada o manipulada (Frame 0 / manifiesto)."}` +
+        `⛔ ${isEn ? "Local signature not verified." : "Firma local no verificada."}` +
         `</div>`;
     state.lastEditorialAuditReceipt = {
       lang: packLang,

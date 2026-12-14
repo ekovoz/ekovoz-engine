@@ -152,7 +152,7 @@ return (
 `<a id="linkFieldRefuge4SheetsPdf" class="uls-chip ek-btn-link" href="${escapeHtml(refugePath)}" download="refugio_4_hojas.pdf">` +
 `${svgIcon("shield", { size: 14 })} ${isEn ? `4-Sheet Pocket Refuge (${refugeKb} KB PDF)` : `Refugio de Bolsillo 4 Hojas (${refugeKb} KB PDF)`}</a>` +
 `<a id="linkFieldChecklist80Pdf" class="uls-chip ek-btn-link" href="${escapeHtml(checkPath)}" download="checklist_80_bloques.pdf">` +
-`${svgIcon("check", { size: 14 })} ${isEn ? `80-Block Canon Checklist (${checkKb} KB PDF)` : `Lista de 80 Bloques Canónicos (${checkKb} KB PDF)`}</a>` +
+`${svgIcon("check", { size: 14 })} ${isEn ? `80-Booklet Checklist (${checkKb} KB PDF)` : `Lista de 80 Cuadernillos (${checkKb} KB PDF)`}</a>` +
 `</div>` +
 `<details class="tech-details ek-mt-xs" data-refuge-anchors="true"><summary>${isEn ? "4 Refuge Sheet Anchors" : "Anclas de las 4 hojas de refugio"}</summary>` +
 `<ul class="ek-list-compact ek-mt-xs">${anchorItemsHtml}</ul>` +
@@ -219,8 +219,8 @@ export function renderDuplexAssistantCardHtml({
     ? "Technical booklet & imposition details"
     : "Detalles técnicos de pliegos e imposición";
   const macroDetailsSummary = isEn
-    ? "Booklet volumes & 80 blocks (16 batches)"
-    : "Tomos por volumen y 80 bloques (16 macro-tandas)";
+    ? "Booklet volumes & 80 parts"
+    : "Tomos por volumen y 80 cuadernillos";
   const prepressLabel = isEn ? "Folding geometry & booklet imposition" : "Geometría de doblado e imposición";
   return `<div class="mostrador-duplex-assistant" data-edition="${escapeHtml(slug)}" data-foliation-mode="${escapeHtml(foliation.mode || "saddle_stitch")}" data-binding-edge="${escapeHtml(foliation.bindingEdge || "left")}" data-flip-edge="${escapeHtml(flipEdgeInfo.edge || "short")}">${physicalGuideHtml}<details class="ek-disclosure ek-mt-xs"><summary class="ek-title-sm">${escapeHtml(prepressLabel)}</summary><div class="ek-stack-xs ek-mt-xs"><strong class="ek-title-sm">${techDetailsTitle}</strong><strong>${duplexHeader}</strong><p class="duplex-summary-text">${duplexBody}</p><strong class="ek-title-sm">${macroDetailsSummary}</strong>${multiSigHtml}${macroTandas16Html}</div></details></div>`;
 }

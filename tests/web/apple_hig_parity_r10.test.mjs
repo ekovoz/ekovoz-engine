@@ -78,8 +78,9 @@ test("SLICE_R10_05: Rosetta search sits above collapsed audit summary and PMI/OO
     verse: 1,
     uiLocale: "es",
   });
-  assert.match(inspectorHtml, /<details class="tech-details[^>]*>[\s\S]*OOV =/);
-  assert.match(inspectorHtml, /<details class="tech-details[^>]*>[\s\S]*chrF\+\+/);
+  assert.match(inspectorHtml, /Familia de Raíces y Paralelos/);
+  assert.match(inspectorHtml, /href="datos\/#calibracion"/);
+  assert.doesNotMatch(inspectorHtml, /(?:OOV\s*=|chrF\+\+|5 Clases de Residuos|444,364|Inspector Rosetta)/i);
 
   const makeNode = (tag) => {
     const node = {
@@ -221,9 +222,9 @@ test("SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots,
   assert.equal(bad.matched, false);
 
   const consumerHtml = renderAuthenticityAndLicenseSheetHtml({ uiLocale: "es" });
-  assert.match(consumerHtml, /Frame 0/i);
+  assert.match(consumerHtml, /CC0 1\.0/);
   assert.match(consumerHtml, /href="datos\/\?work=biblia&amp;lang=es#autenticidad"|href="datos\/#autenticidad"/);
-  assert.doesNotMatch(consumerHtml, /llms\.txt|downloads_manifest\.json|10\.5281\/zenodo\.ekovoz/);
+  assert.doesNotMatch(consumerHtml, /llms\.txt|downloads_manifest\.json|10\.5281\/zenodo\.ekovoz|Berna 15\.3|Frame 0/i);
 
   const provHtml = renderEditorialProvenanceCardHtml(null, "es", { includeBerneForm: true });
   assert.match(provHtml, /id="bernePreimageInput"/);
@@ -308,4 +309,9 @@ test("SLICE_EKO_HIG3_14: single-owner capability contracts pass and cloned ribbo
   assert.ok(Array.isArray(DEEP_PROJECTION_SUBKEYS["blind_calibration_report.json"]));
   assert.equal(Object.keys(CLI_BRIDGE_SURFACE_MAP).length, 22);
   assert.ok(FORBIDDEN_L1_LEAK_TOKENS.includes("fountain_lt_probe_packets"));
+  assert.ok(FORBIDDEN_L1_LEAK_TOKENS.includes("ubsicap"));
+  assert.ok(FORBIDDEN_L1_LEAK_TOKENS.includes("13 web + 2 campo"));
+  const capsToml = fs.readFileSync(path.join(REPO_ROOT, "web/ui_capabilities.toml"), "utf8");
+  assert.doesNotMatch(capsToml, /web_live\s*=\s*\[[^\]]*"(Census|ExtractRosetta|ExportTaller|CldfMirror|ModernizeRegister|ApplyCascade)"/s);
+  assert.equal(CLI_BRIDGE_SURFACE_MAP.ApplyCascade.tier, "l2");
 });

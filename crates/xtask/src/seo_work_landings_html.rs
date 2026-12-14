@@ -90,7 +90,7 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
         lang: "es",
         title: "Evangelios en Español para Imprimir (Marcos, Mateo, Lucas, Juan PDF) — Ekovoz",
         meta_desc: "Imprime cuadernillos PDF de Marcos, Mateo, Lucas y Juan en español listos para engrapar o fotocopiar en cualquier papelería, sin registros ni conexión.",
-        badge: "Español · Libro 1..N y Cuadernillo Carta/A4",
+        badge: "Español · Libro continuo y Cuadernillo Carta/A4",
         h1: "Evangelios completos en español para imprimir y compartir",
         lead: "Genera cuadernillos listos para doblar o lecciones frente/vuelta de los cuatro Evangelios con versículo ancla, preguntas breves de comprensión y guía de lectura compartida en papel.",
         cta_primary_label: "Imprimir o leer en Español",
@@ -114,7 +114,7 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
         ],
         print_guide_heading: "Pasos para imprimir y doblar tu cuadernillo",
         print_guide_steps: &[
-            "Abre el generador en español, selecciona Libro 1..N o un solo encuentro y escoge papel Carta (216 × 279 mm) o A4 (210 × 297 mm).",
+            "Abre el generador en español, selecciona Libro continuo o un solo encuentro y escoge papel Carta (216 × 279 mm) o A4 (210 × 297 mm).",
             "Si imprimes cuadernillo doblado, pide impresión a doble cara volteando por el borde corto, dobla por la mitad y engrapa en el lomo.",
             "Si prefieres hojas sueltas en una cara, elige la edición de una cara y reparte las hojas listas para fotocopiar.",
         ],
@@ -342,7 +342,7 @@ fn render_work_landing_html(spec: &WorkLandingPageSpec, origin: &str) -> String 
     let css = crate::seo_portal_theme::WORK_LANDING_CSS;
 
     format!(
-        "<!DOCTYPE html>\n<html lang=\"{lang}\" dir=\"ltr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n{sec}<title>{title}</title>\n<meta name=\"description\" content=\"{desc}\">\n<link rel=\"canonical\" href=\"{can}\">\n{hreflangs}<meta property=\"og:type\" content=\"book\">\n<meta property=\"og:title\" content=\"{title}\">\n<meta property=\"og:description\" content=\"{desc}\">\n<meta property=\"og:url\" content=\"{can}\">\n<meta property=\"og:image\" content=\"{og}\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<script type=\"application/ld+json\">{ld}</script>\n<style>{css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a class=\"btn\" href=\"{rel_root}\">← Ekovoz</a><span class=\"bdg\">{badge}</span></header>\n<h1>{h1}</h1>\n<p class=\"meta\">{lead}</p>\n<nav class=\"grid\" aria-label=\"Primary Print Actions\"><a class=\"btn p\" href=\"{cta1_href}\">{cta1_lbl}</a><a class=\"btn\" href=\"{cta2_href}\">{cta2_lbl}</a><a class=\"btn\" href=\"{sis_href}\">{sis_lbl}</a></nav>\n<h2>{facts_h}</h2>\n<ul class=\"facts\">{facts}</ul>\n<h2>{sample_h}</h2>\n{quotes}\n<h2>{guide_h}</h2>\n<ol class=\"facts\">{guide}</ol>\n<section class=\"tags\" aria-label=\"{alt_lbl}\"><a href=\"{sw_es}\">Español</a><a href=\"{sw_en}\">English</a><a href=\"{sw_hub}\">Ekovoz</a><a href=\"{rel_root}datos/\">Datos abiertos</a></section>\n</main>\n</body>\n</html>\n",
+        "<!DOCTYPE html>\n<html lang=\"{lang}\" dir=\"ltr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n{sec}<title>{title}</title>\n<meta name=\"description\" content=\"{desc}\">\n<link rel=\"canonical\" href=\"{can}\">\n{hreflangs}<meta property=\"og:type\" content=\"book\">\n<meta property=\"og:title\" content=\"{title}\">\n<meta property=\"og:description\" content=\"{desc}\">\n<meta property=\"og:url\" content=\"{can}\">\n<meta property=\"og:image\" content=\"{og}\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<script type=\"application/ld+json\">{ld}</script>\n<style>{css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a class=\"btn\" href=\"{rel_root}\">← Ekovoz</a><span class=\"bdg\">{badge}</span></header>\n<section class=\"hero\"><h1>{h1}</h1>\n<p class=\"meta\">{lead}</p>\n<nav class=\"grid\" aria-label=\"Primary Print Actions\"><a class=\"btn p\" href=\"{cta1_href}\">{cta1_lbl}</a><a class=\"btn\" href=\"{cta2_href}\">{cta2_lbl}</a><a class=\"btn\" href=\"{sis_href}\">{sis_lbl}</a></nav></section>\n<h2>{facts_h}</h2>\n<ul class=\"facts\">{facts}</ul>\n<h2>{sample_h}</h2>\n{quotes}\n<h2>{guide_h}</h2>\n<ol class=\"facts\">{guide}</ol>\n<footer class=\"tags\" aria-label=\"{alt_lbl}\"><a href=\"{sw_es}\">Español</a><a href=\"{sw_en}\">English</a><a href=\"{sw_hub}\">Ekovoz</a><a href=\"{rel_root}datos/\">Datos abiertos</a></footer>\n</main>\n</body>\n</html>\n",
         lang = escape_html(spec.lang),
         sec = sec_tags,
         title = escape_html(spec.title),

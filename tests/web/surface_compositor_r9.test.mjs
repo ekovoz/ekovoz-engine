@@ -139,7 +139,7 @@ test("SLICE_R13_06: CHROME_DRAWER_PRIORITY unifica las 4 gavetas como primary co
   assert.equal(CHROME_DRAWER_PRIORITY.print, "primary");
   assert.equal(CHROME_DRAWER_PRIORITY.share, "primary");
   assert.equal(CHROME_DRAWER_PRIORITY.study, "primary");
-  assert.equal(resolveDrawerChromePriority("field"), "primary");
+  assert.equal(resolveDrawerChromePriority("field"), "secondary");
 
   const nodes = new Map();
   const makeNode = (id) => {
@@ -170,7 +170,7 @@ test("SLICE_R13_06: CHROME_DRAWER_PRIORITY unifica las 4 gavetas como primary co
   assert.equal(nodes.get("btnOpenPrintEditionsSheet").attrs["data-chrome-priority"], "primary");
   assert.equal(nodes.get("btnOpenShareAndAuditSheet").attrs["data-chrome-priority"], "primary");
   assert.equal(nodes.get("bibleEasyDrawer").attrs["data-chrome-priority"], "primary");
-  assert.equal(nodes.get("btnOpenFieldWorkshopSheet").attrs["data-chrome-priority"], "primary");
+  assert.equal(nodes.get("btnOpenFieldWorkshopSheet").attrs["data-chrome-priority"], "secondary");
   assert.equal(nodes.get("btnOpenPrintEditionsSheet").attrs["data-chrome-salience"], "idle");
   assert.equal(nodes.get("tabWorkEvangelios").hidden, false);
 });
@@ -619,7 +619,8 @@ test("UX_COLABORAR_BANCO_REVISION: fixes Greek translit, adds key words, before/
     uiLocale: "es",
   });
   assert.match(ctxCard, /Referencia \(ES\):/);
-  assert.match(ctxCard, /φῶς<\/strong> \(phōs\) · luz/);
+  assert.match(ctxCard, /data-review-keyword-strong="G5457"[^>]*>luz<\/button>/);
+  assert.doesNotMatch(ctxCard, /φῶς<\/strong> \(phōs\)/);
   assert.match(ctxCard, /id="btnApproveVerseReview"/);
   assert.doesNotMatch(ctxCard, /id="btnPrefillEditCurrentVerse"/);
 

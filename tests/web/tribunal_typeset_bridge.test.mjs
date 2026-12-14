@@ -568,7 +568,7 @@ test("R41 (D1-R41..D10-R41 / ARB-EKOVOZ-78 / GOLD-665): Sovereign Surface & Asse
   // 5. D2-R41 & D9-R41: index.html sticky drawer bar, Study Harel subtabs, Felices language selector, and sister works drawer isolation
   const indexHtml = readIndexHtmlAndCss();
   assert.match(indexHtml, /id="sovereignWorkActions"/);
-  assert.match(indexHtml, /grid-template-rows:\s*auto(?:\s+auto)?\s+(?:minmax\(0,\s*1fr\)|1fr)/);
+  assert.match(indexHtml, /\.workspace-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*420px/);
   assert.match(indexHtml, /id="studyHarelSubtabsBar"/);
   assert.match(indexHtml, /id="sovereignCorpusLangBtn"/);
   assert.match(indexHtml, /id="bibleAnalyticalThermometerPanel"[^>]*data-study-subtab-panel="calibrate"/);
@@ -713,7 +713,6 @@ test("R42 (ARB-EKOVOZ-79 / GOLD-666): Zero-Orphan Closure (0 unreferenced JSONs,
     "resetWorkerCachesForTest",
     "renderFelicesSocraticWonderCardHtml",
     "listAll14PrintEditionsForLang",
-    "lookupPericopeConstructiveReceipt",
     "renderUnifiedDiachronicContextHtml",
     "buildEkpackSigningMessageV2",
     "formatSourceCorpusLabel",
@@ -724,7 +723,6 @@ test("R42 (ARB-EKOVOZ-79 / GOLD-666): Zero-Orphan Closure (0 unreferenced JSONs,
     "summarizeDiachronicAndBlindCalibration",
     "findForbiddenL1Leaks",
     "validateTwoLayerContract",
-    "renderModernizeRegisterDiffHtml",
   ]);
   for (const filePath of prodFiles) {
     const content = fs.readFileSync(filePath, "utf8");

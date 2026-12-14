@@ -157,8 +157,8 @@ test("SLICE_EV2E_12_renders_four_stations_aaa_receipt_and_mobile_first_grid", ()
   assert.match(sheetHtml, /ev2-receipt/);
   assert.match(sheetHtml, /Solo este encuentro/);
   assert.equal(shelfSheetHtml.includes("run-wasm-single"), false, "Single encounter button must hide on Shelf");
-  assert.match(sheetHtml, /conviene Libro 1\.\.N/);
-  assert.match(sheetHtml, /Pliegos 4N/);
+  assert.match(sheetHtml, /conviene Libro continuo/);
+  assert.match(sheetHtml, /Pliegos para doblar/);
 });
 
 test("SLICE_EV2E_12_zero_fetch_shelf_and_abort_controller_cleanup", async () => {

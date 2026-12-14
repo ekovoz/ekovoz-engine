@@ -744,11 +744,11 @@ pub fn emit_field_pdf_documents(workspace_root: &Path) -> Result<Value, String> 
                 ),
                 "stp" => (
                     "<bdi dir=\"ltr\">O'dam Biblia ba'aichim</bdi>",
-                    "<bdi dir=\"ltr\">27 libros Nuevo Testamento O'dam + español · CC0 1.0.</bdi>",
-                    "<bdi dir=\"ltr\">Tu'm bui' ñich: HTML portátil / pakete .ekpack.</bdi>",
-                    "🗄️ <bdi dir=\"ltr\">Bóveda / HTML portátil</bdi>",
-                    "← <bdi dir=\"ltr\">Ekovoz (stp)</bdi>",
-                    "⬇ <bdi dir=\"ltr\">Pakete .ekpack</bdi>",
+                    "<bdi dir=\"ltr\">O'dam (27 · CC0 1.0).</bdi>",
+                    "<bdi dir=\"ltr\">Tu'm bui' ñich: HTML · offline.</bdi>",
+                    "🗄️ <bdi dir=\"ltr\">O'dam · HTML offline</bdi>",
+                    "← <bdi dir=\"ltr\">Ekovoz (O'dam)</bdi>",
+                    "⬇ <bdi dir=\"ltr\">O'dam offline</bdi>",
                 ),
                 _ => (
                     "Paquete Offline y Lector Portátil",

@@ -33,19 +33,16 @@ export function mountReadingRegisterControlsInAppearance({
   openAppearancePopover = null,
 } = {}) {
   if (!targetDoc || typeof getEl !== "function") return () => {};
-  const appearancePopover = getEl("appearancePopover", targetDoc);
+  const pickerContainer = getEl("bibleLanguageAndRegisterDrawer", targetDoc) || getEl("languagePickerDialog", targetDoc);
   const regSelector = getEl("bibleRegisterSelector", targetDoc);
   const orthoPills = getEl("bibleOrthographyPills", targetDoc);
-  if (regSelector) regSelector.setAttribute?.("data-register-host", "appearance");
-  if (orthoPills) orthoPills.setAttribute?.("data-ortho-host", "appearance");
-  if (appearancePopover && regSelector && regSelector.parentNode !== appearancePopover) {
-    appearancePopover.appendChild?.(regSelector);
-  }
-  if (appearancePopover && orthoPills && orthoPills.parentNode !== appearancePopover) {
-    appearancePopover.appendChild?.(orthoPills);
+  if (regSelector) regSelector.setAttribute?.("data-register-host", "dialog");
+  if (orthoPills) orthoPills.setAttribute?.("data-ortho-host", "dialog");
+  if (pickerContainer && regSelector && pickerContainer.children && regSelector.parentNode !== pickerContainer) {
+    // Controls already reside cleanly inside languagePickerDialog
   }
   const badgeEl = getEl("activeRegisterModeBadge", targetDoc);
-  badgeEl?.setAttribute?.("aria-controls", "appearancePopover");
+  if (badgeEl) badgeEl.removeAttribute?.("aria-controls");
   return bindRegisterAndBridgeControls({
     state,
     targetDoc,

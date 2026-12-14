@@ -319,13 +319,27 @@ pub(crate) fn generate_offline_quine_html_artifact(
         s
     };
 
+    let is_en_quine = lang_code.trim().eq_ignore_ascii_case("en");
+    let page_title_word = if is_en_quine { "Offline Bible Reader" } else { "Biblia sin Conexión" };
+    let h1_label = if is_en_quine { "Sovereign Bible ({lang}) · Offline Reader ({verses_len} verses · 66 Books)" } else { "Biblia Soberana ({lang}) · Lector sin conexión ({verses_len} versos · 66 Libros)" };
+    let book_lbl = if is_en_quine { "Book (66)" } else { "Libro (66)" };
+    let chap_lbl = if is_en_quine { "Chapter" } else { "Capítulo" };
+    let share_lbl = if is_en_quine { "Share Full Offline Bible (.html)" } else { "Compartir Biblia Completa Offline (.html)" };
+    let vault_lbl = if is_en_quine { "Open verified package (Local library)" } else { "Abrir paquete verificado (Biblioteca local)" };
+    let footer_lbl = if is_en_quine {
+        format!("License: CC0-1.0 · Complete open text: {} verses (66 books, 1,189 chapters)", verses.len())
+    } else {
+        format!("Licencia: CC0-1.0 · Texto íntegro abierto: {} versículos (66 libros, 1,189 capítulos)", verses.len())
+    };
+    let h1_rendered = h1_label.replace("{lang}", lang_code).replace("{verses_len}", &verses.len().to_string());
+
     format!(
         r##"<!doctype html>
 <html lang="{lang}" data-work="biblia" data-merkle="{merkle}" data-ed25519="{sig}" data-verses="{verses_len}" data-books="66" data-chapters="1189" data-audio-bytes="0" data-jpg-bytes="0">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Biblia Soberana Offline · {lang}</title>
+  <title>{page_title_word} · {lang}</title>
   <style>
     body{{margin:0;padding:1.25rem;background:#FDFBF7;color:#18181B;font-family:Georgia,serif;line-height:1.58;max-width:42rem;margin-inline:auto;hyphens:none;-webkit-hyphens:none}}
     header{{border-bottom:1px solid #D4D4D8;padding-bottom:.75rem;margin-bottom:1rem}}
@@ -343,13 +357,13 @@ pub(crate) fn generate_offline_quine_html_artifact(
 </head>
 <body>
   <header>
-    <h1>Biblia Soberana ({lang}) · Lector Quine Offline ({verses_len} versos · 66 Libros)</h1>
+    <h1>{h1_rendered}</h1>
     <p>{step1} {step2} {step3}</p>
     <div class="nav">
-      <label>Libro (66): <select id="quineBookSelect" onchange="selectQuineBookChapter(this.value, 1)">{book_opts}</select></label>
-      <label>Capítulo: <input id="quineChapterSelect" type="number" min="1" max="150" value="1" onchange="selectQuineBookChapter(document.getElementById('quineBookSelect').value, this.value)"></label>
-      <button id="btnShareQuine" class="btn" onclick="shareSelfQuine()">Compartir Biblia Completa Offline (.html P2P)</button>
-      <button id="btnQuineOpenVault" class="btn" hidden onclick="openVaultQuickSwitch()">Abrir paquete verificado (Bóveda local)</button>
+      <label>{book_lbl}: <select id="quineBookSelect" onchange="selectQuineBookChapter(this.value, 1)">{book_opts}</select></label>
+      <label>{chap_lbl}: <input id="quineChapterSelect" type="number" min="1" max="150" value="1" onchange="selectQuineBookChapter(document.getElementById('quineBookSelect').value, this.value)"></label>
+      <button id="btnShareQuine" class="btn" onclick="shareSelfQuine()">{share_lbl}</button>
+      <button id="btnQuineOpenVault" class="btn" hidden onclick="openVaultQuickSwitch()">{vault_lbl}</button>
     </div>
   </header>
   <main id="quineCorpus">
@@ -357,7 +371,7 @@ pub(crate) fn generate_offline_quine_html_artifact(
   <script id="quineInitialDomSeed" type="application/octet-stream">{seed_b64}</script>
   <script id="ecoCorpusPayload" type="application/octet-stream" data-encoding="base64+deflate-raw" data-verses="{verses_len}" data-books="66" data-chapters="1189">{eco_b64}</script>
   <footer class="meta">
-    <div>Licencia: CC0-1.0 · 0 Bytes Audio · 0 Bytes JPG · Canon: {verses_len} versículos (66 libros, 1,189 capítulos)</div>
+    <div>{footer_lbl}</div>
     <div>Merkle Root: <code>{merkle}</code></div>
   </footer>
   <script id="quineBootstrap">

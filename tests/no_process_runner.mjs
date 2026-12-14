@@ -72,7 +72,7 @@ function findTestMjsRecursive(dir) {
   return found.sort();
 }
 
-export function discoverRelocatedWebSuites() {
+function discoverRelocatedWebSuites() {
   const testsDir = path.dirname(fileURLToPath(import.meta.url));
   const repoRoot = path.resolve(testsDir, "..");
   const webDir = path.join(repoRoot, "web");

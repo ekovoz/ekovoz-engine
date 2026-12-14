@@ -4,7 +4,6 @@
 // ============================================================================
 
 import { postToInboxRelay, resolveInboxEndpoint, validateClientUrlPolicy } from "./inbox_relay_transport.js";
-import { probeInboxRelayHealthLazy } from "./workshop_inbox_client.js";
 
 const CONTACT_VERSION = "ekovoz-contact-v1";
 const SUPPORT_TOPICS = Object.freeze(["bug", "translation", "language_request", "offline", "general"]);
@@ -208,32 +207,6 @@ async function submitSupportContact({
   });
 }
 
-function isEndpointPermittedByDocumentCsp(endpoint = "", doc = null) {
-  const targetDoc = doc || globalThis.document || null;
-  if (!targetDoc || typeof targetDoc.querySelector !== "function") return true;
-  const metaContent = String(
-    targetDoc.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute?.("content") || "",
-  ).trim();
-  if (!metaContent) return true;
-  const connectDirective = metaContent
-    .split(";")
-    .map((part) => part.trim())
-    .find((part) => /^connect-src(?:\s|$)/i.test(part));
-  if (!connectDirective) return true;
-  const tokens = connectDirective.split(/\s+/).slice(1).filter(Boolean);
-  if (tokens.includes("*")) return true;
-  let targetOrigin = "";
-  try {
-    targetOrigin = new URL(resolveInboxEndpoint(endpoint)).origin;
-  } catch {
-    targetOrigin = "";
-  }
-  if (!targetOrigin) return false;
-  if (tokens.includes(targetOrigin)) return true;
-  if (tokens.includes("'self'") && String(targetDoc.location?.origin || "") === targetOrigin) return true;
-  return false;
-}
-
 export function bindSupportContactDialog({
   state = {},
   store = null,
@@ -247,16 +220,6 @@ export function bindSupportContactDialog({
 } = {}) {
   const resolve = typeof getEl === "function" ? (id) => getEl(id, doc) : (id) => doc?.getElementById?.(id) || null;
   const activeCopy = () => resolveSupportCopy(state.uiLocale, state.i18nDict);
-
-  const aboutHost = resolve("aboutGuidesVerifyDynamicHost");
-  if (aboutHost) {
-    const isEs = normalizeContactLocale(state.uiLocale).startsWith("es");
-    aboutHost.innerHTML =
-      `<div class="ek-stack-xs">` +
-      `<p class="ek-meta ek-m-0">${isEs ? "Verificación abierta: firma local Ed25519 + recibo Merkle SHA-256 + aviso Convenio de Berna 15.3 y las 34 guías llms/*.md." : "Open verification: local Ed25519 signature + Merkle SHA-256 receipt + Berne 15.3 open-authorship metadata and 34 llms/*.md technical guides."}</p>` +
-      `<a class="uls-chip" href="packs/packs_manifest.json" target="_blank" rel="noopener">${isEs ? "Manifiesto Ed25519 + Merkle de .ekpack" : "Ed25519 + Merkle packs manifest"}</a>` +
-      `</div>`;
-  }
 
   const btn = resolve("footerContactBtn");
   const dialog = resolve("supportContactDialog");
@@ -292,7 +255,6 @@ export function bindSupportContactDialog({
       `<div class="support-form-actions ek-row-wrap">` +
       `<button type="submit" id="btnSubmitSupportReport" class="btn-modal-action">${escapeHtml(copy.submitBtn)}</button>` +
       `<button type="button" id="supportCopyReportBtn" class="uls-chip">${escapeHtml(copy.copyBtn)}</button>` +
-      `<button type="button" id="btnCheckRelayHealth" class="uls-chip">${escapeHtml(normalizeContactLocale(state.uiLocale).startsWith("es") ? "Verificar buzón" : "Check relay")}</button>` +
       `</div>` +
       `<div id="supportRelayHealthStatus" class="ek-meta" role="status" aria-live="polite"></div>` +
       `<div id="supportReportStatus" role="status" aria-live="polite"></div>` +
@@ -330,15 +292,8 @@ export function bindSupportContactDialog({
     renderForm();
     const healthEl = resolve("supportRelayHealthStatus");
     if (healthEl) {
-      const isEn = !normalizeContactLocale(state.uiLocale).startsWith("es");
       healthEl.setAttribute?.("data-relay-reachable", "idle");
-      healthEl.textContent = !isEndpointPermittedByDocumentCsp(endpoint, doc)
-        ? (isEn
-          ? "Strict offline mode — use “Copy report” (1 tap) without losing your message."
-          : "Modo sin conexión estricto — usa «Copiar reporte» (1 toque) sin perder tu mensaje.")
-        : (isEn
-          ? "No automatic probe sent. Click “Check relay” or submit directly."
-          : "Sin sondas automáticas al abrir. Pulsa «Verificar buzón» o envía directo.");
+      healthEl.textContent = "";
     }
     state.activeModal = "support";
     store?.setState?.({ activeModal: "support" }, "modal");
@@ -365,28 +320,6 @@ export function bindSupportContactDialog({
     body._supportClickBound = true;
     body.addEventListener("click", async (e) => {
       const targetId = e?.target?.id;
-      if (targetId === "btnCheckRelayHealth") {
-        const healthEl = resolve("supportRelayHealthStatus");
-        const isEn = !normalizeContactLocale(state.uiLocale).startsWith("es");
-        if (!healthEl || typeof fetchImpl !== "function" || !isEndpointPermittedByDocumentCsp(endpoint, doc)) {
-          if (healthEl) {
-            healthEl.setAttribute?.("data-relay-reachable", "false");
-            healthEl.textContent = isEn ? "Direct check unavailable offline." : "Verificación directa no disponible sin conexión.";
-          }
-          return;
-        }
-        healthEl.textContent = isEn ? "Checking community inbox..." : "Verificando buzón comunitario...";
-        const h = await probeInboxRelayHealthLazy({
-          endpoint,
-          fetchImpl,
-          regime: state?.empiricalRegime || (state?.stealthMode ? "R4" : "R1"),
-        }).catch(() => ({ reachable: false }));
-        healthEl.setAttribute?.("data-relay-reachable", h.reachable ? "true" : "false");
-        healthEl.textContent = h.reachable
-          ? (isEn ? "Direct submission channel online." : "Canal directo de envío disponible.")
-          : (isEn ? "Relay offline — use “Copy report” (1 tap) for offline sharing." : "Relay sin conexión — usa «Copiar reporte» (1 toque) sin perder tu mensaje.");
-        return;
-      }
       if (targetId !== "supportCopyReportBtn") return;
       const copy = activeCopy();
       const status = resolve("supportReportStatus");

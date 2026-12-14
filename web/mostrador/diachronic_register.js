@@ -308,65 +308,6 @@ function parseOsisTriple(refStr) {
   return { book: parts[0].toUpperCase(), chapter: ch, verse: v };
 }
 
-/**
- * Busca el recibo constructivo verificable (`[pericope_ref, batch_id, mattr_x1000, sha256_hex12]`)
- * para un versículo `(book, chapter, verse)` desde el índice compacto proyectado (`D5-V2E / 5B+`).
- */
-export function lookupPericopeConstructiveReceipt(
-  artifactOrBook = "GEN",
-  maybeBookOrChapter = 1,
-  maybeChapterOrVerse = 1,
-  maybeVerse = undefined,
-) {
-  let rows = PERICOPE_RECEIPTS_COMPACT;
-  let rootHash = LEDGER_BLAKE3_ROOT;
-  let book = artifactOrBook;
-  let chapter = maybeBookOrChapter;
-  let verse = maybeChapterOrVerse;
-  if (artifactOrBook && typeof artifactOrBook === "object") {
-    if (Array.isArray(artifactOrBook.pericope_receipts_compact)) {
-      rows = artifactOrBook.pericope_receipts_compact;
-    }
-    if (typeof artifactOrBook.ledger_blake3_root === "string") {
-      rootHash = artifactOrBook.ledger_blake3_root;
-    }
-    book = maybeBookOrChapter || "GEN";
-    chapter = maybeChapterOrVerse || 1;
-    verse = maybeVerse || 1;
-  } else if (artifactOrBook === null || artifactOrBook === undefined) {
-    book = maybeBookOrChapter || "GEN";
-    chapter = maybeChapterOrVerse || 1;
-    verse = maybeVerse || 1;
-  }
-  const cleanBook = String(book || "GEN").trim().toUpperCase();
-  const targetCh = Number(chapter) || 1;
-  const targetV = Number(verse) || 1;
-  for (const row of rows) {
-    if (!Array.isArray(row) || row.length < 4) continue;
-    const [rangeStr, batchId, mattrX1000, shaHex12] = row;
-    const [startRaw, endRaw] = String(rangeStr || "").split("-");
-    const s = parseOsisTriple(startRaw);
-    const e = parseOsisTriple(endRaw || startRaw);
-    if (!s || !e || s.book !== cleanBook) continue;
-    const afterStart = targetCh > s.chapter || (targetCh === s.chapter && targetV >= s.verse);
-    const beforeEnd = targetCh < e.chapter || (targetCh === e.chapter && targetV <= e.verse);
-    if (afterStart && beforeEnd) {
-      const mattr50 = Number((Number(mattrX1000 || 680) / 1000).toFixed(3));
-      const outputSha256Hex12 = String(shaHex12 || "");
-      return {
-        pericopeRef: String(rangeStr),
-        batchId: String(batchId),
-        mattr50,
-        mattr: mattr50,
-        outputSha256Hex12,
-        sha256Prefix: outputSha256Hex12,
-        ledgerBlake3Root: rootHash,
-      };
-    }
-  }
-  return null;
-}
-
 function matchCapitalization(sourceWord, replacement) {
   if (!sourceWord || !replacement) return replacement;
   const firstChar = sourceWord[0];

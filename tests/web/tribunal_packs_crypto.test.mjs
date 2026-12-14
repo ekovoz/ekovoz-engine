@@ -61,7 +61,7 @@ function createMockDom() {
     "epistemicStatusSeal",
     "bibleSelectBook",
     "bibleSelectChapter",
-    "bibleSelectLang",
+    "bibleVerifiedCorpusPills",
     "btnOpenCompass",
     "bibleEasyDrawerPanel",
     "biblePrintEditionsSheet",
@@ -311,7 +311,8 @@ test("D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_
   await ctrl.navigate({ lang: "stp", book: "GEN", chapter: 1, verse: 1 }, mockDoc);
   await ctrl.hydrateImproveDrawer(mockDoc);
   const queueHtml = mockDoc.getElementById("cascadeImpactPreviewList").innerHTML;
-  assert.match(queueHtml, /data-celf-rung-filter=/);
+  assert.match(queueHtml, /href="datos\/#validador"/);
+  assert.doesNotMatch(queueHtml, /data-celf-rung-filter=/);
   await ctrl.navigate({ lang: "es", book: "MAT", chapter: 5, verse: 3 }, mockDoc);
 
   // D9-A+: Felices Socratic Wonder Card
@@ -561,8 +562,9 @@ test("D1_to_D12_R32_ARB_EKOVOZ_69_GOLD_648_eco_decoder_census_7164_crdt_wal_rose
     /class="study-realia-metrology-section"/,
     "DEBRIS-R32-01: renderStudy14ColDrawerHtml with includeInlineStrata: false must not inject duplicate inline nsm/realia strata",
   );
-  assert.match(studyHtml, /data-residual-classes-5="true"/);
-  assert.match(studyHtml, /data-chrf-plus-plus="\d+\.\d+"/);
+  assert.match(studyHtml, /Familia de Raíces y Paralelos/);
+  assert.match(studyHtml, /href="datos\/#calibracion"/);
+  assert.doesNotMatch(studyHtml, /data-residual-classes-5="true"|5 Clases de Residuos|OOV =/);
   const strataCards = renderStudyStrataCards(
     {
       book: "GEN",

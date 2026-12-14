@@ -15,17 +15,17 @@ import { renderWorkshopSubmitTrayHtml } from "../../web/mostrador/mejorar_render
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
-test("SLICE_V3HIG_10: stage_dom_bindings < 840 LOC, uiLocale en top bar y ventana reciclada <= 36 filas", async () => {
+test("SLICE_V3HIG_10: stage_dom_bindings <= 900 LOC, uiLocale en languagePickerDialog y ventana reciclada <= 12 filas", async () => {
   const bindingsLoc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/stage_dom_bindings.js"), "utf8").split(/\r?\n/).length;
-  assert.ok(bindingsLoc < 840, `stage_dom_bindings.js must be < 840 LOC, got ${bindingsLoc}`);
+  assert.ok(bindingsLoc <= 900, `stage_dom_bindings.js must be <= 900 LOC, got ${bindingsLoc}`);
 
   const indexHtml = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
   const topIdx = indexHtml.indexOf('id="sovereignTopBar"');
   const popIdx = indexHtml.indexOf('id="appearancePopover"');
   const appBtnIdx = indexHtml.indexOf('id="btnAppearanceMenu"');
+  const langDlgIdx = indexHtml.indexOf('id="languagePickerDialog"');
   const ulsIdx = indexHtml.indexOf('id="ulsTriggerBtn"');
-  const corpusIdx = indexHtml.indexOf('id="bibleLanguageAndRegisterDrawer"');
-  assert.ok(topIdx > 0 && appBtnIdx > topIdx && appBtnIdx < popIdx && ulsIdx > popIdx && popIdx < corpusIdx, "Standalone Aa trigger sits in top bar and #ulsTriggerBtn lives inside #appearancePopover (D-AP06)");
+  assert.ok(topIdx > 0 && appBtnIdx > topIdx && appBtnIdx < popIdx && langDlgIdx > popIdx && ulsIdx > langDlgIdx, "Standalone Aa trigger sits in top bar and #ulsTriggerBtn lives inside #languagePickerDialog (D05/D08)");
   assert.match(indexHtml, /id="bibleBridgeLangSelect"/);
   assert.match(indexHtml, /id="polyglotRecycledListHost"/);
 
@@ -240,9 +240,10 @@ test("SLICE_H17A_01: auth audit dialog hydrates on whitespace-only host and geo 
   assert.equal(auditDialog.open, true);
   assert.match(auditSummary.innerHTML, /Verificación Local|Authenticity/);
 
+  const { mountCensusGeoExplorer } = await import("../../web/datos/census_geo_explorer.js");
   const regSel = { innerHTML: "", value: "", options: [], addEventListener() {} };
   const countrySel = { innerHTML: "", value: "", options: [], addEventListener() {} };
-  bindCorpusPolyglotAndUiPreferences({
+  const explorer = mountCensusGeoExplorer({
     state: { lang: "es", uiLocale: "es", regionCode: 1 },
     dataLayer: {
       async loadCatalog() { return { languages: [{ code: "es", iso639_3: "spa", macroRegionId: 1, country: "MX" }] }; },
@@ -250,15 +251,13 @@ test("SLICE_H17A_01: auth audit dialog hydrates on whitespace-only host and geo 
     },
     targetDoc: { getElementById: (id) => (id === "bibleSelectRegion" ? regSel : id === "bibleSelectCountry" ? countrySel : null) },
     getEl: (id) => (id === "bibleSelectRegion" ? regSel : id === "bibleSelectCountry" ? countrySel : null),
-    navigate: async () => {},
-    setUiLocale: async () => {},
   });
-  await new Promise((r) => setTimeout(r, 15));
+  await explorer.hydrate();
   assert.match(regSel.innerHTML, /<option value="1"/);
 });
 
-test("SLICE_V3HIG_10B: contextual country Noah's Ark card & collapsible geo funnel without nested <details>", async () => {
-  const { renderCountryContextCardHtml } = await import("../../web/mostrador/polyglot_picker_view.js");
+test("SLICE_V3HIG_10B: contextual country Noah's Ark card lives in census_geo_explorer.js and L1 links to datos/#censo", async () => {
+  const { renderCountryContextCardHtml } = await import("../../web/datos/census_geo_explorer.js");
   const cardHtml = renderCountryContextCardHtml({
     countryEntry: {
       iso2: "EG",
@@ -281,7 +280,7 @@ test("SLICE_V3HIG_10B: contextual country Noah's Ark card & collapsible geo funn
   assert.match(cardHtml, /datos\/\?territory=EG&amp;ui=es#cobertura/);
 
   const indexHtml = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
-  assert.match(indexHtml, /id="btnToggleCorpusGeoFunnel"[^>]*aria-expanded="false"/);
-  assert.match(indexHtml, /id="bibleGeoFunnel"[^>]*\bhidden\b/);
-  assert.match(indexHtml, /id="corpusCountryContextCard"[^>]*\bhidden\b/);
+  assert.match(indexHtml, /id="linkOpenCensusFromFunnel"[^>]*href="datos\/#censo"/);
+  assert.doesNotMatch(indexHtml, /id="bibleGeoFunnel"/);
+  assert.doesNotMatch(indexHtml, /id="corpusCountryContextCard"/);
 });

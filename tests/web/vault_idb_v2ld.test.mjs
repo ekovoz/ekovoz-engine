@@ -412,7 +412,8 @@ test("SLICE_EKO_HIG8_24_25: zero <details> in vault panel, honest /packs/ 404 st
   assert.doesNotMatch(vaultHtml, /data-technical-plane="true"/);
   assert.match(vaultHtml, /data-vault-error="pt"/);
   const rosettaHtml = renderPhilologyRosettaInspectorHtml([], { book: "EXO", chapter: 1, verse: 1, activeStrongId: "H7225", uiLocale: "es" });
-  assert.match(rosettaHtml, /444,364|444\.364/);
+  assert.match(rosettaHtml, /href="datos\/#calibracion"/);
+  assert.doesNotMatch(rosettaHtml, /444,364|444\.364|5 Clases/);
   assert.match(rosettaHtml, /H7225/);
   const explorerHtml = renderPhilologyRosettaExplorerHtml({ activeRef: "PSA.23.1", uiLocale: "es" });
   assert.match(explorerHtml, /PSA\.23\.1/);

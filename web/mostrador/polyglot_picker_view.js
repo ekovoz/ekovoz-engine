@@ -1,7 +1,7 @@
 // ============================================================================
-// web/mostrador/polyglot_picker_view.js — Navegador Políglota 7,164 Lenguas (`SLICE-V3HIG-10`)
-// Separa `uiLocale` (Aa / Preferencias) del Idioma Bíblico (Tier 0-1 + explorador 7,164 con
-// ventana DOM reciclada de <= 36 nodos, GOLD-684) y selector libre de lengua puente `62/38`.
+// web/mostrador/polyglot_picker_view.js — Selector Políglota Limpio (<= 12 filas)
+// Vive dentro de `<dialog id="languagePickerDialog">` fuera de `<header>` (`D05-HIG18`).
+// Explorador geográfico 7,164 extraído a `web/datos/census_geo_explorer.js`.
 // ============================================================================
 
 import { escapeHtml } from "./bridge_and_chapter.js";
@@ -9,17 +9,8 @@ import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_route_tiny.js"
 import { SEED_PACKS_FALLBACK_COUNT } from "./catalog_counts_ssot.js";
 import { syncAppearanceTriggerBadge } from "./chrome_and_plane_bindings.js";
 import { syncRegisterModeBadgeDom } from "./register_control_view.js";
-import { DEFAULT_RECYCLED_WINDOW_CAP, sliceRecycledWindow } from "./recycled_list_window.js";
-import {
-  GEOGRAPHIC_MACRO_REGIONS,
-  buildZeroTyping3LayerFunnel,
-  indexRegionShards,
-  listCountriesInRegion,
-  listLanguagesInCountry,
-  listLanguagesWindow,
-  resolveMacroRegionId,
-  searchLanguages,
-} from "./lang_funnel.js";
+import { sliceRecycledWindow } from "./recycled_list_window.js";
+import { indexRegionShards, searchLanguages } from "./lang_funnel.js";
 import {
   localizeBridgeLangSelectLabels,
   partitionLanguagesTier1AndLongTail,
@@ -35,7 +26,7 @@ import {
   resolveLanguageCapabilities,
 } from "./language_capability_core.js";
 
-export const POLYGLOT_RECYCLED_WINDOW_CAP = DEFAULT_RECYCLED_WINDOW_CAP;
+export const POLYGLOT_RECYCLED_WINDOW_CAP = 12;
 
 /**
  * Crea o reutiliza una ventana DOM acotada de máximo 36 nodos `[data-polyglot-row]`
@@ -189,7 +180,7 @@ function resolveCorpusPackTier(pack = {}) {
 
 export function renderVerifiedCorpusPillsHtml(
   packs = [],
-  { activeLang = "es", activeTier = "all", query = "", uiLocale = "es" } = {},
+  { activeLang = "es", activeTier = "all", query = "", uiLocale = "es", limit = 12 } = {},
 ) {
   const isEnUi = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const cleanTier = String(activeTier || "all").trim();
@@ -212,7 +203,12 @@ export function renderVerifiedCorpusPillsHtml(
     return `<span class="ek-meta">${isEnUi ? "No verified Bible matches that filter." : "Ninguna Biblia verificada coincide con ese filtro."}</span>`;
   }
 
-  return list
+  const FEATURED_LANGS = new Set([cleanActive, "es", "en", "pt", "fr", "ar", "hi", "zh-hans", "sw", "ru", "he", "grc", "stp"]);
+  const maxItems = Number.isFinite(limit) && limit > 0 ? Math.trunc(limit) : list.length;
+  const visiblePacks = (limit > 0 && !cleanQ && cleanTier === "all" && list.length > maxItems)
+    ? list.filter((p) => FEATURED_LANGS.has(String(p?.lang || "").trim().toLowerCase())).slice(0, maxItems)
+    : list.slice(0, maxItems);
+  const pillsHtml = visiblePacks
     .map((p) => {
       const tier = resolveCorpusPackTier(p);
       const { code, label, hasHumanName } = resolveVerifiedPackLabel(p);
@@ -244,6 +240,10 @@ export function renderVerifiedCorpusPillsHtml(
       );
     })
     .join("\n");
+  const overflowNote = list.length > visiblePacks.length
+    ? `<span class="ek-meta ek-mt-xs">${isEnUi ? `Showing ${visiblePacks.length} of ${list.length} · type above to filter` : `Mostrando ${visiblePacks.length} de ${list.length} · escribe para filtrar`}</span>`
+    : "";
+  return overflowNote ? `${pillsHtml}\n${overflowNote}` : pillsHtml;
 }
 
 /**
@@ -281,58 +281,6 @@ export function renderScriptureEarthBridgeBannerHtml(
   );
 }
 
-/**
- * Renderiza tarjeta contextual de cobertura (Arca de Noé + barrera -ND + estado OONI) al elegir país (`SLICE-V3HIG-10B`).
- */
-export function renderCountryContextCardHtml({
-  countryEntry = null,
-  licensingTargets = [],
-  ooniSeStatus = "ok",
-  uiLocale = "es",
-} = {}) {
-  if (!countryEntry || typeof countryEntry !== "object") return "";
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const cleanUi = isEn ? "en" : "es";
-  const iso2 = String(countryEntry.iso2 || "").trim().toUpperCase();
-  const cName = isEn ? (countryEntry.name_en || countryEntry.name_es || iso2) : (countryEntry.name_es || countryEntry.name_en || iso2);
-  const popM = (Number(countryEntry.population || 0) / 1e6).toFixed(1);
-  const st = String(countryEntry.status || "");
-  const stLabel = st === "t1_majority"
-    ? (isEn ? "Primary open Bible active" : "Biblia principal abierta activa")
-    : st === "t1_co_national"
-      ? (isEn ? "Co-national open edition" : "Edición abierta co-nacional")
-      : st === "t2_t3_native"
-        ? (isEn ? "Partial native edition" : "Edición parcial en lengua materna")
-        : st === "vehicular_only"
-          ? (isEn ? "Regional bridge edition only" : "Solo puente vehicular regional")
-          : (isEn ? "Uncovered zero (priority gap)" : "Sin pack abierto ni puente");
-  const bridgeIso = countryEntry.matched_pack_iso3 || countryEntry.matched_bridge_iso3 || countryEntry.official_vehicular_iso3 || "";
-  const l1List = Array.isArray(countryEntry.primary_l1_iso3) ? countryEntry.primary_l1_iso3 : [];
-  const l1Set = new Set(l1List.map((x) => String(x || "").toLowerCase()));
-  const ndMatch = (Array.isArray(licensingTargets) ? licensingTargets : []).find((t) => l1Set.has(String(t?.iso639_3 || "").toLowerCase()));
-  const ooniBadge = ooniSeStatus === "blocked"
-    ? (isEn ? "Local mirror recommended" : "Espejo local recomendado")
-    : ooniSeStatus === "uncertain_no_sample"
-      ? (isEn ? "Local backup ready" : "Respaldo local listo")
-      : "";
-  const ndBadge = ndMatch
-    ? `<span class="uls-badge">${isEn ? "Restricted license" : "Licencia restrictiva"}: ${escapeHtml(String(ndMatch.iso639_3).toUpperCase())} (${(Number(ndMatch.l1_speakers || 0) / 1e6).toFixed(1)}M)</span>`
-    : "";
-  const bridgeText = bridgeIso
-    ? ` · ${isEn ? "Bridge/Pack" : "Pack/Puente"}: ${escapeHtml(String(bridgeIso).toUpperCase())}`
-    : "";
-  const l1Text = l1List.length > 0 ? ` · L1: ${escapeHtml(l1List.slice(0, 3).map((x) => String(x).toUpperCase()).join(", "))}` : "";
-  const datosHref = `datos/?${new URLSearchParams({ ...(iso2 ? { territory: iso2 } : {}), ui: cleanUi })}#cobertura`;
-  return (
-    `<div class="ek-stack-xs" data-country-context-iso2="${escapeHtml(iso2)}">` +
-    `<div class="ek-row-between"><strong>${escapeHtml(cName)} (${escapeHtml(iso2 || "--")})</strong><span class="uls-badge">${popM}M</span></div>` +
-    `<p class="ek-meta ek-m-0">${escapeHtml(stLabel)}${bridgeText}${l1Text}</p>` +
-    (ooniBadge || ndBadge ? `<div class="ek-row-wrap">${ooniBadge ? `<span class="uls-badge" data-ooni-status="${escapeHtml(ooniSeStatus)}">${escapeHtml(ooniBadge)}</span>` : ""}${ndBadge}</div>` : "") +
-    `<p class="ek-meta ek-m-0"><a href="${escapeHtml(datosHref)}">${isEn ? "Inspect country licensing gap in Open Data →" : "Ver brecha de licenciamiento en Datos Abiertos →"}</a></p>` +
-    `</div>`
-  );
-}
-
 export function bindCorpusPolyglotAndUiPreferences({
   state,
   dataLayer,
@@ -348,22 +296,7 @@ export function bindCorpusPolyglotAndUiPreferences({
   hydratePrintDrawerPanels,
 } = {}) {
   let hydratedPacksCache = [];
-  const regionSelect = getEl("bibleSelectRegion", targetDoc);
-  const countrySelect = getEl("bibleSelectCountry", targetDoc);
-  const langSelect = getEl("bibleSelectLang", targetDoc);
-  if (langSelect && langSelect.options) {
-    const allowDraftLangs =
-      Boolean(state?.previewEvangelios) ||
-      (Array.isArray(state?.previewWorks) && state.previewWorks.length > 0) ||
-      /[?&]preview=(?:1|true|all|aud|kgv)\b/i.test(String(targetDoc?.defaultView?.location?.search || state?.search || ""));
-    for (const opt of Array.from(langSelect.options)) {
-      const val = String(opt?.value || "").trim().toLowerCase();
-      if (val === "aud" || val === "kgv") {
-        opt.hidden = !allowDraftLangs;
-        opt.disabled = !allowDraftLangs;
-      }
-    }
-  }
+  const langPickerDlg = getEl("languagePickerDialog", targetDoc);
   const langFilterInput = getEl("quickLangFilterInput", targetDoc);
   const windowHost = getEl("polyglotRecycledListHost", targetDoc);
   const bridgeSelect = getEl("bibleBridgeLangSelect", targetDoc);
@@ -388,7 +321,6 @@ export function bindCorpusPolyglotAndUiPreferences({
   if (tabExplorerBtn && typeof tabExplorerBtn.addEventListener === "function") {
     tabExplorerBtn.addEventListener("click", () => {
       setCorpusPickerTab("explorer");
-      hydrateRegionAndCountrySelectors().catch(() => { });
       setTimeout(() => { try { langFilterInput?.focus?.({ preventScroll: true }); } catch { } }, 0);
     });
   }
@@ -396,101 +328,14 @@ export function bindCorpusPolyglotAndUiPreferences({
     localizeBridgeLangSelectLabels(bridgeSelect, state.uiLocale || "es");
   }
 
-  const MACRO_REGION_LABELS_ES = {
-    1: "Américas · Mesoamérica y Andes",
-    2: "América del Norte y Caribe",
-    3: "Europa Occidental y Atlántica",
-    4: "Europa Oriental y Balcanes",
-    5: "Anatolia, Cáucaso y Asia Central",
-    6: "Oriente Medio y Norte de África",
-    7: "África del Norte, Sahel y Cuerno",
-    8: "África Subsahariana",
-    9: "Asia del Sur (Subcontinente Indio)",
-    10: "Asia Oriental",
-    11: "Sudeste Asiático",
-    12: "Oceanía y Pacífico",
-  };
-  const MACRO_REGION_LABELS_EN = {
-    1: "Americas · Mesoamerica & Andes",
-    2: "North America & Caribbean",
-    3: "Western & Atlantic Europe",
-    4: "Eastern Europe & Balkans",
-    5: "Anatolia, Caucasus & Central Asia",
-    6: "Middle East & North Africa",
-    7: "North Africa, Sahel & Horn",
-    8: "Sub-Saharan Africa",
-    9: "South Asia",
-    10: "East Asia",
-    11: "Southeast Asia",
-    12: "Oceania & Pacific",
-  };
-
   const ensureRegionIndexLoaded = async () => {
     if (state.regionIndex) return state.regionIndex;
     const catalog = dataLayer ? await dataLayer.loadCatalog() : { languages: [] };
     const shards =
       typeof dataLayer?.loadAllRegionShards === "function" ? await dataLayer.loadAllRegionShards() : [];
     state.regionIndex = indexRegionShards(shards, catalog || { languages: [] });
-    void buildZeroTyping3LayerFunnel(state.regionIndex, {
-      activeWork: state.activeWork || "biblia",
-      selectedMacroRegionId: state.regionCode,
-      i18n: state.i18n,
-    });
     return state.regionIndex;
   };
-
-  const populateGeoRegionSelect = () => {
-    if (!regionSelect || (regionSelect.options && regionSelect.options.length > 0)) return;
-    const isEnUi = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
-    const labels = isEnUi ? MACRO_REGION_LABELS_EN : MACRO_REGION_LABELS_ES;
-    const activeReg = resolveMacroRegionId(state.regionCode) || 1;
-    const html = GEOGRAPHIC_MACRO_REGIONS.map((reg) => {
-      const sel = reg.id === activeReg ? " selected" : "";
-      return `<option value="${reg.id}"${sel}>${escapeHtml(labels[reg.id] || reg.key)}</option>`;
-    }).join("");
-    if (typeof regionSelect.innerHTML === "string" || typeof targetDoc?.createElement !== "function") {
-      regionSelect.innerHTML = html;
-    } else if (typeof regionSelect.appendChild === "function") {
-      for (const reg of GEOGRAPHIC_MACRO_REGIONS) {
-        const opt = targetDoc.createElement("option");
-        opt.value = String(reg.id);
-        opt.textContent = labels[reg.id] || reg.key;
-        opt.selected = reg.id === activeReg;
-        regionSelect.appendChild(opt);
-      }
-    }
-    regionSelect.value = String(activeReg);
-  };
-
-  const populateCountrySelectForRegion = (idx, regCode) => {
-    if (!countrySelect || !idx) return;
-    const subregions = listCountriesInRegion(idx, regCode);
-    if (!Array.isArray(subregions) || subregions.length === 0) return;
-    if (typeof countrySelect.innerHTML === "string" || typeof targetDoc?.createElement !== "function") {
-      countrySelect.innerHTML = subregions
-        .map((c) => `<option value="${escapeHtml(c.code || c.name)}">${escapeHtml(c.label || c.name)}</option>`)
-        .join("");
-    }
-    if (!countrySelect.value && subregions[0]) {
-      countrySelect.value = subregions[0].code || subregions[0].name || "";
-    }
-  };
-
-  const hydrateRegionAndCountrySelectors = async () => {
-    populateGeoRegionSelect();
-    if (!dataLayer || (!regionSelect && !countrySelect)) return null;
-    const idx = await ensureRegionIndexLoaded().catch(() => null);
-    if (idx) {
-      populateCountrySelectForRegion(idx, state.regionCode || regionSelect?.value || 1);
-    }
-    return idx;
-  };
-  if (regionSelect || countrySelect) {
-    populateGeoRegionSelect();
-    if (dataLayer && (regionSelect?.options?.length === 0 || countrySelect?.options?.length === 0)) {
-      Promise.resolve().then(() => hydrateRegionAndCountrySelectors()).catch(() => { });
-    }
-  }
 
   const getCapSources = () => ({
     hydratedPacks: state.hydratedPacks24,
@@ -615,132 +460,14 @@ export function bindCorpusPolyglotAndUiPreferences({
       corpusDrawer.open = false;
       corpusDrawer.removeAttribute?.("open");
     }
+    if (langPickerDlg) {
+      try { langPickerDlg.close?.(); } catch { }
+      langPickerDlg.open = false;
+      langPickerDlg.removeAttribute?.("open");
+    }
+    if (state.activeModal === "language") state.activeModal = null;
     getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("aria-expanded", "false");
   };
-
-  if (regionSelect && typeof regionSelect.addEventListener === "function") {
-    regionSelect.addEventListener("change", async (e) => {
-      state.regionCode = e?.target?.value || regionSelect.value || "americas-mesoamerica";
-      const idx = await ensureRegionIndexLoaded();
-      const subregions = listCountriesInRegion(idx, state.regionCode);
-      if (countrySelect && subregions.length > 0) {
-        countrySelect.innerHTML = subregions
-          .map((c) => `<option value="${escapeHtml(c.code || c.name)}">${escapeHtml(c.label || c.name)}</option>`)
-          .join("");
-      }
-      projectLangChoices(listLanguagesWindow(idx, { macroRegionId: state.regionCode, limit: POLYGLOT_RECYCLED_WINDOW_CAP * 2 }));
-    });
-  }
-
-  const normCountryText = (val = "") =>
-    String(val || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
-
-  const loadCountryContextDatasets = async () => {
-    if (state._countryContextCache) return state._countryContextCache;
-    if (!state._countryContextPromise) {
-      const loadJsonSafe = async (relPath) => {
-        if (typeof dataLayer?.loadJson === "function") {
-          const hit = await dataLayer.loadJson(relPath).catch(() => null);
-          if (hit) return hit;
-        }
-        if (typeof globalThis.fetch === "function") {
-          try {
-            const r = await globalThis.fetch(relPath, { cache: "force-cache" });
-            if (r.ok) return await r.json();
-          } catch { /* Offline fallback */ }
-        }
-        return null;
-      };
-      state._countryContextPromise = Promise.all([
-        loadJsonSafe("data/country_noahs_ark.json"),
-        loadJsonSafe("data/open_licensing_targets.json"),
-        state.ooniReachabilitySnapshot ? Promise.resolve(state.ooniReachabilitySnapshot) : loadOoniReachabilitySnapshot().catch(() => null),
-      ]).then(([noahsDoc, ndDoc, ooniSnap]) => {
-        state._countryContextCache = {
-          countries: Array.isArray(noahsDoc?.countries) ? noahsDoc.countries : [],
-          targets: Array.isArray(ndDoc?.targets) ? ndDoc.targets : [],
-          ooniSnap: ooniSnap || null,
-        };
-        return state._countryContextCache;
-      });
-    }
-    return state._countryContextPromise;
-  };
-
-  const projectCountryContextCard = async (rawCountryValue = "") => {
-    const hostEl = getEl("corpusCountryContextCard", targetDoc);
-    if (!hostEl) return;
-    const rawQ = String(rawCountryValue || "").trim();
-    if (!rawQ) {
-      hostEl.hidden = true;
-      hostEl.innerHTML = "";
-      return;
-    }
-    const { countries, targets, ooniSnap } = await loadCountryContextDatasets();
-    const upperIso = rawQ.toUpperCase();
-    const normQ = normCountryText(rawQ);
-    const activeRegNum = Number(resolveMacroRegionId(state.regionCode || regionSelect?.value || 1));
-    const matched =
-      (upperIso.length === 2 ? countries.find((c) => String(c.iso2 || "").toUpperCase() === upperIso) : null) ||
-      countries.find((c) => normCountryText(c.name_es) === normQ || normCountryText(c.name_en) === normQ) ||
-      countries.find((c) => c.macro_region_id === activeRegNum && (normCountryText(c.name_es).includes(normQ) || normCountryText(c.name_en).includes(normQ))) ||
-      countries.find((c) => normQ.length >= 3 && (normCountryText(c.name_es).includes(normQ) || normCountryText(c.name_en).includes(normQ))) ||
-      null;
-    if (!matched) {
-      hostEl.hidden = true;
-      hostEl.innerHTML = "";
-      return;
-    }
-    state.countryIso2 = String(matched.iso2 || upperIso.slice(0, 2)).toUpperCase();
-    if (ooniSnap) hydrateOoniStateFromSnapshot(state, ooniSnap, state.countryIso2);
-    const html = renderCountryContextCardHtml({
-      countryEntry: matched,
-      licensingTargets: targets,
-      ooniSeStatus: state.ooniSeStatus || "ok",
-      uiLocale: state.uiLocale || "es",
-    });
-    hostEl.innerHTML = html;
-    hostEl.hidden = !html;
-  };
-
-  const geoToggleBtn = getEl("btnToggleCorpusGeoFunnel", targetDoc);
-  const geoFunnelBox = getEl("bibleGeoFunnel", targetDoc);
-  if (geoToggleBtn && geoFunnelBox && typeof geoToggleBtn.addEventListener === "function") {
-    geoToggleBtn.addEventListener("click", () => {
-      const nextOpen = Boolean(geoFunnelBox.hidden);
-      geoFunnelBox.hidden = !nextOpen;
-      geoToggleBtn.setAttribute?.("aria-expanded", nextOpen ? "true" : "false");
-      if (nextOpen) {
-        projectCountryContextCard(countrySelect?.value || state.countryIso2 || "MX").catch(() => { });
-      }
-    });
-  }
-
-  if (countrySelect && typeof countrySelect.addEventListener === "function") {
-    countrySelect.addEventListener("change", async (e) => {
-      const subName = String(e?.target?.value || countrySelect.value || "MX");
-      state.countryIso2 = subName.toUpperCase().slice(0, 2);
-      const idx = await ensureRegionIndexLoaded();
-      const byCountry = listLanguagesInCountry(idx, state.regionCode || 1, subName);
-      projectLangChoices(
-        byCountry.length > 0
-          ? byCountry.slice(0, POLYGLOT_RECYCLED_WINDOW_CAP * 2)
-          : listLanguagesWindow(idx, {
-            macroRegionId: state.regionCode || 1,
-            subregionName: subName,
-            limit: POLYGLOT_RECYCLED_WINDOW_CAP * 2,
-          }),
-      );
-      await projectCountryContextCard(subName).catch(() => { });
-      await updateDoseLinks?.(targetDoc);
-    });
-  }
-
-  if (langSelect && typeof langSelect.addEventListener === "function") {
-    langSelect.addEventListener("change", async (e) => {
-      await applyCorpusLanguageSelection(e?.target?.value || langSelect.value || "es");
-    });
-  }
 
   const corpusDrawer = getEl("bibleLanguageAndRegisterDrawer", targetDoc);
   const projectOnDemandSilWindow = async (rawQuery = "") => {
@@ -808,7 +535,6 @@ export function bindCorpusPolyglotAndUiPreferences({
     corpusDrawer.addEventListener("toggle", () => {
       if (!corpusDrawer.open) return;
       syncWorkLanguagesBarScope();
-      hydrateRegionAndCountrySelectors().catch(() => { });
       projectOnDemandSilWindow(langFilterInput?.value || "").catch(() => { });
       if (langFilterInput && typeof langFilterInput.focus === "function") {
         setTimeout(() => { try { langFilterInput.focus({ preventScroll: true }); } catch { } }, 0);

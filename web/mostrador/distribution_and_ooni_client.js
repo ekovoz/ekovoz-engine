@@ -80,7 +80,7 @@ export function hydrateOoniStateFromSnapshot(state = {}, snapshotDoc = null, cou
   return { regime: policy.regime, ooniSeStatus: seStatus, preferLocalMirror };
 }
 
-export function isRestrictedNetworkRegime(regime = "R1") {
+function isRestrictedNetworkRegime(regime = "R1") {
   return /^R[345]$/i.test(String(regime || "R1").trim());
 }
 

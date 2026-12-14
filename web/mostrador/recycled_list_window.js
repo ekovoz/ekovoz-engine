@@ -4,7 +4,7 @@
 // Selector Políglota (7,164 SIL) y Escalera CELF-250 (`SLICE-APA-13`).
 // ============================================================================
 
-export const DEFAULT_RECYCLED_WINDOW_CAP = 36;
+const DEFAULT_RECYCLED_WINDOW_CAP = 36;
 
 export function sliceRecycledWindow(
   items = [],

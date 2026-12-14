@@ -237,7 +237,7 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
       fontPt: Number(state.fontSizePt) || 10.5,
       columns: Number(state.columns) || 2,
     });
-    const inspectorHtml = `<details id="printTypologyDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${svgIcon("sliders", { size: 14 })} ${printIsEn ? "Advanced options · Typology & Script Adaptation (12 × 16)" : "Opciones avanzadas · Tipología y maquetación por escritura (12 × 16)"}</summary><div class="ek-mt-xs">${compactTypoHtml}${renderBranchAndTypologyInspectorHtml({ lang: state.effectiveCorpusLang || state.lang || "es", activeBranchId, activeTypologyId: activeTypoId, uiLocale: state.uiLocale || "es" })}${contourPreviewHtml}</div></details>`;
+    const inspectorHtml = `<details id="printTypologyDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${svgIcon("sliders", { size: 14 })} ${printIsEn ? "Script & layout adaptation" : "Ajuste de escritura y maquetación"}</summary><div class="ek-mt-xs">${compactTypoHtml}${renderBranchAndTypologyInspectorHtml({ lang: state.effectiveCorpusLang || state.lang || "es", activeBranchId, activeTypologyId: activeTypoId, uiLocale: state.uiLocale || "es" })}${contourPreviewHtml}</div></details>`;
     mountSlotView(typologyHost, { html: inspectorHtml, ownerId: "drawer_print:imposition:typology", orderIndex: 1 });
     bindPrintContourPreviewEvents({
       state,
@@ -297,14 +297,14 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
     const portalsCleanHtml = renderCompactPdfPortalsSelectHtml(renderStaticPdfPortalsHtml(activeCorpusCode, state.uiLocale || "es"), state.uiLocale || "es", { directSimplex });
     const totalArchiveEditions = Number(state.archiveFullEditions?.total_editions) || (state.archiveFullEditions?.editions && typeof state.archiveFullEditions.editions === "object" ? Object.keys(state.archiveFullEditions.editions).length : 0) || 262;
     const kitsAndSamplesSummary = `${svgIcon("book", { size: 14 })} ` + (isEn
-      ? `Archive.org (${totalArchiveEditions} editions), Direct PDFs & 80-Block Checklist`
-      : `Archive.org (${totalArchiveEditions} ediciones), PDFs directos y Checklist 80 Bloques`);
+      ? `Complete editions (${totalArchiveEditions}) & 80-booklet print tracker`
+      : `Ediciones completas (${totalArchiveEditions}) y avance por 80 cuadernillos`);
     const archiveInnerHtml = renderArchiveFullEditionsSummaryHtml(state.archiveFullEditions || null, activeCorpusCode, state.uiLocale || "es", { unwrapDetails: true });
     const fieldKitsInnerHtml = `${archiveInnerHtml}${portalsCleanHtml}${renderFieldRefugeAndChecklistHtml(state.editorialProfiles || null, state.uiLocale || "es", { surfacePlane: resolveSurfacePlane(state) })}${renderEditorialPreviewsAndEngineTelemetryHtml({ editorialProfiles: state.editorialProfiles || null, uiLocale: state.uiLocale || "es" })}`;
     const kitsDisclosureHtml = `<details id="printFieldKitsAndSamplesDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${kitsAndSamplesSummary}</summary>${fieldKitsInnerHtml}</details>`;
     const delgadoStepNote = `<p id="printDelgadoPassageAnchor" class="ek-meta ek-m-0" data-print-step="1">${isEn
-      ? `Step 1 (What to print): contextual cut ±1–3 sheets around ${escapeHtml(String(state.book || "GEN").toUpperCase())} ${Number(state.chapter) || 1}:${Number(state.verse) || 1} · Step 2: download or print with 80-block checklist`
-      : `Paso 1 (Qué imprimir): recorte ±1–3 hojas junto a ${escapeHtml(String(state.book || "GEN").toUpperCase())} ${Number(state.chapter) || 1}:${Number(state.verse) || 1} · Paso 2: descargar o imprimir con lista de 80 bloques`}</p>`;
+      ? "Current passage ready to print (1–3 sheets) or full Bible by booklets."
+      : "Pasaje actual listo para imprimir (1–3 hojas) o Biblia completa por cuadernillos."}</p>`;
     mountSlotView(fieldPdfsHost, { html: `${delgadoStepNote}${kitsDisclosureHtml}`, ownerId: "drawer_print:doses:field_pdfs", orderIndex: 2 });
     const portalSel = getEl("printPdfPortalSelect", targetDoc);
     if (portalSel && typeof portalSel.addEventListener === "function" && !portalSel._portalSelBound) {

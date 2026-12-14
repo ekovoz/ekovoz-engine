@@ -150,7 +150,7 @@ export function renderEditorialAuditAttestationHtml({
     : "";
 
   const studioAuditDetailsHtml =
-    `<details id="observatoryAuditTelemetryDetails${escapeHtml(String(idSuffix || ""))}" class="tech-details ek-mt-xs" data-advanced-audit="true"${isStudioAudit ? " open" : ""}><summary class="tech-details-summary">${svgIcon("sliders", { size: 14 })} ${isEn ? "R&D Telemetry & Corpus Metrics" : "Métricas I+D y Telemetría del Corpus"}</summary>` +
+    `<details id="observatoryAuditTelemetryDetails${escapeHtml(String(idSuffix || ""))}" class="tech-details ek-mt-xs" data-advanced-audit="true"${isStudioAudit && idSuffix !== "DatosLab" ? " open" : ""}><summary class="tech-details-summary">${svgIcon("sliders", { size: 14 })} ${isEn ? "R&D Telemetry & Corpus Metrics" : "Métricas I+D y Telemetría del Corpus"}</summary>` +
     pericopeReceiptHtml +
     `<div class="eight-locks-pda-bar" data-eight-locks-bar="true">${eightLocksPillsHtml}</div>` +
     `<div class="ek-row-wrap" data-master-census-7keys="true">` +
@@ -183,7 +183,7 @@ export function renderEditorialAuditAttestationHtml({
   );
 }
 
-export function verifyLocalEkpackFileBuffer(bytes, { wasmMod = null, uiLocale = "es" } = {}) {
+function verifyLocalEkpackFileBuffer(bytes, { wasmMod = null, uiLocale = "es" } = {}) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
   const preamble = parseEkpackPreamble32Js(u8);

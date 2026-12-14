@@ -73,7 +73,6 @@ test("renders_all_14_columns_for_genesis_1", async () => {
   assert.match(html, /H7225/);
   for (const col of [
     "c01_c02",
-    "c03_source_corpus",
     "c05_orig_text",
     "c06_translit",
     "c07_strong_id",
@@ -114,7 +113,8 @@ test("preserves_empty_marker_without_synthetic_fill", () => {
     ],
   };
   const html = renderStudy14ColDrawerHtml(shard);
-  assert.match(html, /data-raw-role="∅"/);
+  assert.doesNotMatch(html, /data-raw-role=/);
+  assert.doesNotMatch(html, /sdbh-strong-badges/);
   assert.match(html, /Función: Núcleo léxico/);
   assert.match(html, /Cláusula: C1/);
   assert.doesNotMatch(html, /PREDICATE_CORE/);
@@ -125,8 +125,8 @@ test("renders_cc_by_4_0_attribution", async () => {
   const gen1Shard = await loadGen1MatrixShard();
   const html = renderStudy14ColDrawerHtml(gen1Shard);
   assert.match(html, /STEPBible/);
-  assert.match(html, /Macula/);
   assert.match(html, /CC BY 4\.0/);
+  assert.doesNotMatch(html, /MACULA:|ATTRIBUTION\.md|UBSICAP:|CONCEPTICON:/i);
 });
 
 test("renders_realia_and_metrology_entries", () => {

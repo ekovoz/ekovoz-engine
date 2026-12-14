@@ -1,8 +1,8 @@
 # ergos/tour.toml — Suite Base Compacta para Preflight Ergos (<= 8 actos, 0 overrides DOM)
-# Suites completas por carril en: tour_reader_desktop.toml, tour_reader_mobile.toml y tour_datos_lab.toml.
+# Suites completas por carril en: tour_reader_desktop.toml, tour_reader_mobile.toml, tour_datos_lab.toml y tour_modals_and_subroutes.toml.
 project              = "ekovoz"
 default_persona      = "ingeniero_apple_mac"
-auto_discover_routes = false
+auto_discover_routes = true
 
 [[acts]]
 id            = "01_cromo_unificado"

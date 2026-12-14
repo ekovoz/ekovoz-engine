@@ -160,8 +160,8 @@ test("GAP_V2LE_06_09_stp_lexicon_visibility_and_self_signed_eco_patch_download",
     };
 
     await hydrateImproveDrawerPanel({ state, dataLayer, targetDoc: doc, getEl, getI18n: () => null, loadImproveModule: async () => mod });
-    assert.deepEqual(requested, ["stp"]);
-    assert.match(getEl("cascadeImpactPreviewList").innerHTML, /Rung1SwadeshAndNsm65/);
+    assert.deepEqual(requested, [], "SLICE-HIG18A-12: L1 Taller evita descargas perezosas de lab L2");
+    assert.match(getEl("cascadeImpactPreviewList").innerHTML, /datos\/#validador/);
 
     bindImproveFormControlsInDrawer(mod, { state, dataLayer, targetDoc: doc, getEl });
     getEl("improveNewSurfaceInput").value = "Jawatan Dios bha't ji";

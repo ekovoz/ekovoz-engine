@@ -86,10 +86,14 @@ test("SLICE_R13_11_15: corpora_registry, packs_manifest, web/pdf/<lang>/index.ht
   assert.ok(ssrPillMatches.length >= 5, "#bibleVerifiedCorpusPills debe conservar >= 5 píldoras semilla SSR");
   assert.doesNotMatch(gridMatch[0], /id="quickLangEs1909"/);
 
-  const dynHtml = renderVerifiedCorpusPillsHtml(manifest.packs, { activeLang: "es", activeTier: "all" });
+  const defaultWindowHtml = renderVerifiedCorpusPillsHtml(manifest.packs, { activeLang: "es", activeTier: "all" });
+  const defaultPills = defaultWindowHtml.match(/data-corpus-lang="/g) || [];
+  assert.ok(defaultPills.length <= 12, `L1 default pill window must render <= 12 pills, got ${defaultPills.length}`);
+
+  const dynHtml = renderVerifiedCorpusPillsHtml(manifest.packs, { activeLang: "es", activeTier: "all", limit: 0 });
   const dynPills = dynHtml.match(/data-corpus-lang="/g) || [];
-  assert.equal(dynPills.length, packLangs.length, "Renderizado dinámico multi-Tier debe proyectar 100% de packs_manifest.json");
-  const tier3Html = renderVerifiedCorpusPillsHtml(manifest.packs, { activeTier: "3" });
+  assert.equal(dynPills.length, packLangs.length, "Renderizado dinámico multi-Tier con limit:0 debe proyectar 100% de packs_manifest.json");
+  const tier3Html = renderVerifiedCorpusPillsHtml(manifest.packs, { activeTier: "3", limit: 0 });
   assert.match(tier3Html, /data-corpus-lang="arp"/);
   assert.match(dynHtml, /Українська/);
   assert.doesNotMatch(dynHtml, />\s*UKR\s*<\/span>\s*<bdi[^>]*>\s*UKR\s*<\/bdi>/i);

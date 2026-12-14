@@ -225,38 +225,6 @@ export function buildWorkshopCldfCsvAndJson({
   };
 }
 
-/**
- * Renderiza la comparativa palabra por palabra (`ModernizeRegister`) entre versión moderna y clásica/actual.
- */
-export function renderModernizeRegisterDiffHtml({
-  modernText = "",
-  classicText = "",
-  uiLocale = "es",
-  idPrefix = "workshop",
-} = {}) {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const modWords = String(modernText || "").trim().split(/\s+/).filter(Boolean);
-  const clsWords = String(classicText || "").trim().split(/\s+/).filter(Boolean);
-  const clsSet = new Set(clsWords.map((w) => w.toLowerCase().replace(/[.,;:!?¿¡"'()]/g, "")));
-  const modSet = new Set(modWords.map((w) => w.toLowerCase().replace(/[.,;:!?¿¡"'()]/g, "")));
-  const changedModern = modWords.filter((w) => !clsSet.has(w.toLowerCase().replace(/[.,;:!?¿¡"'()]/g, ""))).slice(0, 12);
-  const changedClassic = clsWords.filter((w) => !modSet.has(w.toLowerCase().replace(/[.,;:!?¿¡"'()]/g, ""))).slice(0, 12);
-  const pfx = esc(idPrefix || "workshop");
-  return (
-    `<div id="${pfx}ModernizeDiffCard" class="ek-card-muted ek-mt-xs" data-modern-words="${modWords.length}" data-classic-words="${clsWords.length}" data-modernize-unified="true">` +
-    `<div class="ek-row-between"><strong>${svgIcon("layers", { size: 14 })} ${isEn ? "Live Register Comparator & Readability (1909 ↔ Contemporary)" : "Comparador Vivo de Registro y Claridad (1909 ↔ Actual)"}</strong>` +
-    `<span class="uls-badge">${changedModern.length} ${isEn ? "updated forms" : "formas actualizadas"}</span></div>` +
-    `<label class="ek-label-sm ek-mt-xs" for="${pfx}ModernizeInput">${isEn ? "Compare active verse or paste classic text:" : "Comparar pasaje activo o pegar texto clásico:"}</label>` +
-    `<textarea id="${pfx}ModernizeInput" class="ek-textarea-full ek-mt-xs" rows="2">${esc(classicText || modernText)}</textarea>` +
-    `<div id="${pfx}ModernizeDiffOut" class="ek-meta ek-mt-xs" aria-live="polite">` +
-    `<p class="ek-m-0"><strong>${isEn ? "Contemporary:" : "Actual:"}</strong> ${esc(modWords.slice(0, 26).join(" ") || "—")}</p>` +
-    (clsWords.length > 0
-      ? `<p class="ek-m-0"><strong>${isEn ? "Updated tokens:" : "Cambios léxicos:"}</strong> ${esc(changedClassic.slice(0, 6).join(", ") || "—")} → <strong>${esc(changedModern.slice(0, 6).join(", ") || "—")}</strong></p>`
-      : "") +
-    `</div></div>`
-  );
-}
-
 export function bindElicitAndModernizeControls({ hostId = "", state, targetDoc, getEl, modernizeFn, auditReadabilityFn = null, refreshFn, switchToPatchFn } = {}) {
   const host = (hostId && getEl?.(hostId, targetDoc)) || getEl?.("tallerArtifactsCatalog", targetDoc) || getEl?.("tallerArtifactsDynamicList", targetDoc);
   if (host && typeof host.addEventListener === "function" && !host._elicitModBound) {

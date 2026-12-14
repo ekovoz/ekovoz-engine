@@ -1,32 +1,19 @@
 import assert from "node:assert/strict";
 
-export function assertIntentTriggerPresent(html, intent) {
-  assert.match(
-    html,
-    new RegExp(`data-intent="${intent}"|data-open=`),
-    `Missing semantic trigger for intent="${intent}"`,
-  );
-}
-
-export function assertCapabilityPresent(html, capabilityId) {
-  assert.match(
-    html,
-    new RegExp(`data-capability="${capabilityId}"`),
-    `Missing semantic capability marker data-capability="${capabilityId}"`,
-  );
-}
-
 export function assertRegisterSelectorContract(html) {
   const headerEnd = html.indexOf('id="bibleSovereignSection"');
   assert.ok(headerEnd > 0, "Missing primary stage #bibleSovereignSection");
   const chromeSlice = html.slice(0, headerEnd);
-  assert.match(chromeSlice, /id="bibleRegisterSelector"/, "Reading register control must live in top chrome/popover");
+  assert.match(chromeSlice, /id="languagePickerDialog"/, "Language picker dialog missing outside <header>");
+  assert.match(chromeSlice, /id="bibleRegisterSelector"/, "Reading register control must live inside languagePickerDialog");
   assert.match(chromeSlice, /id="btnRegClasica"/, "Classic 1909 register trigger missing");
   assert.match(chromeSlice, /id="bibleBridgeLangSelect"/, "Bridge language selector missing");
+  const appearanceStart = chromeSlice.indexOf('id="appearancePopover"');
+  const appearanceEnd = chromeSlice.indexOf('</header>', appearanceStart);
   assert.doesNotMatch(
-    chromeSlice.slice(Math.max(0, chromeSlice.indexOf('id="bibleLanguageAndRegisterDrawer"'))),
-    /id="langSelect"/,
-    "App locale selector (#langSelect) must not leak into Corpus Language Drawer",
+    chromeSlice.slice(appearanceStart, appearanceEnd),
+    /id="langSelect"|id="bibleRegisterSelector"/,
+    "App locale & reading register selectors must NOT bloat Aa appearancePopover",
   );
 }
 

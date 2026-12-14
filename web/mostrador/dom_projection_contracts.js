@@ -186,8 +186,8 @@ export const ARTIFACT_PROJECTION_SCHEMA = [
       "workshop_langs",
       "tier3_portion_languages",
     ],
-    targetSelectors: ["#bibleSelectBook", "#bibleSelectLang"],
-    domSlots: ["#bibleSelectBook", "#bibleSelectLang"],
+    targetSelectors: ["#bibleSelectBook", "#bibleVerifiedCorpusPills"],
+    domSlots: ["#bibleSelectBook", "#bibleVerifiedCorpusPills"],
   },
   {
     intent: "share",

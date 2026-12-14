@@ -18,7 +18,7 @@ export const DEEP_PROJECTION_SUBKEYS = Object.freeze({
     "totals.versification_verses_nt",
     "totals.versification_verses_ot",
   ]),
-  "blind_calibration_report.json": Object.freeze(["verses_evaluated"]),
+  "blind_calibration_report.json": Object.freeze(["length", "verses_evaluated"]),
   "diachronic_register_es.json": Object.freeze([
     "corpus_summary.eight_locks_all_passed",
     "corpus_summary.mean_eipen_l",
@@ -107,7 +107,7 @@ export const CLI_BRIDGE_SURFACE_MAP = Object.freeze({
   VerifyPack: Object.freeze({ kind: "web-live", surface: "share:verify", tier: "l1" }),
   ModernizeAudit: Object.freeze({ kind: "web-live", surface: "datos:audit", tier: "l2" }),
   ElicitSession: Object.freeze({ kind: "web-live", surface: "workshop:ladder", tier: "l1" }),
-  ApplyCascade: Object.freeze({ kind: "web-live", surface: "workshop:ladder", tier: "l2" }),
+  ApplyCascade: Object.freeze({ kind: "l2-only", surface: "datos:cascade", tier: "l2" }),
   SyncJsConstants: Object.freeze({ kind: "cli-ci-only", surface: "ci", tier: "cli" }),
   TriageInbox: Object.freeze({ kind: "cli-ci-only", surface: "datos:inbox-triage", tier: "l2" }),
   ExportArchivePdf: Object.freeze({ kind: "cli-ci-only", surface: "ci", tier: "cli" }),

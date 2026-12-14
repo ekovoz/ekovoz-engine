@@ -152,7 +152,7 @@ pub fn verify_deep_canonical_completeness(workspace_root: &Path) -> Result<(), S
         fs::read_to_string(workspace_root.join("web/index.html")).map_err(|e| e.to_string())?;
     for req_id in [
         "id=\"bibleVerseViewport\"",
-        "id=\"bibleSelectLang\"",
+        "id=\"bibleVerifiedCorpusPills\"",
         "id=\"bibleSelectBook\"",
         "id=\"bibleSelectChapter\"",
     ] {

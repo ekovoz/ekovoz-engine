@@ -77,16 +77,16 @@
             </nav>
             <div class="language-region-pill-group" role="group" aria-label="Language and Appearance">
                 <button type="button" class="uls-chip" id="sovereignCorpusLangBtn" data-i18n-autonym="true"
-                    data-capability="corpus_262_catalog" aria-expanded="false"
-                    aria-controls="bibleLanguageAndRegisterDrawer">
+                    data-capability="corpus_262_catalog" aria-haspopup="dialog" aria-expanded="false"
+                    aria-controls="languagePickerDialog">
                     <span id="sovereignActiveCorpusLabel">Español · 262 ediciones</span>
                 </button>
                 <button type="button" class="uls-chip" id="btnAppearanceMenu" data-i18n-autonym="true"
                     data-capability="accessibility_ui_controls" aria-expanded="false" aria-controls="appearancePopover"
-                    aria-label="Appearance, Typography &amp; Reading Mode">Aa</button>
+                    aria-label="Apariencia y tipografía">Aa</button>
             </div>
         </div>
-        <div id="appearancePopover" hidden role="region" aria-label="Typography, Theme and Reading Mode">
+        <div id="appearancePopover" hidden role="region" aria-label="Typography and Theme">
             <div class="appearance-group" role="group" aria-label="Theme">
                 <button type="button" id="btnThemeLight" class="uls-chip" data-i18n="top.theme.light"
                     aria-pressed="true">Día</button>
@@ -109,7 +109,17 @@
                 <button type="button" id="toggleRollMode" class="uls-chip" data-i18n="mostrador.register.roll_toggle"
                     aria-pressed="false">Vista en página ↔ Rollo continuo</button>
             </div>
-            <div class="appearance-group" role="group" aria-label="App Language">
+        </div>
+    </header>
+    <dialog id="languagePickerDialog" class="sovereign-dialog" closedby="closerequest" role="dialog" aria-modal="true"
+        data-capability="corpus_262_catalog" aria-label="Idioma, registro y edición">
+        <div class="modal-header">
+            <h3 class="modal-title" id="languagePickerDialogTitle" data-i18n="mostrador.step1.title">Idioma y edición</h3>
+            <button type="button" class="modal-close" id="btnCloseLanguagePicker" data-i18n-autonym="true"
+                aria-label="Cerrar">✕</button>
+        </div>
+        <div id="bibleLanguageAndRegisterDrawer" class="corpus-drawer">
+            <div class="appearance-group ek-mb-sm" role="group" aria-label="App Language">
                 <button type="button" class="uls-chip uls-trigger-btn" id="ulsTriggerBtn" data-capability="ui_locale_switcher" data-i18n-autonym="true"
                     aria-haspopup="listbox" aria-expanded="false" aria-controls="langSelect"
                     aria-label="App interface language (24)">
@@ -144,7 +154,7 @@
                 </select>
             </div>
             <div id="bibleRegisterSelector" class="appearance-group register-selector-group ek-row-wrap ek-mb-sm" role="group"
-                data-register-host="appearance" aria-label="Reading Register">
+                data-register-host="dialog" aria-label="Reading Register">
                 <button type="button" id="btnRegIntergeneracional" class="uls-chip"
                     data-register="intergeneracional" data-i18n="mostrador.register.intergenerational" aria-pressed="true">Lectura clara contemporánea</button>
                 <button type="button" id="btnRegClasica" class="uls-chip" data-register="clasica"
@@ -166,7 +176,7 @@
                 </select>
             </div>
             <div id="bibleOrthographyPills" class="chip-wrap-row ortho-pills-bar ek-mb-sm"
-                data-ortho-host="appearance" aria-label="Script Variants" hidden>
+                data-ortho-host="dialog" aria-label="Script Variants" hidden>
                 <button type="button" id="btnOrthoInali" class="uls-chip" data-i18n="ortho.inali" data-ortho="INALI"
                     data-ortho-lang="stp" data-ortho-profile="INALI_2018">School orthography (INALI)</button>
                 <button type="button" id="btnOrthoTradicional" class="uls-chip" data-i18n="ortho.tradicional"
@@ -193,12 +203,6 @@
                     hidden>ⵣ ⵜⴰⵎⴰⵣⵉⵖⵜ Tifinagh
                     (TFNG ↔ LATN)</button>
             </div>
-        </div>
-        <!-- Global Orthogonal Corpus Language Funnel (Single-Purpose Language Picker: 262 Packs + SIL 7,164) -->
-        <details class="advanced-editorial-drawer advanced-editorial-drawer corpus-drawer"
-            id="bibleLanguageAndRegisterDrawer">
-            <summary hidden aria-hidden="true" data-i18n="mostrador.step1.title">
-                1. Choose language: 262 Bibles &amp; Portions or SIL Census (7,164)</summary>
             <div>
                 <div id="corpusTabPanelBibles" role="region" aria-label="262 Verified Bibles and 7,164 Languages">
                     <div id="corpusModeTabsBar" class="subtabs-bar" role="tablist" aria-label="Selector de idioma">
@@ -327,24 +331,14 @@
                             data-total-sil="7164"></div>
                         <div id="polyglotRecycledListHost" class="polyglot-recycled-window ek-mt-xs"
                             data-polyglot-window="true" role="listbox" aria-label="Filtered languages window"></div>
-                        <section id="corpusGeoFilterDetails" class="tech-details ek-mt-xs" data-capability="geo_funnel_7164">
-                            <button type="button" id="btnToggleCorpusGeoFunnel" class="uls-chip" aria-expanded="false"
-                                aria-controls="bibleGeoFunnel" data-i18n="corpus.geo_selector">Selector por región y país
-                                (7,164 lenguas)</button>
-                            <div id="bibleGeoFunnel" class="geo-funnel-row ek-mt-xs"
-                                aria-label="Corpus Language Selector" hidden>
-                                <select id="bibleSelectRegion" aria-label="Macro-region"></select>
-                                <select id="bibleSelectCountry" aria-label="Country"></select>
-                                <select id="bibleSelectLang" data-capability="reading_language_selector" aria-label="Reading Language"></select>
-                            </div>
-                            <div id="corpusCountryContextCard" class="ek-card-muted ek-mt-xs" hidden></div>
-                            <a id="linkOpenCensusFromFunnel" class="uls-chip ek-btn-link ek-mt-xs" href="datos/#censo" data-i18n="corpus.open_census">Explorar censo completo (7,164) en Datos →</a>
-                        </section>
+                        <div class="ek-row-wrap ek-mt-xs">
+                            <a id="linkOpenCensusFromFunnel" class="uls-chip ek-btn-link" href="datos/#censo" data-i18n="corpus.open_census">Explorar censo completo (7,164) por región y país en Datos →</a>
+                        </div>
                     </div>
                 </div>
             </div>
-        </details>
-    </header>
+        </div>
+    </dialog>
     <nav id="sovereignWorkActions" class="inspector-doors-grid" data-capability="print_first_stage_ribbon"
         role="toolbar" aria-label="Biblical Tools Drawers">
         <button type="button" id="btnOpenPrintEditionsSheet" class="uls-chip" data-open="false"
@@ -353,25 +347,26 @@
         <button type="button" id="bibleEasyDrawer" class="uls-chip" data-open="false"
             data-ergos-primary-action="true" data-capability="study_14col_drawer" aria-expanded="false"
             aria-controls="bibleEasyDrawerPanel"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg> <strong data-i18n="mostrador.door.study">Estudiar</strong></button>
+        <button type="button" id="btnOpenOfflineLibrarySheet" class="uls-chip" data-open="false"
+            data-ergos-primary-action="true" data-capability="offline_library_drawer" aria-expanded="false"
+            aria-controls="bibleOfflineLibrarySheet"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v10m0 0-4-4m4 4 4-4"/><path d="M4 18h16"/></svg> <strong data-i18n="mostrador.door.offline">Sin conexión</strong></button>
         <button type="button" id="btnOpenShareAndAuditSheet" class="uls-chip" data-open="false"
             data-ergos-primary-action="true" data-capability="share_airgap_drawer" aria-expanded="false"
             aria-controls="bibleShareAndAuditSheet"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 15V4m0 0-4 4m4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg> <strong data-i18n="mostrador.door.share">Compartir</strong></button>
         <div class="more-work-actions-wrap">
-            <button type="button" id="btnMoreWorkActions" class="uls-chip" data-i18n-autonym="true"
+            <button type="button" id="btnMoreWorkActions" class="uls-chip"
                 aria-haspopup="menu" aria-expanded="false" aria-controls="moreWorkActionsPopover"
-                aria-label="More tools and portals">⋯ Más</button>
+                aria-label="More tools and portals"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg> <span data-more-label="true" data-i18n="mostrador.door.more">Más</span></button>
             <div id="moreWorkActionsPopover" class="more-actions-popover" hidden role="menu">
                 <button type="button" id="btnOpenFieldWorkshopSheet" class="uls-chip" data-open="false"
-                    data-ergos-primary-action="true" data-capability="workshop_patch_drawer"
+                    data-capability="workshop_patch_drawer"
                     aria-expanded="false" aria-controls="bibleFieldWorkshopSheet"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 20h4L19 9a2 2 0 0 0-4-4L4 16v4z"/></svg> <strong
                         data-i18n="mostrador.door.improve">Taller</strong></button>
-                <button type="button" id="btnOpenOfflineLibrarySheet" class="uls-chip" data-open="false"
-                    data-capability="offline_library_drawer" aria-expanded="false"
-                    aria-controls="bibleOfflineLibrarySheet"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v10m0 0-4-4m4 4 4-4"/><path d="M4 18h16"/></svg> <strong data-i18n="mostrador.door.offline">Sin conexión</strong></button>
                 <a id="linkMoreDataPortal" class="uls-chip" href="datos/"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/></svg> <span data-i18n="footer.open_data">Datos abiertos</span></a>
             </div>
         </div>
     </nav>
+    <div id="workspaceSplitContainer" class="workspace-grid">
     <main id="bibleSovereignSection" class="bible-stage-card" data-active-work="true" data-roll-mode="chapter"
         data-cowan-focal-groups="4" data-audio-bytes="0" data-jpg-bytes="0">
         <div class="stage-heading-row">
@@ -380,8 +375,8 @@
                 <p id="bibleLivePreviewHint" class="stage-preview-hint" data-i18n="mostrador.preview_hint">66 libros · lectura e impresión libre</p>
                 <button type="button" id="epistemicStatusSeal" data-capability="epistemic_seal_badge" class="uls-chip epistemic-seal-btn" data-seal="seal.loading"
                     data-i18n="seal.loading" aria-haspopup="dialog">Cargando pasaje verificado…</button>
-                <button type="button" id="activeRegisterModeBadge" class="uls-chip epistemic-seal-btn"
-                    data-i18n-autonym="true" data-register-mode="intergeneracional" aria-controls="appearancePopover">Lectura clara · Cambiar</button>
+                <span id="activeRegisterModeBadge" class="passive-register-indicator"
+                    data-i18n-autonym="true" data-register-mode="intergeneracional" aria-live="polite">Lectura clara</span>
                 <span id="registerBridgeChipSlot"></span>
             </div>
         </div>
@@ -390,7 +385,7 @@
             <button type="button" id="btnPrevChapter" class="spatial-nav-btn spatial-nav-arrow"
                 aria-label="Previous chapter" data-i18n-attr="aria-label:mostrador.nav.prev">◀</button>
             <button type="button" id="btnOpenCompass" class="spatial-nav-btn spatial-nav-compass"
-                data-i18n-autonym="true" aria-label="Choose Book and Chapter in 2 Taps">43 · Juan [JHN] · 1:1</button>
+                data-i18n-autonym="true" aria-label="Choose Book and Chapter in 2 Taps">Juan · 1:1</button>
             <button type="button" id="btnNextChapter" class="spatial-nav-btn spatial-nav-arrow"
                 aria-label="Next chapter" data-i18n-attr="aria-label:mostrador.nav.next">▶</button>
         </div>
@@ -440,7 +435,7 @@
             </div>
             <div id="compassPanelConcordance" role="tabpanel" aria-labelledby="btnCompassTabConcordance"
                 aria-label="Búsqueda de palabras y versículos en la Biblia" hidden>
-                <div class="compass-search-row">
+                <div class="compass-search-row ek-mb-xs">
                     <select id="compassConcordanceScopeSelect" aria-label="Concordance Scope">
                         <option value="book" selected>Libro actual</option>
                         <option value="vault">Biblias en Bóveda</option>
@@ -897,7 +892,7 @@
                     data-i18n="mostrador.offline.save_cta">Export portable HTML copy (USB / Bluetooth)</button>
             </div>
             <details id="shareOfflinePacksDetails" class="r9-stratum-accordion">
-                <summary class="ek-title-sm" data-i18n="share.packs.details_title">Paquetes locales y copia USB/Bluetooth</summary>
+                <summary class="ek-title-sm" data-i18n="share.packs.details_title">Más idiomas sin conexión (261)</summary>
                 <div id="offlinePacksCatalogPanel"></div>
             </details>
             <details id="shareFontVaultDetails" class="r9-stratum-accordion">
@@ -906,6 +901,7 @@
             </details>
         </section>
     </section>
+    </div>
     <dialog id="previewModal" closedby="closerequest">
         <div class="modal-header">
             <h3 class="modal-title" id="previewModalTitle" data-i18n="felices.previewModalTitle">Muestra de Láminas para
@@ -968,16 +964,13 @@
             <button type="button" class="modal-close" id="btnCloseAuthenticityAuditDialog" data-i18n-autonym="true" aria-label="Cerrar">✕</button>
         </div>
         <div id="authenticityAuditGuidesBlock" class="support-dialog-body ek-stack-sm">
-            <p class="ek-meta" data-i18n="about.guides.summary">Edición de dominio público (CC0 1.0) · Firma local Ed25519 sobre Frame 0 sin rastreadores.</p>
-            <div class="ek-row-wrap ek-mt-xs">
-                <a id="linkOpenAuthenticityInDatos" class="uls-chip ek-btn-link" href="datos/#autenticidad" data-i18n="about.guides.open_datos">Auditoría completa, Berna 15.3 y guías abiertas en Datos →</a>
-            </div>
+            <p class="ek-meta" data-i18n="about.guides.summary">Edición de dominio público (CC0 1.0) · Firma criptográfica local sin rastreadores.</p>
         </div>
         <div id="authenticityAuditDialogBody" class="support-dialog-body">
             <div id="authenticityAuditSummaryNote" class="ek-stack-xs"></div>
             <section id="shareAuthenticityUnifiedCard" class="ek-card" data-slot-order="1" data-unified-authenticity-card="true">
                 <div class="ek-row-between ek-mb-sm">
-                    <span class="ek-meta">Ed25519 · SHA-256 · CC0 1.0</span>
+                    <span class="ek-meta">Dominio público · CC0 1.0</span>
                     <div class="ek-row-wrap">
                         <button type="button" id="btnVerifyEd25519Signature" class="btn-modal-action"
                             data-i18n="share.btn.verifySig">Verify Authentic Editorial Signature</button>

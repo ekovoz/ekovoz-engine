@@ -127,3 +127,4 @@ Quedan fuera del cierre automatizable en software las `4` fronteras físicas y h
 - *Ola DESB (`D1..14-DESB`):* `vehicular_bridges` (NO-T1 `0` doble conteo), Fetch.Bible (`run`,`lao`,`ces`,`kin`,`ibb`), rescates (`tdx`,`beo`,`hoy`,`sav`,`hin2017 LEV.19.18`), `251/251` (`55.39%`), `web/<=29.5 MiB`.
 - *Ola GEO (`D1..8-GEO`):* `Arca de Noé` (`200` países `~8.16B`), semáforo anti-Goodhart, `web/data/country_noahs_ark.json` + `/datos/` (`200/200`).
 - *Olas ACCT-1..HIG4 + Ruta Crítica + HRV:* `262` packs (`T1=82`), `evangelios="public"`, `L1 (/)/L2 (/datos/)`, `run_gate.mjs` `<15s` Fail-Collect, `boot.js` acíclico, SW determinista, `ergos --smoke`, `mostrador.css<=12,288B gz9`.
+- *Ola HIG18 (`ARB-EKOVOZ-161`):* Frontera estricta `L1/L2` (`#languagePickerDialog <=12`, `.workspace-grid`, `0` fugas en `Estudio`/`Imprimir`/RTL `fa`/`/pdf/`/`Quine`) y `ortho debris=0`.

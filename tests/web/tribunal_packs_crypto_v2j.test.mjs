@@ -240,7 +240,7 @@ test("SLICE_EKO_V2LAP_10_T_OBS_04_pre_wasm_sync_sha256_zsc_and_pending_badge", a
       hydrateShareAndAuditDrawer: () => { },
     });
     assert.equal(statusEl.getAttribute("data-ed25519-verified"), "false");
-    assert.match(statusEl.innerHTML, /⛔ Ed25519 REJECTED/);
+    assert.match(statusEl.innerHTML, /(?:⛔ Ed25519 REJECTED|⛔ Verificación local fallida|⛔ Local verification failed)/);
     assert.doesNotMatch(statusEl.innerHTML, /⏳ Ed25519 PENDING/);
   } finally {
     offlineMesh.CANONICAL_ECO_PACKS_MANIFEST.length = 0;
@@ -342,7 +342,7 @@ test("S_HIG17_A01_drawer_share_accepts_verified_frame0_header_without_manifest_s
     });
     await new Promise((r) => setTimeout(r, 20));
     assert.equal(statusEl.getAttribute("data-ed25519-verified"), "true");
-    assert.doesNotMatch(statusEl.innerHTML, /⛔ Ed25519 REJECTED/);
+    assert.doesNotMatch(statusEl.innerHTML, /(?:⛔ Ed25519 REJECTED|⛔ Verificación local fallida|⛔ Local verification failed)/);
 
     // Fail-closed si Frame 0 reporta manipulacion
     const badStatusEl = {
@@ -365,7 +365,7 @@ test("S_HIG17_A01_drawer_share_accepts_verified_frame0_header_without_manifest_s
     });
     await new Promise((r) => setTimeout(r, 20));
     assert.equal(badStatusEl.getAttribute("data-ed25519-verified"), "false");
-    assert.match(badStatusEl.innerHTML, /⛔ Ed25519 REJECTED/);
+    assert.match(badStatusEl.innerHTML, /(?:⛔ Ed25519 REJECTED|⛔ Verificación local fallida|⛔ Local verification failed)/);
   } finally {
     offlineMesh.CANONICAL_ECO_PACKS_MANIFEST.length = 0;
     offlineMesh.CANONICAL_ECO_PACKS_MANIFEST.push(...savedManifest);

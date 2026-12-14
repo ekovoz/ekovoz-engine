@@ -27,6 +27,7 @@ import { attachRovingTabindex } from "./roving_and_master_detail.js";
 import { syncSisterWorksTabsDom } from "./sister_works_controller.js";
 import { APPEARANCE_FONT_BINDINGS, APPEARANCE_SCALE_BINDINGS, APPEARANCE_THEME_BINDINGS, ORTHO_PROFILE_BINDINGS, ROVING_TABLIST_SELECTORS, SISTER_WORK_TAB_BINDINGS } from "./stage_bindings_schema.js";
 import { createNativeDialogController, setActiveWork } from "./state_store.js";
+import { createDialogA11yManager } from "./dialog_a11y_manager.js";
 import { bindUnifiedHeaderSheetButtons, resolveWorkShellRoute } from "./work_shell_router.js";
 
 /**
@@ -55,13 +56,19 @@ export function renderCompassBooksOrChaptersGridHtml({ state = {}, resolveLocali
     }
     return `${hdr}${chCells.join("")}`;
   }
-  return ROSETTA_66_BOOKS.map((b) => {
-    const active = b.code === state.book ? ' aria-current="true"' : "";
-    const locMeta = typeof resolveLocalizedBookMeta === "function" ? resolveLocalizedBookMeta(state.localizedBookNames, b.code, b) : null;
-    const title = locMeta?.name || (String(state.lang || "es").startsWith("es") ? b.es || b.en : b.en);
-    const nsmSub = locMeta?.nsmSubtitle || "";
-    return `<button type="button" class="uls-chip compass-book-cell" data-compass-book="${escapeHtml(b.code)}" data-chapters="${b.chapters}" data-nsm-subtitle="${escapeHtml(nsmSub)}" title="${escapeHtml(nsmSub ? `${title} — ${nsmSub}` : title)}"${active}><strong>${escapeHtml(b.code)}</strong><small class="compass-book-title">${escapeHtml(title)}</small></button>`;
-  }).join("");
+  const renderBooksGroup = (books, groupHeading) => {
+    const cells = books.map((b) => {
+      const active = b.code === state.book ? ' aria-current="true"' : "";
+      const locMeta = typeof resolveLocalizedBookMeta === "function" ? resolveLocalizedBookMeta(state.localizedBookNames, b.code, b) : null;
+      const title = locMeta?.name || (String(state.lang || "es").startsWith("es") ? b.es || b.en : b.en);
+      const nsmSub = locMeta?.nsmSubtitle || "";
+      return `<button type="button" class="uls-chip compass-book-cell" data-compass-book="${escapeHtml(b.code)}" data-chapters="${b.chapters}" data-nsm-subtitle="${escapeHtml(nsmSub)}" title="${escapeHtml(nsmSub ? `${title} — ${nsmSub}` : title)}"${active}><span class="compass-book-name">${escapeHtml(title)}</span></button>`;
+    }).join("");
+    return `<div class="ek-span-full ek-meta"><strong>${escapeHtml(groupHeading)}</strong></div>${cells}`;
+  };
+  const otBooks = ROSETTA_66_BOOKS.slice(0, 39);
+  const ntBooks = ROSETTA_66_BOOKS.slice(39);
+  return `${renderBooksGroup(otBooks, isEn ? "Old Testament (39)" : "Antiguo Testamento (39)")}${renderBooksGroup(ntBooks, isEn ? "New Testament (27)" : "Nuevo Testamento (27)")}`;
 }
 
 /**
@@ -218,19 +225,43 @@ export function bindStageDomEvents(ctx = {}) {
     if (!bodyEl || typeof bodyEl.setAttribute !== "function") return;
     const curWork = String(state.activeWork || "biblia").trim().toLowerCase() || "biblia";
     bodyEl.setAttribute("data-work", curWork);
+    const langDlgOpen = Boolean(getEl("languagePickerDialog", docRef)?.open);
     const corpusOpen = Boolean(getEl("bibleLanguageAndRegisterDrawer", docRef)?.open);
     const compassOpen = Boolean(getEl("bibleCoordinateCompassModal", docRef)?.open);
-    const anyOverlay = corpusOpen || compassOpen || Boolean(state.activeModal && state.activeModal !== "more");
+    const anyOverlay = langDlgOpen || corpusOpen || compassOpen || Boolean(state.activeModal && state.activeModal !== "more");
     bodyEl.setAttribute("data-overlay-open", anyOverlay ? "true" : "false");
   };
   syncBodyWorkAndOverlayAttrs(targetDoc);
 
-  const compassDialogCtrl = createNativeDialogController(compassModal, {
-    modalId: "compass",
-    openerFallback: compassBtn,
-    targetDoc,
-    store: ctx.store || state.store || null,
+  const dialogManager = createDialogA11yManager({ targetDoc, getEl, store: ctx.store || state.store || null });
+  dialogManager?.registerDialog("languagePickerDialog", {
+    modalId: "language",
+    openerFallback: getEl("sovereignCorpusLangBtn", targetDoc),
+    closeButtonIds: ["btnCloseLanguagePicker"],
+    onClose: () => {
+      getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("aria-expanded", "false");
+      if (state.activeModal === "language") state.activeModal = null;
+      syncBodyWorkAndOverlayAttrs(targetDoc);
+    },
   });
+  for (const [dlgId, modalId, btnIds] of [
+    ["previewModal", "preview", ["previewModalCloseBtn", "btnPreviewClose"]],
+    ["plateModal", "plate", ["plateModalCloseBtn", "btnPlateClose"]],
+  ]) {
+    dialogManager?.registerDialog(dlgId, { modalId, closeButtonIds: btnIds, onClose: () => syncBodyWorkAndOverlayAttrs(targetDoc) });
+  }
+
+  const compassDialogCtrl =
+    dialogManager?.registerDialog("bibleCoordinateCompassModal", {
+      modalId: "compass",
+      openerFallback: compassBtn,
+      closeButtonIds: ["btnCloseCompassModal"],
+      onClose: () => {
+        state.compassSelectedBook = null;
+        if (state.activeModal === "compass") state.activeModal = null;
+        syncBodyWorkAndOverlayAttrs(targetDoc);
+      },
+    }) || createNativeDialogController(compassModal, { modalId: "compass", openerFallback: compassBtn, targetDoc, store: ctx.store || state.store || null });
 
   const closeCompassModalDialog = () => {
     state.compassSelectedBook = null;
@@ -244,29 +275,8 @@ export function bindStageDomEvents(ctx = {}) {
       state.compassSelectedBook = null;
       hydrateCompassGrid(targetDoc);
       if (compassModal) {
-        if (compassDialogCtrl.isOpen()) {
-          closeCompassModalDialog();
-        } else {
-          compassDialogCtrl.open(compassBtn);
-          state.activeModal = "compass";
-          syncBodyWorkAndOverlayAttrs(targetDoc);
-        }
-      }
-    });
-  }
-
-  if (closeCompassBtn && typeof closeCompassBtn.addEventListener === "function") {
-    closeCompassBtn.addEventListener("click", () => {
-      closeCompassModalDialog();
-    });
-  }
-  if (targetDoc && typeof targetDoc.addEventListener === "function" && !targetDoc._compassEscBound) {
-    targetDoc._compassEscBound = true;
-    targetDoc.addEventListener("keydown", (ev) => {
-      if (ev?.key === "Escape" && compassModal?.open) {
-        ev.preventDefault?.();
-        ev.stopPropagation?.();
-        closeCompassModalDialog();
+        if (compassDialogCtrl.isOpen()) closeCompassModalDialog();
+        else { compassDialogCtrl.open(compassBtn); state.activeModal = "compass"; syncBodyWorkAndOverlayAttrs(targetDoc); }
       }
     });
   }

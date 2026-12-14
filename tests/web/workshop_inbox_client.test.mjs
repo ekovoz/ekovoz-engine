@@ -136,9 +136,8 @@ test("SLICE-EKO-WSH1-01 preserves tray intact when offline or relay unreachable 
   clearWorkshopTray(storage);
 });
 
-test("SLICE_HIG4_B08: OONI no_sample marca uncertain_no_sample+preferLocalMirror y soporte sondea /health solo al abrir", async () => {
+test("SLICE_HIG4_B08: OONI no_sample marca uncertain_no_sample+preferLocalMirror y soporte dispara 0 /health al abrir", async () => {
   const { hydrateOoniStateFromSnapshot } = await import("../../web/mostrador/distribution_and_ooni_client.js");
-  const { probeInboxRelayHealthLazy } = await import("../../web/mostrador/workshop_inbox_client.js");
   const { bindSupportContactDialog } = await import("../../web/mostrador/support_contact_modal.js");
 
   const stNoSample = {};
@@ -146,18 +145,6 @@ test("SLICE_HIG4_B08: OONI no_sample marca uncertain_no_sample+preferLocalMirror
   assert.equal(resNoSample.ooniSeStatus, "uncertain_no_sample");
   assert.equal(resNoSample.preferLocalMirror, true);
   assert.equal(stNoSample.preferLocalMirror, true);
-
-  let healthHits = 0;
-  const healthOk = await probeInboxRelayHealthLazy({
-    endpoint: "https://ekovoz-inbox.example.workers.dev",
-    fetchImpl: async (url) => {
-      healthHits += 1;
-      assert.match(String(url), /\/health$/);
-      return { ok: true, status: 200, json: async () => ({ status: "ok" }) };
-    },
-  });
-  assert.equal(healthHits, 1);
-  assert.equal(healthOk.reachable, true);
 
   let modalHealthHits = 0;
   const elements = new Map();
@@ -203,27 +190,12 @@ test("SLICE_HIG4_B08: OONI no_sample marca uncertain_no_sample+preferLocalMirror
   await btn.trigger("click");
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(modalHealthHits, 0, "SLICE-HIG17B-09: Opening modal fires 0 passive GET /health probes");
-  await elements.get("supportContactDialogBody").trigger("click", { target: { id: "btnCheckRelayHealth" } });
-  await new Promise((r) => setTimeout(r, 15));
-  assert.equal(modalHealthHits, 1, "Explicit user click on Check relay triggers 1 lazy /health probe");
-  assert.equal(elements.get("supportRelayHealthStatus").attrs["data-relay-reachable"], "true");
+  assert.doesNotMatch(elements.get("supportContactDialogBody").innerHTML || "", /btnCheckRelayHealth|Modo sin conexi|Offline mode/);
 });
 
-test("SLICE_MA_B04: Zero passive /health probes in R3-R5, stp NT elicitation skips GEN.3.1, IDB vs PoW separation", async () => {
-  const { probeInboxRelayHealthLazy, renderStorageAndRelayBoundaryHtml } = await import("../../web/mostrador/workshop_inbox_client.js");
+test("SLICE_MA_B04: stp NT elicitation skips GEN.3.1, IDB vs PoW separation", async () => {
+  const { renderStorageAndRelayBoundaryHtml } = await import("../../web/mostrador/workshop_inbox_client.js");
   const { filterElicitationItemsByCorpus, renderElicitSessionCardHtml } = await import("../../web/mostrador/workshop_elicit_and_cldf.js");
-
-  let r3Hits = 0;
-  for (const reg of ["R3", "R4", "R5"]) {
-    const res = await probeInboxRelayHealthLazy({
-      endpoint: "https://ekovoz-inbox.example.workers.dev",
-      regime: reg,
-      fetchImpl: async () => { r3Hits += 1; return { ok: true, status: 200 }; },
-    });
-    assert.equal(res.skippedByRegime, true);
-    assert.equal(res.reachable, false);
-  }
-  assert.equal(r3Hits, 0, "R3-R5 regimes must trigger 0 GET /health probes");
 
   const filteredStp = filterElicitationItemsByCorpus([
     { verse_id: "GEN.3.1", rung: "R1" },

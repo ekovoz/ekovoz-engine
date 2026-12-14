@@ -8,6 +8,7 @@ import { gzipSync } from "node:zlib";
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CSS_SOURCES = [
   "styles/tokens_and_base.src.css",
+  "styles/workspace_layout.src.css",
   "styles/chrome_and_reading.src.css",
   "styles/drawers_and_studio.src.css",
   "styles/workshop_drawer.src.css",

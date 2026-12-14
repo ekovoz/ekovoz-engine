@@ -223,9 +223,9 @@ mod tests {
             index_bytes
         );
         assert!(
-            es_html.contains("rel=\"alternate\" hreflang=\"es\"")
-                && es_html.contains("rel=\"alternate\" hreflang=\"en\""),
-            "hreflang links must be reciprocal"
+            es_html.contains("rel=\"alternate\" hreflang=\"x-default\"")
+                && es_html.contains("rel=\"canonical\" href=\"https://ekovoz.github.io/?lang=es\""),
+            "Single-Tree SPA projection must keep x-default hreflang and localized canonical"
         );
     }
 

@@ -39,7 +39,18 @@ export {
 };
 
 const DEFAULT_ATTRIBUTION =
-  "STEPBible TAHOT/TAGNT (Tyndale House, CC BY 4.0) · Clear Bible Macula Hebrew/Greek (CC BY 4.0) · OpenScriptures WLC / CenterBLR SRGNT · Ekovoz NSM-65";
+  "Fuentes bíblicas abiertas (Hebreo, Griego y NSM-65 · CC BY 4.0 / CC0)";
+
+function sanitizePublicAttribution(raw) {
+  const s = String(raw || "")
+    .replace(/\.?\s*Detalle:\s*obras\/[^\s]+/gi, "")
+    .replace(/\bATTRIBUTION\.md\b/gi, "")
+    .replace(/(?:,\s*)?[^,.]*\b(?:MACULA|CONCEPTICON|UBSICAP)\b[^,.]*/gi, "")
+    .replace(/\b(?:MACULA|CONCEPTICON|UBSICAP|EVID|REF):[^\s|·]*/gi, "")
+    .replace(/^[\s,.:·-]+|[\s,·-]+$/g, "")
+    .trim();
+  return s || DEFAULT_ATTRIBUTION;
+}
 
 function escapeHtml(str) {
   return String(str ?? "")
@@ -194,7 +205,7 @@ export function humanizeSemanticTagChain(rawTag, uiLocale = "es") {
   const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
   const cleanedRaw = String(rawTag || "")
     .replace(/\[[HG]\d{3,5}(?:\+[HG]\d{3,5})*\]/gi, "")
-    .replace(/(?:\||;|\s)*\b(?:CLICS3|CONCEPTICON|PRED|REF):[^|;]+/gi, "");
+    .replace(/(?:\||;|\s)*\b(?:CLICS3|CONCEPTICON|UBSICAP|PRED|REF):[^|;]*/gi, "");
   const parts = cleanedRaw
     .split(/[|;]/)
     .map((p) => p.trim())
@@ -248,7 +259,8 @@ export function humanizeSemanticTagChain(rawTag, uiLocale = "es") {
       continue;
     }
     const bare = p
-      .replace(/^(?:NSM_65:)?(?:SDBH|LN|MACULA|EVID|VOICE|PRIM|ROLE|CLAUSE):/i, "")
+      .replace(/^(?:NSM_65:)?(?:SDBH|LN|MACULA|EVID|VOICE|PRIM|ROLE|CLAUSE|CONCEPTICON|UBSICAP|REF):/i, "")
+      .replace(/\b(?:concepticon|ubsicap|macula)\b/gi, "")
       .replace(/_/g, " ")
       .trim()
       .toLowerCase();
@@ -308,20 +320,12 @@ function resolveCoherentNsm65ForDomain(rawDomain = "", rawNsm = "", uiLocale = "
   }
   if (/\bln:89\./i.test(dLow) && nsmLow.includes("tiempo cuando hay luz")) return isEn ? "Logical link joining words or ideas in speech" : "Relación lógica que une palabras o ideas en el discurso";
   if (/\bln:33(?:\.\d+)?\b/i.test(dLow)) {
-    if (strongNorm === "G2564" || /^(?:V|HV)(?:-|$)/i.test(morphRaw)) {
-      return isEn ? "To call or give a name to someone" : "Llamar o poner nombre a alguien";
-    }
-    if (strongNorm === "G3686" || /^(?:N|HN)(?:-|$)/i.test(morphRaw)) {
-      return isEn ? "Proper name by which someone is known" : "Nombre propio con que se conoce a alguien";
-    }
+    if (strongNorm === "G2564" || /^(?:V|HV)(?:-|$)/i.test(morphRaw)) return isEn ? "To call or give a name to someone" : "Llamar o poner nombre a alguien";
+    if (strongNorm === "G3686" || /^(?:N|HN)(?:-|$)/i.test(morphRaw)) return isEn ? "Proper name by which someone is known" : "Nombre propio con que se conoce a alguien";
   }
   return "";
 }
-
-/**
- * Humaniza las columnas técnicas de la Matriz de 15 Columnas (`col01..col15`, `D4-R39` / `D2-R45`),
- * decodificando taxonomías `SDBH` de 12 dígitos, separando insignias `[Hxxxx]` y traduciendo `NSM-65`.
- */
+/** Humaniza las 15 columnas técnicas (`SDBH` 12 dígitos, insignias `[Hxxxx]`, `NSM-65`). */
 export function formatHumanReadable15ColFields(row = {}, uiLocale = "es") {
   const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
   const rawRole = String(row.c09_macula_role || "").trim();
@@ -441,7 +445,7 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
         ? idx !== activeCardIdx
         : Boolean(wordPager && options.studyWordPage == null && (idx < wordPager.startIndex || idx >= wordPager.endIndex));
       return (
-        `<article class="leipzig-14col-card${isStrongSelected ? " is-active-strong" : ""}" data-word-idx="${idx}" tabindex="0" aria-selected="${isStrongSelected ? "true" : "false"}" data-ref="${escapeHtml(r.c02_ref)}" data-osis="${escapeHtml(r.c02_ref)}" data-word-pos="${escapeHtml(r.c04_word_pos)}" data-lemma="${escapeHtml(r.c04_lemma)}" data-strong-id="${escapeHtml(r.c07_strong_id)}" data-macula-frame="${escapeHtml(maculaFrame)}" data-pragmatic-focus="${escapeHtml(r.c12_pragmatic_focus)}" data-realia-flag="${escapeHtml(String(r.c14_realia_flag || "").replace(/\bSDBH:\d+;?/gi, "").replace(/\+sdbh:[^|;\s]+/gi, ""))}"${isHiddenCard ? " hidden" : ""}>` +
+        `<article class="leipzig-14col-card${isStrongSelected ? " is-active-strong" : ""}" data-word-idx="${idx}" tabindex="0" aria-selected="${isStrongSelected ? "true" : "false"}" data-ref="${escapeHtml(r.c02_ref)}" data-osis="${escapeHtml(r.c02_ref)}" data-word-pos="${escapeHtml(r.c04_word_pos)}" data-lemma="${escapeHtml(r.c04_lemma)}" data-strong-id="${escapeHtml(r.c07_strong_id)}" data-macula-frame="${escapeHtml(maculaFrame)}" data-pragmatic-focus="${escapeHtml(String(r.c12_pragmatic_focus || "").replace(/\b(?:MACULA|CONCEPTICON|UBSICAP):/gi, ""))}" data-realia-flag="${escapeHtml(String(r.c14_realia_flag || "").replace(/\bSDBH:\d+;?/gi, "").replace(/\+sdbh:[^|;\s]+/gi, "").replace(/\b(?:CONCEPTICON|UBSICAP|MACULA):[^|;\s]*/gi, ""))}"${isHiddenCard ? " hidden" : ""}>` +
         `<header class="leipzig-card-header">` +
         `<span data-col="c01_c02">${escapeHtml(r.c02_ref)} · ${isEn ? "Word" : "Palabra"} #${escapeHtml(r.c04_word_pos)}</span>` +
         `</header>` +
@@ -451,19 +455,15 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
         `<div data-col="c13_nsm_65" class="leipzig-nsm-gloss"${formatNonEmptyCoreMeaning(nsmDisplay, uiLocale) ? "" : " hidden"}>${escapeHtml(formatNonEmptyCoreMeaning(nsmDisplay, uiLocale))}</div>` +
         `<div data-col="c14_target_gloss" class="leipzig-target-gloss"${suppressVisibleTarget ? " hidden" : ""}>${isEn ? "Target" : "Meta"}: ${escapeHtml(rawTarget)}</div>` +
         `<details class="tech-details leipzig-tech-morph" data-contextual-details="true">` +
-        `<summary>${isEn ? "Linguistic codes" : "Códigos lingüísticos"} (${escapeHtml(r.c07_strong_id)})</summary>` +
+        `<summary>${isEn ? "Grammar & origin note" : "Nota gramatical y origen"} (${escapeHtml(r.c07_strong_id)})</summary>` +
         `<div class="leipzig-codes-row">` +
-        `<code data-col="c03_source_corpus">${escapeHtml(humanizeUiCopy(r.c03_source_corpus, uiLocale))} · ${escapeHtml(maculaFrame)} · ord ${escapeHtml(r.c01_ordinal_31102)}</code> ` +
         `<code data-col="c07_strong_id">${escapeHtml(r.c07_strong_id)}</code> ` +
         `<code data-col="c08_morph_code">${escapeHtml(r.c08_morph_code)}</code>` +
-        (human.strongBadges && human.strongBadges.length > 0
-          ? ` <span class="sdbh-strong-badges" data-sdbh-strongs="${escapeHtml(human.strongBadges.join("+"))}">[${escapeHtml(human.strongBadges.slice(0, 3).join(" · "))}]</span>`
-          : "") +
         `</div>` +
         `<div class="leipzig-syntax-row">` +
-        `<span data-col="c09_macula_role" data-raw-role="${escapeHtml(r.c09_macula_role)}">${isEn ? "Role" : "Función"}: ${escapeHtml(human.roleHuman)}</span> · ` +
+        `<span data-col="c09_macula_role">${isEn ? "Function" : "Función"}: ${escapeHtml(human.roleHuman)}</span> · ` +
         `<span data-col="c10_clause_id">${isEn ? "Clause" : "Cláusula"}: ${escapeHtml(human.clauseHuman)}</span> · ` +
-        `<span data-col="c11_semantic_domain">${isEn ? "Domain" : "Dominio"}: ${escapeHtml(human.domainHuman)}</span>` +
+        `<span data-col="c11_semantic_domain">${isEn ? "Sense" : "Sentido"}: ${escapeHtml(human.domainHuman)}</span>` +
         `</div>` +
         `</details>` +
         `</article>`
@@ -519,10 +519,7 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
       `</ul></div>`
       : "";
 
-  const attribution =
-    shard?.attribution && !String(shard.attribution).includes("Macula")
-      ? `${shard.attribution} · Clear Bible Macula Hebrew/Greek (CC BY 4.0)`
-      : shard?.attribution || DEFAULT_ATTRIBUTION;
+  const attribution = sanitizePublicAttribution(shard?.attribution);
 
   const includeInlineStrata = options.includeInlineStrata !== false;
   const includeRosettaInspector = options.includeRosettaInspector !== false;
@@ -808,17 +805,7 @@ export function renderLeipzig4LineGmisHtml(matrixShard, options = {}) {
     })
     .join("");
 
-  return (
-    `<section class="gmis-4line-scaffold" data-gmis-scaffold="true" data-lang="${escapeHtml(lang)}" data-book="${escapeHtml(book)}" data-chapter="${chapter}" data-word-order="${escapeHtml(wordOrder)}">` +
-    `<header class="gmis-scaffold-header">` +
-    `<strong>${svgIcon("study", { size: 14 })} ${isEn ? "4-Line Interlinear Analysis" : "Análisis Interlineal en 4 Líneas"}</strong> ` +
-    `<div class="tech-details" data-advanced-audit="true">` +
-    `<code>${escapeHtml(isEn ? "4-Line Interlinear · Leipzig / WLC / SRGNT" : "Interlineal 4 líneas · Leipzig / WLC / SRGNT")}</code>` +
-    `</div>` +
-    `</header>` +
-    verseBlocksHtml +
-    `</section>`
-  );
+  return `<section class="gmis-4line-scaffold" data-gmis-scaffold="true" data-lang="${escapeHtml(lang)}" data-book="${escapeHtml(book)}" data-chapter="${chapter}" data-word-order="${escapeHtml(wordOrder)}"><header class="gmis-scaffold-header"><strong>${svgIcon("study", { size: 14 })} ${isEn ? "4-Line Interlinear Analysis" : "Análisis Interlineal en 4 Líneas"}</strong> <div class="tech-details" data-advanced-audit="true"><code>${escapeHtml(isEn ? "4-Line Interlinear · Leipzig / WLC / SRGNT" : "Interlineal 4 líneas · Leipzig / WLC / SRGNT")}</code></div></header>${verseBlocksHtml}</section>`;
 }
 
 /**

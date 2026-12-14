@@ -139,12 +139,13 @@ export function renderWorkshopReviewContextCardHtml({
     .map((kw) => {
       const sId = String(kw?.strongId || "").trim().toUpperCase();
       const selected = Boolean(sId && sId === activeUpper);
-      const transPart = kw?.translit && kw.translit !== "∅" ? ` (${esc(kw.translit)})` : "";
-      return `<button type="button" class="uls-chip workshop-chip-btn" data-review-keyword-strong="${esc(sId)}" aria-pressed="${selected ? "true" : "false"}"><strong>${esc(kw?.orig || "")}</strong>${transPart} · ${esc(kw?.gloss || "")}</button>`;
+      const label = String(kw?.gloss || kw?.orig || "").trim();
+      const titleHint = kw?.orig && kw?.gloss ? ` title="${esc(`${kw.orig}${kw.translit && kw.translit !== "∅" ? ` (${kw.translit})` : ""}`)}"` : "";
+      return `<button type="button" class="uls-chip workshop-chip-btn" data-review-keyword-strong="${esc(sId)}" aria-pressed="${selected ? "true" : "false"}"${titleHint}>${esc(label)}</button>`;
     })
     .join(" ");
   const keywordsSection = chipsHtml
-    ? `<div class="ek-stack-xs"><span class="ek-meta">${isEn ? "Key original words:" : "Palabras clave del original:"}</span><span class="ek-meta">${isEn ? "Tap a word to focus your review on it." : "Toca una palabra para enfocar tu revisión en ella."}</span><div class="ek-row-wrap">${chipsHtml}</div></div>`
+    ? `<div class="ek-stack-xs"><span class="ek-meta">${isEn ? "Key words in this passage:" : "Palabras clave del pasaje:"}</span><span class="ek-meta">${isEn ? "Tap a word to focus your review on it." : "Toca una palabra para enfocar tu revisión en ella."}</span><div class="ek-row-wrap">${chipsHtml}</div></div>`
     : "";
   const approveLabel = isApproved
     ? isEn ? `${svgIcon("check", { size: 14 })} Added: Sounds clear` : `${svgIcon("check", { size: 14 })} Agregado: Se entiende claro`

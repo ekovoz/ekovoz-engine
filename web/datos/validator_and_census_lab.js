@@ -8,7 +8,9 @@ import { auditExternalFileClient } from "../mostrador/concordance_search.js";
 import { BIBLE_CONSTANTS } from "../mostrador/data_layer.js";
 import { decodeSdbhHierarchicalCode, translateNsm65PrimePhrase } from "../mostrador/estudio.js";
 import { formatSourceCorpusLabel } from "../mostrador/human_labels.js";
+import { renderCascadeAndLadderHtml } from "../mostrador/mejorar.js";
 import { validateAllEightLocksPda } from "../mostrador/mejorar_locks_pda.js";
+import { renderWorkshopElicitAndCldfSectionHtml } from "../mostrador/workshop_elicit_and_cldf.js";
 import { summarizeAnnotationIndexTotals, summarizeDiachronicAndBlindCalibration } from "../mostrador/study_verse_viewmodel.js";
 import { renderStudyBicanonicalAndDiachronicPanelHtml } from "../mostrador/study_bicanonical_and_diachronic.js";
 import { svgIcon } from "../mostrador/svg_icons.js";
@@ -82,6 +84,28 @@ export function mountValidatorAndCensusLab({
     });
   }
 
+  const validatorHost = doc.getElementById("datosExternalValidatorHost");
+  if (validatorHost && typeof doc.createElement === "function" && !doc.getElementById("datosCascadeLadderSlot")) {
+    const isEn = String(getUiLocale() || "es").toLowerCase().startsWith("en");
+    const details = doc.createElement("details");
+    details.id = "datosCascadeLadderDetails";
+    details.className = "r9-stratum-accordion ek-mt-xs";
+    const summary = doc.createElement("summary");
+    summary.className = "ek-title-sm";
+    summary.textContent = isEn
+      ? "Community Cascade (L1–L5) & 250-Verse Elicitation Ladder"
+      : "Cascada Comunitaria (L1–L5) y Escalera de 250 Versículos";
+    const slot = doc.createElement("div");
+    slot.id = "datosCascadeLadderSlot";
+    slot.className = "ek-stack-xs ek-mt-xs";
+    slot.innerHTML =
+      renderCascadeAndLadderHtml({ lang: "stp", uiLocale: isEn ? "en" : "es" }) +
+      renderWorkshopElicitAndCldfSectionHtml({ lang: "stp", uiLocale: isEn ? "en" : "es" });
+    details.appendChild?.(summary);
+    details.appendChild?.(slot);
+    validatorHost.appendChild?.(details);
+  }
+
   return {
     bound: true,
     routes: L2_LAB_ROUTES,
@@ -109,7 +133,7 @@ export async function hydrateCalibrationLabSlot({
     const ann = annResp?.ok ? await annResp.json() : null;
     const blind = blindResp?.ok ? await blindResp.json() : null;
     const tot = ann?.totals || {};
-    const evals = Number(blind?.verses_evaluated || 0);
+    const evals = Array.isArray(blind) ? blind.length : Number(blind?.verses_evaluated || 0);
     const macula = Number(tot.nt_macula_tokens || 0);
     const tagnt = Number(tot.nt_tagnt_spanish_tokens || 0);
     const versesNt = Number(tot.versification_verses_nt || 0);

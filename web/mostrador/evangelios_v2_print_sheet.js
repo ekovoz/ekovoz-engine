@@ -34,10 +34,10 @@ export function renderEvangeliosPrintSheetHtml(st) {
  const rec = st.advice || C.computeBookletPartsRecommendation(inp), estP = estimatePrintPagesAndSheets(inp);
  const fast = st.route?.mode === "fast-path", act = `${c.booklet4n ? "4n" : "book"}-${paper}`;
  const fmts = [
-  ["book-a4", t("formatBookA4", "1..N A4")],
-  ["book-letter", t("formatBookLetter", "1..N Letter", "1..N Carta")],
-  ["4n-a4", t("format4nA4", "4N A4")],
-  ["4n-letter", t("format4nLetter", "4N Letter", "4N Carta")],
+  ["book-a4", t("formatBookA4", "Continuous book A4", "Libro continuo A4")],
+  ["book-letter", t("formatBookLetter", "Continuous book Letter", "Libro continuo Carta")],
+  ["4n-a4", t("format4nA4", "Folded booklet A4", "Cuadernillo para doblar A4")],
+  ["4n-letter", t("format4nLetter", "Folded booklet Letter", "Cuadernillo para doblar Carta")],
  ];
  const fmtRow = `<div class="e2t">${t("formatLabel", "Format", "Formato")}`
   + `<div class="e2pl" role="group" aria-label="${t("formatLabel", "Format", "Formato")}" data-eva-control="binding">`
@@ -46,12 +46,12 @@ export function renderEvangeliosPrintSheetHtml(st) {
   + `<div class="e2pl" role="group" aria-label="${t("bookLabel", "Gospel", "Evangelio")}" data-eva-control="book">`
   + `${bks.map((b) => btn("", `data-eva-set-book="${H(b.book)}" aria-pressed="${b.book === cur}"`, H(bkT(st, b.book)))).join("")}</div></div>` : "";
  const adv = c.booklet4n && rec.recommendLibro1N
-  ? `<p class="e2t">${btn("", `data-eva-set="binding:book-${paper}"`, `${nf(rec.estimatedParts)}×4N — ${t("recommendLibro1N", "use Book 1..N", "conviene Libro 1..N")}`)}</p>` : "";
+  ? `<p class="e2t">${btn("", `data-eva-set="binding:book-${paper}"`, `${nf(rec.estimatedParts)}× — ${t("recommendLibro1N", "use Continuous book", "conviene Libro continuo")}`)}</p>` : "";
  const realP = (st.pdfLinks || []).reduce((s, p) => s + (+p.totalPages || 0), 0);
  const pgCnt = realP ? (c.booklet4n ? realP * 2 : realP) : estP.estimatedPages;
  const shCnt = realP ? Math.ceil(realP / 2) : estP.estimatedSheets;
  const pgU = t("pagesUnit", "pp.", "págs."), shU = t("sheetsUnit", "sheets", "hojas");
- const pLbl = paper === "letter" ? tr(st, "formatBookLetter", "Letter", "Carta").replace(/^1\.\.N\s*/i, "") : "A4";
+ const pLbl = paper === "letter" ? tr(st, "formatBookLetter", "Letter", "Carta").replace(/^(?:1\.\.N|Continuous book|Libro continuo)\s*/i, "") : "A4";
  const vCd = st.vehLang || "es", vNm = st.langOptions?.find(([k]) => k === vCd)?.[1] || vCd;
  const dgLbl = c.diglossic ? ` · ${tr(st, "diglossicLabel", "Diglossic", "Diglósico")} (${vNm})` : "";
  const rcpt = `<aside class="e2bx ev2-receipt e2t">${H(bkT(st, cur))} (${nf(bI?.encounterCount || 18)}) · `
@@ -84,7 +84,7 @@ export function renderEvangeliosPrintSheetHtml(st) {
  const pairs = c.booklet4n ? compute4nSheetPairs(samplePages, isRtl) : [];
  const bookletNote = partsEst > 1
   ? `<p class="e2t">${nf(1)}/${nf(partsEst)} · ${nf(samplePages)}/${nf(pgCnt)} ${pgU} (${nf(shCnt)} ${shU})</p>` : "";
- const tbl = pairs.length ? `<details class="e2t"><summary>${t("impositionTableTitle", "4N Sheet Imposition", "Pliegos 4N")} `
+ const tbl = pairs.length ? `<details class="e2t"><summary>${t("impositionTableTitle", "Folded booklet sheets", "Pliegos para doblar")} `
   + `(${nf(pairs.length)}/${nf(shCnt)})</summary>${bookletNote}<table class="e2t"><thead><tr><th>#</th>`
   + `<th>${H(svgLabels.sideA)}</th><th>${H(svgLabels.sideB)}</th></tr></thead><tbody>${pairs.map((r) => `<tr><td>${nf(r.sheet)}</td><td>`
   + `${nf(r.front[0])}|${nf(r.front[1])}</td><td>${nf(r.back[0])}|${nf(r.back[1])}</td></tr>`).join("")}</tbody></table></details>` : "";

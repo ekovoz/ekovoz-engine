@@ -74,7 +74,7 @@ const VAULT_PACK_HUMAN_NAMES = Object.freeze({
   arp: { es: "Arapaho", en: "Arapaho" },
   bre: { es: "Bretón", en: "Breton" },
   cha: { es: "Chamorro", en: "Chamorro" },
-  matrix_tier0: { es: "Estudio 15 columnas (Matriz original)", en: "15-Column Study Matrix (Original)" },
+  matrix_tier0: { es: "Diccionario de estudio original (griego y hebreo)", en: "Original Study Dictionary (Greek & Hebrew)" },
 });
 
 const CANONICAL_PACK_BOOK_COUNTS = Object.freeze({
@@ -205,7 +205,7 @@ export function renderVaultStorageManagerHtml({
       en: "ProtestantKjv",
       he: isEn ? "Masoretic Hebrew (WLC)" : "Hebreo masorético (WLC)",
       grc: isEn ? "Greek (LXX / SRGNT)" : "Griego bíblico (LXX/SRGNT)",
-      matrix_tier0: isEn ? "Bimodal Original (WLC + LXX)" : "Matriz Original (he + grc)",
+      matrix_tier0: isEn ? "Original study texts (Hebrew + Greek)" : "Textos fuente originales (he + grc)",
       stp: isEn ? "O'dam (NT + OT Workshop)" : "O'dam (NT + Taller AT)",
     };
     const lcNorm = String(langCode).toLowerCase();
@@ -305,7 +305,7 @@ export function renderVaultStorageManagerHtml({
   const regionalZips = listRegionalDiasporaZips(distributionMirrors);
   const regionalZipsHtml = regionalZips.length > 0
     ? `<section id="vaultDiasporaZipsCard" class="ek-card ek-stack-xs ek-mt-xs" data-regional-zips="${regionalZips.length}">` +
-      `<strong>${svgIcon("offline", { size: 14 })} ${isEn ? `Regional diaspora bundles (<bdi dir="ltr">${regionalZips.length} ZIPs · GitHub + Archive.org</bdi>)` : `Paquetes regionales para diáspora (<bdi dir="ltr">${regionalZips.length} ZIPs · GitHub + Archive.org</bdi>)`}</strong>` +
+      `<strong>${svgIcon("offline", { size: 14 })} ${isEn ? `Regional offline bundles (<bdi dir="ltr">${regionalZips.length}</bdi> regions)` : `Paquetes regionales para llevar (<bdi dir="ltr">${regionalZips.length}</bdi> regiones)`}</strong>` +
       `<div class="ek-row-wrap ek-mt-xs">${regionalZips.map((z) => {
         const kb = Math.max(1, Math.round(Number(z.bytes || 0) / 1024));
         const href = String(z.release_url || z.archive_url || "pdf/").trim();
@@ -314,7 +314,7 @@ export function renderVaultStorageManagerHtml({
         return `<span class="ek-row-wrap"><a class="uls-chip ek-badge-compact" href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(zipTitle)} (<bdi dir="ltr">${kb} KB</bdi>)</a>${archiveLink}</span>`;
       }).join(" ")}</div>` +
       `</section>`
-    : `<section id="vaultDiasporaZipsCard" class="ek-card ek-stack-xs ek-mt-xs" data-regional-zips="link"><a class="ek-meta" href="pdf/">${isEn ? "View 7 regional ZIP bundles & Archive.org mirrors →" : "Ver los 7 ZIPs regionales y espejos en Archive.org →"}</a></section>`;
+    : `<section id="vaultDiasporaZipsCard" class="ek-card ek-stack-xs ek-mt-xs" data-regional-zips="link"><a class="ek-meta" href="pdf/">${isEn ? "Browse regional offline bundles →" : "Explorar paquetes regionales por idioma →"}</a></section>`;
 
   const cachedBooksCount = Array.isArray(cachedBooks) ? cachedBooks.length : 0;
   const clearArmed = Boolean(clearCacheArmed);
@@ -351,7 +351,7 @@ export function renderVaultStorageManagerHtml({
     `<article id="vaultPortableMirrorsCard" class="ek-card ek-stack-sm ek-mt-xs" data-offline-card="portable">` +
     `<strong class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? "2. Portable copy & mirrors" : "2. Copia portátil y espejos"}</strong>` +
     `<details id="vaultMorePacksDetails" class="r9-stratum-accordion"${cleanFilter ? " open" : ""}>` +
-    `<summary class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? `More languages (${remainingCodes.length}), offline bridges & 7 ZIPs` : `Más idiomas (${remainingCodes.length}), accesos offline y 7 ZIPs`}</summary>` +
+    `<summary class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? `More languages (${remainingCodes.length}) & regional bundles` : `Más idiomas (${remainingCodes.length}) y paquetes regionales`}</summary>` +
     `<section id="vaultStandaloneOfflineReadersCard" class="ek-card ek-stack-xs ek-mt-xs" data-standalone-readers="5" data-quine-scope-packs="${mergedLangs.length}">` +
     `<strong>${svgIcon("book", { size: 14 })} ${isEn ? "Offline language installers & bridges" : "Accesos e instaladores sin conexión por idioma"}</strong>` +
     `<p class="ek-meta ek-m-0">${isEn ? `5 quick installers ready · Package <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} editions):` : `5 instaladores rápidos · Paquete <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} ediciones):`}</p>` +

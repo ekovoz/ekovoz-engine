@@ -25,8 +25,9 @@ wait_selector = "main"
 
 [[acts]]
 id            = "l04_studio_lens_redirect"
-name          = "Lente PutGet · ?layer=studio redirige limpiamente a /datos/"
-path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=GEN.1.1&layer=studio&tab=observatory"
+name          = "Laboratorio /datos/#censo · Censo 7,164 lenguas y Cobertura"
+path_or_hash  = "/datos/#censo"
+action_js     = "(() => { const d = document.getElementById('datosCensusGeoDetails'); return Boolean(d && d.open && document.querySelector('#datosCoberturaDisclosure')); })()"
 wait_selector = "main"
 
 [[acts]]

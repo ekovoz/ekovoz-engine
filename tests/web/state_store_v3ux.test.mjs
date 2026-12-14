@@ -356,8 +356,8 @@ test("SLICE_EKO_HIG9_01_02: SINGLE_OWNER_CAPABILITY_MAP y syncCanonicalPaperForm
     "../../web/mostrador/projection_contract.js"
   );
   const { syncCanonicalPaperFormat } = await import("../../web/mostrador/state_store.js");
-  assert.equal(SINGLE_OWNER_CAPABILITY_MAP.appLocale.owner, "#ulsTriggerBtn");
-  assert.equal(SINGLE_OWNER_CAPABILITY_MAP.corpusLang.owner, "#sovereignCorpusLangBtn");
+  assert.equal(SINGLE_OWNER_CAPABILITY_MAP.appLocale.owner, "#languagePickerDialog");
+  assert.equal(SINGLE_OWNER_CAPABILITY_MAP.corpusLang.owner, "#languagePickerDialog");
   assert.equal(SINGLE_OWNER_CAPABILITY_MAP.technicalAuditPlane, undefined);
 
   const store = createEkovozStore({ lang: "es", uiLocale: "es" });

@@ -694,7 +694,7 @@ mod tests {
     fn editor_cli_capabilities_absent_from_public_html() {
         let root = workspace_root();
         let manifest = verify_workspace_ui_capabilities(&root).unwrap();
-        assert_eq!(manifest.editor_cli.len(), 22);
+        assert_eq!(manifest.editor_cli.len(), 21);
         let index_html = fs::read_to_string(root.join("web/index.html")).unwrap();
         for c in &manifest.editor_cli {
             assert!(!index_html.contains(&format!("ekovoz {}", c.cli_subcommand)));

@@ -21,21 +21,22 @@ exposure_tier   = "primary-stage"
 surface_target  = "L1"
 [capability.reading_language_selector]
 surface   = "public-ui"
-selector  = "#bibleSelectLang"
+selector  = "#languagePickerDialog"
 module    = "mostrador/lang_funnel.js"
 handler   = "indexRegionShards"
 test_file = "mostrador/lang_funnel.test.mjs"
 test_name = "region_shards_total_7164_unique_iso"
 
-exposure_tier   = "primary-stage"
-surface_target  = "L1"
+exposure_tier   = "drawer-secondary"
+surface_target  = "L2"
 [capability.geo_funnel_7164]
-surface   = "public-ui"
-selector  = "#corpusGeoFilterDetails"
-module    = "mostrador/lang_funnel.js"
-handler   = "searchLanguages"
-test_file = "mostrador/lang_funnel.test.mjs"
-test_name = "search_finds_stp_by_autonym_exonym_and_iso"
+surface         = "public-ui"
+selector        = "#datosCensusGeoDetails"
+template_module = "datos/index.html"
+module          = "datos/census_geo_explorer.js"
+handler         = "mountCensusGeoExplorer"
+test_file       = "mostrador/lang_funnel.test.mjs"
+test_name       = "search_finds_stp_by_autonym_exonym_and_iso"
 
 exposure_tier   = "drawer-secondary"
 surface_target  = "L1"
@@ -886,7 +887,7 @@ selector      = "#polyglotRecycledListHost"
 module        = "mostrador/polyglot_picker_view.js"
 handler       = "renderPolyglotRecycledWindow"
 test_file     = "tests/web/polyglot_7k_and_workshop_v3.test.mjs"
-test_name     = "SLICE_V3HIG_10: stage_dom_bindings < 840 LOC, uiLocale en top bar y ventana reciclada <= 36 filas"
+test_name     = "SLICE_V3HIG_10: stage_dom_bindings <= 900 LOC, uiLocale en languagePickerDialog y ventana reciclada <= 12 filas"
 
 [capability.study_verse_viewmodel]
 surface         = "public-ui"
@@ -910,7 +911,7 @@ canonical_owner = "#datosBerneDisclosure"
 selector        = "#inputVerifyLocalEkpack"
 template_module = "datos/index.html"
 module          = "datos/authenticity_lab.js"
-handler         = "verifyLocalEkpackFileBuffer"
+handler         = "bindProvenanceVerifierEvents"
 test_file       = "tests/web/apple_hig_parity_r10.test.mjs"
 test_name       = "SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots, Onomasticon and llms link live in L2 lab (0 in L1 modal)"
 
@@ -978,7 +979,7 @@ canonical_owner = "#datosExternalValidatorHost"
 selector        = "#datosProBovedaCalibSlot"
 template_module = "datos/index.html"
 module          = "datos/datos.js"
-handler         = "hydrateDatosPortal"
+handler         = "renderCensusCard"
 test_file       = "tests/web/estudio.test.mjs"
 test_name       = "R45_SLICE_177_drawer_study_hydrates_annotation_and_blind_calibration_with_zero_duplicate_ids"
 
@@ -991,7 +992,7 @@ intent          = "study"
 canonical_owner = "#bibleEasyDrawer"
 selector        = "#diachronicRegisterAuditPanel"
 module          = "mostrador/workshop_elicit_and_cldf.js"
-handler         = "renderModernizeRegisterDiffHtml"
+handler         = "renderWorkshopElicitAndCldfSectionHtml"
 test_file       = "tests/web/apple_hig4_behavioral_oracles.test.mjs"
 test_name       = "ORACLE 3: Estudio mantiene 1 solo estrato abierto y doble registro separa L1 cálido de L2 científico"
 
@@ -1104,37 +1105,39 @@ web_live = [
   "Compile",
   "Pack",
   "ApplyPatch",
-  "AuditExternal",
   "VerifyPack",
-  "ModernizeAudit",
   "StealthPack",
-  "ApplyCascade",
-  "Census",
   "ElicitSession",
-  "ExtractRosetta",
-  "ExportTaller",
-  "CldfMirror",
-  "ModernizeRegister",
+]
+datos_l2 = [
+  "AuditExternal",
+  "ModernizeAudit",
+  "ApplyCascade",
+  "TriageInbox",
 ]
 cli_ci_only = [
   "FetchSources",
   "BuildMatrix",
+  "Census",
+  "ExtractRosetta",
+  "ExportTaller",
+  "CldfMirror",
+  "ModernizeRegister",
   "NewLang",
   "NewWork",
   "VerifyCanon",
   "CompleteBible",
   "SyncJsConstants",
-  "TriageInbox",
   "ExportArchivePdf",
   "ExportEvangeliosV2",
 ]
 
 [surface_tiers]
-# Partición formal de Parnas (1972) + Feature Fatigue (Thompson et al., JMR 2005)
+# Partición sustractiva L1 / L2 / CLI (Parnas 1972 + Adams Nature 2021 + ARB-EKOVOZ-161)
 ui_surface = ["ui_locale_switcher", "reading_language_selector", "reference_resolver", "async_chapter_viewport", "print_dosis_drawer", "study_14col_drawer", "share_airgap_drawer", "offline_library_drawer", "felices_color_booklet_27", "evangelios_52_weeks", "accessibility_ui_controls"]
 research_surface = ["workshop_patch_drawer", "open_research_data_portal", "blind_calibration_vault", "annotation_index_audit", "master_census_board", "elicitation_ladder_250"]
-engine_internal = ["VerifyCanon", "BuildMatrix", "SyncJsConstants", "FetchSources", "CompleteBible", "NewLang", "NewWork", "TriageInbox", "ExportArchivePdf", "ExportEvangeliosV2"]
-language_picker = ["reading_language_selector", "polyglot_picker_window_36"]
+engine_internal = ["VerifyCanon", "BuildMatrix", "SyncJsConstants", "FetchSources", "CompleteBible", "NewLang", "NewWork", "Census", "ExtractRosetta", "ExportTaller", "CldfMirror", "ModernizeRegister", "ExportArchivePdf", "ExportEvangeliosV2"]
+language_picker = ["reading_language_selector", "language_picker_dialog_window_12"]
 study_context = ["study_14col_drawer"]
 workshop_collaborator = [
   "workshop_anonymous_inbox_v1",

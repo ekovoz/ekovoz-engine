@@ -872,7 +872,7 @@ export { syncPrintDrawerControlsFromEditionProfile } from "./print_config_projec
 /**
  * Resuelve etiqueta honesta según la FSM (`idle | building | ready | error`) sin acrónimos técnicos (`D2-HIG6`).
  */
-export function resolveDoseEngineActionLabel(engine = "wasm-local", doseState = "idle", uiLocale = "es") {
+function resolveDoseEngineActionLabel(engine = "wasm-local", doseState = "idle", uiLocale = "es") {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   if (engine === "precompiled") {
     return {

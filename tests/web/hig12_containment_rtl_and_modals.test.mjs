@@ -109,9 +109,8 @@ test("SLICE_EKO_HIG12_01_04: C5 print click stealth safety, orthogonal RTL, CSS 
   const stageSrc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/stage_dom_bindings.js"), "utf8");
   assert.match(stageSrc, /const isConcordanceTab = state\.activeCompassTab === "concordance"/, "stage_dom_bindings must enforce single active search results owner");
 
-  const selectLangIdx = INDEX_HTML.indexOf('id="bibleSelectLang"');
-  const selectLangSlice = INDEX_HTML.slice(selectLangIdx, INDEX_HTML.indexOf("</select>", selectLangIdx));
-  assert.doesNotMatch(selectLangSlice, /<option\b/, "bibleSelectLang debe hidratarse dinámicamente sin 28 <option> fijas");
+  assert.doesNotMatch(INDEX_HTML, /id="bibleSelectLang"/, "El embudo geográfico 7k (#bibleSelectLang) vive en L2 datos/#censo fuera de web/index.html");
+  assert.match(INDEX_HTML, /<dialog id="languagePickerDialog"[^>]*role="dialog"[^>]*aria-modal="true"/);
   assert.match(INDEX_HTML, /<dialog id="authenticityAuditDialog"[^>]*role="dialog"[^>]*aria-modal="true"/);
   assert.doesNotMatch(INDEX_HTML, /id="aboutGuidesVerifyDialog"/);
 

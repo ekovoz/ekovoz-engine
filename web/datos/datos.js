@@ -14,6 +14,7 @@ import {
 import { formatIsoLangPillBadge } from "../mostrador/human_labels.js";
 import { svgIcon } from "../mostrador/svg_icons.js";
 import { CLI_BRIDGE_SURFACE_MAP, L2_LAB_ROUTES } from "../mostrador/lab_and_cli_contract.js";
+import { mountCensusGeoExplorer } from "./census_geo_explorer.js";
 import {
   MASTER_CENSUS_SUMMARY,
   TALLER_CC0_ARTIFACTS,
@@ -378,6 +379,7 @@ async function bootDatosPortal() {
       "#calibracion": "datosCalibrationDetails",
       "#autenticidad": "datosBerneDisclosure",
       "#berneverifyhost": "datosBerneDisclosure",
+      "#censo": "datosCensusGeoDetails",
       "#cobertura": "datosCoberturaDisclosure",
     };
     const activeDetId = targetDetailByHash[cleanHash] || "";
@@ -460,9 +462,34 @@ async function bootDatosPortal() {
     if (!labPromise) labPromise = import("./validator_and_census_lab.js");
     return labPromise;
   };
+  let geoExplorerCtrl = null;
+  const ensureGeoExplorerMounted = () => {
+    if (geoExplorerCtrl) return geoExplorerCtrl;
+    const readJsonRel = async (rel) => {
+      const r = await fetch(`../${String(rel || "").replace(/^\/+/, "")}`, { cache: "no-store" });
+      return r?.ok ? r.json() : null;
+    };
+    geoExplorerCtrl = mountCensusGeoExplorer({
+      state: { uiLocale: activeDatosUiLocale },
+      targetDoc: document,
+      getEl: (id) => document.getElementById(id),
+      dataLayer: {
+        loadCatalog: () => readJsonRel("data/catalog.json"),
+        loadAllRegionShards: () => readJsonRel("data/region_shards.json").catch(() => []),
+        loadOpenLicensingTargets: () => readJsonRel("data/open_licensing_targets.json"),
+        loadCountryNoahsArk: () => readJsonRel("data/country_noahs_ark.json"),
+        loadOoniReachability: () => readJsonRel("data/ooni_reachability.json"),
+      },
+    });
+    return geoExplorerCtrl;
+  };
+  document.getElementById("datosCensusGeoDetails")?.addEventListener("toggle", (ev) => {
+    if (ev?.target?.open) void ensureGeoExplorerMounted()?.hydrate?.();
+  });
   const syncLabByHash = async () => {
     const hash = String(globalThis.location?.hash || "").toLowerCase();
     syncDatosAccordionsByHash(hash);
+    if (hash === "#censo") void ensureGeoExplorerMounted()?.hydrate?.();
     const labMod = await loadLabModule();
     labMod.mountValidatorAndCensusLab({
       doc: document,
@@ -503,8 +530,6 @@ async function bootDatosPortal() {
     }
   }
 }
-
-export const hydrateDatosPortal = bootDatosPortal;
 
 if (typeof document !== "undefined") {
   bootDatosPortal().catch(() => { });

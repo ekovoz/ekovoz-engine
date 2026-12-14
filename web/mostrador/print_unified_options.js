@@ -210,18 +210,14 @@ export function renderUnified13Plus2SelectorHtml({
     const title = isEn ? (ed.labelEn || ed.label || ed.id) : (ed.label || ed.id);
     return `<option value="${escapeHtml(ed.id)}"${sel}>${escapeHtml(title)}</option>`;
   }).join("");
-  const archiveCount = Number(archiveFullEditions?.total_editions || archiveFullEditions?.items?.length || 0);
-  const archiveNote = archiveCount > 0
-    ? ` · Archive.org (${archiveCount})`
-    : " · Archive.org";
   return (
     `<div id="printUnified13Plus2Card" class="ek-stack-xs ek-mt-xs" data-print-catalog-unified="13+2">` +
-    `<label class="ek-label-sm" for="printEdition13Plus2Select">${svgIcon("sliders", { size: 14 })} ${isEn ? "Edition format (13 web + 2 field kits · Interlinear)" : "Formato editorial (13 web + 2 campo · Interlineal)"}</label>` +
+    `<label class="ek-label-sm" for="printEdition13Plus2Select">${svgIcon("sliders", { size: 14 })} ${isEn ? "Edition style (Pastoral · Reading · Large print · Interlinear)" : "Estilo de edición (Pastoral · Lectura · Letra grande · Interlineal)"}</label>` +
     `<select id="printEdition13Plus2Select" class="ek-select-compact">${opts}</select>` +
     `<p id="printBrailleWebFallbackNote" class="ek-meta ek-m-0" data-braille-redirect="13_contraste_extremo_baja_vision" data-profile-id="13_baja_vision_18pt">` +
     `${isEn
-      ? `High-visibility 18 pt high-contrast layout ready for web print${archiveNote}`
-      : `Alta visibilidad: diseño web en 18 pt y alto contraste${archiveNote}`}</p>` +
+      ? "High visibility: 18 pt large print and high contrast"
+      : "Alta visibilidad: letra grande (18 pt) y alto contraste para imprimir"}</p>` +
     `</div>`
   );
 }
