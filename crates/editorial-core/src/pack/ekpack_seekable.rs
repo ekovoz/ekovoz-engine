@@ -543,8 +543,14 @@ impl EkpackSeekableContainer {
             .file_name()
             .and_then(|s| s.to_str())
             .unwrap_or("pack.ekpack");
-        let tmp_path =
-            out_path.with_file_name(format!(".{}.tmp.{}", file_name, std::process::id()));
+        static TMP_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let seq = TMP_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let tmp_path = out_path.with_file_name(format!(
+            ".{}.tmp.{}.{}",
+            file_name,
+            std::process::id(),
+            seq
+        ));
 
         {
             let mut file = fs::File::create(&tmp_path).map_err(|e| {

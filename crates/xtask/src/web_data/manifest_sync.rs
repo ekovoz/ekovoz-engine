@@ -204,7 +204,7 @@ fn build_pack_entry_from_disk(
         "publicationYear": entry.publication_year,
         "readingRegister": entry.reading_register,
         "autonym": autonym,
-        "script": entry.script,
+        "script": editorial_core::language::normalize_iso15924_script(&entry.script, &entry.lang_code),
         "booksCount": hdr.books.len(),
         "versesCount": hdr.books.iter().map(|b| b.verse_count as usize).sum::<usize>(),
         "file": format!("{}.ekpack", entry.lang_code),
@@ -359,6 +359,15 @@ pub fn sync_web_manifests_only(workspace_root: &Path) -> Result<ManifestSyncRepo
             updated["translationName"] = json!(entry.translation_name);
             updated["publicationYear"] = json!(entry.publication_year);
             updated["readingRegister"] = json!(entry.reading_register);
+            let raw_script = prev
+                .get("script")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.trim().is_empty())
+                .unwrap_or(entry.script.as_str());
+            updated["script"] = json!(editorial_core::language::normalize_iso15924_script(
+                raw_script,
+                &entry.lang_code
+            ));
             updated
         } else {
             build_pack_entry_from_disk(entry, &disk_bytes)?

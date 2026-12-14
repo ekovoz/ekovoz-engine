@@ -499,6 +499,10 @@ pub fn emit_canonical_ekpacks_and_matrix_tier0(
             p["name"] = json!(crate::web_data::corpora_registry::display_name_for_corpus(
                 &lang, iso3
             ));
+            let raw_script = p.get("script").and_then(|v| v.as_str()).unwrap_or("");
+            p["script"] = json!(editorial_core::language::normalize_iso15924_script(
+                raw_script, &lang
+            ));
             if let Some(mount_base) = mount_base_map.get(&lang) {
                 p["mount_base"] = json!(mount_base);
                 p["sameOriginShardUrl"] = json!(format!("/{}/{}.ekpack", mount_base, lang));
