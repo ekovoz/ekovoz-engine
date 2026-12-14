@@ -1,6 +1,16 @@
-# 📖 Plataforma Ekovoz — Motor Editorial Recursivo & Guía de Internacionalización
+# 📖 Plataforma Ekovoz — Motor Editorial Recursivo & Biblia Multilingüe Libre
 
-Motor editorial estocástico y determinista de alta estética para la publicación multilingüe de obras y cuadernillos ilustrados para colorear en formatos físicos (**A4**, **Carta / US-Letter**) e interactivos (**Mostrador Web con Selector ULS**).
+Plataforma editorial abierta y sin conexión (**Rust + WebAssembly**, **\$0/mes**, cero anuncios y cero rastreo) para leer e imprimir la **Biblia completa en 262 lenguas**, los **4 Evangelios (`Evangelios`)** y cuadernillos ilustrados para colorear (**`Los Felices`**, 27 láminas) en formatos físicos (**A4**, **Carta / US-Letter**) y lector web interactivo (**Mostrador Web con Selector ULS**).
+
+### Enlaces Oficiales / Official Links
+- **Portal Web Vivo (Live Portal):** https://ekovoz.github.io/
+- **Directorio de Biblias PDF para Imprimir (262 Lenguas / 262-Language Printable Bible PDF Directory):** https://ekovoz.github.io/pdf/
+- **Los 4 Evangelios (4 Gospels):** https://ekovoz.github.io/evangelios/
+- **Los Felices del Señor Jesús (Beatitudes Coloring Booklet):** https://ekovoz.github.io/felices/
+- **Preservación Permanente (CERN Zenodo DOIs):**
+  - https://doi.org/10.5281/zenodo.25166961
+  - https://doi.org/10.5281/zenodo.25166718
+  - https://doi.org/10.5281/zenodo.25166770
 
 ---
 
@@ -421,7 +431,7 @@ node scripts/preflight_fast.mjs --max-findings=30
 cargo test --lib -j 1 -p xtask -- --test-threads=1
 
 # 3) Giras headless escalonadas (humo rápido vs gira completa)
-`ergos` tour ekovoz --smoke --persona ingeniero_apple_mac
+..\betsela\bin\ergos.exe tour ekovoz --smoke --persona ingeniero_apple_mac
 
 # 4) Compilación/ejecución de xtask con guarda de frescura mtime y linker lld
 .\scripts\run_xtask.ps1 verify-web-budget
@@ -445,13 +455,13 @@ node tests/no_process_runner.mjs
 node --test tests/e2e/dom_gate.test.mjs tests/sw_and_quine.test.mjs tests/e2e/cdp_real_browser.test.mjs
 
 # Rayos-X binarios WASM (< 52 KB) y guardas estrictas de superficie/debris en Ortho + Nexus
-`ortho` wasm-xray web/wasm/ekovoz_player_wasm.wasm --max-combined-bytes 52000 --top-monomorphs
-`ortho` slice-lint .
-`ortho` budget-guard
-`ortho` debris crates --root . --strict
-`ortho` debris web --root . --unused-exports --strict
-`ortho` surface-guard --strict
-`nexus` nexus status ekovoz
+..\betsela\bin\ortho.exe wasm-xray web/wasm/ekovoz_player_wasm.wasm --max-combined-bytes 52000 --top-monomorphs
+..\betsela\bin\ortho.exe slice-lint .
+..\betsela\bin\ortho.exe budget-guard
+..\betsela\bin\ortho.exe debris crates --root . --strict
+..\betsela\bin\ortho.exe debris web --root . --unused-exports --strict
+..\betsela\bin\ortho.exe surface-guard --strict
+..\betsela\bin\betsela.exe nexus status ekovoz
 
 # Verificar presupuesto web (< 30 MB con 0 exclusiones), sustancia y trazabilidad AST
 cargo run -p xtask -- verify-web-budget
