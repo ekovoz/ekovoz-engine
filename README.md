@@ -431,7 +431,7 @@ node scripts/preflight_fast.mjs --max-findings=30
 cargo test --lib -j 1 -p xtask -- --test-threads=1
 
 # 3) Giras headless escalonadas (humo rápido vs gira completa)
-..\betsela\bin\ergos.exe tour ekovoz --smoke --persona ingeniero_apple_mac
+`ergos` tour ekovoz --smoke --persona ingeniero_apple_mac
 
 # 4) Compilación/ejecución de xtask con guarda de frescura mtime y linker lld
 .\scripts\run_xtask.ps1 verify-web-budget
@@ -455,13 +455,13 @@ node tests/no_process_runner.mjs
 node --test tests/e2e/dom_gate.test.mjs tests/sw_and_quine.test.mjs tests/e2e/cdp_real_browser.test.mjs
 
 # Rayos-X binarios WASM (< 52 KB) y guardas estrictas de superficie/debris en Ortho + Nexus
-..\betsela\bin\ortho.exe wasm-xray web/wasm/ekovoz_player_wasm.wasm --max-combined-bytes 52000 --top-monomorphs
-..\betsela\bin\ortho.exe slice-lint .
-..\betsela\bin\ortho.exe budget-guard
-..\betsela\bin\ortho.exe debris crates --root . --strict
-..\betsela\bin\ortho.exe debris web --root . --unused-exports --strict
-..\betsela\bin\ortho.exe surface-guard --strict
-..\betsela\bin\betsela.exe nexus status ekovoz
+`ortho` wasm-xray web/wasm/ekovoz_player_wasm.wasm --max-combined-bytes 52000 --top-monomorphs
+`ortho` slice-lint .
+`ortho` budget-guard
+`ortho` debris crates --root . --strict
+`ortho` debris web --root . --unused-exports --strict
+`ortho` surface-guard --strict
+`nexus` nexus status ekovoz
 
 # Verificar presupuesto web (< 30 MB con 0 exclusiones), sustancia y trazabilidad AST
 cargo run -p xtask -- verify-web-budget
