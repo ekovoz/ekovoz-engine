@@ -302,6 +302,7 @@ pub fn render_capsule_html_with_evangelios(
     direct_pdf: Option<&DirectPdfEntry>,
     archive_full: Option<&crate::seo_landings::ArchiveFullEditionEntry>,
     archive_evangelios_v2: Option<&BTreeMap<String, crate::seo_landings::ArchiveEvangeliosV2Entry>>,
+    archive_felices: Option<&crate::seo_landings::ArchiveFelicesEntry>,
 ) -> String {
     let css = crate::seo_portal_theme::PDF_CAPSULE_CSS;
 
@@ -594,7 +595,8 @@ pub fn render_capsule_html_with_evangelios(
     }
     let has_any_pdf = archive_full.is_some()
         || direct_pdf.is_some()
-        || archive_evangelios_v2.is_some_and(|m| !m.is_empty());
+        || archive_evangelios_v2.is_some_and(|m| !m.is_empty())
+        || archive_felices.is_some();
     if let Some(eva_map) = archive_evangelios_v2 {
         for bk in ["MRK", "MAT", "LUK", "JHN"] {
             if let Some(ev) = eva_map.get(bk) {
@@ -608,6 +610,14 @@ pub fn render_capsule_html_with_evangelios(
                 ));
             }
         }
+    }
+    if let Some(fel) = archive_felices {
+        let fel_lbl = if ui_hint.starts_with("es") { "Felices" } else { "Beatitudes" };
+        secondary_btns.push_str(&format!(
+            "<a class=\"btn\" href=\"{}\">{} <bdi dir=\"ltr\">(28p)</bdi></a>",
+            escape_html(&fel.sheets_url),
+            fel_lbl,
+        ));
     }
     secondary_btns.push_str(&format!(
         "<a class=\"btn\" href=\"{}\">{}</a><a class=\"btn\" href=\"{}\">{}</a>{}<a class=\"btn\" href=\"{}\">{} <bdi dir=\"ltr\">({})</bdi></a>",
@@ -1025,7 +1035,7 @@ mod tests {
             scope_es: "Biblia completa".to_string(),
             spdx_license: "CC-BY-SA-4.0".to_string(),
         };
-        let html = render_capsule_html_with_evangelios(&ar, "https://ekovoz.github.io", &[], 262, None, Some(&af), None);
+        let html = render_capsule_html_with_evangelios(&ar, "https://ekovoz.github.io", &[], 262, None, Some(&af), None, None);
         assert!(html.contains("<bdi dir=\"ltr\">PDF (394p · 39.5 MB · CC-BY-SA-4.0)</bdi>"));
         assert!(!html.contains("</bdi>)"), "RTL output must not leave dangling closing paren outside </bdi>");
         assert!(html.contains("<span class=\"bdg\"><bdi dir=\"ltr\">ar ·"));

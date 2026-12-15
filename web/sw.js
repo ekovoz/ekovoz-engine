@@ -1,7 +1,7 @@
-// Ekovoz Service Worker clásico (ekovoz-mostrador-v85-e77e1007 · generado determinísticamente desde web/mostrador/sw_routing_core.js).
+// Ekovoz Service Worker clásico (ekovoz-mostrador-v85-8a2a0753 · generado determinísticamente desde web/mostrador/sw_routing_core.js).
 // Cero sentencias ESM `export`/`import` para registro clásico universal; editar `sw_routing_core.js` y correr `node scripts/build_evangelios_v2_web.mjs`.
 // Opt-in persistido en CacheStorage para sobrevivir la suspensión efímera de 30s; fallback HTML restringido a `mode === "navigate"`.
-const CACHE_NAME = "ekovoz-mostrador-v85-e77e1007";
+const CACHE_NAME = "ekovoz-mostrador-v85-8a2a0753";
 const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 function deriveDeterministicCacheName(basePrefix, assets = []) {
@@ -70,6 +70,7 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/evangelios.js",
   "/mostrador/evangelios_v2_boot.js",
   "/mostrador/evangelios_v2_core.js",
+  "/mostrador/felices_runtime.js",
   "/mostrador/i18n.js",
   "/mostrador/lang_funnel.js",
   "/mostrador/mejorar.js",
@@ -111,6 +112,8 @@ const SHELL_CORE_ASSETS = [
   "/data/offline_packs_catalog.json",
   "/data/onomasticon_3657.json.zst",
   "/data/pericopes_and_glosses.json",
+  "/assets/felices/masks.json",
+  "/data/archive_felices.json",
   "/data/archive_evangelios_v2.json",
   "/data/evangelios/guarda_3_v2.json",
   "/data/evangelios/ot_titles_v2.json",

@@ -80,6 +80,36 @@ pub fn load_archive_evangelios_v2(
     out
 }
 
+#[derive(Debug, Clone, serde::Deserialize)]
+pub struct ArchiveFelicesEntry {
+    pub identifier: String,
+    pub item_url: String,
+    pub booklet_url: String,
+    pub sheets_url: String,
+    #[serde(default)]
+    pub booklet_bytes: usize,
+    #[serde(default)]
+    pub sheets_bytes: usize,
+}
+
+#[derive(Debug, serde::Deserialize)]
+struct ArchiveFelicesFile {
+    #[serde(default)]
+    items: std::collections::BTreeMap<String, ArchiveFelicesEntry>,
+}
+
+pub fn load_archive_felices(
+    workspace_root: &Path,
+) -> std::collections::BTreeMap<String, ArchiveFelicesEntry> {
+    let p = workspace_root.join("web/data/archive_felices.json");
+    let Ok(raw) = fs::read_to_string(&p) else {
+        return std::collections::BTreeMap::new();
+    };
+    serde_json::from_str::<ArchiveFelicesFile>(&raw)
+        .map(|f| f.items)
+        .unwrap_or_default()
+}
+
 pub fn load_archive_full_editions(
     workspace_root: &Path,
 ) -> std::collections::BTreeMap<String, ArchiveFullEditionEntry> {
@@ -436,6 +466,7 @@ pub fn emit_verified_pdf_landing_pages(
     let direct_pdfs = crate::direct_pdfs_and_og::load_direct_pdf_entries(workspace_root);
     let archive_full_editions = load_archive_full_editions(workspace_root);
     let archive_evangelios_v2 = load_archive_evangelios_v2(workspace_root);
+    let archive_felices = load_archive_felices(workspace_root);
     let regional_zips: Vec<crate::seo_landings_html::HubRegionalZipLink> =
         crate::regional_zips::load_regional_zip_entries(workspace_root)
             .into_iter()
@@ -465,12 +496,15 @@ pub fn emit_verified_pdf_landing_pages(
             direct_pdfs.get(&spec.lang),
             archive_full_editions.get(&spec.lang),
             archive_evangelios_v2.get(&spec.lang),
+            archive_felices.get(&spec.lang),
         );
         let html = if raw_html.contains("dir=\"rtl\"") {
             collapse_and_cap_rtl_capsule(
                 isolate_bidi_inline_html(&raw_html),
                 MAX_SINGLE_LANDING_BYTES,
             )
+        } else if raw_html.len() > MAX_SINGLE_LANDING_BYTES {
+            collapse_and_cap_rtl_capsule(raw_html, MAX_SINGLE_LANDING_BYTES)
         } else {
             raw_html
         };
@@ -813,6 +847,7 @@ pub fn verify_seo_parity(workspace_root: &Path) -> Result<SeoParityReport, Strin
     let direct_pdfs = crate::direct_pdfs_and_og::load_direct_pdf_entries(workspace_root);
     let archive_full_editions = load_archive_full_editions(workspace_root);
     let archive_evangelios_v2 = load_archive_evangelios_v2(workspace_root);
+    let archive_felices = load_archive_felices(workspace_root);
     for lang in &pack_langs {
         let cap_path = web_dir.join("pdf").join(lang).join("index.html");
         let cap_html = fs::read_to_string(&cap_path)
@@ -839,6 +874,11 @@ pub fn verify_seo_parity(workspace_root: &Path) -> Result<SeoParityReport, Strin
             && !cap_html.contains(&format!("ekovoz-evangelios-{}", lang))
         {
             return Err(format!("D1-EVA-V2 violation: {} missing Evangelios V2 Archive link for {}", cap_path.display(), lang));
+        }
+        if let Some(fel) = archive_felices.get(lang)
+            && !cap_html.contains(&fel.sheets_url)
+        {
+            return Err(format!("SLICE-FEL229B violation: {} missing Felices Archive link '{}'", cap_path.display(), fel.sheets_url));
         }
         if forbid_ekovoz_org && cap_html.contains("ekovoz.org") {
             return Err(format!("D2-SEO violation: {} contains ekovoz.org without web/CNAME", cap_path.display()));
@@ -1109,8 +1149,55 @@ mod tests {
             None,
             None,
             Some(&eva),
+            None,
         );
         assert!(html.contains("ekovoz-evangelios-es"), "Debe incluir identificador canónico ekovoz-evangelios-es");
         assert!(!html.contains("ekovoz-evangelios-v2-"), "No debe emitir prefijo obsoleto ekovoz-evangelios-v2-");
+    }
+
+    #[test]
+    fn test_load_archive_felices_and_capsule_button_under_budget() {
+        let tmp = tempfile::tempdir().unwrap();
+        let data_dir = tmp.path().join("web/data");
+        fs::create_dir_all(&data_dir).unwrap();
+        fs::write(
+            data_dir.join("archive_felices.json"),
+            r#"{"schema":"ekovoz-archive-felices-v1","total_languages":1,"items":{"es":{"identifier":"ekovoz-felices-es","item_url":"https://archive.org/details/ekovoz-felices-es","booklet_url":"https://archive.org/download/ekovoz-felices-es/felices-es-v2-booklet-a4.pdf","sheets_url":"https://archive.org/download/ekovoz-felices-es/felices-es-v2-sheets-a4.pdf","booklet_bytes":7530038,"sheets_bytes":7521273}}}"#,
+        )
+        .unwrap();
+        let loaded = load_archive_felices(tmp.path());
+        let es = loaded.get("es").expect("must parse es Felices entry");
+        let spec = LandingSpec {
+            lang: "es".to_string(),
+            iso3: "spa".to_string(),
+            autonym: "Español".to_string(),
+            english_name: "Spanish".to_string(),
+            translation_name: "Español Siglo XXI".to_string(),
+            spdx_license: "CC-BY-SA-4.0".to_string(),
+            tier: 1,
+            macro_region_id: 1,
+            script: "Latn".to_string(),
+            l1_speakers: 485_000_000,
+            pack_bytes: 1_149_181,
+            sha256_prefix: "0056fcd3".to_string(),
+            books_count: 66,
+            verses_count: 31102,
+            first_book: "JHN".to_string(),
+            first_chapter: 1,
+            available_books: vec!["GEN".to_string(), "MAT".to_string(), "JHN".to_string()],
+            excerpts: vec![("JHN 1:1".to_string(), "En el principio".to_string())],
+        };
+        let html = crate::seo_landings_html::render_capsule_html_with_evangelios(
+            &spec,
+            "https://ekovoz.github.io",
+            &[],
+            262,
+            None,
+            None,
+            None,
+            Some(es),
+        );
+        assert!(html.contains(&es.sheets_url), "SEO capsule must link Archive.org Felices sheets PDF");
+        assert!(html.len() <= MAX_SINGLE_LANDING_BYTES, "HTML exceeded 12288 B: {}", html.len());
     }
 }

@@ -1,3 +1,10 @@
+# ============================================================================
+# obras/felices/manifest.toml — Manifiesto Canónico de Los Felices (27 láminas)
+# Canon histórico: 17 [[translations]] verificadas para `xtask verify-canon`;
+# desde SLICE-FEL229 / ARB-EKOVOZ-165 el alcance vivo son los 225 idiomas con
+# MAT 5:1-12 completo en `.ekpack` (web WASM + `ekovoz-cli compile-felices-pack`
+# + Internet Archive `ekovoz-felices-<lang>`, 0 PDFs estáticos en GH Pages).
+# ============================================================================
 work_id = "felices"
 version = 1
 class = "A"

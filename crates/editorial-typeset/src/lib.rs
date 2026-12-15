@@ -2,6 +2,7 @@ pub mod bible_typeset;
 pub mod edition_render_spec;
 pub mod editorial_pdf_spec;
 pub mod evangelios_v2;
+pub mod felices_plate_pdf;
 pub mod foliation;
 #[cfg(feature = "native-typeset-pool")]
 pub mod font_closure_zst;

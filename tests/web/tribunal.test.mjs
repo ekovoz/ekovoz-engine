@@ -3336,16 +3336,17 @@ test("R42 (ARB-EKOVOZ-79 / GOLD-666): Zero-Orphan Closure (0 unreferenced JSONs,
   const offlineCat = await dl.loadOfflinePacksCatalog();
   assert.ok(offlineCat && typeof offlineCat === "object", "loadOfflinePacksCatalog must load offline_packs_catalog.json + packs_manifest.json");
 
-  // 4. D4-R42: updateDownloadLinks points #linkSheets and #linkBooklet to the 32 mirrored Los Felices PDFs
+  // 4. D4-R42 / SLICE-FEL229A-13: updateDownloadLinks binds #linkSheets and #linkBooklet to local WASM engine (no static dist/ PDFs in GH Pages)
   const i18nUiMod = await import("../../web/i18n_ui.js");
+  const mockFelEls = { linkSheets: { href: "", setAttribute() {}, removeAttribute() {} }, linkBooklet: { href: "", setAttribute() {}, removeAttribute() {} }, langSelect: { value: "pt" } };
   const felLinks = i18nUiMod.updateDownloadLinks(
-    { getElementById: (id) => ({ href: "", setAttribute() { }, value: id === "langSelect" ? "pt" : "" }) },
+    { getElementById: (id) => mockFelEls[id] || null },
     "pt",
   );
-  assert.equal(felLinks.sheetsHref, "dist/pt/v1/mostrador/felices-pt-v1-sheets.pdf");
-  assert.equal(felLinks.bookletHref, "dist/pt/v1/mostrador/felices-pt-v1-booklet.pdf");
-  assert.ok(fs.existsSync(path.resolve(WEB_DIR, "..", felLinks.sheetsHref)), "Canonical Los Felices sheets PDF must exist under root dist/");
-  assert.ok(fs.existsSync(path.resolve(WEB_DIR, "..", felLinks.bookletHref)), "Canonical Los Felices booklet PDF must exist under root dist/");
+  assert.equal(felLinks.sheetsHref, "#felices-pt-sheets-a4");
+  assert.equal(felLinks.bookletHref, "#felices-pt-booklet-a4");
+  assert.equal(fs.existsSync(path.join(WEB_DIR, "assets", "felices", "masks.json")), true, "Canonical masks.json must exist inside web/assets/felices/");
+  assert.equal(fs.existsSync(path.join(WEB_DIR, "assets", "felices", "plates", "27.jpg")), true, "27 canonical shared plates must exist inside web/assets/felices/plates/");
   assert.equal(fs.existsSync(path.join(WEB_DIR, "dist")), false, "D5-A+: duplicate web/dist/ bloat must not exist inside web/");
 
   // 5. D5-R42..D8-R42: Every exported function across all production JS files has CallsInProd >= 1

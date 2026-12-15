@@ -13,6 +13,7 @@ import {
   setActivePlateIndex,
   setSlide,
 } from "../i18n_ui.js";
+import { compileFelicesPdfInBrowser } from "./felices_runtime.js";
 import { escapeHtml } from "./bridge_and_chapter.js";
 import { projectCrossWorkCoordinate } from "./chapter_viewport_and_bridge.js";
 import { resolveFelicesDichaCoordinate } from "./evangelios.js";
@@ -880,27 +881,46 @@ export function bindFelicesStageEvents(ctx = {}) {
     const dlLink = getEl(dlId, targetDoc);
     if (dlLink && typeof dlLink.addEventListener === "function") {
       dlLink.addEventListener("click", async (e) => {
-        const href = String(dlLink.getAttribute?.("href") || dlLink.href || "");
-        if (!href.startsWith("dist/") || typeof globalThis.fetch !== "function") return;
+        const mode = dlId === "linkBooklet" ? "booklet" : "sheets";
+        const paper = String(state?.paperFormat || "a4").toLowerCase() === "letter" ? "letter" : "a4";
+        const curLang = String(state?.lang || dlLink.getAttribute?.("data-felices-lang") || "es").trim() || "es";
+        const dl = state?.dataLayer || globalThis.window?.EkovozMostrador?.dataLayer || null;
+        if (typeof globalThis.fetch !== "function" && typeof state?.felicesWorkerRunner !== "function") return;
         e.preventDefault?.();
-        let reachable = false;
-        try {
-          const headRes = await globalThis.fetch(href, { method: "HEAD" });
-          reachable = Boolean(headRes?.ok);
-        } catch {
-          reachable = false;
-        }
-        if (reachable && typeof globalThis.window?.open === "function") {
-          globalThis.window.open(href, "_blank", "noopener");
-          return;
-        }
         const toastEl = getEl("toastNotification", targetDoc);
+        const isEn = String(state?.uiLocale || curLang).toLowerCase().startsWith("en");
         if (toastEl) {
-          const isEn = String(state?.uiLocale || state?.lang || "es").toLowerCase().startsWith("en");
-          toastEl.textContent = isEn
-            ? "Offline standalone build: opening local print view"
-            : "Modo web autónomo: abriendo vista local de impresión";
+          toastEl.textContent = isEn ? `Generating ${curLang} PDF locally…` : `Generando PDF local (${curLang})…`;
           toastEl.classList?.add?.("show");
+        }
+        try {
+          const res = await compileFelicesPdfInBrowser({
+            lang: curLang,
+            uiLocale: state?.uiLocale || "es",
+            paperFormat: paper,
+            mode,
+            dataLayer: dl,
+            catalog: state?.catalog || null,
+            workerRunner: state?.felicesWorkerRunner || null,
+          });
+          if (res?.pdfBytes instanceof Uint8Array && res.pdfBytes.byteLength > 0 && typeof Blob === "function" && typeof URL?.createObjectURL === "function") {
+            const blobUrl = URL.createObjectURL(new Blob([res.pdfBytes], { type: "application/pdf" }));
+            const a = targetDoc.createElement?.("a");
+            if (a) {
+              a.href = blobUrl;
+              a.download = `felices-${curLang}-v2-${mode}-${paper}.pdf`;
+              a.click?.();
+              setTimeout(() => URL.revokeObjectURL?.(blobUrl), 60_000);
+              return;
+            }
+          }
+        } catch {
+          // Fallback to Archive mirror or browser print below
+        }
+        const mirrorUrl = String(dlLink.getAttribute?.("data-archive-mirror") || "").trim();
+        if (mirrorUrl && typeof globalThis.window?.open === "function") {
+          globalThis.window.open(mirrorUrl, "_blank", "noopener");
+          return;
         }
         printActivePlate();
       });

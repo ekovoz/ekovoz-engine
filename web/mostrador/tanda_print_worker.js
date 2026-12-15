@@ -15,6 +15,7 @@ import {
   resolveFontManifestEntry,
   resolveScriptIso15924ForLang,
 } from "./dosis.js";
+import { encodeEkflBinaryPayload } from "./felices_runtime.js";
 import { handleExtractGlyphContoursRpc } from "./print_guide_and_imposition.js";
 
 // @req[BIB-V2-18] @req[BIB-V2-19] Web Worker soberano de Tandas y Streaming PDF (`D5-V2G`, `D6-V2G`, `D7-V2G` · `ARB-EKOVOZ-96`):
@@ -1163,24 +1164,7 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
   let outCap = 6 * 1024 * 1024;
   let f1Ptr = 0, f2Ptr = 0, vehPtr = 0, specPtr = 0, payPtr = 0, descPtr = 0, outPtr = 0;
   const parts = [];
-  const readLastError = () => {
-    let rustErr = "";
-    if (typeof wasmExports.wasm_evangelios_v2_last_error === "function") {
-      const errCap = 2048;
-      const errPtr = wasmExports.wasm_alloc(errCap) >>> 0;
-      if (errPtr) {
-        try {
-          const errLen = wasmExports.wasm_evangelios_v2_last_error(errPtr, errCap) >>> 0;
-          if (errLen > 0) {
-            rustErr = new TextDecoder().decode(new Uint8Array(wasmExports.memory.buffer, errPtr, Math.min(errLen, errCap)));
-          }
-        } finally {
-          wasmExports.wasm_free(errPtr, errCap);
-        }
-      }
-    }
-    return rustErr;
-  };
+  const readLastError = () => readWasmLastErrorByFn(wasmExports, "wasm_evangelios_v2_last_error");
   try {
     f1Ptr = wasmExports.wasm_alloc(f1Bytes.byteLength) >>> 0;
     f2Ptr = f2Bytes ? wasmExports.wasm_alloc(f2Bytes.byteLength) >>> 0 : 0;
@@ -1262,6 +1246,85 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
   };
 }
 
+function readWasmLastErrorByFn(wasmExports, fnName) {
+  let rustErr = "";
+  const errFn = wasmExports?.[fnName];
+  if (typeof errFn === "function") {
+    const errCap = 2048;
+    const errPtr = wasmExports.wasm_alloc(errCap) >>> 0;
+    if (errPtr) {
+      try {
+        const errLen = errFn(errPtr, errCap) >>> 0;
+        if (errLen > 0) {
+          rustErr = new TextDecoder().decode(new Uint8Array(wasmExports.memory.buffer, errPtr, Math.min(errLen, errCap)));
+        }
+      } finally {
+        wasmExports.wasm_free(errPtr, errCap);
+      }
+    }
+  }
+  return rustErr;
+}
+
+async function runFelicesWasmWorkerJob(payload = {}, onProgress = null) {
+  const emitProgress = typeof onProgress === "function" ? onProgress : () => {};
+  const lang = String(payload.lang || "es").trim() || "es";
+  const detectedScript = resolveScriptIso15924ForLang(lang, payload.script || "", payload.coverTitle || "");
+  await ensureFontManifestLoaded();
+  const primaryFontFile = resolveFontFileForLangOrScript(lang, detectedScript);
+  const f1Meta = await resolveFontManifestEntry(primaryFontFile, payload.fontManifestMap);
+  const f2Meta = primaryFontFile === "CharisSIL-Regular.ttf"
+    ? null
+    : await resolveFontManifestEntry("CharisSIL-Regular.ttf", payload.fontManifestMap);
+  const [wasmExports, f1Bytes, f2Bytes] = await Promise.all([
+    ensureWorkerWasmExports(payload.wasmUrl, payload.wasmBytes),
+    ensureFontBytesLoaded(primaryFontFile, payload.fontUrl, payload.fontBytes, null, f1Meta),
+    primaryFontFile === "CharisSIL-Regular.ttf"
+      ? Promise.resolve(null)
+      : ensureFontBytesLoaded("CharisSIL-Regular.ttf", "", payload.fallbackLatinBytes, null, f2Meta),
+  ]);
+  if (!wasmExports || !f1Bytes || typeof wasmExports.wasm_compose_felices_pdf !== "function") {
+    throw new Error(`Felices WASM or font unavailable for '${lang}' (${primaryFontFile})`);
+  }
+  const ekfl = encodeEkflBinaryPayload({
+    ...payload,
+    secondaryFontBytes: f2Bytes instanceof Uint8Array ? f2Bytes : null,
+  });
+  let f1Ptr = 0, payPtr = 0, descPtr = 0, outPtr = 0, outCap = 6 * 1024 * 1024;
+  try {
+    f1Ptr = wasmExports.wasm_alloc(f1Bytes.byteLength) >>> 0;
+    payPtr = wasmExports.wasm_alloc(ekfl.byteLength) >>> 0;
+    descPtr = wasmExports.wasm_alloc(16) >>> 0;
+    outPtr = wasmExports.wasm_alloc(outCap) >>> 0;
+    if (!f1Ptr || !payPtr || !descPtr || !outPtr) throw new Error("WASM alloc failed in runFelicesWasmWorkerJob");
+    new Uint8Array(wasmExports.memory.buffer, f1Ptr, f1Bytes.byteLength).set(f1Bytes);
+    new Uint8Array(wasmExports.memory.buffer, payPtr, ekfl.byteLength).set(ekfl);
+    let written = wasmExports.wasm_compose_felices_pdf(f1Ptr, f1Bytes.byteLength, payPtr, ekfl.byteLength, outPtr, outCap, descPtr) >>> 0;
+    if (written > outCap && written <= 24 * 1024 * 1024) {
+      wasmExports.wasm_free(outPtr, outCap);
+      outCap = written;
+      outPtr = wasmExports.wasm_alloc(outCap) >>> 0;
+      if (!outPtr) throw new Error("WASM grow alloc failed in runFelicesWasmWorkerJob");
+      written = wasmExports.wasm_compose_felices_pdf(f1Ptr, f1Bytes.byteLength, payPtr, ekfl.byteLength, outPtr, outCap, descPtr) >>> 0;
+    }
+    if (!written || written > outCap) {
+      const rustErr = readWasmLastErrorByFn(wasmExports, "wasm_felices_last_error");
+      throw new Error(rustErr || "Felices WASM compose returned empty or oversized PDF");
+    }
+    const pdfBytes = new Uint8Array(written);
+    pdfBytes.set(new Uint8Array(wasmExports.memory.buffer, outPtr, written));
+    const dv = new DataView(wasmExports.memory.buffer, descPtr, 16);
+    const totalPages = dv.getUint32(4, true);
+    emitProgress({ type: "felices-pdf-progress", lang, bytes: written, totalPages });
+    return { type: "felices-pdf-complete", lang, totalPages, pdfBytes };
+  } finally {
+    if (f1Ptr) wasmExports.wasm_free(f1Ptr, f1Bytes.byteLength);
+    if (payPtr) wasmExports.wasm_free(payPtr, ekfl.byteLength);
+    if (descPtr) wasmExports.wasm_free(descPtr, 16);
+    if (outPtr) wasmExports.wasm_free(outPtr, outCap);
+  }
+}
+
 if (typeof self !== "undefined" && typeof self.addEventListener === "function" && typeof self.postMessage === "function") {
   self.addEventListener("message", async (ev) => {
     const data = ev?.data || {};
@@ -1273,14 +1336,18 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function" &
     try {
       const result = data.type === "RENDER_EVANGELIOS_V2"
         ? await runEvangeliosV2WorkerJob(data, (prog) => self.postMessage(prog))
-        : data.type === "EXTRACT_GLYPH_CONTOURS"
-          ? await handleExtractGlyphContoursRpc(data, ensureWorkerWasmExports)
-          : await runWorkerTandaJob(data, (prog) => self.postMessage(prog));
+        : data.type === "RENDER_FELICES_PDF"
+          ? await runFelicesWasmWorkerJob(data, (prog) => self.postMessage(prog))
+          : data.type === "EXTRACT_GLYPH_CONTOURS"
+            ? await handleExtractGlyphContoursRpc(data, ensureWorkerWasmExports)
+            : await runWorkerTandaJob(data, (prog) => self.postMessage(prog));
       const transferables = result?.type === "evangelios-v2-complete"
         ? (result.parts || []).map((p) => p?.pdfBytes?.buffer).filter(Boolean)
-        : result?.type === "glyph-contours-ready" && result?.f32Buffer instanceof ArrayBuffer
-          ? [result.f32Buffer]
-          : [];
+        : result?.type === "felices-pdf-complete" && result?.pdfBytes?.buffer
+          ? [result.pdfBytes.buffer]
+          : result?.type === "glyph-contours-ready" && result?.f32Buffer instanceof ArrayBuffer
+            ? [result.f32Buffer]
+            : [];
       self.postMessage(result, transferables);
     } catch (err) {
       self.postMessage({

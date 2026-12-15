@@ -65,7 +65,7 @@ pub fn generate_llms_artifacts_with_drafts(
     manifest.push_str(&format!(
         "- [Printable Bible PDF Hub]({}/pdf/): Open directory of printable Bible editions\n\
          - [Four Gospels Print Hub]({}/evangelios/): Continuous Gospels booklets for paper\n\
-         - [The Blessed Coloring Booklet Hub]({}/felices/): Printable Matthew 5 plates\n",
+         - [The Blessed Coloring Booklet Hub]({}/felices/): Printable Matthew 5:1-12 plates across 225 .ekpack languages (offline WASM PDF engine & Archive.org vault)\n",
         origin, origin, origin
     ));
     for work in &public_works {
@@ -96,7 +96,7 @@ pub fn generate_llms_artifacts_with_drafts(
     manifest.push_str(&format!(
         "- [Printable Bible PDF Hub]({}/pdf/): Open directory of printable Bible editions\n\
          - [Four Gospels Print Hub]({}/evangelios/): Continuous Gospels booklets for paper\n\
-         - [The Blessed Coloring Booklet Hub]({}/felices/): Printable Matthew 5 plates\n",
+         - [The Blessed Coloring Booklet Hub]({}/felices/): Printable Matthew 5:1-12 plates across 225 .ekpack languages (offline WASM PDF engine & Archive.org vault)\n",
         origin, origin, origin
     ));
     for work in &public_works {
@@ -130,7 +130,7 @@ pub fn generate_llms_artifacts_with_drafts(
     manifest.push_str(&format!(
         "- [Printable Bible PDF Hub]({}/pdf/): Open directory of printable Bible editions\n\
          - [Four Gospels Print Hub]({}/evangelios/): Continuous Gospels booklets for paper\n\
-         - [The Blessed Coloring Booklet Hub]({}/felices/): Printable Matthew 5 plates\n",
+         - [The Blessed Coloring Booklet Hub]({}/felices/): Printable Matthew 5:1-12 plates across 225 .ekpack languages (offline WASM PDF engine & Archive.org vault)\n",
         origin, origin, origin
     ));
     for work in &public_works {

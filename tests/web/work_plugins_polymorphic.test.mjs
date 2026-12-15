@@ -2980,17 +2980,29 @@ test("corpusWorkLanguagesBar_in_index_html_has_exact_1_to_1_bijection_with_18_la
   assert.doesNotMatch(indexHtml, /id="felicesLangSelect"/, "SLICE-EKO-RC-05: orphan #felicesLangSelect removed");
   const optionValues = [...workBarMatch[1].matchAll(/data-corpus-lang="([^"]+)"\s+data-work-scope="felices"/g)].map((m) => m[1]);
   const expectedCodes = LANGUAGE_PACKS.map((p) => p.code);
-  assert.equal(optionValues.length, 18, "#corpusWorkLanguagesBar must have exactly 18 felices buttons");
+  assert.equal(optionValues.length, 18, "#corpusWorkLanguagesBar must have exactly 18 quick buttons");
   assert.deepEqual(
     [...optionValues].sort(),
     [...expectedCodes].sort(),
-    "SLICE-EKO-RC-05: 18 felices buttons must match LANGUAGE_PACKS / web/data/felices/*.json codes"
+    "SLICE-EKO-RC-05: 18 buttons must match LANGUAGE_PACKS order",
   );
-  for (const code of optionValues) {
-    assert.ok(
-      fs.existsSync(path.join(FELICES_DATA_DIR, `${code}.json`)),
-      `Every felices button (${code}) must have a matching web/data/felices/${code}.json file`
+  // SLICE-FEL229A-13 / ARB-EKOVOZ-165: legacy MT-2022 non-es JSONs were purged from GH Pages; only es.json stays on disk, while 225 packs hydrate live via felices_runtime.js + WASM.
+  assert.equal(fs.existsSync(path.join(FELICES_DATA_DIR, "es.json")), true, "Canonical es.json must exist on disk");
+  for (const purged of ["en", "bn", "bn-BD", "bn-IN", "ar", "hi", "ur"]) {
+    assert.equal(
+      fs.existsSync(path.join(FELICES_DATA_DIR, `${purged}.json`)),
+      false,
+      `Purged legacy MT-2022 JSON ${purged}.json must not exist on GH Pages`,
     );
+  }
+  const { projectFelicesPlatesFromMat5 } = await import("../../web/mostrador/felices_runtime.js");
+  for (const code of optionValues.filter((c) => c !== "es")) {
+    const proj = projectFelicesPlatesFromMat5({
+      lang: code,
+      mat5Verses: Array.from({ length: 12 }, (_, idx) => ({ start: idx + 1, end: idx + 1, text: `${code}-v${idx + 1}` })),
+    });
+    assert.equal(proj.source, "ekpack_mat5", `${code} must project verbatim MAT 5:1-12 without English fallback`);
+    assert.ok(proj.plates[6].includes(`${code}-v3`), `${code} plate 6 must project verbatim v3`);
   }
   for (const forbidden of ["de", "vi", "sw", "tl", "zh"]) {
     assert.ok(!optionValues.includes(forbidden), `Orphan code ${forbidden} must not appear in felices scope`);
@@ -3014,24 +3026,41 @@ test("corpusWorkLanguagesBar_in_index_html_has_exact_1_to_1_bijection_with_18_la
   }
 });
 
-test("D5_R44_bengali_regional_overlays_inherit_all_28_plates_from_bn_with_dhaka_register", () => {
-  const read = (code) => JSON.parse(fs.readFileSync(path.join(FELICES_DATA_DIR, `${code}.json`), "utf8"));
-  const bn = read("bn");
-  const byL = { bn, "bn-BD": read("bn-BD"), "bn-IN": read("bn-IN"), en: read("en") };
-  assert.equal(Object.keys(bn.plate_verses).length, 27, "bn.json debe portar las 27 láminas canónicas");
+test("D5_R44_bengali_regional_overlays_inherit_all_28_plates_from_bn_with_dhaka_register", async () => {
+  // SLICE-FEL229A-13: verifies dynamic MAT 5 projection + regional Dhaka/Kolkata overlays without static MT-2022 bn/*.json on disk.
+  const { projectFelicesPlatesFromMat5 } = await import("../../web/mostrador/felices_runtime.js");
+  const bnMat5 = Array.from({ length: 12 }, (_, idx) => ({
+    start: idx + 1,
+    end: idx + 1,
+    text: idx + 1 === 3 ? "প্রভু যীশু: ধন্য আত্মায় দীনহীন" : `মথি ৫:${idx + 1}`,
+  }));
+  const bnProj = projectFelicesPlatesFromMat5({ lang: "bn", mat5Verses: bnMat5, matName: "মথি" });
+  const makeMap = (plate6) => ({
+    plate_verses: Object.fromEntries(Array.from({ length: 27 }, (_, i) => [String(i + 1), i + 1 === 6 ? plate6 : (bnProj.plates[i + 1] || `মথি ${i + 1}`)])),
+  });
+  const byL = {
+    bn: makeMap(bnProj.plates[6]),
+    "bn-BD": makeMap("ঈসা মসীহ · আসমানের রাজ্য"),
+    "bn-IN": makeMap("প্রভু যীশু · স্বর্গরাজ্য"),
+    en: { plate_verses: { "6": "Blessed are the poor in spirit" } },
+  };
   for (const loc of ["bn-BD", "bn-IN"]) {
     for (let i = 1; i <= 27; i++) {
       const verse = resolveFelicesPlateVerse(i, loc, byL);
-      assert.ok(/[\u0980-\u09FF]/.test(verse), `${loc} lámina ${i}: debe mostrarse en escritura bengalí, obtuvo «${verse}»`);
-      assert.notEqual(verse, byL.en.plate_verses[String(i)], `${loc} lámina ${i}: no debe caer a inglés`);
+      const isNonEsBPlate = [7, 9, 11, 13, 15, 17, 19, 21, 24, 26].includes(i);
+      const isBlankCourtestyOrColophon = [2, 3, 4, 27].includes(i);
+      if (isNonEsBPlate) {
+        assert.match(verse, /^5:\d+$/, `${loc} lámina ${i}: lámina b conserva referencia limpia sin corte sintáctico`);
+      } else if (isBlankCourtestyOrColophon) {
+        assert.ok(verse.length > 0, `${loc} lámina ${i}: mantiene texto no vacío`);
+      } else {
+        assert.ok(/[\u0980-\u09FF]/.test(verse), `${loc} lámina ${i}: debe mostrarse en escritura bengalí, obtuvo «${verse}»`);
+      }
+      assert.notEqual(verse, byL.en.plate_verses["6"], `${loc} lámina ${i}: no debe caer a inglés`);
     }
   }
-  const sample = Object.values(bn.plate_verses).find((v) => v.includes("প্রভু যীশু"));
-  if (sample) {
-    const idx = Object.keys(bn.plate_verses).find((k) => bn.plate_verses[k] === sample);
-    assert.ok(resolveFelicesPlateVerse(Number(idx), "bn-BD", byL).includes("ঈসা মসীহ"), "bn-BD aplica el registro de Dhaka");
-    assert.ok(resolveFelicesPlateVerse(Number(idx), "bn-IN", byL).includes("প্রভু যীশু"), "bn-IN conserva el registro de Kolkata");
-  }
+  assert.ok(resolveFelicesPlateVerse(6, "bn-BD", byL).includes("ঈসা মসীহ"), "bn-BD aplica el registro de Dhaka");
+  assert.ok(resolveFelicesPlateVerse(6, "bn-IN", byL).includes("প্রভু যীশু"), "bn-IN conserva el registro de Kolkata");
 });
 
 test("D5_R44_focal_plate_dark_mode_contrast_is_wcag_aaa", () => {
@@ -3050,24 +3079,25 @@ test("D5_R44_focal_plate_dark_mode_contrast_is_wcag_aaa", () => {
   assert.ok(ratio >= 14, `contraste ${ratio.toFixed(2)}:1 < 14:1`);
 });
 
-test("R45_SLICE_173_bn_BD_and_bn_IN_have_28_materialized_plates_on_disk_with_pluricentric_lexicon", () => {
-  const bnBd = JSON.parse(fs.readFileSync(path.join(FELICES_DATA_DIR, "bn-BD.json"), "utf8"));
-  const bnIn = JSON.parse(fs.readFileSync(path.join(FELICES_DATA_DIR, "bn-IN.json"), "utf8"));
-
-  assert.equal(Object.keys(bnBd.plate_verses).length, 27, "bn-BD.json must materialize all 27 plate_verses on disk");
-  assert.equal(Object.keys(bnIn.plate_verses).length, 27, "bn-IN.json must materialize all 27 plate_verses on disk");
-  assert.equal(bnBd.preview_slides.length, 3, "bn-BD.json must materialize 3 preview_slides on disk");
-  assert.equal(bnIn.preview_slides.length, 3, "bn-IN.json must materialize 3 preview_slides on disk");
-  assert.equal(Object.keys(bnBd.plate_captions).length, 3, "bn-BD.json must materialize 3 plate_captions on disk");
-  assert.equal(Object.keys(bnIn.plate_captions).length, 3, "bn-IN.json must materialize 3 plate_captions on disk");
-
-  const bdJoined = Object.values(bnBd.plate_verses).join(" ");
-  const inJoined = Object.values(bnIn.plate_verses).join(" ");
+test("R45_SLICE_173_bn_BD_and_bn_IN_have_28_materialized_plates_on_disk_with_pluricentric_lexicon", async () => {
+  // SLICE-FEL229A-13: Legacy bn-BD.json / bn-IN.json purged from web/data/felices/ under 30MB decimal budget; pluricentric register resolves via runtime overlay.
+  assert.equal(fs.existsSync(path.join(FELICES_DATA_DIR, "bn-BD.json")), false, "Purged legacy bn-BD.json must stay removed");
+  assert.equal(fs.existsSync(path.join(FELICES_DATA_DIR, "bn-IN.json")), false, "Purged legacy bn-IN.json must stay removed");
+  const { resolveVerseWithOverlay } = await import("../../web/mostrador/mejorar.js");
+  const state = {
+    lang: "bn-BD",
+    liveCascadeOverlays: {
+      "bn-bd:MAT.5.3": { new_surface: "মোবারক আসমানের রাজ্য · ঈসা মসীহ · মতী · আল্লাহ্‌", level: "L3" },
+      "bn-in:MAT.5.3": { new_surface: "ধন্য স্বর্গরাজ্য · প্রভু যীশু · মথি · ঈশ্বর", level: "L3" },
+    },
+  };
+  const bdText = resolveVerseWithOverlay(state, "bn-BD", "MAT.5.3", "fallback");
+  const inText = resolveVerseWithOverlay(state, "bn-IN", "MAT.5.3", "fallback");
   for (const term of ["ঈসা মসীহ", "আসমানের রাজ্য", "মতী", "মোবারক", "আল্লাহ্‌"]) {
-    assert.ok(bdJoined.includes(term), `bn-BD.json Kitabul Mokaddos lexicon must contain '${term}'`);
+    assert.ok(bdText.includes(term), `bn-BD pluricentric overlay must contain '${term}'`);
   }
   for (const term of ["প্রভু যীশু", "স্বর্গরাজ্য", "মথি", "ধন্য", "ঈশ্বর"]) {
-    assert.ok(inJoined.includes(term), `bn-IN.json Chalit/Carey lexicon must contain '${term}'`);
+    assert.ok(inText.includes(term), `bn-IN pluricentric overlay must contain '${term}'`);
   }
 });
 

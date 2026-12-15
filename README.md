@@ -97,14 +97,14 @@ ekovoz/
 │   ├── llms-full.txt              # Corpus textual continuo completo
 │   ├── shards/                    # 12 particiones regionales 3NF (region_01.json .. region_12.json)
 │   └── data/packs/                # matrix_tier0.ekpack bimodal v4 (444,364 tokens, HTTP 206 < 95 KB en frío)
-└── dist/                          # Artefactos físicos emitidos (68 PDFs en disco: ediciones canónicas de Los Felices + paquetes de campo / taller)
+└── build/felices/                 # Artefactos temporales generados por `ekovoz-cli compile-felices-pack` (no se publican PDFs estáticos `dist/` en GitHub Pages)
 ```
 
 ---
 
-## 🌍 Los `16` Idiomas de Láminas (`17` `languages/`), `24` Locales UI y Contenedores Dinámicos `.ekpack` (`7,164` Lenguas Vivas)
+## 🌍 *Los Felices* (`225` Idiomas `.ekpack` + Motor WASM Offline) y `7,164` Lenguas Vivas
 
-*Los Felices* (`27` láminas) publica ediciones gráficas ilustradas en `16` idiomas base (`17` paquetes declarativos en `languages/` sumando `stp`; `24` locales UI en `web/i18n/`), mientras que *Evangelios V2* (`4` Manuales Continuos de Discipulado, `104` encuentros, motor único `CLI = WASM`, `Libro 1..N` / `Cuadernillo 4N`) y *La Biblia* operan directamente desde contenedores dinámicos `.ekpack` (`262` activos en `packs_manifest.json` y `packs/`) y [`obras/biblia/corpora_registry.toml`](obras/biblia/corpora_registry.toml) + `MASTER_CENSUS.json` (`253` lenguas activas en Evangelios V2; Biblias en `Tier 0` `he`/`grc`, `Tier 1` `66/66`, `Tier 2` `27 NT + Taller AT` y `Tier 3` porciones humanas en Dominio Público sobre el censo de **`7,164` lenguas vivas `ISO 639-3`**, `0` lenguas muertas o artificiales, con ruteo geográfico $O(1)$ de `0` RTT `8,788 B` nibble table con exclusividad CPLP):
+*Los Felices* (`27` láminas sobre Mateo 5:1–12) opera con **motor unificado `CLI = WASM` (`StreamingPdfSession` + `editorial-typeset::felices_plate_pdf`)** directamente desde contenedores dinámicos `.ekpack` para **`225` lenguas activas con `MAT 5:1–12` completo** (conservando el corte `a/b` canónico en `es` y proyectando el texto íntegro del versículo sin fallback inglés en los otros `224` idiomas), junto con las `24` locales UI en `web/i18n/`, las `34` fuentes `.ttf.zst` en `/packs/fonts/` y los `27` masters mudos `300 DPI` `/DeviceGray SOF0` compartidos en `web/assets/felices/plates/`. *Evangelios V2* (`4` Manuales Continuos de Discipulado, `104` encuentros) y *La Biblia* comparten el mismo censo [`obras/biblia/corpora_registry.toml`](obras/biblia/corpora_registry.toml) + `MASTER_CENSUS.json` (`262` packs activos en `packs_manifest.json` y `packs/` sobre el censo de **`7,164` lenguas vivas `ISO 639-3`**, `0` lenguas muertas o artificiales, con ruteo geográfico $O(1)$ de `0` RTT `8,788 B` nibble table con exclusividad CPLP):
 
 | Código | Idioma | Autónimo | Dirección | Familia Tipográfica | Calibración Tipográfica |
 | :--- | :--- | :--- | :---: | :--- | :--- |
@@ -176,60 +176,26 @@ Abre `obras/<obra_id>/corpus.json`. En cada lámina de las 27 láminas que conte
 }
 ```
 
-### Paso 4: Compilación con `ekovoz-cli`
+### Compilación y Publicación de *Los Felices* (`225` Idiomas)
 
-Ejecuta la compilación oficial:
+Los textos de Mateo 5:1–12 se leen directamente del `.ekpack` sellado de cada idioma (censo verificable en `obras/felices/mat5_census.json` mediante `scripts/audit_felices_mat5.py`), sin copiar manualmente `corpus.json` para los idiomas nuevos ni subir PDFs estáticos a GitHub Pages (`web/ <= 30,000,000 B`):
 
 ```powershell
-# Compilar idioma específico en A4
-cargo run -p ekovoz-cli -- compile --work felices --lang de --paper a4
+# Compilar en el navegador sin servidor: usar web/mostrador/felices_runtime.js + ekovoz_typeset_worker.wasm
 
-# Compilar todos los idiomas registrados
-cargo run -p ekovoz-cli -- compile --work felices --lang all
+# Compilar un idioma en lote servidor/CLI (Carta/A4, sheets + booklet RTL/LTR):
+.\target\release\ekovoz-cli.exe compile-felices-pack --lang ztp --out-dir build/felices/ztp
+
+# Publicar espejo en frío en Internet Archive (`ekovoz-felices-<lang>`):
+python scripts/publish_archive_felices.py --lang es --limit 1
 ```
-
-### Paso 5: Inspección y Control de Calidad
-
-Verifica los artefactos generados en `dist/<lang>/v1/campo/` y `dist/<lang>/v1/mostrador/`:
-- `felices-<lang>-v1-sheets.pdf`: 28 páginas secuenciales.
-- `felices-<lang>-v1-booklet.pdf`: 14 pliegos horizontales saddle-stitch listos para doblar y engrapar.
 
 ---
 
-## 🔄 Soporte Bidireccional e Imposición RTL (Inversión Polar)
+## 📦 Artefactos Locales (`build/felices/`) vs Alojamiento Web (`web/`) y Archivo en Frío (Archive.org)
 
-Para lenguas con dirección de lectura de derecha a izquierda (**Árabe `ar`**, **Urdu `ur`**, **Persa `fa`**), Ekovoz aplica un algoritmo de **Inversión Polar de Pliegos**:
-
-1. **Cuadernillo Físico (Saddle-Stitch):**
-   - En LTR (encuadernación a la izquierda): el pliego exterior coloca la contraportada a la izquierda y la portada a la derecha: `[Pág 28, Pág 1]`.
-   - En RTL (encuadernación a la derecha): el pliego exterior se invierte polarmente para que la portada quede en la cara derecha según el sentido de apertura oriental: `[Pág 1, Pág 28]`.
-   - El pliego interior (centro del folleto) pasa de `[Pág 14, Pág 15]` en LTR a `[Pág 15, Pág 14]` en RTL.
-2. **Diagrama de Encuadernación:**
-   - En LTR: se renderiza en la página 2 (pliego exterior izquierdo interior `spread.left_page == 2`).
-   - En RTL: se renderiza en `spread.right_page == 2`.
-3. **Caligrafía Nastaliq:**
-   - La tipografía `Noto Nastaliq Urdu` requiere un factor de interlineado vertical compensado (`line_height_scale = 1.65`) para evitar colisiones de trazos descendentes.
-
----
-
-## 📦 Estructura de Artefactos Generados (`dist/`)
-
-Cada idioma compilado produce:
-
-```
-dist/<lang>/v1/
-├── campo/
-│   ├── felices-<lang>-v1-sheets.pdf    # 28 págs secuenciales (A4 y Letter)
-│   ├── felices-<lang>-v1-booklet.pdf   # 14 pliegos horizontales para engrapar
-│   ├── a4/                             # Subcarpeta con variante métrica internacional
-│   └── LEEME.txt                       # Guía de impresión neutral
-└── mostrador/
-    ├── felices-<lang>-v1-sheets.pdf    # Descarga directa para la web
-    ├── felices-<lang>-v1-booklet.pdf   # Descarga directa para la web
-    ├── 01.jpg .. 27.jpg                # Perfil fotográfico de las láminas
-    ├── compartir.txt                   # Mensaje localizado para compartir
-    └── LEEME.txt                       # Guía de impresión neutral
-```
+- **GitHub Pages (`web/`):** Solo sirve las `27` láminas maestras compartidas (`/assets/felices/plates/01..27.jpg`), las mascarillas de texto (`masks.json`), el trabajador WASM (`ekovoz_typeset_worker.wasm`) y el índice compacto `data/archive_felices.json` (`0` PDFs estáticos en `dist/`).
+- **Internet Archive (`ekovoz-felices-<lang>`):** Almacena gratuitamente los PDFs compilados (`booklet` `derive=0` primero, `sheets` `derive=1` segundo) para los `225` idiomas elegibles sin consumir ancho de banda ni cuota de GitHub Pages.
 
 ---
 

@@ -1,6 +1,7 @@
 mod cascade_cli;
 mod evangelios_v2_cli;
 mod evangelios_v2_cutoff;
+mod felices_pack_cli;
 mod inbox_triage;
 mod plate_markup;
 mod quine_builder;
@@ -235,6 +236,15 @@ enum Commands {
         render_canary_pngs: Option<String>,
         #[arg(long)]
         json_receipt: Option<String>,
+    },
+    /// Compila Los Felices (27 láminas, Mateo 5:1-12) directamente desde `.ekpack` (`SLICE-FEL229B-01`)
+    CompileFelicesPack {
+        #[arg(short, long)]
+        lang: String,
+        #[arg(short, long, default_value = "build/felices")]
+        out_dir: String,
+        #[arg(long, default_value = "a4")]
+        paper: String,
     },
 }
 
@@ -1228,6 +1238,22 @@ fn main() {
                 });
                 println!("{}", serde_json::to_string(&receipt).unwrap());
             }
+        }
+        Commands::CompileFelicesPack {
+            lang,
+            out_dir,
+            paper,
+        } => {
+            let receipt = felices_pack_cli::run_compile_felices_pack(
+                lang,
+                Path::new(out_dir),
+                paper,
+            )
+            .unwrap_or_else(|e| {
+                eprintln!("Error en compile-felices-pack ({lang}): {e}");
+                std::process::exit(1);
+            });
+            println!("{}", serde_json::to_string(&receipt).unwrap());
         }
     }
 }

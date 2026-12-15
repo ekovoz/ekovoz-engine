@@ -1,11 +1,21 @@
 import { FELICES_PLATE_TO_BIBLE_COORDINATE, serializeMostradorRouteQuery as serializeRouteCore, renderLocalizedFelicesPlateCardHtml } from "./mostrador/boot.js";
 import { resolveFelicesPlateCoord } from "./mostrador/evangelios.js";
+import {
+  applyFelicesDownloadLinksToDoc,
+  getCachedFelicesProjection,
+  hydrateFelicesMat5ForLang,
+  isolateRtlReference,
+  loadArchiveFelicesIndex,
+  loadFelicesMasksOnce,
+  resolveFelicesDirectionAndScript,
+  syncLocalizedFelicesArtHost,
+} from "./mostrador/felices_runtime.js";
 import { ensureSupportedLocaleAssetsLoaded } from "./mostrador/lang_funnel.js";
 import { resolveOverlayEntryForOsis, resolveVerseWithOverlay } from "./mostrador/mejorar.js";
 import { syncCanonicalPaperFormat } from "./mostrador/state_store.js";
 
 export const LANGUAGE_PACKS = Object.freeze("en|English,es|Español,bn-BD|Bengali BD|বাংলা|Beng,bn-IN|Bengali IN|বাংলা|Beng,fr|Français,pt|Português,it|Italiano,id|Indonesia,tr|Türkçe,ru|Русский||Cyrl,zh-Hans|中文||Hans,ja|日本語||Jpan,ko|한국어||Kore,hi|हिन्दी||Deva,bn|বাংলা||Beng,ar|العربية||Arab|rtl,ur|اردو||Aran|rtl,fa|فارسی||Arab|rtl".split(",").map(s=>{const[code,name,a,script="Latn",dir="ltr"]=s.split("|");return{code,name,autonym:a||name,dir,script};}));
-const N=27,D=()=>typeof document!=="undefined"?document:null,$=(d,id)=>d?.getElementById?.(id),L=x=>S(x).toLowerCase(),clp=(v,h,d=1)=>Math.max(1,Math.min(h,Number(v)||d)),S=(v,d="")=>String(v||d).trim(),gL=(d,o)=>o||stRef?.lang||$(d,"langSelect")?.value||"es",gUi=(d,uO,st)=>S(uO||st?.uiLocale||$(d,"langSelect")?.value||d?.documentElement?.lang||"es","es"),dirOf=l=>LANGUAGE_PACKS.find(p=>p.code===l||p.code===pLc(l))?.dir||"ltr",sA=(e,k,v)=>e?.setAttribute?.(k,v);
+const N=27,D=()=>typeof document!=="undefined"?document:null,$=(d,id)=>d?.getElementById?.(id),L=x=>S(x).toLowerCase(),clp=(v,h,d=1)=>Math.max(1,Math.min(h,Number(v)||d)),S=(v,d="")=>String(v||d).trim(),gL=(d,o)=>o||stRef?.lang||$(d,"langSelect")?.value||"es",gUi=(d,uO,st)=>S(uO||st?.uiLocale||$(d,"langSelect")?.value||d?.documentElement?.lang||"es","es"),dirOf=(l,st=stRef)=>LANGUAGE_PACKS.find(p=>p.code===l||p.code===pLc(l))?.dir||resolveFelicesDirectionAndScript(l,st?.catalog?.packs?.find?.(p=>p?.lang===l)).dir,sA=(e,k,v)=>e?.setAttribute?.(k,v);
 let pIdx=24,sIdx=0,pFmt="a4",onC=null,stRef=null;
 const getFc=()=>FELICES_PLATE_TO_BIBLE_COORDINATE,uC=new Map(),fC=new Map(),pLc=l=>(S(l).includes("-")?S(l).split("-")[0]:null);
 export const getActivePlateIndex=()=>pIdx;
@@ -22,34 +32,20 @@ export function resolveFelicesStrings(loc,cats={}){
 }
 export function resolveFelicesPlateVerse(i,loc,byL={},st=stRef){
   const gV=l=>{const x=l&&(byL[l]||fC.get(l));return x?.plate_verses||x?.plateVerses||{};},k=String(i),fc=getFc(),c=fc[clp(i,N,24)]||fc[24],os=`${c.book}.${c.chapter}.${c.verse}`;
-  const fb=`${S(loc).startsWith("es")?"«Bienaventurados»":"“Blessed”"} (${c.book} ${c.chapter}:${c.verse})`,r=gV(loc)[k]||gV(pLc(loc))[k]||gV("en")[k]||fb;
+  const liveProj=getCachedFelicesProjection(loc);
+  const fb=`${S(loc).startsWith("es")?"«Bienaventurados»":"“Blessed”"} (${c.book} ${c.chapter}:${c.verse})`,r=gV(loc)[k]||liveProj?.plates?.[Number(k)]||gV(pLc(loc))[k]||gV("en")[k]||fb;
   return resolveVerseWithOverlay(st,loc,os,r);
 }
 const ensureLocaleLoaded=(loc,fn=typeof fetch==="function"?fetch:null)=>ensureSupportedLocaleAssetsLoaded({loc,uiCache:uC,felicesCache:fC,fetchImpl:fn});
-const D16=["es","en","fr","pt","it","id","tr","ru","zh-Hans","ja","ko","hi","bn","ar","ur","fa"];
-export function updateDownloadLinks(doc=D(),lO=""){
-  if(!doc)return null;const r=S(gL(doc,lO),"en"),d=r==="zh"||r==="zh-Hans"?"zh-Hans":r.startsWith("bn")?"bn":D16.includes(r)?r:resolveDistLangSlug(r),pL=D16.includes(d)?d:"en",f=pFmt==="letter"?"letter":"a4",sH=`dist/${pL}/v1/mostrador/felices-${pL}-v1-sheets.pdf`,bH=`dist/${pL}/v1/mostrador/felices-${pL}-v1-booklet.pdf`;
-  for(const[id,h,fn]of[["linkSheets",sH,`felices-${pL}-v1-sheets-${f}.pdf`],["linkBooklet",bH,`felices-${pL}-v1-booklet-${f}.pdf`]]){const e=$(doc,id);if(e){e.href=h;sA(e,"download",fn);}}
-  return{distLang:pL,sheetsHref:sH,bookletHref:bH,paperFormat:pFmt};
-}
+let activeMasks=null,activeArchiveIdx=null;
+export function updateDownloadLinks(doc=D(),lO=""){if(!doc)return null;const l=gL(doc,lO);return applyFelicesDownloadLinksToDoc({doc,lang:l,fallbackLang:resolveDistLangSlug(l),paperFormat:pFmt,activeArchiveIdx});}
 export function setPaperFormat(f,d=D()){pFmt=f==="letter"?"letter":"a4";if(stRef&&typeof stRef==="object"){stRef.paperFormat=pFmt;stRef.felicesPaperFormat=pFmt;if(stRef.store)syncCanonicalPaperFormat(stRef.store,pFmt);}const sel=$(d,"kindlePaperFormatSelector");if(sel&&sel.value&&sel.value!=="b70"&&sel.value!==pFmt)sel.value=pFmt;if(!d)return pFmt;for(const[id,on]of[["toggleA4",pFmt==="a4"],["toggleCarta",pFmt!=="a4"]]){const b=$(d,id),s=String(on);b?.classList?.toggle?.("active",on);sA(b,"aria-checked",s);sA(b,"aria-pressed",s);}updateDownloadLinks(d);return pFmt;}
 export function updateFocalPlate(d=D(),lO="",n=true,uO="",st=stRef){
   if(!d)return;const l=gL(d,lO),uL=gUi(d,uO,st),isEs=L(uL).startsWith("es"),isEn=!isEs;st?.i18nCatalog&&!uC.has(uL)&&uC.set(uL,st.i18nCatalog);const pW=resolveFelicesStrings(uL).plateLabel||(isEn?"Plate":"Lámina"),lb=`${pW} ${pIdx} / ${N}`,u=getPlateUrl(pIdx).slice(1),fc=getFc(),c=fc[pIdx]||fc[24],os=`${c.book}.${c.chapter}.${c.verse}`,tx=resolveFelicesPlateVerse(pIdx,l,{},st),ov=resolveOverlayEntryForOsis(st,l,os),dI=clp((c.beatitudeIndex||0)+1,12),g=id=>$(d,id),tDir=dirOf(l);
   const im=g("focalPlateImg"),id=g("plateIndexText"),vE=g("focalPlateVerse"),cI=g("carouselImg"),cC=g("carouselCaption"),fFr=g("focalPlateFrame"),esC=L(l).startsWith("es");
-  let loc=g("focalPlateLocalizedArt");
-  if(!loc&&fFr&&d.createElement){loc=d.createElement("div");loc.id="focalPlateLocalizedArt";loc.className="felices-localized-plate-host";fFr.insertBefore?.(loc,im?.nextSibling||null);}
-  const hideSpanishCover=pIdx===1&&!esC;
-  if(im){im.src=u;im.alt=lb;im.hidden=hideSpanishCover;}
-  if(loc){
-    if(hideSpanishCover){
-      loc.innerHTML=renderLocalizedFelicesPlateCardHtml({plateIndex:pIdx,totalPlates:N,lang:l,uiLocale:uL,verseText:tx,refLabel:`${c.book} ${c.chapter}:${c.verse}`,dir:tDir});
-      loc.hidden=false;
-    }else{
-      loc.hidden=true;
-    }
-  }
-  const isoRtlRef=(t,d)=>d==="rtl"?String(t||"").replace(/\(([^()]*?\d+:\d+[^()]*?)\)/g,(_,inner)=>`\u2067(${inner.replace(/ /g,"\u00A0").replace(/\d+:\d+[a-z]?/gi,m=>`\u2066${m}\u2069`)})\u2069`):String(t||"");
-  if(id){id.textContent=lb;sA(id,"data-osis-ref",os);}if(vE){vE.textContent=isoRtlRef(tx,tDir);vE.hidden=false;sA(vE,"data-osis-ref",os);sA(vE,"data-overlay-authority",ov?.authorityTier||"");sA(vE,"dir",tDir);sA(vE,"lang",l);}if(cI)cI.src=u;if(cC)cC.textContent=tx;
+  if(im){im.src=u;im.alt=lb;}
+  syncLocalizedFelicesArtHost({doc:d,frameEl:fFr,imgEl:im,plateIndex:pIdx,totalPlates:N,lang:l,uiLocale:uL,verseText:tx,refLabel:`${c.book} ${c.chapter}:${c.verse}`,dir:tDir,activeMasks,renderCardHtml:renderLocalizedFelicesPlateCardHtml});
+  if(id){id.textContent=lb;sA(id,"data-osis-ref",os);}if(vE){vE.textContent=isolateRtlReference(tx,tDir);vE.hidden=false;sA(vE,"data-osis-ref",os);sA(vE,"data-overlay-authority",ov?.authorityTier||"");sA(vE,"dir",tDir);sA(vE,"lang",l);}if(cI)cI.src=u;if(cC)cC.textContent=tx;
   sIdx=pIdx<=11?0:pIdx<=23?1:2;for(let j=0;j<3;j++)g(`termPill_${j+1}`)?.classList?.toggle("active",j===sIdx);
   for(const[k,v]of[["felicesPlateSelect",`${pIdx}`],["felicesDichaSelect",`${dI}`]]){const e=g(k);if(e&&e.value!==v)e.value=v;}
   const isFa=L(uL).startsWith("fa"),isAr=L(uL).startsWith("ar"),isUr=L(uL).startsWith("ur"),isFr=L(uL).startsWith("fr"),isPt=L(uL).startsWith("pt");
@@ -60,7 +56,7 @@ export function updateFocalPlate(d=D(),lO="",n=true,uO="",st=stRef){
   const openBk=(isFa||isUr||isAr)?(c.book==="REV"?(isAr?"رؤ":"مکا"):c.book==="PSA"?"مز":"مت"):c.book;
   const ob=g("btnFelicesOpenInBible");if(ob){sA(ob,"data-felices-osis",os);ob.textContent=`${openLbl} (${openBk} ${c.chapter}:${c.verse})`;}if(n)onC?.({plateIndex:pIdx,dichaIndex:dI,book:c.book,chapter:c.chapter,verse:c.verse});
 }
-export function syncI18nUiFromState(st={},d=D()){if(st&&typeof st==="object")stRef=st;if(st.activePlateIndex!==undefined||st.plate!==undefined)pIdx=clp(st.activePlateIndex??st.plate,N,24);else if(st.book&&st.chapter&&st.verse)pIdx=resolvePlateForBibleCoordinate(st.book,st.chapter,st.verse,pIdx);if(st.paperFormat||st.format)setPaperFormat(L(st.paperFormat||st.format),d);const l=S(st.lang||gL(d),"es"),u=gUi(d,st.uiLocale,st);updateDownloadLinks(d,l);updateFocalPlate(d,l,false,u,st);if(d)Promise.all([ensureLocaleLoaded(l),ensureLocaleLoaded(u)]).then(()=>updateFocalPlate(d,l,false,u,st)).catch(()=>{});return{plateIndex:pIdx,paperFormat:pFmt};}
+export function syncI18nUiFromState(st={},d=D()){if(st&&typeof st==="object")stRef=st;if(st.activePlateIndex!==undefined||st.plate!==undefined)pIdx=clp(st.activePlateIndex??st.plate,N,24);else if(st.book&&st.chapter&&st.verse)pIdx=resolvePlateForBibleCoordinate(st.book,st.chapter,st.verse,pIdx);if(st.paperFormat||st.format)setPaperFormat(L(st.paperFormat||st.format),d);const l=S(st.lang||gL(d),"es"),u=gUi(d,st.uiLocale,st),dl=st?.dataLayer||globalThis.window?.EkovozMostrador?.dataLayer||null;updateDownloadLinks(d,l);updateFocalPlate(d,l,false,u,st);if(d)Promise.all([ensureLocaleLoaded(l),ensureLocaleLoaded(u),hydrateFelicesMat5ForLang(l,{dataLayer:dl,catalog:st?.catalog}),loadFelicesMasksOnce().then(m=>{if(m)activeMasks=m;}),loadArchiveFelicesIndex().then(a=>{if(a)activeArchiveIdx=a;})]).then(()=>{updateDownloadLinks(d,l);updateFocalPlate(d,l,false,u,st);}).catch(()=>{});return{plateIndex:pIdx,paperFormat:pFmt};}
 export const nextPlate=(d=D())=>(pIdx=pIdx<N?pIdx+1:1,updateFocalPlate(d),pIdx),prevPlate=(d=D())=>(pIdx=pIdx>1?pIdx-1:N,updateFocalPlate(d),pIdx),nextSlide=nextPlate,prevSlide=prevPlate;
 export function openActivePlateZoom(d=D()){if(!d)return;const l=gL(d),mI=$(d,"plateModalImg"),mC=$(d,"plateModalCaption");if(mI)mI.src=getPlateUrl(pIdx).slice(1);if(mC)mC.textContent=resolveFelicesPlateVerse(pIdx,l);openModal("plateModal",d);}
 export const printActivePlate=(w=typeof window!=="undefined"?window:null)=>w?.print?.();
@@ -69,7 +65,7 @@ export function applyAriaLabelsToDom(r, d = {}) { const m = d.messages || d || {
 const MD = new Set(["previewModal", "plateModal"]);
 export const openModal = (id, d = D()) => { if (S(id) === "previewModal") updateFocalPlate(d, "", false); if (MD.has(S(id))) $(d, id)?.showModal?.(); };
 export const closeModal = (id, d = D()) => { if (MD.has(S(id))) $(d, id)?.close?.(); };
-export const syncFelicesWithCorpusLang = async (l, d = D()) => { if (!d) return; const u = gUi(d, "", stRef); await Promise.all([ensureLocaleLoaded(l), ensureLocaleLoaded(u)]); updateDownloadLinks(d, l); updateFocalPlate(d, l, false, u, stRef); };
+export const syncFelicesWithCorpusLang = async (l, d = D()) => { if (!d) return; const u = gUi(d, "", stRef), dl = stRef?.dataLayer || globalThis.window?.EkovozMostrador?.dataLayer || null; await Promise.all([ensureLocaleLoaded(l), ensureLocaleLoaded(u), hydrateFelicesMat5ForLang(l, { dataLayer: dl, catalog: stRef?.catalog }), loadFelicesMasksOnce().then((m) => { if (m) activeMasks = m; }), loadArchiveFelicesIndex().then((a) => { if (a) activeArchiveIdx = a; })]); updateDownloadLinks(d, l); updateFocalPlate(d, l, false, u, stRef); };
 export async function updateUI(doc = D()) {
   if (!doc) return; const l = gUi(doc, "", stRef), textL = S(stRef?.lang || l, l); await Promise.all([ensureLocaleLoaded(l), ensureLocaleLoaded(textL)]); const pk = LANGUAGE_PACKS.find(p => p.code === l) || LANGUAGE_PACKS[0], t = resolveFelicesStrings(l), wCat = uC.get(textL) || uC.get(pLc(textL)), tWork = wCat ? resolveFelicesStrings(textL) : t;
   doc.documentElement.lang = pk.code; doc.documentElement.dir = pk.dir;

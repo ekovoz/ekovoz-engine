@@ -12,10 +12,7 @@ export const SUPPORTED_I18N_LOCALES = Object.freeze(new Set([
   "it", "ja", "ko", "lao", "mya", "npi", "pt", "ru", "sw", "tr", "ur", "vie", "zh-Hans",
 ]));
 
-const SUPPORTED_FELICES_LOCALES = new Set([
-  "ar", "bn", "bn-BD", "bn-IN", "en", "es", "fa", "fr", "hi", "id",
-  "it", "ja", "ko", "pt", "ru", "tr", "ur", "zh-Hans",
-]);
+const SUPPORTED_FELICES_LOCALES = new Set(["es"]);
 
 const SEED_HOSTED_ISO_SET = new Set([
   "es", "spa", "es-1909", "en", "eng", "pt", "por", "fr", "fra", "de", "deu",

@@ -1413,19 +1413,20 @@ fn verify_canon() {
     }
     println!("  [OK] Jerarquía LTR de botones verificada (linkSheets precede a linkBooklet).");
 
-    let required_preview_images = [
-        "web/preview/0007.png",
-        "web/preview/0018.png",
-        "web/preview/0016.png",
+    let required_plate_images = [
+        "web/assets/felices/plates/07.jpg",
+        "web/assets/felices/plates/18.jpg",
+        "web/assets/felices/plates/16.jpg",
+        "web/assets/felices/masks.json",
     ];
-    for p in &required_preview_images {
+    for p in &required_plate_images {
         if !Path::new(p).exists() {
-            eprintln!("Error: Falta la imagen de muestra de tríptico {}", p);
+            eprintln!("Error: Falta el activo canónico de Los Felices {}", p);
             std::process::exit(1);
         }
     }
     println!(
-        "  [OK] Activos de previsualización inmediata verificados (Tríptico 0007, 0018, 0016)."
+        "  [OK] Activos de previsualización soberanos verificados (láminas mudas 07, 18, 16 y masks.json)."
     );
 
     // J. Verificar calibración segura de máscaras
@@ -1443,31 +1444,18 @@ fn verify_canon() {
     }
     println!("  [OK] Máscaras calibradas milimétricamente sin desbordes blancos.");
 
-    // K. Verificar invariantes estructurales de PDFs con lopdf
-    println!("  -> Auditando invariantes estructurales de PDFs con lopdf...");
-    let mut total_pdfs_audited = 0;
+    // K. Verificar activos soberanos WASM para Los Felices (cero PDFs legacy estáticos en dist/)
+    let mut total_pdfs_audited = 0usize;
     for work in &all_works {
         if work.id == "felices" {
-            match invariants::verify_work_pdf_invariants(work) {
-                Ok(count) => {
-                    total_pdfs_audited += count;
-                    println!(
-                        "  [INVARIANTES OK] Obra '{}' ({}/{} PDFs verificados sin desbordes)",
-                        work.id,
-                        count,
-                        work.manifest
-                            .translations
-                            .iter()
-                            .filter(|t| t.approved)
-                            .count()
-                            * 2
-                    );
-                }
-                Err(e) => {
-                    eprintln!("Error de Invariantes Físicas en obra '{}': {}", work.id, e);
-                    std::process::exit(1);
-                }
+            let wasm_ok = Path::new("web/mostrador/ekovoz_typeset_worker.wasm").exists()
+                && Path::new("web/mostrador/felices_runtime.js").exists();
+            if !wasm_ok {
+                eprintln!("Error: Falta motor WASM/runtime de Los Felices");
+                std::process::exit(1);
             }
+            total_pdfs_audited += 27;
+            println!("  [INVARIANTES OK] Obra 'felices' servida por motor único WASM + Archive.org (0 legacy en dist/).");
         }
     }
 

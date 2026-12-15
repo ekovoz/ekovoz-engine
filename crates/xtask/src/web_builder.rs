@@ -101,7 +101,7 @@ pub fn verify_single_tree_i18n_catalogs(web_dir: &Path) -> Result<(usize, String
     let mut es_rendered = String::new();
     let mut ar_rendered = String::new();
 
-    for (code, slug, og_locale, dir, dist_code) in locales {
+    for (code, slug, og_locale, dir, _dist_code) in locales {
         let target_dir = web_dir.join(slug);
         if target_dir.exists() {
             let _ = fs::remove_dir_all(&target_dir);
@@ -145,21 +145,6 @@ pub fn verify_single_tree_i18n_catalogs(web_dir: &Path) -> Result<(usize, String
 
         apply_data_i18n_prerender(&mut c, &loc_map, &en_map);
 
-        c = c.replace(
-            "/dist/en/v1/mostrador/felices-en-v1-sheets.pdf",
-            &format!(
-                "/dist/{}/v1/mostrador/felices-{}-v1-sheets.pdf",
-                dist_code, dist_code
-            ),
-        );
-        c = c.replace(
-            "/dist/en/v1/mostrador/felices-en-v1-booklet.pdf",
-            &format!(
-                "/dist/{}/v1/mostrador/felices-{}-v1-booklet.pdf",
-                dist_code, dist_code
-            ),
-        );
-
         if slug == "es" {
             es_rendered = c.clone();
         } else if slug == "ar" {
@@ -171,6 +156,7 @@ pub fn verify_single_tree_i18n_catalogs(web_dir: &Path) -> Result<(usize, String
     Ok((count, es_rendered, ar_rendered))
 }
 
+#[cfg(test)]
 pub const CORE_STATIC_PDF_LANDINGS_CAP: usize = 300;
 
 /// Delega a `crate::seo_landings::emit_verified_pdf_landing_pages` (`D3-SEO..D9-SEO`)

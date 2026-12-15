@@ -2874,6 +2874,8 @@ test("SLICE_EKO_HIG3_12: computeSisterWorksCascade includes evangelios in public
   const faCard = renderLocalizedFelicesPlateCardHtml({ plateIndex: 2, lang: "fa", dir: "rtl", uiLocale: "es" });
   assert.match(faCard, /data-active-lang-pill="true"><bdi>[^<]*FA<\/bdi>/);
   const i18nSrc = fs.readFileSync(path.join(REPO_ROOT, "web/i18n_ui.js"), "utf8");
-  assert.match(i18nSrc, /im\.hidden=hideSpanishCover/);
+  const felicesRtSrc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/felices_runtime.js"), "utf8");
+  assert.match(i18nSrc, /syncLocalizedFelicesArtHost/);
+  assert.match(felicesRtSrc, /imgEl\.hidden\s*=\s*hideSpanishCover/);
 });
 }
