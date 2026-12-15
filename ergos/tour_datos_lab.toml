@@ -42,3 +42,10 @@ id            = "l06_lector_offline_es"
 name          = "Puente /obras/biblia/packs/es/lector_offline_es.html · Etiquetado honesto"
 path_or_hash  = "/obras/biblia/packs/es/lector_offline_es.html"
 wait_selector = "main"
+
+[[acts]]
+id            = "l07_datos_tipografia"
+name          = "Laboratorio /datos/#tipografia · Contornos WASM y Sauvola"
+path_or_hash  = "/datos/#tipografia"
+action_js     = "(() => { const d = document.getElementById('datosTypographyLabDetails'); return Boolean(d && d.open && document.getElementById('datosTypographyLabHost')); })()"
+wait_selector = "main"

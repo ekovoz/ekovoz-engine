@@ -89,12 +89,6 @@
     color: #1c1917;
   }
 
-  .uls-chip:is([aria-selected="true"], [aria-pressed="true"], .is-active, .is-selected) .ek-iso-tag {
-    background: transparent;
-    border-color: currentColor;
-    color: inherit;
-  }
-
   .uls-chip[aria-selected="true"],
   .uls-chip[aria-pressed="true"],
   .uls-chip.is-active,
@@ -186,6 +180,12 @@
 @layer visibility {
   [hidden] {
     display: none;
+  }
+
+  body[data-appearance-open="true"] #sovereignWorkActions,
+  body[data-appearance-open="true"] #bibleSpatialNav {
+    visibility: hidden;
+    pointer-events: none;
   }
 
   @media (max-width:1023px) {

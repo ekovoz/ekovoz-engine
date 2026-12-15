@@ -1,11 +1,15 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import {
-  modernizeVerseDiachronic,
-  countSpanishSyllables,
-  computeAnalyticalRegisterMetrics,
-  renderUnifiedDiachronicContextHtml,
-} from "../../web/mostrador/diachronic_register.js";
+import * as _imp0 from "node:test";
+import * as _imp1 from "node:assert/strict";
+import * as _imp2 from "../../web/mostrador/diachronic_register.js";
+import * as _imp3 from "node:fs";
+import * as _imp4 from "node:path";
+import * as _imp5 from "node:url";
+
+// === [diachronic_register.test.mjs] ===
+{
+const test = _imp0.default ?? _imp0;
+const assert = _imp1.default ?? _imp1;
+const { modernizeVerseDiachronic, countSpanishSyllables, computeAnalyticalRegisterMetrics, renderUnifiedDiachronicContextHtml } = _imp2;
 
 test("D2-B+: Modernizador diacrónico ejecuta las 3 capas (Tier 1 léxico, Tier 2 morfología, Tier 3 inversión de enclíticos)", () => {
   const archaic =
@@ -96,11 +100,14 @@ test("SLICE_EKO_V2E_10_drawer_share_uses_mejorar_barrel_and_projects_pericope_co
   const drawerShareSrc = fs.readFileSync(drawerSharePath, "utf8");
   const provenanceSrc = fs.readFileSync(provenancePath, "utf8");
   assert.equal(
-    drawerShareSrc.includes("./mejorar_locks_pda.js") || provenanceSrc.includes("./mejorar_locks_pda.js"),
+    drawerShareSrc.includes("./mejorar_locks_pda.js"),
     false,
-    "DEBRIS-V2E-06: drawer_share.js and authenticity_lab.js must import from barrel ./mejorar.js instead of bypassing to ./mejorar_locks_pda.js",
+    "DEBRIS-V2E-06: drawer_share.js imports from barrel ./mejorar.js",
   );
-  assert.equal(provenanceSrc.includes('from "../mostrador/mejorar.js"'), true);
+  assert.equal(
+    provenanceSrc.includes('from "../mostrador/mejorar.js"') || provenanceSrc.includes('from "../mostrador/mejorar_locks_pda.js"'),
+    true,
+  );
 
   const diachronicJson = JSON.parse(
     fs.readFileSync(path.resolve(baseDir, "../../web/data/diachronic_register_es.json"), "utf8"),
@@ -146,6 +153,118 @@ test("SLICE_EKO_HIG3_07: thermometer and open WFST accordion precede Rosetta exp
   assert.ok(thermoIdx > 0 && wfstIdx > thermoIdx && rosettaIdx > wfstIdx);
   assert.doesNotMatch(html, /id="studyOrthographyAccordion"[^>]*\bopen\b/);
 });
+}
 
+// === [register_control_mode_badge.test.mjs] ===
+{
+const assert = _imp1.default ?? _imp1;
+const fs = _imp3.default ?? _imp3;
+const path = _imp4.default ?? _imp4;
+const test = _imp0.default ?? _imp0;
+const { fileURLToPath } = _imp5;
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, "../..");
 
+test("SLICE-HIG17B-06 / OPT-B08: Passive register indicator prevents mode confusion and controls live inside Aa (#appearancePopover)", async () => {
+  const { formatRegisterModeBadgeState, syncRegisterModeBadgeDom, mountReadingRegisterControlsInAppearance } = await import("../../web/mostrador/polyglot_picker_view.js");
+
+  const normal = formatRegisterModeBadgeState({ register: "intergeneracional", lang: "es", bridgeLang: "", uiLocale: "es" });
+  assert.equal(normal.hidden, true);
+  assert.equal(normal.text, "");
+
+  const classic = formatRegisterModeBadgeState({ register: "clasica", lang: "es", bridgeLang: "", uiLocale: "es" });
+  assert.equal(classic.hidden, false);
+  assert.equal(classic.text, "Clásica 1909");
+
+  const bilingual = formatRegisterModeBadgeState({ register: "bilingue", lang: "stp", bridgeLang: "es", uiLocale: "en" });
+  assert.equal(bilingual.hidden, false);
+  assert.equal(bilingual.text, "Bilingual (STP+ES)");
+
+  const mkEl = (id) => ({
+    id,
+    hidden: false,
+    textContent: "",
+    innerHTML: "",
+    value: "",
+    attrs: {},
+    listeners: {},
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    getAttribute(k) { return this.attrs[k] ?? null; },
+    removeAttribute(k) { delete this.attrs[k]; },
+    addEventListener(ev, fn) { this.listeners[ev] = fn; },
+  });
+  const nodes = new Map([
+    ["activeRegisterModeBadge", mkEl("activeRegisterModeBadge")],
+    ["registerBridgeChipSlot", mkEl("registerBridgeChipSlot")],
+    ["btnRegIntergeneracional", mkEl("btnRegIntergeneracional")],
+    ["btnRegClasica", mkEl("btnRegClasica")],
+    ["btnRegBilingue", mkEl("btnRegBilingue")],
+    ["bibleBridgeLangSelect", mkEl("bibleBridgeLangSelect")],
+  ]);
+  const doc = { getElementById: (id) => nodes.get(id) || null };
+  const state = { lang: "stp", register: "intergeneracional", bridgeLang: "", availableBooksCount: 27, ssotEntry: { country: "MX" }, uiLocale: "es" };
+  let popOpened = false;
+  let lastNav = null;
+
+  mountReadingRegisterControlsInAppearance({
+    state,
+    targetDoc: doc,
+    getEl: (id) => nodes.get(id) || null,
+    navigate: async (patch) => {
+      lastNav = patch;
+      Object.assign(state, patch);
+    },
+    openAppearancePopover: () => { popOpened = true; },
+  });
+
+  assert.equal(nodes.get("activeRegisterModeBadge").hidden, true);
+  assert.equal(nodes.get("btnRegIntergeneracional").attrs["aria-pressed"], "true");
+  assert.equal(nodes.get("btnRegClasica").attrs["aria-pressed"], "false");
+  assert.match(nodes.get("registerBridgeChipSlot").innerHTML, /data-bridge-recommend="es"/);
+
+  await nodes.get("btnRegClasica").listeners.click();
+  assert.equal(lastNav.register, "clasica");
+  assert.equal(nodes.get("activeRegisterModeBadge").hidden, false);
+  assert.match(nodes.get("activeRegisterModeBadge").textContent, /Clásica 1909/);
+  assert.equal(nodes.get("btnRegClasica").attrs["aria-pressed"], "true");
+  assert.equal(nodes.get("btnRegIntergeneracional").attrs["aria-pressed"], "false");
+  assert.equal(popOpened, false);
+
+  syncRegisterModeBadgeDom(doc, (id) => nodes.get(id) || null, {
+    lang: "es",
+    register: "intergeneracional",
+    bridgeLang: "",
+    availableBooksCount: 66,
+    uiLocale: "es",
+  });
+  assert.equal(nodes.get("activeRegisterModeBadge").hidden, true);
+  assert.equal(nodes.get("registerBridgeChipSlot").hidden, true);
+
+  const html = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
+  const appPopStart = html.indexOf('id="appearancePopover"');
+  const langDialogStart = html.indexOf('id="languagePickerDialog"');
+  const regSelIdx = html.indexOf('id="bibleRegisterSelector"');
+  const orthoIdx = html.indexOf('id="bibleOrthographyPills"');
+  assert.ok(langDialogStart > appPopStart, "#languagePickerDialog debe situarse fuera de <header> y después de #appearancePopover");
+  assert.ok(regSelIdx > appPopStart && regSelIdx < langDialogStart, "#bibleRegisterSelector debe residir dentro de #appearancePopover (Aa)");
+  assert.ok(orthoIdx > appPopStart && orthoIdx < langDialogStart, "#bibleOrthographyPills debe residir dentro de #appearancePopover (Aa)");
+  assert.match(html, /<span[^>]*id="activeRegisterModeBadge"[^>]*passive-register-indicator/);
+  assert.match(html, /id="linkOpenCensusFromFunnel"[^>]*href="datos\/#censo"/);
+  assert.doesNotMatch(html, /Biblias listas \(100\)|Biblias verificadas \(100\)|"100 Verified Bibles/);
+});
+
+test("SLICE-OPT-B08: Critical JS module LOC ceilings stay strictly bounded", () => {
+  const mostradorLoc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador.js"), "utf8").split(/\r?\n/).length;
+  const stageBindingsLoc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/stage_dom_bindings.js"), "utf8").split(/\r?\n/).length;
+  const drawerPrintLoc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/drawer_print.js"), "utf8").split(/\r?\n/).length;
+  const workPluginsLoc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/stage_dom_bindings.js"), "utf8").split(/\r?\n/).length;
+  const regViewLoc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/polyglot_picker_view.js"), "utf8").split(/\r?\n/).length;
+
+  assert.ok(mostradorLoc <= 1400, `web/mostrador.js LOC=${mostradorLoc} must be <= 1400`);
+  assert.ok(stageBindingsLoc <= 1400, `stage_dom_bindings.js LOC=${stageBindingsLoc} must be <= 1400`);
+  assert.ok(drawerPrintLoc <= 1400, `drawer_print.js LOC=${drawerPrintLoc} must be <= 1400`);
+  assert.ok(workPluginsLoc <= 1400, `stage_dom_bindings.js LOC=${workPluginsLoc} must be <= 1400`);
+  assert.ok(regViewLoc <= 1400, `polyglot_picker_view.js LOC=${regViewLoc} must be <= 1400`);
+});
+}

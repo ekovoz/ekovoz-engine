@@ -1,8 +1,5 @@
-// ============================================================================
-// web/datos/datos.js — Portal Dedicado de Datos Abiertos, Censo 7,164 y Validador USFM/DOCX
-// Decisión D7-WSH1 · SLICE-EKO-HIG16B-08 (Bilingüe ES/EN, 32 paquetes de taller Zstd, Berna 15.3)
-// ============================================================================
-
+import { CLI_BRIDGE_SURFACE_MAP, L2_LAB_ROUTES } from "../mostrador/boot.js";
+import { svgIcon } from "../mostrador/bridge_and_chapter.js";
 import {
   SEED_FULL_BIBLES_COUNT,
   SEED_NEW_TESTAMENTS_COUNT,
@@ -10,16 +7,15 @@ import {
   SEED_PACKS_FALLBACK_COUNT,
   SEED_PORTIONS_COUNT,
   formatEditionBreakdownLabel,
-} from "../mostrador/catalog_counts_ssot.js";
-import { formatIsoLangPillBadge } from "../mostrador/human_labels.js";
-import { svgIcon } from "../mostrador/svg_icons.js";
-import { CLI_BRIDGE_SURFACE_MAP, L2_LAB_ROUTES } from "../mostrador/lab_and_cli_contract.js";
+} from "../mostrador/data_layer_catalog.js";
+import { formatIsoLangPillBadge } from "../mostrador/i18n.js";
+import { MASTER_CENSUS_SUMMARY, TALLER_CC0_ARTIFACTS, TIER3A_CONTINUUMS } from "../mostrador/mejorar_locks_pda.js";
 import { mountCensusGeoExplorer } from "./census_geo_explorer.js";
-import {
-  MASTER_CENSUS_SUMMARY,
-  TALLER_CC0_ARTIFACTS,
-  TIER3A_CONTINUUMS,
-} from "../mostrador/mejorar_locks_pda.js";
+
+// ============================================================================
+// web/datos/datos.js — Portal Dedicado de Datos Abiertos, Censo 7,164 y Validador USFM/DOCX
+// Decisión D7-WSH1 · SLICE-EKO-HIG16B-08 (Bilingüe ES/EN, 32 paquetes de taller Zstd, Berna 15.3)
+// ============================================================================
 
 function esc(val) {
   return String(val ?? "")
@@ -106,31 +102,31 @@ export function renderCensusCard(censusData, uiLocale = activeDatosUiLocale) {
   const tiers = rawTiers.length > 0
     ? (isEn
       ? [
-        { label: "Level 0 · Original Sources (Hebrew & Greek)", count: tierMap.get("T0") ?? 2 },
-        { label: "Level 1 · Complete Human Bible (66/66)", count: tierMap.get("T1") ?? 0 },
-        { label: "Level 2 · Complete NT (27 books)", count: tierMap.get("T2") ?? 0 },
-        { label: "Level 3 · Verified Portions", count: tierMap.get("T3") ?? 0 },
-        { label: "Level 4 · Community Workshop Ready", count: tierMap.get("T4") ?? 0 },
+        { label: "Level 0: Source Hebrew and Greek texts.", count: tierMap.get("T0") ?? 2 },
+        { label: "Level 1: Full Bible ready.", count: tierMap.get("T1") ?? 0 },
+        { label: "Level 2: New Testament ready.", count: tierMap.get("T2") ?? 0 },
+        { label: "Level 3: Verified portions.", count: tierMap.get("T3") ?? 0 },
+        { label: "Level 4: Open community workshop.", count: tierMap.get("T4") ?? 0 },
       ]
       : [
-        { label: "Nivel 0 · Fuentes originales (hebreo y griego)", count: tierMap.get("T0") ?? 2 },
-        { label: "Nivel 1 · Biblia Humana Completa (66/66)", count: tierMap.get("T1") ?? 0 },
-        { label: "Nivel 2 · Nuevo Testamento Completo (27)", count: tierMap.get("T2") ?? 0 },
-        { label: "Nivel 3 · Porciones Verificadas", count: tierMap.get("T3") ?? 0 },
-        { label: "Nivel 4 · Lista para taller comunitario", count: tierMap.get("T4") ?? 0 },
+        { label: "Textos base en hebreo y griego.", count: tierMap.get("T0") ?? 2 },
+        { label: "Biblias completas listas.", count: tierMap.get("T1") ?? 0 },
+        { label: "Nuevo Testamento listo.", count: tierMap.get("T2") ?? 0 },
+        { label: "Porciones y libros verificados.", count: tierMap.get("T3") ?? 0 },
+        { label: "Idiomas en taller local.", count: tierMap.get("T4") ?? 0 },
       ])
     : [
       {
         label: isEn
-          ? "Catalog status · Syncing live Tier counts from master_census_summary.json"
-          : "Estado del catálogo · Sincroniza conteos vivos desde master_census_summary.json",
+          ? "Catalog status synced with census."
+          : "Datos al día del censo mundial.",
         count: totalLangs,
       },
     ];
 
   const tiersSummaryText = tiers
-    .map((t) => `${t.label}: ${Number(t.count).toLocaleString("en-US")}`)
-    .join(" · ");
+    .map((t) => `${t.label.replace(/\.$/, "")}: ${Number(t.count).toLocaleString("en-US")}.`)
+    .join(" ");
   const tierTableRows = tiers
     .map((t) => `<tr><td>${esc(t.label)}</td><td><strong>${Number(t.count).toLocaleString("en-US")}</strong></td></tr>`)
     .join("");
@@ -158,12 +154,12 @@ export function renderCensusCard(censusData, uiLocale = activeDatosUiLocale) {
     uiLocale,
   );
   const title = isEn
-    ? `${svgIcon("data", { size: 15 })} Universal Master Census (${totalLangs.toLocaleString("en-US")} Languages · 12 Regions) — ${editionBreakdown}`
-    : `${svgIcon("data", { size: 15 })} Relación Maestra Universal (${totalLangs.toLocaleString("en-US")} Lenguas · 12 Regiones) — ${editionBreakdown}`;
-  const cladesLabel = isEn ? `${totalSubclades} linguistic branches` : `${totalSubclades} ramas lingüísticas`;
+    ? `${svgIcon("data", { size: 15 })} Open Languages: ${totalLangs.toLocaleString("en-US")} across 12 regions. ${t1} full Bibles, ${t2} NTs, and ${t3} portions.`
+    : `${svgIcon("data", { size: 15 })} Mapa de ${totalLangs.toLocaleString("en-US")} idiomas en 12 zonas. Hay ${t1} Biblias completas, ${t2} NT y ${t3} libros.`;
+  const cladesLabel = isEn ? `${totalSubclades} language groups.` : `${totalSubclades} grupos de habla.`;
   const breakdownSummary = isEn
-    ? `View breakdown by readiness level (${tiers.length}) & 12 regions`
-    : `Ver desglose por nivel (${tiers.length}) y 12 regiones`;
+    ? `View levels (${tiers.length}) & 12 regions (${editionBreakdown})`
+    : `Ver niveles (${tiers.length}) y 12 regiones (${editionBreakdown})`;
 
   return (
     `<div class="ek-row-between"><strong>${title}</strong>` +
@@ -208,21 +204,21 @@ function applyDatosPortalLocaleChrome(uiLocale) {
   const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
   document.documentElement.lang = isEn ? "en" : "es";
   const mapText = {
-    datosTitle: isEn ? "Open Data & Linguistic Research (CC0)" : "Datos Abiertos e Investigación Lingüística (CC0)",
-    datosSubtitle: isEn ? "Public-domain field resources for linguists, translators, and researchers." : "Recursos de campo libres para lingüistas, traductores e investigadores.",
+    datosTitle: isEn ? "Open Data & Languages" : "Datos Libres e Idiomas",
+    datosSubtitle: isEn ? "Free resources, map of 7,164 languages, and print guides." : "Archivos gratis, mapa de 7,164 idiomas y guías de papel.",
     datosUiToggleBtn: isEn ? "Español" : "English",
     datosBackLink: isEn ? "← Back to reader" : "← Volver al lector",
-    datosCc0Title: isEn
-      ? "Open translation artifacts (CC0-1.0) · Field workshop packs (SSOT)"
-      : "Artefactos abiertos de traducción (CC0-1.0) · Paquetes con perfil tipográfico de campo",
-    datosLangInputLabel: isEn ? "ISO 639 code:" : "Idioma ISO 639:",
-    datosTallerSelectLabel: isEn ? "Field workshop packs (compressed profiles):" : "Perfiles tipográficos de taller:",
-    datosValidatorTitle: isEn ? "Local draft validator (.usfm / .txt / .docx · 8 checks)" : "Validador local de borradores (.usfm / .txt / .docx · 8 controles)",
-    datosValidatorDesc: isEn ? "Run all 8 editorial integrity checks locally in your browser with zero uploads." : "Ejecuta los 8 controles editoriales localmente en tu navegador sin subir archivos a internet.",
-    btnRunDatosAudit: isEn ? "Check 8 editorial gates" : "Verificar 8 controles",
-    datosProBovedaTitle: isEn ? "Pro Vault · Linguistic Calibration & Annotation Matrix" : "Bóveda Pro · Calibración Lingüística y Matriz de Anotación",
-    datosProBovedaDesc: isEn ? "Full R&D metrics (textual fidelity, residual classes, SHA-256 hashes & cross-language benchmark)." : "Métricas I+D completas (fidelidad textual, clases residuales, hashes SHA-256 y calibración comparativa).",
-    datosBerneTitle: isEn ? "Authenticity & Authorship Commitment" : "Verificación de Autenticidad y Autoría",
+    datosCc0Title: isEn ? "Free files to download and translate (CC0)" : "Archivos libres para descargar y traducir (CC0)",
+    datosLangInputLabel: isEn ? "Language code:" : "Código de idioma:",
+    datosTallerSelectLabel: isEn ? "Ready language packs:" : "Paquetes listos por idioma:",
+    datosValidatorTitle: isEn ? "Local draft checker (.usfm, .txt, .docx)" : "Revisor de borradores locales (.usfm, .txt, .docx)",
+    datosValidatorDesc: isEn ? "Check your texts right on your device. Nothing leaves your browser." : "Revisa tus textos aquí mismo en tu dispositivo. Nada sale a internet.",
+    btnRunDatosAudit: isEn ? "Check draft" : "Revisar borrador",
+    datosTypographyTitle: isEn ? "Paper, type, and photocopy tests" : "Pruebas de papel, letra y fotocopias",
+    datosTypographyDesc: isEn ? "Verify every page stays easy to read even after several photocopies." : "Comprueba que cada página se lea bien incluso tras varias fotocopias en papel sencillo.",
+    datosProBovedaTitle: isEn ? "Language quality checks" : "Pruebas de calidad por idioma",
+    datosProBovedaDesc: isEn ? "Clarity benchmarks, verification hashes, and cross-language comparisons." : "Resultados de claridad, huellas de verificación y comparativa entre lenguas.",
+    datosBerneTitle: isEn ? "Authenticity, digital signatures, and advanced data" : "Autenticidad, firmas digitales y datos avanzados",
   };
   for (const [id, text] of Object.entries(mapText)) {
     const el = document.getElementById(id);
@@ -282,8 +278,8 @@ async function bootDatosPortal() {
       })
       .join("");
     const headLabel = activeDatosUiLocale === "en"
-      ? `Total legal -ND / no open supply: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M L1 (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%)`
-      : `Barrera -ND / sin oferta abierta: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M L1 (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%)`;
+      ? `Restricted license / no free text: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M people (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%).`
+      : `Sin texto libre por derechos cerrados: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M de personas (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%).`;
     const ctxFilterBanner = initialCtx.lang || initialCtx.territory
       ? `<p class="ek-meta ek-m-0" data-datos-context-filter="true">${activeDatosUiLocale === "en" ? "Filtered context" : "Contexto activo"}: <code>${esc([initialCtx.lang && `lang=${initialCtx.lang}`, initialCtx.territory && `territory=${initialCtx.territory}`].filter(Boolean).join(" · "))}</code> · <a href="${esc(buildDatosTargetHref("../", activeDatosUiLocale, initialCtx.lang, initialCtx.work))}">← ${activeDatosUiLocale === "en" ? "Open in reader" : "Abrir en lector"}</a></p>`
       : "";
@@ -302,11 +298,11 @@ async function bootDatosPortal() {
     if (countriesDoc && Number(countriesDoc.total_countries) > 0) {
       const isEn = activeDatosUiLocale === "en";
       const cTitle = isEn
-        ? `Noah's Ark · ${Number(countriesDoc.total_countries)} Countries (ISO 3166-1 · HRV v1.3.0)`
-        : `Arca de Noé · ${Number(countriesDoc.total_countries)} Países (ISO 3166-1 · HRV v1.3.0)`;
+        ? `Global Coverage by Country (${Number(countriesDoc.total_countries)} countries)`
+        : `Cobertura por País (${Number(countriesDoc.total_countries)} países)`;
       const cSummary = isEn
-        ? `T1 L1 #1: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M) · T1 Co-Nat: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)} · T2/T3: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)} · Vehicular Only: ${Number(countriesDoc.vehicular_only_countries)} · No open pack or official bridge: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`
-        : `T1 L1 #1: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M) · T1 Co-Nac: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)} · T2/T3: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)} · Solo Puente: ${Number(countriesDoc.vehicular_only_countries)} · Sin pack abierto ni puente oficial: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`;
+        ? `Majority language with full Bible: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M). Shared national Bible: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)}. Partial text: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)}. Bridge language only: ${Number(countriesDoc.vehicular_only_countries)}. Still uncovered: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M).`
+        : `Idioma principal con Biblia completa: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M). Biblia nacional compartida: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)}. Texto parcial: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)}. Solo idioma puente: ${Number(countriesDoc.vehicular_only_countries)}. Sin cobertura libre: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M).`;
       const t1TierRow = Array.isArray(censusJson?.tier_completeness?.tiers)
         ? censusJson.tier_completeness.tiers.find((t) => String(t.tier || "") === "T1" || Number(t.tier_num) === 1)
         : null;
@@ -314,7 +310,7 @@ async function bootDatosPortal() {
       const t1CountryM = Number(countriesDoc.t1_majority_population || 0) / 1e6;
       const intraGapM = Math.max(0, t1CountryM - t1L1M);
       const bridgeBadgeHtml = t1TierRow
-        ? `<div class="ek-row-wrap ek-mt-xs"><span class="workshop-info-badge"><strong>${isEn ? "Country vs. L1 Bridge" : "Puente País vs. L1"}:</strong> ${t1CountryM.toFixed(1)}M − ${t1L1M.toFixed(1)}M = ${intraGapM.toFixed(1)}M (${isEn ? "intra-country minority L1 gap" : "brecha L1 intra-país"})</span></div>`
+        ? `<div class="ek-row-wrap ek-mt-xs"><span class="workshop-info-badge"><strong>${isEn ? "National vs. first-language reach" : "Alcance nacional vs. lengua materna"}:</strong> ${t1CountryM.toFixed(1)}M − ${t1L1M.toFixed(1)}M = ${intraGapM.toFixed(1)}M (${isEn ? "local minority languages still needed" : "faltan lenguas locales"})</span></div>`
         : "";
       const regRows = (Array.isArray(countriesDoc.macro_regions) ? countriesDoc.macro_regions : [])
         .map((r) => {
@@ -326,14 +322,14 @@ async function bootDatosPortal() {
         })
         .join("");
       const regTableHtml = regRows
-        ? `<table class="ek-table ek-mt-xs"><thead><tr><th>ID</th><th>${isEn ? "Macro-Region (12)" : "Macrorregión (12)"}</th><th>${isEn ? "Countries" : "Países"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>T1Majority</th><th>${isEn ? "Open Gap (H1)" : "Brecha Abierta (H1)"}</th></tr></thead><tbody>${regRows}</tbody></table>`
+        ? `<table class="ek-table ek-mt-xs"><thead><tr><th>ID</th><th>${isEn ? "Region (12)" : "Región (12)"}</th><th>${isEn ? "Countries" : "Países"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>${isEn ? "Covered" : "Con Biblia"}</th><th>${isEn ? "Need work" : "Faltan"}</th></tr></thead><tbody>${regRows}</tbody></table>`
         : "";
       const causeLabel = (gc) => {
-        if (gc === "covered_t1_majority") return isEn ? "Closed T1 L1 #1" : "Cerrado T1 L1 #1";
-        if (gc === "diglossia_literary_bridge") return isEn ? "Diglossia literary bridge" : "Puente literario diglósico";
-        if (gc === "legal_nd_wall") return isEn ? "Legal -ND / © wall" : "Muro legal -ND / ©";
-        if (gc === "reserved_synthetic_pipeline") return isEn ? "Reserved synthetic pipeline" : "Ruta sintética reservada";
-        return isEn ? "Structural open gap (H1/pull)" : "Brecha estructural abierta";
+        if (gc === "covered_t1_majority") return isEn ? "Full majority text" : "Texto principal completo";
+        if (gc === "diglossia_literary_bridge") return isEn ? "Literary bridge" : "Puente literario";
+        if (gc === "legal_nd_wall") return isEn ? "Closed copyright" : "Derechos cerrados";
+        if (gc === "reserved_synthetic_pipeline") return isEn ? "Pending local workshop" : "Pendiente de taller local";
+        return isEn ? "Needs open translation" : "Falta traducción libre";
       };
       const gcBar = (Array.isArray(countriesDoc.gap_cause_buckets) ? countriesDoc.gap_cause_buckets : [])
         .map((gb) => `<span class="workshop-info-badge"><strong>${esc(causeLabel(gb.gap_cause))}:</strong> ${Number(gb.country_count)} (${Number(gb.pct_population || 0).toFixed(1)}%)</span>`)
@@ -344,12 +340,12 @@ async function bootDatosPortal() {
           const cName = isEn ? c.name_en : c.name_es;
           const popM = (Number(c.population || 0) / 1e6).toFixed(2);
           const stLabel = c.status === "uncovered_zero"
-            ? (isEn ? "No open pack or bridge" : "Sin pack abierto ni puente")
+            ? (isEn ? "No free text or bridge" : "Sin texto libre ni puente")
             : c.status === "vehicular_only"
-              ? (isEn ? "Vehicular Only" : "Solo Puente")
+              ? (isEn ? "Bridge only" : "Solo puente")
               : c.status === "t1_co_national"
-                ? (isEn ? "Co-National T1 (L1 #1 missing)" : "T1 Co-Nac (falta L1 #1)")
-                : "T2/T3";
+                ? (isEn ? "Shared language (needs main tongue)" : "Idioma compartido (falta lengua principal)")
+                : (isEn ? "Partial edition" : "Edición parcial");
           const bridgeNote = c.matched_bridge_iso3 ? ` (${c.matched_bridge_iso3})` : "";
           const isActionable = c.gap_cause === "structural_open_gap" || c.gap_cause === "reserved_synthetic_pipeline";
           const causeCell = isActionable
@@ -358,7 +354,7 @@ async function bootDatosPortal() {
           return `<tr><td><code>${esc(c.iso2)}</code></td><td>${esc(cName)}</td><td>${popM}M</td><td>${esc(stLabel + bridgeNote)}</td><td>${causeCell}</td><td><code>${esc((c.primary_l1_iso3 || []).join(", "))}</code></td></tr>`;
         })
         .join("");
-      countryBlockHtml = `<section class="ek-mt-md"><h3 class="ek-h3">${esc(cTitle)}</h3><p class="ek-meta ek-m-0">${esc(cSummary)} · <a href="../data/country_noahs_ark.json" download>${isEn ? "Country coverage data (JSON)" : "Datos de cobertura por país (JSON)"}</a></p>${ctxFilterBanner}${bridgeBadgeHtml}${gcBar ? `<div class="ek-row-wrap ek-mt-xs">${gcBar}</div>` : ""}${regTableHtml}<table class="ek-table"><thead><tr><th>ISO2</th><th>${isEn ? "Country" : "País"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>${isEn ? "Status" : "Estado"}</th><th>${isEn ? "HRV Root Cause" : "Causa Raíz (HRV)"}</th><th>L1</th></tr></thead><tbody>${gapRows}</tbody></table></section>`;
+      countryBlockHtml = `<section class="ek-mt-md"><h3 class="ek-h3">${esc(cTitle)}</h3><p class="ek-meta ek-m-0">${esc(cSummary)} <a href="../data/country_noahs_ark.json" download>${isEn ? "Country coverage data (JSON)" : "Datos por país (JSON)"}</a></p>${ctxFilterBanner}${bridgeBadgeHtml}${gcBar ? `<div class="ek-row-wrap ek-mt-xs">${gcBar}</div>` : ""}${regTableHtml}<table class="ek-table"><thead><tr><th>ISO2</th><th>${isEn ? "Country" : "País"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>${isEn ? "Status" : "Estado"}</th><th>${isEn ? "Reason" : "Motivo"}</th><th>${isEn ? "Main lang" : "Lengua"}</th></tr></thead><tbody>${gapRows}</tbody></table></section>`;
     }
     ndSlot.innerHTML = `<p class="ek-meta ek-m-0">${esc(headLabel)}</p><table class="ek-table"><thead><tr><th>#</th><th>ISO</th><th>L1</th><th>Puente T1</th></tr></thead><tbody>${rows}</tbody></table>${countryBlockHtml}`;
   };
@@ -376,6 +372,8 @@ async function bootDatosPortal() {
     const targetDetailByHash = {
       "#validador": "datosValidatorDetails",
       "#cascada": "datosCascadeLadderDetails",
+      "#tipografia": "datosTypographyLabDetails",
+      "#fotocopia": "datosTypographyLabDetails",
       "#calibracion": "datosBerneDisclosure",
       "#autenticidad": "datosBerneDisclosure",
       "#berneverifyhost": "datosBerneDisclosure",
@@ -489,13 +487,56 @@ async function bootDatosPortal() {
     });
     return geoExplorerCtrl;
   };
-  document.getElementById("datosCensusGeoDetails")?.addEventListener("toggle", (ev) => {
+  let typographyLoaded = false;
+  const ensureTypographyLabMounted = () => {
+    if (typographyLoaded) return;
+    typographyLoaded = true;
+    import("./typography_lab.js").then((m) => m.mountDatosTypographyLab({
+      doc: document,
+      getUiLocale: () => activeDatosUiLocale,
+      lang: langInput?.value || "es",
+    })).catch(() => { typographyLoaded = false; });
+  };
+  const typoDetailsEl = document.getElementById("datosTypographyLabDetails");
+  typoDetailsEl?.addEventListener("toggle", (ev) => {
+    if (ev?.target?.open) ensureTypographyLabMounted();
+  });
+  if (typoDetailsEl?.open) ensureTypographyLabMounted();
+  let stpFieldLoaded = false;
+  const ensureFieldWorkshopStpLoaded = async () => {
+    if (stpFieldLoaded) return;
+    const slot = document.getElementById("datosCascadeLadderSlot");
+    if (!slot) return;
+    stpFieldLoaded = true;
+    try {
+      const resp = await fetch("../data/field_workshop_stp.json", { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const stpDoc = await resp.json();
+      const terms = Array.isArray(stpDoc?.key_terms_glossary) ? stpDoc.key_terms_glossary.length : 0;
+      const note = document.createElement("p");
+      note.id = "datosFieldWorkshopStpNote";
+      note.className = "ek-meta ek-m-0";
+      note.innerHTML = activeDatosUiLocale === "en"
+        ? `O'dam (stp) glossary ready: ${terms} key terms. <a href="../data/field_workshop_stp.json" download>Download JSON (CC0)</a>`
+        : `Glosario O'dam listo: ${terms} términos clave. <a href="../data/field_workshop_stp.json" download>Descargar JSON (CC0)</a>`;
+      slot.appendChild(note);
+    } catch { stpFieldLoaded = false; }
+  };
+  const cascadeDetailsEl = document.getElementById("datosCascadeLadderDetails");
+  cascadeDetailsEl?.addEventListener("toggle", (ev) => {
+    if (ev?.target?.open) void ensureFieldWorkshopStpLoaded();
+  });
+  if (cascadeDetailsEl?.open) void ensureFieldWorkshopStpLoaded();
+  const geoDetailsEl = document.getElementById("datosCensusGeoDetails");
+  geoDetailsEl?.addEventListener("toggle", (ev) => {
     if (ev?.target?.open) void ensureGeoExplorerMounted()?.hydrate?.();
   });
+  if (geoDetailsEl?.open) void ensureGeoExplorerMounted()?.hydrate?.();
   const syncLabByHash = async () => {
     const hash = String(globalThis.location?.hash || "").toLowerCase();
     syncDatosAccordionsByHash(hash);
     if (hash === "#censo") void ensureGeoExplorerMounted()?.hydrate?.();
+    if (hash === "#tipografia" || hash === "#fotocopia") ensureTypographyLabMounted();
     const labMod = await loadLabModule();
     labMod.mountValidatorAndCensusLab({
       doc: document,

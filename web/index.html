@@ -62,6 +62,7 @@
 
 <body data-intent="read" data-work="biblia" data-overlay-open="false" data-theme="light" data-font-family="serif"
     data-stealth-mode="false">
+    <div class="top-bar-frame">
     <header id="sovereignTopBar" class="top-bar-shell site-header" data-capability="adaptive_foveal_chrome_l1_l2">
         <div class="top-bar-row">
             <span class="top-bar-brand" data-i18n-autonym="true">Ekovoz</span>
@@ -75,17 +76,19 @@
                     aria-controls="evangeliosSovereignSection" data-work-tab="evangelios" data-work-i18n="evangelios"
                     data-capability="evangelios_52_weeks"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 4v2m0 12v2m-8-8h2m12 0h2"/></svg> <span data-i18n="mostrador.tab.evangelios">Gospels</span></button>
             </nav>
-            <div class="language-region-pill-group" role="group" aria-label="Language and Appearance">
+            <div class="language-region-pill-group" role="group" aria-label="Language">
                 <button type="button" class="uls-chip" id="sovereignCorpusLangBtn" data-i18n-autonym="true"
                     data-capability="corpus_262_catalog" aria-haspopup="dialog" aria-expanded="false"
                     aria-controls="languagePickerDialog">
                     <span id="sovereignActiveCorpusLabel">Español · 262 ediciones</span>
                 </button>
-                <button type="button" class="uls-chip" id="btnAppearanceMenu" data-i18n-autonym="true"
-                    data-capability="accessibility_ui_controls" aria-expanded="false" aria-controls="appearancePopover"
-                    aria-label="Apariencia y tipografía">Aa</button>
             </div>
         </div>
+    </header>
+    <div class="appearance-utility-wrap">
+        <button type="button" class="uls-chip" id="btnAppearanceMenu" data-i18n-autonym="true"
+            data-capability="accessibility_ui_controls" aria-expanded="false" aria-controls="appearancePopover"
+            aria-label="Apariencia y tipografía">Aa</button>
         <div id="appearancePopover" hidden role="region" aria-label="Typography and Theme">
             <div class="appearance-group" role="group" aria-label="Theme">
                 <button type="button" id="btnThemeLight" class="uls-chip" data-i18n="top.theme.light"
@@ -160,7 +163,7 @@
                     (TFNG ↔ LATN)</button>
             </div>
         </div>
-    </header>
+    </div></div>
     <dialog id="languagePickerDialog" class="sovereign-dialog" closedby="closerequest" role="dialog" aria-modal="true"
         data-capability="corpus_262_catalog" aria-label="Idioma, registro y edición">
         <div class="modal-header">
@@ -169,8 +172,9 @@
                 aria-label="Cerrar">✕</button>
         </div>
         <div id="bibleLanguageAndRegisterDrawer" class="corpus-drawer">
-            <div class="appearance-group ek-mb-sm" role="group" aria-label="App Language">
-                <button type="button" class="uls-chip uls-trigger-btn" id="ulsTriggerBtn" data-capability="ui_locale_switcher" data-i18n-autonym="true"
+            <section id="pickerOntologyUiLocale" class="picker-ontology-group appearance-group" role="group" aria-label="1. Interface Language">
+                <p class="ek-meta ek-m-0" data-i18n="picker.ontology.ui">1. Idioma de botones y menús</p>
+                <button type="button" class="uls-chip uls-trigger-btn ek-mt-xs" id="ulsTriggerBtn" data-capability="ui_locale_switcher" data-i18n-autonym="true"
                     aria-haspopup="listbox" aria-expanded="false" aria-controls="langSelect"
                     aria-label="App interface language (24)">
                     <span id="ulsCurrentLang">Español</span>
@@ -202,9 +206,10 @@
                     <option value="sw">Kiswahili</option>
                     <option value="hau">Hausa</option>
                 </select>
-            </div>
-            <div>
-                <div id="corpusTabPanelBibles" role="region" aria-label="262 Verified Bibles and 7,164 Languages">
+            </section>
+            <section id="pickerOntologyReadingEdition" class="picker-ontology-group" aria-label="2. Reading Text and Edition">
+                <p class="ek-meta ek-m-0" data-i18n="picker.ontology.edition">2. Texto y edición para leer</p>
+                <div id="corpusTabPanelBibles" class="ek-mt-xs" role="region" aria-label="262 Verified Bibles and 7,164 Languages">
                     <div id="corpusModeTabsBar" class="subtabs-bar" role="tablist" aria-label="Selector de idioma">
                         <button type="button" id="btnCorpusTabBibles" class="uls-chip" role="tab" aria-selected="true"
                             aria-controls="corpusPanelBibles" data-i18n-autonym="true">Biblias listas (262)</button>
@@ -228,95 +233,59 @@
                                 aria-pressed="false">Porciones</button>
                         </div>
                         <input type="search" id="verifiedBiblesFilterInput" class="field-search-input ek-mt-xs"
-                            placeholder="Filtrar Biblias verificadas (idioma, código ISO…)"
+                            placeholder="Filtrar Biblias verificadas (idioma o región…)"
                             aria-label="Filter verified Bibles">
                         <div id="bibleVerifiedCorpusPills" class="chip-wrap-row ek-mt-xs" role="group"
-                            aria-label="262 Verified Bibles and Portions">
+                            aria-label="262 Verified Bibles and Portions" data-ergos-paginated-grid="6">
                             <button type="button" id="quickLangEs" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="es"><span class="ek-iso-tag">ES</span> Español Siglo XXI (66)</button>
+                                data-corpus-lang="es">Español Siglo XXI (66 libros)</button>
                             <button type="button" id="quickLangEn" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="en"><span class="ek-iso-tag">EN</span> English (66)</button>
+                                data-corpus-lang="en">English (66 books)</button>
                             <button type="button" id="quickLangHe" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="he"><span class="ek-iso-tag">HE</span> עברית WLC+Delitzsch
-                                (66)</button>
+                                data-corpus-lang="he">עברית · Hebreo bíblico (66)</button>
                             <button type="button" id="quickLangGrc" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="grc"><span class="ek-iso-tag">GRC</span> Ἑλληνική Griego bíblico (AT+NT)
-                                (66)</button>
+                                data-corpus-lang="grc">Ἑλληνική · Griego bíblico (AT+NT)</button>
                             <button type="button" id="quickLangStp" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="stp"><span class="ek-iso-tag">STP</span> O'dam Tepehuano (27 NT +
-                                Taller AT)</button>
+                                data-corpus-lang="stp">O'dam Tepehuano (27 NT + Taller AT)</button>
                         </div>
                         <div id="corpusWorkLanguagesBar" class="chip-wrap-row ek-mt-xs" role="group"
                             aria-label="Edition languages for Beatitudes and Gospels" hidden>
                             <button type="button" id="quickWorkLangEs" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="es" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">ES</span>
-                                Español</button>
+                                data-corpus-lang="es" data-work-scope="felices" hidden>Español</button>
                             <button type="button" id="quickWorkLangEn" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="en" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">EN</span>
-                                English</button>
+                                data-corpus-lang="en" data-work-scope="felices" hidden>English</button>
                             <button type="button" id="quickWorkLangPt" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="pt" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">PT</span>
-                                Português</button>
+                                data-corpus-lang="pt" data-work-scope="felices" hidden>Português</button>
                             <button type="button" id="quickWorkLangFr" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="fr" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">FR</span>
-                                Français</button>
+                                data-corpus-lang="fr" data-work-scope="felices" hidden>Français</button>
                             <button type="button" id="quickWorkLangIt" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="it" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">IT</span>
-                                Italiano</button>
+                                data-corpus-lang="it" data-work-scope="felices" hidden>Italiano</button>
                             <button type="button" id="quickWorkLangId" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="id" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">ID</span>
-                                Bahasa Indonesia</button>
+                                data-corpus-lang="id" data-work-scope="felices" hidden>Bahasa Indonesia</button>
                             <button type="button" id="quickWorkLangTr" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="tr" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">TR</span>
-                                Türkçe</button>
+                                data-corpus-lang="tr" data-work-scope="felices" hidden>Türkçe</button>
                             <button type="button" id="quickWorkLangRu" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ru" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">RU</span>
-                                Русский</button>
+                                data-corpus-lang="ru" data-work-scope="felices" hidden>Русский</button>
                             <button type="button" id="quickWorkLangZhHans" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="zh-Hans" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">ZH-HANS</span> 简体中文</button>
+                                data-corpus-lang="zh-Hans" data-work-scope="felices" hidden>简体中文</button>
                             <button type="button" id="quickWorkLangJa" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ja" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">JA</span>
-                                日本語</button>
+                                data-corpus-lang="ja" data-work-scope="felices" hidden>日本語</button>
                             <button type="button" id="quickWorkLangKo" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ko" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">KO</span>
-                                한국어</button>
+                                data-corpus-lang="ko" data-work-scope="felices" hidden>한국어</button>
                             <button type="button" id="quickWorkLangHi" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="hi" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">HI</span>
-                                हिन्दी</button>
+                                data-corpus-lang="hi" data-work-scope="felices" hidden>हिन्दी</button>
                             <button type="button" id="quickWorkLangBn" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="bn" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">BN</span>
-                                বাংলা</button>
+                                data-corpus-lang="bn" data-work-scope="felices" hidden>বাংলা</button>
                             <button type="button" id="quickWorkLangBnBd" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="bn-BD" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">BN-BD</span> বাংলা বাংলাদেশ</button>
+                                data-corpus-lang="bn-BD" data-work-scope="felices" hidden>বাংলা বাংলাদেশ</button>
                             <button type="button" id="quickWorkLangBnIn" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="bn-IN" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">BN-IN</span> বাংলা ভারত</button>
+                                data-corpus-lang="bn-IN" data-work-scope="felices" hidden>বাংলা ভারত</button>
                             <button type="button" id="quickWorkLangAr" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ar" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">AR</span>
-                                العربية</button>
+                                data-corpus-lang="ar" data-work-scope="felices" hidden>العربية</button>
                             <button type="button" id="quickWorkLangUr" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ur" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">UR</span>
-                                اردو</button>
+                                data-corpus-lang="ur" data-work-scope="felices" hidden>اردو</button>
                             <button type="button" id="quickWorkLangFa" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="fa" data-work-scope="felices" hidden><span
-                                    class="ek-iso-tag">FA</span>
-                                فارسی</button>
+                                data-corpus-lang="fa" data-work-scope="felices" hidden>فارسی</button>
                         </div>
                     </div>
                     <div id="corpusPanelExplorer" role="tabpanel" aria-labelledby="btnCorpusTabExplorer" hidden>
@@ -325,7 +294,7 @@
                         <div class="ek-mt-sm">
                             <input type="search" id="quickLangFilterInput" class="field-search-input"
                                 data-i18n-attr="placeholder:corpus.search.placeholder"
-                                placeholder="Search 7,164 languages (ISO, autonym, country)...">
+                                placeholder="Buscar entre 7,164 lenguas (nombre, país)…">
                         </div>
                         <div id="polyglotWindowCountBadge" class="ek-meta ek-mt-xs" aria-live="polite"
                             data-total-sil="7164"></div>
@@ -336,7 +305,10 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
+            <section id="pickerOntologyScriptNote" class="picker-ontology-group" aria-label="3. Reading Register and Script">
+                <p class="ek-meta ek-m-0" data-i18n="picker.ontology.script">3. Escritura, registro clásico (1909) y lectura bilingüe: disponibles en el botón <strong>Aa</strong>.</p>
+            </section>
         </div>
     </dialog>
     <nav id="sovereignWorkActions" class="inspector-doors-grid" data-capability="print_first_stage_ribbon"
@@ -373,10 +345,10 @@
             <div class="stage-heading-meta">
                 <h1 id="bibleMainHeading" data-i18n="mostrador.heading">Sagradas Escrituras</h1>
                 <p id="bibleLivePreviewHint" class="stage-preview-hint" data-i18n="mostrador.preview_hint">66 libros · lectura e impresión libre</p>
-                <button type="button" id="epistemicStatusSeal" data-capability="epistemic_seal_badge" class="uls-chip epistemic-seal-btn" data-seal="seal.loading"
-                    data-i18n="seal.loading" aria-haspopup="dialog">Cargando pasaje verificado…</button>
+                <span id="epistemicStatusSeal" data-capability="epistemic_seal_badge" class="passive-register-indicator" data-seal="seal.loading"
+                    data-i18n="seal.loading">Cargando pasaje verificado…</span>
                 <span id="activeRegisterModeBadge" class="passive-register-indicator"
-                    data-i18n-autonym="true" data-register-mode="intergeneracional" aria-live="polite">Lectura clara</span>
+                    data-i18n-autonym="true" data-register-mode="intergeneracional" aria-live="polite" hidden></span>
                 <span id="registerBridgeChipSlot"></span>
             </div>
         </div>
@@ -466,7 +438,7 @@
                         <option value="23">23</option>
                     </select>
                 </div>
-                <div id="bibleCoordinateCompassGrid" class="compass-grid">
+                <div id="bibleCoordinateCompassGrid" class="compass-grid" data-ergos-paginated-grid="6">
                 </div>
             </div>
             <div id="compassPanelTrails" role="tabpanel" aria-labelledby="btnCompassTabTrails" hidden>
@@ -620,7 +592,7 @@
         </section>
     </section>
     <section id="evangeliosSovereignSection" data-active-work="false" hidden>
-        <div id="evangeliosV2Host"></div>
+        <div id="evangeliosV2Host" class="bible-stage-card"></div>
     </section>
     <!-- Global Harel Drawers Host (La Biblia; oculto en Los Felices y Evangelios V2 · D-J12) -->
     <div id="mobileSheetBackdrop" class="mobile-sheet-backdrop" hidden></div>
@@ -647,7 +619,7 @@
                     aria-pressed="false">2. Contexto</button>
                 <button type="button" id="btnStudySubtabCalibrate" class="uls-chip" role="tab"
                     data-study-subtab-btn="calibrate" data-i18n="study.subtab.calibrate" aria-selected="false"
-                    aria-pressed="false">3. Ortografía y época</button>
+                    aria-pressed="false">3. Raíces y época</button>
             </nav>
             <div data-study-subtab-panel="words">
                 <div id="leipzig14ColStratumAction"></div>
@@ -732,13 +704,13 @@
                     data-print-subtab-btn="imposition" data-i18n="print.subtab.imposition" aria-selected="false"
                     aria-pressed="false">2. Formato y Calidad</button>
             </nav>
-            <!-- Consolidado HIG7: 1 selector de alcance + 1 acción primaria visible (`SLICE-EKO-HIG7-07`) -->
+            <!-- Flujo directo Configuracion -> Vista Previa -> CTA Unico (SLICE-HIG20A-09) -->
             <div id="mostradorDoseCards" class="mostrador-dose-grid" data-print-subtab-panel="doses"
                 aria-label="Choose printable dose">
                 <label class="ek-row-wrap ek-mb-sm" for="doseScopeSelect"><span class="ek-meta"
                         data-i18n="print.scope_label">Alcance:</span>
                     <select id="doseScopeSelect" class="ek-select-compact">
-                        <option value="1" selected>Pasaje actual (~4 hojas)</option>
+                        <option value="1" selected>Pasaje actual (1–3 hojas)</option>
                         <option value="2">Sección o libro completo</option>
                         <option value="preset:evangelios4">4 Evangelios (~80 pág.)</option>
                         <option value="preset:nt27">Nuevo Testamento (27 libros · ~280 pág.)</option>
@@ -754,6 +726,7 @@
                     </label>
                     <div id="stealthClassCReceiptHost" class="class-c-stealth-receipt" role="status" hidden></div>
                 </div>
+                <div id="printNaturalStagesHost" data-print-subtab-panel="doses" data-slot-order="2"></div>
                 <div class="dose-card" data-dose="1">
                     <div class="dose-card-meta">
                         <strong data-i18n="dose.1.title">Dose 1 · Sheets around this verse</strong>
@@ -761,7 +734,7 @@
                             printable sheets with the exact pages (~35 KB)</p>
                     </div>
                     <button type="button" id="btnDose1Sheets" data-capability="dose1_sheets_around_verse" class="ek-btn-primary btn-modal-action dose-card-cta"
-                        data-i18n="dose.1.cta">Generar / Descargar PDF</button>
+                        data-i18n="dose.1.cta">Generar PDF listo para imprimir</button>
                 </div>
                 <div class="dose-card" data-dose="2" hidden>
                     <div class="dose-card-meta">
@@ -796,7 +769,6 @@
                 <button type="button" id="btnCancelTandaPdfJob" class="uls-chip print-cancel-btn"
                     data-i18n="print.btn.cancelJob" hidden>Cancel</button>
             </div>
-            <div id="printNaturalStagesHost" data-print-subtab-panel="doses" data-slot-order="3"></div>
             <div id="bibleKindleConfigurator" class="kindle-configurator" data-print-subtab-panel="imposition"
                 data-print-step="2" aria-label="Paper and Sheet Count Settings">
                 <label><span id="kindleFontSizeLabel" data-i18n="print.fontSizeLabel">Font size (pt):</span> <output
@@ -836,7 +808,6 @@
                     </select>
                 </div>
             </div>
-            <div id="printTypologyBridgeHost" data-print-subtab-panel="imposition"></div>
             <div id="printImpositionAdvancedSection" data-print-subtab-panel="imposition">
                 <div id="impositionAdvancedPanelsHost" hidden>
                     <div id="printScriptTypographyHost"></div>
@@ -845,15 +816,8 @@
                     <div id="impositionBookletPreviewHost" data-print-tool="imposition"></div>
                 </div>
             </div>
-            <section id="photocopyResilienceUnifiedSection" class="photocopy-unified-card ek-card ek-mt-sm"
-                data-print-subtab-panel="imposition" data-print-step="2" data-absorbed-from="stationery">
-                <details id="printPhotocopySimDetails" class="r9-stratum-accordion">
-                    <summary class="ek-title-sm" data-i18n="print.btn.photocopy3gen">Test Photocopy Legibility (3rd Gen)</summary>
-                    <span id="biblePhotocopySimBadge" class="uls-badge" data-euler-delta="0" data-min-stroke-pt="0.75"
-                        hidden>3ª fotocopia · trazo legible ≥0.75 pt · sin letras rotas</span>
-                    <div id="editorialGraphicsPhotocopyHost" data-print-subtab-panel="imposition"></div>
-                </details>
-            </section>
+            <p id="biblePhotocopySimBadge" class="ek-meta ek-mt-xs" data-print-subtab-panel="imposition"
+                data-euler-delta="0" data-min-stroke-pt="0.75">Trazo legible para fotocopias y cuadernillos</p>
         </section>
         <!-- Drawer 3: Anonymous Community Review & Suggestion Workshop -->
         <section id="bibleFieldWorkshopSheet" class="apple-sheet" data-sheet="field" hidden>
@@ -861,36 +825,32 @@
                 <button type="button" id="btnWorkshopSubtabPatch" class="uls-chip" role="tab"
                     data-workshop-subtab-btn="patch" data-i18n="workshop.subtab.patch" aria-selected="true"
                     aria-pressed="true">1. Sugerir</button>
-                <button type="button" id="btnWorkshopSubtabLadder" class="uls-chip" role="tab"
-                    data-workshop-subtab-btn="ladder" data-i18n="workshop.subtab.ladder" aria-selected="false"
-                    aria-pressed="false">2. Por revisar</button>
                 <button type="button" id="btnWorkshopSubtabAudit" class="uls-chip" role="tab"
                     data-workshop-subtab-btn="audit" data-i18n="workshop.subtab.audit" aria-selected="false"
-                    aria-pressed="false">3. Enviar</button>
+                    aria-pressed="false">2. Enviar</button>
             </nav>
             <div id="socraticElicitorContainer" data-workshop-subtab-panel="patch"></div>
-            <div id="cascadeImpactPreviewList" data-workshop-subtab-panel="ladder"></div>
             <div id="tallerArtifactsCatalog" class="taller-artifacts-grid" data-workshop-subtab-panel="audit">
                 <div id="tallerArtifactsDynamicList" class="taller-artifacts-dynamic-list"></div>
+                <div id="cascadeImpactPreviewList" class="ek-mt-xs"></div>
             </div>
         </section>
-        <!-- Drawer 4: Share Passage, Portable HTML & Postal A6 -->
+        <!-- Drawer 4: Share Passage (Unified Sheet) -->
         <section id="bibleShareAndAuditSheet" class="apple-sheet" data-sheet="share" hidden>
             <h3 class="sr-only" data-i18n="mostrador.door.share">Compartir</h3>
             <div class="ek-row-wrap">
                 <button type="button" id="btnCopyDirectShareLink" class="uls-chip"
                     data-i18n="share.btn.copyLink">Copiar enlace directo a este pasaje</button>
-                <button type="button" id="btnShareQuine" class="uls-chip"
-                    data-i18n="mostrador.offline.save_cta">Export portable HTML copy (USB / Bluetooth)</button>
             </div>
             <div id="shareOpenGraphCardPanel" data-slot-order="0"></div>
-            <div id="stationeryCardPanel" class="ek-card ek-mt-sm" data-slot-order="1" data-status-visible="true"></div>
         </section>
-        <!-- Drawer 5: Offline Library & Fonts Vault -->
+        <!-- Drawer 5: Offline Library & Fonts Vault (Unified "Leer sin internet") -->
         <section id="bibleOfflineLibrarySheet" class="apple-sheet ek-stack-sm" data-sheet="offline" hidden>
             <h3 class="sr-only" data-i18n="mostrador.door.offline">Sin conexión</h3>
-            <div id="vaultStorageManagerHost"></div>
-            <div id="offlinePacksCatalogPanel"></div>
+            <div id="offlineUnifiedReadSection" class="ek-stack-sm" data-unified-offline="true">
+                <div id="vaultStorageManagerHost"></div>
+                <div id="offlinePacksCatalogPanel"></div>
+            </div>
             <details id="shareFontVaultDetails" class="r9-stratum-accordion">
                 <summary class="ek-title-sm" data-i18n="share.fonts.details_title">Tipografías para leer e imprimir sin conexión (34 fuentes)</summary>
                 <div id="editorialFontPackVaultPanel"></div>
@@ -949,8 +909,6 @@
             <button type="button" id="footerContactBtn" class="uls-chip footer-contact-btn"
                 data-i18n="felices.contactBtn">Contact, Collaboration &amp; Support</button>
             <a id="linkOpenPdfPortalFooter" class="uls-chip footer-about-btn" href="pdf/">PDFs (262)</a>
-            <a id="linkOpenEvangeliosPortalFooter" class="uls-chip footer-about-btn" href="evangelios/es/">Evangelios</a>
-            <a id="linkOpenFelicesPortalFooter" class="uls-chip footer-about-btn" href="felices/es/">Los Felices</a>
             <a id="linkOpenDatosPortalFooter" class="uls-chip footer-about-btn" href="datos/">Datos</a>
         </div>
     </footer>

@@ -1,16 +1,4 @@
-// @req[BIB-V2-18] @req[BIB-V2-19] Web Worker soberano de Tandas y Streaming PDF (`D5-V2G`, `D6-V2G`, `D7-V2G` · `ARB-EKOVOZ-96`):
-// - Purgado al 100% cualquier fallback PDF de 8 bits heredado (`DEBRIS-V2G-11` eliminado: solo OpenType `/Type0` + `Identity-H`).
-// - Carga tipográfica Same-Origin `/packs/fonts/<Font>.ttf.zst` (`Zstd-22`) descomprimida con `ruzstd` (`ekovoz_player_wasm.wasm`)
-//   y persistida en `ekovoz_vault_v2` IndexedDB (`DEBRIS-V2G-13b` eliminado: `0` peticiones a `editions-01/fonts/*`).
-// - Harel FSM determinista `FONT_HAREL_FSM` (`IDLE -> VAULT -> ZST_NETWORK -> READY_OPENTYPE | OFFLINE_CSS_FALLBACK`) con `0` promesas colgadas.
-// - Streaming multi-tanda `StreamingPdfSession` (`wasm_pdf_session_begin/push_tanda/finish`): `/FontFile2` 1 sola vez en Chunk 0,
-//   concatenación del `100%` de `tandas[0..N]` sin truncar en 50 páginas y `M_RAM <= 8 MiB` constante (`< 14 MiB`).
-
-import {
-  buildEditionRenderSpecBytes16,
-  resolveNumericEditionId,
-} from "./dosis_editions_catalog.js";
-import { buildClassCStealthSpec } from "./stealth_filename.js";
+import { buildEditionRenderSpecBytes16, resolveNumericEditionId, buildClassCStealthSpec } from "./dosis_editions_catalog.js";
 import {
   FONT_FILE_BY_SCRIPT,
   FONT_HAREL_STATES,
@@ -19,7 +7,6 @@ import {
   ensureFontBytesLoaded,
   ensureFontManifestLoaded,
   ensureWorkerWasmExports,
-  extractGlyphContoursWithWorkerWasm,
   getCachedFontBytes,
   getOrInitWorkerWasmExportsSync,
   hasCachedFontBytes,
@@ -27,26 +14,18 @@ import {
   resolveFontFileForLangOrScript,
   resolveFontManifestEntry,
   resolveScriptIso15924ForLang,
-  resolveTier0AssetFontFilename,
-} from "./tanda_font_loader.js";
-import {
-  dispatchGlyphContoursWorkerRpc,
-  extractGlyphContoursFromWasmF32,
-  handleExtractGlyphContoursRpc,
-} from "./tanda_worker_wasm_exec.js";
+} from "./dosis.js";
+import { handleExtractGlyphContoursRpc } from "./print_guide_and_imposition.js";
+
+// @req[BIB-V2-18] @req[BIB-V2-19] Web Worker soberano de Tandas y Streaming PDF (`D5-V2G`, `D6-V2G`, `D7-V2G` · `ARB-EKOVOZ-96`):
+// - Purgado al 100% cualquier fallback PDF de 8 bits heredado (`DEBRIS-V2G-11` eliminado: solo OpenType `/Type0` + `Identity-H`).
+// - Carga tipográfica Same-Origin `/packs/fonts/<Font>.ttf.zst` (`Zstd-22`) descomprimida con `ruzstd` (`ekovoz_player_wasm.wasm`)
+//   y persistida en `ekovoz_vault_v2` IndexedDB (`DEBRIS-V2G-13b` eliminado: `0` peticiones a `editions-01/fonts/*`).
+// - Harel FSM determinista `FONT_HAREL_FSM` (`IDLE -> VAULT -> ZST_NETWORK -> READY_OPENTYPE | OFFLINE_CSS_FALLBACK`) con `0` promesas colgadas.
+// - Streaming multi-tanda `StreamingPdfSession` (`wasm_pdf_session_begin/push_tanda/finish`): `/FontFile2` 1 sola vez en Chunk 0,
+//   concatenación del `100%` de `tandas[0..N]` sin truncar en 50 páginas y `M_RAM <= 8 MiB` constante (`< 14 MiB`).
 
 const MAX_WORKER_RAM_CEILING_BYTES = 14 * 1024 * 1024;
-
-export {
-  createFontLoadingHarelFsm,
-  dispatchGlyphContoursWorkerRpc,
-  extractGlyphContoursFromWasmF32,
-  extractGlyphContoursWithWorkerWasm,
-  handleExtractGlyphContoursRpc,
-  resolveFontFileForLangOrScript,
-  resolveScriptIso15924ForLang,
-  resolveTier0AssetFontFilename,
-};
 
 export function resetWorkerCachesForTest() {
   resetFontLoaderCachesForTest();
@@ -1315,3 +1294,12 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function" &
     }
   });
 }
+
+export {
+  createFontLoadingHarelFsm,
+  extractGlyphContoursWithWorkerWasm,
+  resolveFontFileForLangOrScript,
+  resolveScriptIso15924ForLang,
+  resolveTier0AssetFontFilename,
+} from "./dosis.js";
+export { dispatchGlyphContoursWorkerRpc, extractGlyphContoursFromWasmF32, handleExtractGlyphContoursRpc } from "./print_guide_and_imposition.js";

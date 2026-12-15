@@ -1,18 +1,30 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import * as _imp0 from "node:test";
+import * as _imp1 from "node:assert/strict";
+import * as _imp2 from "node:fs";
+import * as _imp3 from "node:path";
+import * as _imp4 from "node:url";
+import * as _imp5 from "../../web/mostrador/lang_funnel.js";
+import * as _imp6 from "../../web/mostrador/i18n.js";
+import * as _imp7 from "../no_process_runner.mjs";
+import * as _imp8 from "../../web/mostrador/data_layer_packs.js";
+import * as _imp9 from "../../web/mostrador/bridge_and_chapter.js";
+import * as _imp10 from "../../web/mostrador/chapter_viewport_and_bridge.js";
+import * as _imp11 from "../../web/mostrador/drawer_print.js";
+import * as _imp12 from "../../web/mostrador/polyglot_picker_view.js";
+import * as _imp13 from "../../web/mostrador/mejorar.js";
+import * as _imp14 from "node:zlib";
+import * as _imp15 from "../../web/mostrador/data_layer.js";
 
-import {
-  indexRegionShards,
-  listMacroRegions,
-  resolveMacroRegionId,
-  listCountriesInRegion,
-  searchLanguages,
-} from "../../web/mostrador/lang_funnel.js";
-import { createI18n } from "../../web/mostrador/i18n.js";
-import { runModuleWithoutProcess } from "../no_process_runner.mjs";
+// === [lang_funnel.test.mjs] ===
+{
+const test = _imp0.default ?? _imp0;
+const assert = _imp1.default ?? _imp1;
+const fs = _imp2.default ?? _imp2;
+const path = _imp3.default ?? _imp3;
+const { fileURLToPath } = _imp4;
+const { indexRegionShards, listMacroRegions, resolveMacroRegionId, listCountriesInRegion, searchLanguages } = _imp5;
+const { createI18n } = _imp6;
+const { runModuleWithoutProcess } = _imp7;
 
 const __dirname = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/mostrador");
 const WEB_DIR = path.resolve(__dirname, "..");
@@ -175,9 +187,7 @@ test("R45_SLICE_182_lang_funnel_internal_helpers_demoted", async () => {
 });
 
 test("SLICE_EKO_V2G_11_major_open_languages_never_disguised_as_tier4_gmis_celf250", async () => {
-  const { resolveHonestSovereignTier, isVerifiedCanonicalTier0Or1 } = await import(
-    "../../web/mostrador/diglossic_chapter_renderer.js"
-  );
+  const { resolveHonestSovereignTier, isVerifiedCanonicalTier0Or1 } = await import("../../web/mostrador/chapter_viewport_and_bridge.js");
   for (const majorLang of ["ar", "zh-Hans", "fr", "pt", "ru", "hi", "bn", "ur", "fa", "id", "tr", "it", "ja", "ko", "sw", "de"]) {
     const readyTier = resolveHonestSovereignTier({
       lang: majorLang,
@@ -203,7 +213,7 @@ test("SLICE_EKO_V2G_11_major_open_languages_never_disguised_as_tier4_gmis_celf25
 
 test("SLICE_EKO_V2H_20_all_16_ebible_packs_earn_seal_verified_and_render_single_xor_article", async () => {
   const { deriveEpistemicSeal } = await import("../../web/mostrador/bridge_and_chapter.js");
-  const { renderMostradorViewportFromState } = await import("../../web/mostrador/mostrador_viewport_dose1.js");
+  const { renderMostradorViewportFromState } = await import("../../web/mostrador/chapter_viewport_and_bridge.js");
 
   const ebible16 = ["ar", "bn", "de", "fa", "fr", "hi", "id", "it", "ja", "ko", "pt", "ru", "sw", "tr", "ur", "zh-Hans"];
   for (const code of ebible16) {
@@ -257,18 +267,9 @@ test("SLICE_EKO_V2H_20_all_16_ebible_packs_earn_seal_verified_and_render_single_
 
 test("SLICE_EKO_V2I_20_21_o1_8788b_nibble_table_7164_langs_pt_zhhans_bridges_and_stp_nt_vs_ot_tiers", async () => {
   const { lookupIso639MacroRegionO1 } = await import("../../web/mostrador/lang_funnel.js");
-  const {
-    REGIONAL_BRIDGE_LANGUAGES_10,
-    deriveEpistemicSeal,
-    resolveRegionalBridgeLanguage21,
-    unpackBookEpistemicTier2Bit,
-  } = await import("../../web/mostrador/bridge_and_chapter.js");
-  const { resolveHonestSovereignTier } = await import(
-    "../../web/mostrador/diglossic_chapter_renderer.js"
-  );
-  const { renderMostradorViewportFromState } = await import(
-    "../../web/mostrador/mostrador_viewport_dose1.js"
-  );
+  const { REGIONAL_BRIDGE_LANGUAGES_10, deriveEpistemicSeal, resolveRegionalBridgeLanguage21, unpackBookEpistemicTier2Bit } = await import("../../web/mostrador/bridge_and_chapter.js");
+  const { resolveHonestSovereignTier } = await import("../../web/mostrador/chapter_viewport_and_bridge.js");
+  const { renderMostradorViewportFromState } = await import("../../web/mostrador/chapter_viewport_and_bridge.js");
 
   // 1. O(1) 8,788 B nibble table resolves all 7,164 living ISO-639-3 languages with 0 RTT
   const shards = loadAll12Shards();
@@ -469,9 +470,7 @@ test("SLICE_EKO_V2J_14_mostrador_routes_tier4_via_8788b_o1_nibble_table_and_revo
 
 test("SLICE_EKO_V2K_18_r03_fr_lusophone_13_15_pt_and_ekpack_21_plus_tier3_portion_funnel", async () => {
   const { lookupIso639MacroRegionO1, indexRegionShards } = await import("../../web/mostrador/lang_funnel.js");
-  const { REGIONAL_BRIDGE_LANGUAGES_10, resolveRegionalBridgeLanguage21 } = await import(
-    "../../web/mostrador/bridge_and_chapter.js"
-  );
+  const { REGIONAL_BRIDGE_LANGUAGES_10, resolveRegionalBridgeLanguage21 } = await import("../../web/mostrador/bridge_and_chapter.js");
 
   assert.equal(REGIONAL_BRIDGE_LANGUAGES_10[3].code, "fr");
   assert.equal(resolveRegionalBridgeLanguage21({ macroRegion: 3 }).code, "fr");
@@ -630,11 +629,7 @@ test("SLICE_EKO_V2LC_A04_lang_funnel_nibble_table_byte_parity_with_rust_bin", as
 });
 
 test("SLICE_EKO_EXIT_06_decoupled_language_selector_separates_tier1_longtail_and_sister_works", async () => {
-  const {
-    localizeBridgeLangSelectLabels,
-    partitionLanguagesTier1AndLongTail,
-    renderDecoupledLanguageSelectorHtml,
-  } = await import("../../web/mostrador/language_selector_view.js");
+  const { localizeBridgeLangSelectLabels, partitionLanguagesTier1AndLongTail, renderDecoupledLanguageSelectorHtml } = await import("../../web/mostrador/lang_funnel.js");
   const sample = [
     { code: "es", displayLabel: "Español" },
     { code: "en", displayLabel: "English" },
@@ -699,3 +694,735 @@ test("SLICE-HIG17B-06: zero-typing 3-layer funnel and no wildcard Oceania fallba
   assert.equal(funnel.censusHref, "datos/#censo");
   assert.ok(funnel.layer2WorkLanguages.some((l) => l.code === "es" || l.code === "en"));
 });
+}
+
+// === [language_capability_core.test.mjs] ===
+{
+const { describe, it } = _imp0;
+const assert = _imp1.default ?? _imp1;
+const fs = _imp2.default ?? _imp2;
+const path = _imp3.default ?? _imp3;
+const { fileURLToPath } = _imp4;
+const { SUPPORTED_I18N_LOCALES, getHostedCorpusCount, isHostedCorpusLanguage, loadSeBridgeIndexSingleFlight, pickSupportedAssetLocale, resolveLanguageCapabilities } = _imp5;
+const { CORE_WEB_BOOK_NAMES_LANGS } = _imp8;
+const { ensureVehicularBridgesLoaded, resolveRegionalBridgeLanguage21 } = _imp9;
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+describe("OLA-LC1 Phase 1: L0 language_capability_core, single-flight & vehicular bridges", () => {
+  it("S_LC1_01_finite_asset_sets_match_disk_and_pick_locale_avoids_missing_isos", () => {
+    const diskI18n = new Set(
+      fs.readdirSync(path.join(REPO_ROOT, "web/i18n"))
+        .filter((f) => f.endsWith(".json") && f !== "index.json")
+        .map((f) => f.replace(/\.json$/, "")),
+    );
+    const diskFelices = new Set(
+      fs.readdirSync(path.join(REPO_ROOT, "web/data/felices"))
+        .filter((f) => f.endsWith(".json"))
+        .map((f) => f.replace(/\.json$/, "")),
+    );
+    const diskBookNames = new Set(
+      fs.readdirSync(path.join(REPO_ROOT, "web/data/book_names"))
+        .filter((f) => f.endsWith(".json"))
+        .map((f) => f.replace(/\.json$/, "")),
+    );
+
+    assert.deepEqual([...SUPPORTED_I18N_LOCALES].sort(), [...diskI18n].sort());
+    for (const loc of diskFelices) {
+      assert.equal(resolveLanguageCapabilities(loc).hasFelices, true, `missing felices locale ${loc}`);
+    }
+    assert.deepEqual([...CORE_WEB_BOOK_NAMES_LANGS].sort(), [...diskBookNames].sort());
+
+    assert.equal(pickSupportedAssetLocale("es-MX", SUPPORTED_I18N_LOCALES), "es");
+    assert.equal(pickSupportedAssetLocale("zh-hans", SUPPORTED_I18N_LOCALES), "zh-Hans");
+    assert.equal(pickSupportedAssetLocale("tzh", SUPPORTED_I18N_LOCALES), null);
+    assert.equal(resolveLanguageCapabilities("hch").hasFelices, false);
+    assert.equal(pickSupportedAssetLocale("amh", CORE_WEB_BOOK_NAMES_LANGS), null);
+  });
+
+  it("S_LC1_01_single_flight_coalesces_6_concurrent_calls_and_recovers_after_failure", async () => {
+    let calls = 0;
+    const mockFetch = async () => {
+      calls += 1;
+      await new Promise((r) => setTimeout(r, 15));
+      return {
+        ok: true,
+        json: async () => ({ schema: "se-bridge-v1", items: { tzh: [179, 26] } }),
+      };
+    };
+
+    const results = await Promise.all(
+      Array.from({ length: 6 }, () => loadSeBridgeIndexSingleFlight(mockFetch)),
+    );
+    assert.equal(calls, 1);
+    for (const r of results) {
+      assert.deepEqual(r.items.tzh, [179, 26]);
+    }
+    const cachedFollowUp = await loadSeBridgeIndexSingleFlight(mockFetch);
+    assert.equal(calls, 1);
+    assert.deepEqual(cachedFollowUp.items.tzh, [179, 26]);
+
+    let failAttempts = 0;
+    const flakyFetch = async () => {
+      failAttempts += 1;
+      if (failAttempts === 1) return { ok: false };
+      return { ok: true, json: async () => ({ schema: "se-bridge-v1", items: { amh: [639, 10] } }) };
+    };
+    const firstTry = await loadSeBridgeIndexSingleFlight(flakyFetch);
+    assert.deepEqual(firstTry.items, {});
+    const secondTry = await loadSeBridgeIndexSingleFlight(flakyFetch);
+    assert.equal(failAttempts, 2);
+    assert.deepEqual(secondTry.items.amh, [639, 10]);
+  });
+
+  it("S_LC1_03_hosted_corpus_detection_and_263_count_replace_hardcoded_fossil_set", () => {
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "web/data/offline_packs_catalog.json"), "utf8"),
+    );
+    const expectedHostedCount = manifest.packs.length;
+    assert.ok(expectedHostedCount >= 262, `expected >= 262 hosted corpora, got ${expectedHostedCount}`);
+    assert.equal(getHostedCorpusCount({ offlinePacksCatalog: manifest }), expectedHostedCount);
+    assert.equal(isHostedCorpusLanguage("hau", { offlinePacksCatalog: manifest }), true);
+    assert.equal(isHostedCorpusLanguage("tzh", { offlinePacksCatalog: manifest }), false);
+    assert.equal(isHostedCorpusLanguage("amh", { offlinePacksCatalog: manifest }), false);
+
+    const caps = resolveLanguageCapabilities("amh", { offlinePacksCatalog: manifest });
+    assert.equal(caps.isHosted, false);
+    assert.equal(caps.hasI18n, false);
+    assert.equal(caps.hasFelices, false);
+    assert.equal(caps.hasDataBookNames, false);
+    assert.equal(caps.hostedCorpusCount, expectedHostedCount);
+  });
+
+  it("S_LC1_02_amh_resolves_english_not_french_before_and_after_ssot_load", async () => {
+    assert.equal(resolveRegionalBridgeLanguage21({ lang: "amh" }).code, "en");
+    assert.equal(resolveRegionalBridgeLanguage21({ macroRegion: 8 }).code, "sw");
+    assert.equal(resolveRegionalBridgeLanguage21({ macroRegion: 3 }).code, "fr");
+
+    const vbDoc = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "web/data/vehicular_bridges.json"), "utf8"),
+    );
+    await ensureVehicularBridgesLoaded(async () => ({
+      ok: true,
+      json: async () => vbDoc,
+    }));
+    const amhBridge = resolveRegionalBridgeLanguage21({ lang: "amh" });
+    assert.notEqual(amhBridge.code, "fr");
+    assert.equal(amhBridge.code, "en");
+  });
+});
+}
+
+// === [polyglot_7k_and_workshop_v3.test.mjs] ===
+{
+const assert = _imp1.default ?? _imp1;
+const fs = _imp2.default ?? _imp2;
+const path = _imp3.default ?? _imp3;
+const test = _imp0.default ?? _imp0;
+const { fileURLToPath } = _imp4;
+const { resolveSelectableBridgeLang } = _imp10;
+const { hydrateImproveDrawerPanel } = _imp11;
+const { POLYGLOT_RECYCLED_WINDOW_CAP, bindCorpusPolyglotAndUiPreferences, renderPolyglotRecycledWindow } = _imp12;
+const { renderWorkshopSubmitTrayHtml } = _imp13;
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+test("SLICE_V3HIG_10: stage_dom_bindings <= 1400 LOC, uiLocale en languagePickerDialog y ventana reciclada <= 12 filas", async () => {
+  const bindingsLoc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/stage_dom_bindings.js"), "utf8").split(/\r?\n/).length;
+  assert.ok(bindingsLoc <= 1400, `stage_dom_bindings.js must be <= 1400 LOC, got ${bindingsLoc}`);
+
+  const indexHtml = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
+  const topIdx = indexHtml.indexOf('id="sovereignTopBar"');
+  const popIdx = indexHtml.indexOf('id="appearancePopover"');
+  const appBtnIdx = indexHtml.indexOf('id="btnAppearanceMenu"');
+  const langDlgIdx = indexHtml.indexOf('id="languagePickerDialog"');
+  const ulsIdx = indexHtml.indexOf('id="ulsTriggerBtn"');
+  assert.ok(topIdx > 0 && appBtnIdx > topIdx && appBtnIdx < popIdx && langDlgIdx > popIdx && ulsIdx > langDlgIdx, "Standalone Aa trigger sits in top bar and #ulsTriggerBtn lives inside #languagePickerDialog (D05/D08)");
+  assert.match(indexHtml, /id="bibleBridgeLangSelect"/);
+  assert.match(indexHtml, /id="polyglotRecycledListHost"/);
+
+  const synthetic80 = Array.from({ length: 80 }, (_, i) => ({
+    code: `l${i}`,
+    iso639_3: `l${String(i).padStart(2, "0")}`,
+    displayLabel: `Lang ${i}`,
+  }));
+  const created = [];
+  const host = {
+    children: [],
+    attrs: {},
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    appendChild(el) { this.children.push(el); created.push(el); },
+  };
+  const doc = {
+    createElement: (tag) => ({
+      tag,
+      hidden: false,
+      textContent: "",
+      attrs: {},
+      setAttribute(k, v) { this.attrs[k] = String(v); },
+      removeAttribute(k) { delete this.attrs[k]; },
+    }),
+  };
+  const rendered = renderPolyglotRecycledWindow(host, synthetic80, { activeLang: "l5", targetDoc: doc });
+  assert.equal(rendered.length, POLYGLOT_RECYCLED_WINDOW_CAP);
+  assert.equal(created.length, POLYGLOT_RECYCLED_WINDOW_CAP);
+  renderPolyglotRecycledWindow(host, synthetic80.slice(0, 12), { activeLang: "l1", targetDoc: doc });
+  assert.equal(created.length, POLYGLOT_RECYCLED_WINDOW_CAP, "DOM pool must be recycled without allocating extra nodes");
+
+  let navArgs = null;
+  const listeners = {};
+  const bridgeNode = { value: "en", addEventListener(ev, fn) { listeners[ev] = fn; } };
+  const st = { book: "JHN", chapter: 1, lang: "fr", register: "bilingue" };
+  bindCorpusPolyglotAndUiPreferences({
+    state: st,
+    dataLayer: null,
+    targetDoc: { getElementById: (id) => (id === "bibleBridgeLangSelect" ? bridgeNode : null) },
+    getEl: (id) => (id === "bibleBridgeLangSelect" ? bridgeNode : null),
+    navigate: async (args) => { navArgs = args; },
+    setUiLocale: async () => { },
+  });
+  await listeners.change?.({ target: { value: "ar" } });
+  assert.equal(st.bridgeLang, "ar");
+  assert.deepEqual(navArgs, { lang: "fr", register: "bilingue" });
+
+  const pickerSrc = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/polyglot_picker_view.js"), "utf8");
+  assert.match(pickerSrc, /projectOnDemandSilWindow/);
+  assert.match(pickerSrc, /windowHost\.hidden\s*=\s*true/);
+
+  // D3-HIG12: ISO deduplication (stp 1x), #bibleSelectLang preserved during search, no #btnCorpusOfflineDownload gateway
+  assert.doesNotMatch(indexHtml, /id="btnCorpusOfflineDownload"/);
+  assert.doesNotMatch(pickerSrc, /langSelect\.innerHTML\s*=/);
+  const stpSearchHost = { children: [], attrs: {}, hidden: false, innerHTML: "", setAttribute(k, v) { this.attrs[k] = String(v); }, appendChild(c) { this.children.push(c); }, addEventListener() { } };
+  const fakeLangSel = { value: "es", innerHTML: '<option value="es">ES</option><option value="stp">STP</option>', addEventListener() { } };
+  let filterHandler = null;
+  const fakeFilterInp = { value: "", addEventListener(ev, fn) { if (ev === "input") filterHandler = fn; } };
+  const mockGet = (id) => ({ quickLangFilterInput: fakeFilterInp, polyglotRecycledListHost: stpSearchHost, bibleSelectLang: fakeLangSel }[id] || null);
+  bindCorpusPolyglotAndUiPreferences({
+    state: { lang: "es", uiLocale: "es" },
+    dataLayer: {
+      async loadCatalog() {
+        return {
+          languages: [
+            { code: "stp", iso639_3: "stp", name: "Southeastern Tepehuan", displayLabel: "O'dam (stp)" },
+            { code: "stp", iso639_3: "stp", name: "O'dam SIL", displayLabel: "O'dam Tepehuano (stp)" },
+          ],
+        };
+      },
+      async loadAllRegionShards() { return []; },
+    },
+    targetDoc: { getElementById: mockGet },
+    getEl: mockGet,
+    navigate: async () => { },
+    setUiLocale: async () => { },
+  });
+  await filterHandler?.({ target: { value: "stp" } });
+  const visibleStp = stpSearchHost.innerHTML.match(/data-corpus-lang="stp"/g) || [];
+  assert.equal(visibleStp.length, 1, "stp must be deduplicated strictly to 1 entry in SIL search");
+  assert.match(fakeLangSel.innerHTML, /value="es"/, "#bibleSelectLang options must never be overwritten during search");
+});
+
+test("SLICE_V3HIG_11: resolveSelectableBridgeLang soporta cualquier par .ekpack (fr<->ar) y puente regional Tier 4", () => {
+  assert.equal(resolveSelectableBridgeLang({ curLang: "fr", state: { bridgeLang: "ar" } }), "ar");
+  assert.equal(resolveSelectableBridgeLang({ curLang: "zh-Hans", state: { bridgeLang: "de" } }), "de");
+  const lusophoneTier4 = resolveSelectableBridgeLang({ curLang: "xwa" });
+  assert.equal(typeof lusophoneTier4, "string");
+  assert.ok(lusophoneTier4.length >= 2);
+});
+
+test("SLICE_V3HIG_12: Taller unificado apunta al selector global sin duplicar conmutadores de idioma", async () => {
+  const trayAr = renderWorkshopSubmitTrayHtml({ lang: "ar", uiLocale: "en", trayItems: [] });
+  assert.match(trayAr, /data-lang="ar"/);
+  assert.doesNotMatch(trayAr, /id="tallerExtraLangSelect"/);
+
+  const catalogEl = { id: "tallerArtifactsCatalog", innerHTML: "", addEventListener() { } };
+  const dynamicEl = { id: "tallerArtifactsDynamicList", innerHTML: "" };
+  const containerEl = { innerHTML: "", attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); }, removeAttribute() { } };
+  const els = new Map([
+    ["tallerArtifactsCatalog", catalogEl],
+    ["tallerArtifactsDynamicList", dynamicEl],
+    ["socraticElicitorContainer", containerEl],
+    ["cascadeImpactPreviewList", { innerHTML: "" }],
+  ]);
+  const mod = await import("../../web/mostrador/mejorar.js");
+  await hydrateImproveDrawerPanel({
+    state: {
+      lang: "ar",
+      uiLocale: "es",
+      book: "JHN",
+      chapter: 1,
+      verse: 1,
+      activeSheet: "field",
+      activeSubtabBySheet: { field: "audit" },
+      lastNavResult: { chapter: { verses: { 1: "في البدء" } } },
+    },
+    targetDoc: { getElementById: (id) => els.get(id) || null, querySelectorAll: () => [] },
+    getEl: (id) => els.get(id) || null,
+    getI18n: () => null,
+    loadImproveModule: async () => mod,
+    dataLayer: {
+      async loadFieldWorkshopData() { return null; },
+      async loadElicitationLadder250() { return []; },
+      async loadChapterMatrix() { return { rows: [] }; },
+    },
+  });
+  assert.equal(containerEl.attrs["data-field-workshop-lang"], "ar");
+  assert.equal(containerEl.attrs["data-taller-32-packs"], "32");
+  assert.equal(containerEl.attrs["data-eight-locks"], "8");
+  assert.match(dynamicEl.innerHTML, /id="workshopSubmitPanel"/);
+
+  const { renderEditorialAuditAttestationHtml } = await import("../../web/datos/authenticity_lab.js");
+  const attNoFlag = renderEditorialAuditAttestationHtml({ uiLocale: "es" });
+  assert.match(attNoFlag, /id="observatoryAuditTelemetryDetails"/, "Observatory 7K telemetry must render without ?plane=technical");
+});
+
+test("SLICE_R11_UI_LANG_SWAP: clicking #ulsTriggerBtn swaps trigger in place with #langSelect and calls showPicker", () => {
+  const listeners = new Map();
+  let pickerOpened = 0;
+  let localeSet = "";
+  const trigger = {
+    hidden: false,
+    attrs: {},
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    focus() {},
+    addEventListener(ev, fn) { listeners.set(`trigger:${ev}`, fn); },
+  };
+  const selectEl = {
+    hidden: true,
+    value: "en",
+    focus() {},
+    showPicker() { pickerOpened += 1; },
+    addEventListener(ev, fn) { listeners.set(`select:${ev}`, fn); },
+  };
+  const getEl = (id) => (id === "ulsTriggerBtn" ? trigger : id === "langSelect" ? selectEl : null);
+  bindCorpusPolyglotAndUiPreferences({
+    state: { lang: "es", uiLocale: "es" },
+    dataLayer: null,
+    targetDoc: { getElementById: getEl },
+    getEl,
+    setUiLocale: async (loc) => { localeSet = loc; },
+  });
+  listeners.get("trigger:click")();
+  assert.equal(trigger.hidden, true);
+  assert.equal(selectEl.hidden, false);
+  assert.equal(pickerOpened, 1);
+  listeners.get("select:blur")();
+  assert.equal(trigger.hidden, false);
+  assert.equal(selectEl.hidden, true);
+});
+
+test("S_SE1_08_scriptureearth_bridge_banner_localization_and_r3_filter", async () => {
+  const { renderScriptureEarthBridgeBannerHtml } = await import("../../web/mostrador/polyglot_picker_view.js");
+  const { lookupSeBridgeForIso, SE_CAP_BITS } = await import("../../web/mostrador/lang_funnel.js");
+  const seIdx = {
+    schema: "se-bridge-v1",
+    items: {
+      tuk: [2104, SE_CAP_BITS.SAB_TEXT | SE_CAP_BITS.APP | SE_CAP_BITS.MULTI_ROD],
+      acm: [625, SE_CAP_BITS.VIDEO | SE_CAP_BITS.YOUVERSION | SE_CAP_BITS.GRN],
+    },
+  };
+  const mTuk = lookupSeBridgeForIso(seIdx, "tuk", { uiLocale: "ru", regime: "R5", ooniSeStatus: "ok" });
+  assert.ok(mTuk && mTuk.url === "https://scriptureearth.org/00rus.php?idx=2104");
+  const html = renderScriptureEarthBridgeBannerHtml(mTuk, { uiLocale: "ru", langLabel: "Türkmen (tuk)" });
+  assert.match(html, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(html, /https:\/\/scriptureearth\.org\/00rus\.php\?idx=2104/);
+  assert.equal(lookupSeBridgeForIso(seIdx, "acm", { uiLocale: "ar", regime: "R3" }), null);
+  assert.equal(renderScriptureEarthBridgeBannerHtml(null), "");
+});
+
+test("SLICE_H17A_01: auth audit dialog hydrates on whitespace-only host and geo selects auto-populate", async () => {
+  const { bindChromeAndPlaneEvents } = await import("../../web/mostrador/surface_compositor.js");
+  const listeners = new Map();
+  const auditSummary = { innerHTML: "" };
+  const auditDialog = { open: false, showModal() { this.open = true; }, close() { this.open = false; } };
+  const auditBtn = { addEventListener(ev, fn) { listeners.set(ev, fn); } };
+  const statusEl = { innerHTML: "   " };
+  const els = new Map([
+    ["btnOpenAboutGuidesVerify", auditBtn],
+    ["authenticityAuditDialog", auditDialog],
+    ["authenticityAuditSummaryNote", auditSummary],
+    ["editorialAuditStatusPanel", statusEl],
+  ]);
+  bindChromeAndPlaneEvents({
+    state: { lang: "es", uiLocale: "es" },
+    targetDoc: { getElementById: (id) => els.get(id) || null, activeElement: null },
+    getEl: (id) => els.get(id) || null,
+    syncUrlFromState: () => {},
+  });
+  listeners.get("click")?.();
+  assert.equal(auditDialog.open, true);
+  assert.match(auditSummary.innerHTML, /Verificación Local|Authenticity/);
+
+  const { mountCensusGeoExplorer } = await import("../../web/datos/census_geo_explorer.js");
+  const regSel = { innerHTML: "", value: "", options: [], addEventListener() {} };
+  const countrySel = { innerHTML: "", value: "", options: [], addEventListener() {} };
+  const explorer = mountCensusGeoExplorer({
+    state: { lang: "es", uiLocale: "es", regionCode: 1 },
+    dataLayer: {
+      async loadCatalog() { return { languages: [{ code: "es", iso639_3: "spa", macroRegionId: 1, country: "MX" }] }; },
+      async loadAllRegionShards() { return [{ macro_region_id: 1, languages: [{ code: "es", iso639_3: "spa", subregion: "Mexico" }] }]; },
+    },
+    targetDoc: { getElementById: (id) => (id === "bibleSelectRegion" ? regSel : id === "bibleSelectCountry" ? countrySel : null) },
+    getEl: (id) => (id === "bibleSelectRegion" ? regSel : id === "bibleSelectCountry" ? countrySel : null),
+  });
+  await explorer.hydrate();
+  assert.match(regSel.innerHTML, /<option value="1"/);
+});
+
+test("SLICE_V3HIG_10B: contextual country Noah's Ark card lives in census_geo_explorer.js and L1 links to datos/#censo", async () => {
+  const { renderCountryContextCardHtml } = await import("../../web/datos/census_geo_explorer.js");
+  const cardHtml = renderCountryContextCardHtml({
+    countryEntry: {
+      iso2: "EG",
+      name_es: "Egipto",
+      name_en: "Egypt",
+      population: 116538000,
+      status: "vehicular_only",
+      matched_bridge_iso3: "arb",
+      primary_l1_iso3: ["arz"],
+    },
+    licensingTargets: [{ iso639_3: "arz", l1_speakers: 76000000 }],
+    ooniSeStatus: "blocked",
+    uiLocale: "es",
+  });
+  assert.match(cardHtml, /data-country-context-iso2="EG"/);
+  assert.match(cardHtml, /Solo puente vehicular regional/);
+  assert.match(cardHtml, /Licencia restrictiva: ARZ/);
+  assert.match(cardHtml, /Espejo local recomendado/);
+  assert.doesNotMatch(cardHtml, />OONI:/);
+  assert.match(cardHtml, /datos\/\?territory=EG&amp;ui=es#cobertura/);
+
+  const indexHtml = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
+  assert.match(indexHtml, /id="linkOpenCensusFromFunnel"[^>]*href="datos\/#censo"/);
+  assert.doesNotMatch(indexHtml, /id="bibleGeoFunnel"/);
+  assert.doesNotMatch(indexHtml, /id="corpusCountryContextCard"/);
+});
+}
+
+// === [unhosted_language_journey.test.mjs] ===
+{
+const { describe, it } = _imp0;
+const assert = _imp1.default ?? _imp1;
+const fs = _imp2.default ?? _imp2;
+const path = _imp3.default ?? _imp3;
+const { fileURLToPath } = _imp4;
+const { gzipSync } = _imp14;
+const { ensureSupportedLocaleAssetsLoaded, loadSeBridgeIndexSingleFlight } = _imp5;
+const { STATUS, createDataLayer } = _imp15;
+const { ensureVehicularBridgesLoaded, resolveRegionalBridgeLanguage21 } = _imp9;
+const { indexRegionShards, searchLanguages } = _imp5;
+const { lookupSeBridgeForIso } = _imp5;
+const { bindCorpusPolyglotAndUiPreferences, renderScriptureEarthBridgeBannerHtml } = _imp12;
+const { renderProgressiveTwoStrataDiglossicBridge } = _imp10;
+const { renderMostradorViewportFromState } = _imp10;
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+function diskJsonSource(requestedLog = []) {
+  return {
+    async getJson(rel) {
+      requestedLog.push(rel);
+      const p = path.join(REPO_ROOT, "web", rel);
+      if (fs.existsSync(p)) {
+        return JSON.parse(fs.readFileSync(p, "utf8"));
+      }
+      throw new Error(`Unexpected 404 for ${rel}`);
+    },
+    async getBytes() { return null; },
+  };
+}
+
+describe("OLA-LC1 E2E Oracle: unhosted language journey (tzh, hch/Wixarika, amh)", () => {
+  it("D6_LC_zero_404_specs_for_unhosted_catalog_languages_tzh_hch_amh", async () => {
+    const requestedUrls = [];
+    const instrumentedFetch = async (url) => {
+      requestedUrls.push(String(url));
+      const rel = String(url).replace(/^\.?\//, "");
+      const diskPath = path.join(REPO_ROOT, "web", rel);
+      if (!fs.existsSync(diskPath)) {
+        throw new Error(`Unexpected speculative 404 fetch: ${url}`);
+      }
+      return { ok: true, json: async () => JSON.parse(fs.readFileSync(diskPath, "utf8")) };
+    };
+
+    const dlReqs = [];
+    const layer = createDataLayer({ source: diskJsonSource(dlReqs), cacheLimit: 16 });
+    for (const iso of ["tzh", "hch", "amh"]) {
+      await ensureSupportedLocaleAssetsLoaded({
+        loc: iso,
+        uiCache: new Map(),
+        felicesCache: new Map(),
+        fetchImpl: instrumentedFetch,
+      });
+      const bn = await layer.loadBookNames(iso);
+      const ui = await layer.loadUiCatalog(iso);
+      assert.equal(bn, null);
+      assert.equal(ui, null);
+    }
+
+    const forbidden = /(?:i18n|felices|book_names)\/(?:tzh|hch|amh)\.json/;
+    for (const u of [...requestedUrls, ...dlReqs]) {
+      assert.doesNotMatch(u, forbidden, `Speculative 404 request detected: ${u}`);
+    }
+  });
+
+  it("D3_D5_D7_single_flight_amh_english_bridge_and_reader_se_banner_continuity", async () => {
+    const seIndexPath = path.join(REPO_ROOT, "web/data/se_bridge_index.json");
+    const vbPath = path.join(REPO_ROOT, "web/data/vehicular_bridges.json");
+    const shards = Array.from({ length: 12 }, (_, idx) => {
+      const f = path.join(REPO_ROOT, `web/shards/region_${String(idx + 1).padStart(2, "0")}.json`);
+      return JSON.parse(fs.readFileSync(f, "utf8"));
+    });
+    const regionIdx = indexRegionShards(shards, { languages: [] });
+    assert.ok(searchLanguages(regionIdx, "Wixarika").some((x) => x.iso639_3 === "hch"));
+
+    let seFetches = 0;
+    const seFetch = async () => {
+      seFetches += 1;
+      await new Promise((r) => setTimeout(r, 10));
+      return { ok: true, json: async () => JSON.parse(fs.readFileSync(seIndexPath, "utf8")) };
+    };
+    const batch = await Promise.all(Array.from({ length: 6 }, () => loadSeBridgeIndexSingleFlight(seFetch)));
+    assert.equal(seFetches, 1);
+    const seIdx = batch[0];
+
+    await ensureVehicularBridgesLoaded(async () => ({
+      ok: true,
+      json: async () => JSON.parse(fs.readFileSync(vbPath, "utf8")),
+    }));
+    const amhBridge = resolveRegionalBridgeLanguage21({ lang: "amh" });
+    assert.equal(amhBridge.code, "en");
+    assert.notEqual(amhBridge.code, "fr");
+
+    const expectedIdx = { tzh: "179", hch: "60", amh: "639" };
+    for (const iso of ["tzh", "hch", "amh"]) {
+      const match = lookupSeBridgeForIso(seIdx, iso, { uiLocale: "es", regime: "R1", ooniSeStatus: "ok" });
+      const banner = renderScriptureEarthBridgeBannerHtml(match, { uiLocale: "es", langLabel: iso.toUpperCase() });
+      assert.match(banner, new RegExp(`https://scriptureearth\\.org/00spa\\.php\\?idx=${expectedIdx[iso]}`));
+
+      const viewport = {
+        attributes: {},
+        innerHTML: "",
+        setAttribute(k, v) { this.attributes[k] = String(v); },
+        querySelector() { return null; },
+      };
+      renderMostradorViewportFromState({
+        state: {
+          book: "JHN",
+          chapter: 1,
+          verse: 1,
+          lang: iso,
+          uiLocale: "es",
+          register: "normal",
+          lastNavResult: { status: STATUS.UNAVAILABLE, reason: "pack_not_found", chapter: null },
+          lastSeBridgeBannerHtml: banner,
+          lastDiglossicBridgeHtml: "",
+        },
+        escapeHtml: (s) => String(s),
+        getEl: (id) => (id === "bibleVerseViewport" ? viewport : null),
+        targetDoc: null,
+        i18nInstance: { locale: "es", t: (k) => k },
+        force: true,
+      });
+      assert.match(viewport.innerHTML, /data-se-bridge-reader-banner="true"/);
+      assert.match(viewport.innerHTML, new RegExp(`00spa\\.php\\?idx=${expectedIdx[iso]}`));
+    }
+  });
+
+  it("D8_D9_D4_humanized_gmis_summary_css_containment_and_263_labels", async () => {
+    const html = renderProgressiveTwoStrataDiglossicBridge({
+      lang: "tzh",
+      book: "JHN",
+      chapter: 1,
+      selectedVerse: 1,
+      register: "normal",
+      sovereignTier: "TIER_4_GMIS_CELF250",
+      macroRegion: 1,
+      bridgeVerses: { "1": "En el principio era el Verbo.", "3": "Todas las cosas por él fueron hechas." },
+      gmisRows: [
+        {
+          verse: 1,
+          c05_orig_text: "Ἐν ἀρχῇ",
+          c08_morph_code: "PREP N-DSF",
+          c13_nsm_65: "NSM_65:LN:67.65;CONCEPTICON:1505_BEGINNING|EVENT ACTION( )|SDBH:006642001001000|PRIM:TIEMPO CUANDO HAY LUZ[G0746]|CLICS3:START~BEGIN",
+        },
+        {
+          verse: 3,
+          c05_orig_text: "πάντα",
+          c08_morph_code: "CONJ",
+          c13_nsm_65: "FUNC:PREP|FUNC:CONJ|FUNC:REL",
+        },
+      ],
+    });
+    assert.match(html, /data-maternal-stratum="GMIS_SCAFFOLD"/);
+    assert.match(html, /data-epistemic-honesty="ZERO_SYNTHETIC_BIBLE"/);
+    const summaries = [...html.matchAll(/<summary[^>]*diglossic-foveal-summary[^>]*>([\s\S]*?)<\/summary>/g)].map((m) => m[1]);
+    assert.equal(summaries.length, 2, "Both verse 1 and verse 3 summaries must render");
+    assert.match(summaries[0], /Tiempo cuando hay luz/);
+    assert.doesNotMatch(
+      summaries[0],
+      /(?:NSM_65:|CONCEPTICON:|SDBH:|LN:\d|MACULA:|PRIM:|CLICS3:|FUNC:|EVENT\s+ACTION|OBJECT\s+SUBSTANCE|BEGINNING)/i,
+    );
+    assert.match(summaries[1], /Borrador comunitario/);
+    assert.doesNotMatch(summaries[1], /FUNC:/i);
+
+    const drawer = {
+      open: true,
+      attrs: {},
+      removeAttribute(k) { delete this.attrs[k]; },
+      addEventListener() {},
+    };
+    const corpusBtn = {
+      attrs: { "aria-expanded": "true" },
+      setAttribute(k, v) { this.attrs[k] = String(v); },
+    };
+    let hostClickHandler = null;
+    const windowHost = {
+      addEventListener(ev, fn) { if (ev === "click") hostClickHandler = fn; },
+    };
+    let navigatedLang = null;
+    const els = {
+      languagePickerDialog: drawer,
+      bibleLanguageAndRegisterDrawer: drawer,
+      sovereignCorpusLangBtn: corpusBtn,
+      polyglotRecycledListHost: windowHost,
+    };
+    bindCorpusPolyglotAndUiPreferences({
+      state: { activeWork: "biblia", lang: "es", uiLocale: "es", register: "normal", _packs24HydratedFromManifest: true },
+      dataLayer: null,
+      targetDoc: {},
+      getEl: (id) => els[id] || null,
+      navigate: async ({ lang }) => { navigatedLang = lang; },
+    });
+    assert.equal(typeof hostClickHandler, "function");
+    await hostClickHandler({ target: { getAttribute: (k) => (k === "data-corpus-lang" ? "tzh" : null) } });
+    assert.equal(navigatedLang, "tzh");
+    assert.equal(drawer.open, false);
+    assert.equal(corpusBtn.attrs["aria-expanded"], "false");
+
+    const css = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador.css"), "utf8");
+    assert.ok(gzipSync(Buffer.from(css, "utf8"), { level: 9 }).length <= 12288);
+    assert.match(css, /\.diglossic-parallel-row>\*[^}]*min-width:0/);
+    assert.match(css, /overflow-wrap:anywhere/);
+
+    const esJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "web/i18n/es.json"), "utf8"));
+    const enJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "web/i18n/en.json"), "utf8"));
+    assert.match(esJson.messages["corpus.verified.heading"], /\(262\)/);
+    assert.match(enJson.messages["corpus.verified.heading"], /\(262\)/);
+    assert.doesNotMatch(esJson.messages["corpus.verified.heading"], /\(100\)/);
+  });
+});
+}
+
+// === [scriptureearth_bridge.test.mjs] ===
+{
+const test = _imp0.default ?? _imp0;
+const assert = _imp1.default ?? _imp1;
+const fs = _imp2.default ?? _imp2;
+const path = _imp3.default ?? _imp3;
+const { fileURLToPath } = _imp4;
+const { SE_CAP_BITS, SE_NAV_BY_LOCALE, buildScriptureEarthUrl, formatSeCapabilityBadges, lookupSeBridgeForIso, resolveCanonicalIso3Candidates, shouldSurfaceSeBridge } = _imp5;
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..", "..");
+
+function dirSizeBytes(dir) {
+  let total = 0;
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, ent.name);
+    if (ent.isDirectory()) total += dirSizeBytes(full);
+    else if (ent.isFile()) total += fs.statSync(full).size;
+  }
+  return total;
+}
+
+test("S_SE1_02_macrolanguage_multi_rod_nav10_and_r3_r5_gate", () => {
+  const heCandidates = resolveCanonicalIso3Candidates("he");
+  assert.ok(heCandidates.includes("heb"));
+  assert.ok(resolveCanonicalIso3Candidates("pus").includes("pbt"));
+  assert.ok(resolveCanonicalIso3Candidates("ful").includes("fuf"));
+  assert.ok(resolveCanonicalIso3Candidates("sw").includes("swh"));
+  assert.ok(resolveCanonicalIso3Candidates("zh-Hant").includes("cmn"));
+
+  const tukMask = SE_CAP_BITS.SAB_TEXT | SE_CAP_BITS.APP | SE_CAP_BITS.MULTI_ROD | SE_CAP_BITS.YOUVERSION;
+
+  assert.equal(Object.keys(SE_NAV_BY_LOCALE).length, 12);
+  assert.equal(buildScriptureEarthUrl(2104, "ar"), "https://scriptureearth.org/00arb.php?idx=2104");
+  assert.equal(buildScriptureEarthUrl(2104, "ru"), "https://scriptureearth.org/00rus.php?idx=2104");
+  assert.equal(buildScriptureEarthUrl(2104, "es"), "https://scriptureearth.org/00spa.php?idx=2104");
+  assert.equal(buildScriptureEarthUrl(2104, "zh-Hans"), "https://scriptureearth.org/00cmn.php?idx=2104");
+  assert.equal(buildScriptureEarthUrl(2104, "hi"), "https://scriptureearth.org/00eng.php?idx=2104");
+
+  const externalOnlyMask = SE_CAP_BITS.VIDEO | SE_CAP_BITS.YOUVERSION | SE_CAP_BITS.GRN;
+  assert.equal(shouldSurfaceSeBridge({ mask: externalOnlyMask, regime: "R1" }), true);
+  assert.equal(shouldSurfaceSeBridge({ mask: externalOnlyMask, regime: "R3" }), false);
+  assert.equal(shouldSurfaceSeBridge({ mask: externalOnlyMask, regime: "R5" }), false);
+
+  assert.equal(shouldSurfaceSeBridge({ mask: tukMask, regime: "R5", ooniSeStatus: "ok" }), true);
+  assert.equal(shouldSurfaceSeBridge({ mask: tukMask, regime: "R5", ooniSeStatus: "blocked" }), false);
+
+  const mockIndex = { schema: "se-bridge-v1", items: { pbt: [915, SE_CAP_BITS.PDF_TEXT | SE_CAP_BITS.AUDIO], acm: [625, externalOnlyMask] } };
+  const match = lookupSeBridgeForIso(mockIndex, "pus", { uiLocale: "fa", regime: "R3" });
+  assert.ok(match && match.iso === "pbt" && match.hasDirectContent === true);
+  assert.ok(match.badges.includes("PDF") && match.badges.includes("Audio"));
+  assert.equal(lookupSeBridgeForIso(mockIndex, "acm", { uiLocale: "ar", regime: "R3" }), null);
+  assert.ok(formatSeCapabilityBadges(tukMask, "en").includes("Web Text"));
+});
+
+test("S_SE1_06_materialized_index_shards_budget_scott_offer_and_zero_secrets", () => {
+  const idxPath = path.join(ROOT, "web", "data", "se_bridge_index.json");
+  assert.ok(fs.existsSync(idxPath), "Missing web/data/se_bridge_index.json");
+  const idxBytes = fs.statSync(idxPath).size;
+  assert.ok(idxBytes <= 80_000, `se_bridge_index.json exceeds 80 KB budget: ${idxBytes} B`);
+
+  const idxRaw = fs.readFileSync(idxPath, "utf8");
+  assert.doesNotMatch(idxRaw, /\?key=[A-Za-z0-9]{16,}|SCRIPTUREEARTH_API_KEY\s*[:=]\s*["']?[A-Za-z0-9]{16,}/i);
+  const idx = JSON.parse(idxRaw);
+  assert.equal(idx.schema, "se-bridge-v1");
+  assert.ok(Object.keys(idx.items).length >= 3900, "Expected >= 3900 SE ISOs indexed");
+  const tuk = idx.items.tuk;
+  assert.ok(Array.isArray(tuk) && (tuk[1] & SE_CAP_BITS.SAB_TEXT) !== 0, "tuk must pick Iran SAB variant");
+
+  let totalAltCount = 0;
+  for (let i = 1; i <= 12; i += 1) {
+    const sp = path.join(ROOT, "web", "shards", `region_${String(i).padStart(2, "0")}.json`);
+    const shard = JSON.parse(fs.readFileSync(sp, "utf8"));
+    assert.ok(Array.isArray(shard.featured_languages) && shard.featured_languages.length > 0);
+    assert.ok(Array.isArray(shard.featured_languages[0]) && shard.featured_languages[0].length === 4, `Shard ${i} must preserve 4-tuple contract`);
+    assert.ok(shard.alt_names && typeof shard.alt_names === "object", `Shard ${i} missing alt_names`);
+    totalAltCount += Object.values(shard.alt_names).reduce((a, arr) => a + arr.length, 0);
+  }
+  assert.ok(totalAltCount >= 10_000, `Expected >= 10,000 deduplicated alt_names, got ${totalAltCount}`);
+
+  const csvPath = path.join(ROOT, "obras", "biblia", "campo", "scriptureearth_other_links_offer.csv");
+  const csvLines = fs.readFileSync(csvPath, "utf8").trim().split(/\r?\n/);
+  const lote1 = csvLines.filter((l) => l.startsWith("Lote1_Simplex24,"));
+  assert.equal(lote1.length, 22, `Expected exactly 22 Lote1 core Simplex PDFs missing on SE, got ${lote1.length}`);
+  for (const row of lote1) {
+    assert.match(row, /https:\/\/ekovoz\.github\.io\/pdf\/[^,]+\//);
+    assert.match(row, /https:\/\/archive\.org\/download\/ekovoz-open-bible-john-simplex-24\//);
+  }
+
+  const webBytes = dirSizeBytes(path.join(ROOT, "web"));
+  assert.ok(webBytes < 30_000_000, `web/ physical budget exceeded: ${webBytes} B >= 30,000,000 B`);
+});
+
+test("SLICE_MA_B05: drawer_study <= 1400 LOC, visible 5..18 word pager, native SE+OONI+vehicular_bridges banner", async () => {
+  const studyLoc = fs.readFileSync(path.join(ROOT, "web/mostrador/drawer_study.js"), "utf8").split(/\r?\n/).length;
+  assert.ok(studyLoc <= 1400, `drawer_study.js must be <= 1400 LOC (got ${studyLoc})`);
+
+  const { renderStudyWordPagerHtml } = await import("../../web/mostrador/estudio.js");
+  const pagerHtml = renderStudyWordPagerHtml({ page: 1, totalPages: 1, totalItems: 6, startIndex: 0, endIndex: 6, pageSize: 18, uiLocale: "es" });
+  assert.match(pagerHtml, /id="studyWordPagerBar"/);
+  assert.match(pagerHtml, /5–18/);
+
+  const { renderScriptureEarthBridgeBannerHtml } = await import("../../web/mostrador/polyglot_picker_view.js");
+  const seCard = renderScriptureEarthBridgeBannerHtml(
+    { iso: "pbt", url: "https://scriptureearth.org/00fas.php?idx=915", badges: ["PDF", "Audio"] },
+    { uiLocale: "es", langLabel: "Pashto", ooniSeStatus: "blocked", regime: "R4", hasVehicularBridges: true },
+  );
+  assert.match(seCard, /data-ooni-status="blocked"/);
+  assert.match(seCard, /data-vehicular-bridges="true"/);
+  assert.match(seCard, /Puentes regionales activos/);
+  assert.doesNotMatch(seCard, /datos\/#cobertura/);
+});
+}

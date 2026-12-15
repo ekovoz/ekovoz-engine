@@ -1,11 +1,5 @@
-// ============================================================================
-// web/datos/census_geo_explorer.js — Explorador Geográfico SIL (7,164 Lenguas)
-// Extraído de web/mostrador/polyglot_picker_view.js por costura LCOM4 (`D05-HIG18`).
-// Reside exclusivamente en Capa 2 (`/datos/#censo`, 0 B en arranque L1 `/`).
-// ============================================================================
-
 import { escapeHtml } from "../mostrador/bridge_and_chapter.js";
-import { hydrateOoniStateFromSnapshot, loadOoniReachabilitySnapshot } from "../mostrador/distribution_and_ooni_client.js";
+import { hydrateOoniStateFromSnapshot, loadOoniReachabilitySnapshot } from "../mostrador/data_layer_catalog.js";
 import {
   GEOGRAPHIC_MACRO_REGIONS,
   buildZeroTyping3LayerFunnel,
@@ -15,6 +9,12 @@ import {
   listLanguagesWindow,
   resolveMacroRegionId,
 } from "../mostrador/lang_funnel.js";
+
+// ============================================================================
+// web/datos/census_geo_explorer.js — Explorador Geográfico SIL (7,164 Lenguas)
+// Extraído de web/mostrador/polyglot_picker_view.js por costura LCOM4 (`D05-HIG18`).
+// Reside exclusivamente en Capa 2 (`/datos/#censo`, 0 B en arranque L1 `/`).
+// ============================================================================
 
 const MACRO_REGION_LABELS_ES = Object.freeze({
   1: "Américas · Mesoamérica y Andes",

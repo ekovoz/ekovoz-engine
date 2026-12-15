@@ -84,11 +84,11 @@ ekovoz/
 │   ├── masks.json                 # Máscaras calibradas milimétricamente
 │   └── plates_clean/              # Láminas normalizadas en escala de grises de 8 bits (300 DPI)
 ├── web/                           # SPA estática pura (`< 30 MB` con `0` exclusiones), capa aditiva `L1+L2` (`Aa · ES`, cromo unificado 3-obras `<= 700 px`), Maestro-Detalle 15-col y bóveda SSOT (262 ediciones en `packs_manifest.json` y `packs/`, 34 fuentes `.ttf.zst`)
-│   ├── index.html                 # Aplicación raíz con cromo L1 unificado (`#sovereignTopBar`, `#sovereignWorkActions`, `#btnOpenStudioLayer` -> Capa L2 `?layer=studio`, `#authenticityAuditDialog`), 262 ediciones + selector 7,164 lenguas, Brújula + Concordancia, Evangelios V2 (`4 Manuales`) y .hig-switch
-│   ├── mostrador.css              # Hoja L1 modular (`<= 12,288 B gz9`, `0 !important`, Temas + `.e2`) + `studio_layer.css` perezosa L2 (`<= 4,096 B gz9`)
+│   ├── index.html                 # Aplicación raíz con cromo L1 unificado (`#sovereignTopBar`, `#sovereignWorkActions`, `#languagePickerDialog`, `#authenticityAuditDialog`), 262 ediciones + selector 7,164 lenguas, Brújula 2-pasos + Concordancia y Evangelios V2
+│   ├── mostrador.css              # Hoja L1 modular (`<= 12,288 B gz9`, `0 !important`, Temas + `.e2`) sin CSS de pre-prensa L2
 │   ├── bible_constants.js         # Constantes SSOT proyectadas 1:1 desde Rust (xtask materialize)
-│   ├── mostrador/                 # Módulos ESM cohesionados LCOM4 (`work_shell_router.js`, `studio_layer_host.js`, `tanda_worker_wasm_exec.js`, `tanda_font_loader.js`, `data_layer_editorial.js`, `share_card_panel.js`, `offline_library_panel.js`, `integrity_certificate_panel.js`)
-│   ├── sw.js                      # Service Worker clásico Opt-In (`ekovoz-mostrador-v81`, `0 export`, espejo de `sw_routing_core.js`, fallback navigate)
+│   ├── mostrador/                 # 36 módulos ESM planos cohesionados (`<= 1,400 LOC/archivo`) + `web/datos/{sauvola_oracle,typography_lab}.js` perezosos en `/datos/`
+│   ├── sw.js                      # Service Worker clásico Opt-In (`ekovoz-mostrador-v85`, `0 export`, espejo de `sw_routing_core.js`, fallback navigate)
 │   ├── manifest.webmanifest       # Web App Manifest instalable
 │   ├── sitemap.xml                # Sitemap canónico 0-404 + sitemap_index.xml (HTML indexable, 0 archivos no-HTML)
 │   ├── pdf/                       # Hub /pdf/ con 24 hreflang + 262 cápsulas vehiculares indexables
@@ -419,12 +419,12 @@ Ekovoz implementa una arquitectura de telemetría y monitoreo **100% nativa en e
 
 ## 🧪 Suite de Pruebas Automatizadas
 
-El proyecto cuenta con `9` crates en Rust (incluyendo `crates/xtask/src/web_data/pericopes_and_sister_works.rs`) y `68` suites automatizadas en Node.js / Chrome Headless (`65` en `tests/web/` incl. `evangelios_v2*.test.mjs` y `state_store_v3ux.test.mjs` + `tests/sw_and_quine.test.mjs` + `tests/e2e/dom_gate.test.mjs` + `tests/e2e/cdp_real_browser.test.mjs`):
+El proyecto cuenta con `9` crates en Rust (incluyendo `crates/xtask/src/web_data/pericopes_and_sister_works.rs`) y `15` suites soberanas consolidadas en Node.js / Chrome Headless (`14` en `tests/web/` + `1` en `tests/e2e/cdp_real_browser.test.mjs`):
 
 ```powershell
-# Flujo HRV en 2 velocidades (< 15 s preflight + suites Node sin compilar Rust):
+# Flujo HRV en 2 velocidades (< 15 s preflight + 15 suites soberanas sin compilar Rust):
 # 1) Bucle rápido web/JS/DOM/contratos Fail-Collect (--skip-build + caché SHA-256)
-node tests/run_gate.mjs
+node tests/run_gate.mjs --all
 node scripts/preflight_fast.mjs --max-findings=30
 
 # 2) Cierre de Fase Rust (sin enlaces de integración pesada) y xtask sin wasm-crates
@@ -450,9 +450,9 @@ cargo run --release -j 1 -p xtask -- build-web-data --no-pdf
 cargo run --release -p xtask -- verify-eight-locks --lang es
 cargo run --release -p xtask -- translate-modernize --lang es --dual-anchor
 
-# Ejecutar las 65 suites web del mostrador/Tribunal fuera de web/ y las compuertas E2E Headless
-node tests/no_process_runner.mjs
-node --test tests/e2e/dom_gate.test.mjs tests/sw_and_quine.test.mjs tests/e2e/cdp_real_browser.test.mjs
+# Ejecutar las 14 suites web del mostrador/Tribunal y la suite E2E Headless CDP
+node tests/no_process_runner.mjs --skip-build
+node --test tests/e2e/cdp_real_browser.test.mjs
 
 # Rayos-X binarios WASM (< 52 KB) y guardas estrictas de superficie/debris en Ortho + Nexus
 `ortho` wasm-xray web/wasm/ekovoz_player_wasm.wasm --max-combined-bytes 52000 --top-monomorphs
@@ -483,4 +483,4 @@ cargo run -p xtask -- verify-traceability
 - **Contenedor Sellado `.ekpack` (`EV3\x01` + `EKPACK-V3-MANIFEST` + `sign_domain_separated` + `codec_id = 2` `Zstd-22` `PAX v2` + `flags & 0x20` CJK + `meta_zstd_sha256_hex`) + `web/ < 30 MB` + `/packs/`:** Acceso `HTTP 206 Range` (sonda `96 KiB` `0..98303`) sin preflight CORS ni árbol `dist_federation` heredado (`0` `tarjeta.jpg`) sobre `262` packs activos en `packs_manifest.json` (`262` `.ekpack` en `packs/`; `0` `\` USFM crudas, `book_epistemic_tiers` `17 B`), PWA clásico `web/sw.js` (`ekovoz-mostrador-v81`, `sw_routing_core.js`, `0` `export`), kernel frío `no_std` `ekovoz_player_wasm.wasm` (`43,591 B <= 52,000 B`, `0` custom sections; `qr_stream_receiver_wasm` archivado en crates) + worker PDF `ekovoz_typeset_worker.wasm` (`1,859,977 B < 2.0 MB`) con `SHA-256` Authenticate-then-Decompress pre-Zstd + `CRC-32` + `Ed25519` fail-closed, bóveda ACID `IndexedDB` `ekovoz_vault_v2` [`vault_indexeddb.js`] (`v3 SIEVE <= 24`, `Blob.slice` incl. `matrix_tier0.ekpack`) y Quine HTML `66` libros.
 - **Tipografía Universal `GSUB/GPOS/BiDi` de `31` Escrituras Canónicas (`<= 14 MB` Techo WASM / `<= 8 MB` Arena, `StreamingPdfSession` `Identity-H` `#[repr(C)] PDFS` + `EditionRenderSpec` `14+2` + `17/18` Evangelios V2 con colofón dual en portada) + Oráculo `MTF³` `hayro 300 DPI` + `Sauvola`:** `34` fuentes `.ttf.zst` en `/packs/fonts/` (`36` archivos, `10.91 MiB`) y paquete offline verificable `ekovoz_fonts_bundle_v1.ekfonts` (`EKF1`, `5,553,019 B`) con verificación `SHA-256` Pre-Zstd al poblar `IndexedDB` y `@font-face` (`data:font/ttf;base64`) embebido 100% offline en Quine HTML y Tanda (`31` primarias + `3` secundarias, runs UAX #24 tri-script `/F1↔/F2↔/F4`, `0%` Tofu `Hant` `NotoSansTC`, `UAX #29` aksharas + `UAX #14` Kinsoku), `0` `/WinAnsiEncoding`, `Dosis 3` streaming `16/16` tandas, `93` clases $\mathcal{Q}_{31}$ (`31 × 3`) y oráculo `hayro 300 DPI` multipágina en `verify-eight-locks` ($\Delta\chi = 0$).
 - **Puente Diglósico en Vista Única XOR, Exclusividad `CPLP` y Cascada Bimodal `CascadePatchV2` `L1–L5` (`D9..D14-V2K`, `D2/D4-V2LB`, `D8-V2LE`, `ARB-EKOVOZ-112..121`):** Proyección XOR de `1` vista en `#bibleVerseViewport`, taller desbloqueado en `24` lenguas sin respaldo silencioso a `stp`, `content-visibility: auto` en Salmo 119 (`176` vv., `~1,064` palabras en `estudio.js`), segmentación silábica Unicode (`~150 WPM` / `39 bits/s`), semirretículo $\Delta_{L1} > \Delta_{L2} > \Delta_{L3}$ vivo (`< 2 ms`) + `ekovoz-cli -- apply-cascade`, tabla nibble $O(1)$ de `7,164` lenguas vivas `ISO 639-3` con exclusividad `CPLP` (`countries.iter().all(...)`), `0` escritura a `portal_publico/`, aislamiento `TempWorkspaceSandbox` RAII (`0` mutaciones en working tree), `no_process_runner.mjs --all` + CDP `RealBrowser` y `verify-traceability` AST (`syn::visit::Visit`) 100% solo lectura.
-- **V3 Ronda 4–R13 + Plan HIG3–HIG19 (`ARB-EKOVOZ-161`, `$0.00/mes`):** Arquitectura ortogonal en `3` planos (`L1 /` ↔ `L2 /datos/` `5` acordeones ↔ `CLI-only`), `#languagePickerDialog` (`<= 12` en DOM L1), Brújula en `8` bloques (`Cowan <= 8.0`), `.workspace-grid`, `census_geo_explorer.js` zero-404, `mostrador.css` (`<= 12,288 B gz9`), `evangelios_v2_boot.js` (`<= 14,600 B gz9`), `web/ <= 30,000,000 B`, `/pdf/` RTL `<bdi dir="ltr">` balanceado, oráculos `ergos` no-vacuos y `0` violaciones `ortho debris --strict`.
+- **V3 Plan HIG20 (`WAVE-HIG20-A/B`, `ARB-EKOVOZ-163`, `$0.00/mes`):** Arquitectura limpia en dos planos web + CLI (`L1 /` lector humano ↔ `L2 /datos/` `6` acordeones incl. pre-prensa `#tipografia` + laboratorio tipográfico/Sauvola ↔ `CLI-only`), `36` módulos planos en `web/mostrador/`, purga de 14 ghost DOM IDs + Quine/Sneakernet L1, Brújula en 2 pasos, descarga sin conexión unificada, impresión Configurar -> Previsualizar -> Descargar con Refugio de Bolsillo y 80 bloques, Ed25519 fail-closed, `mostrador.css` (`<= 12,288 B gz9`), `evangelios_v2_boot.js` (`<= 14,600 B gz9`), `web/ <= 30,000,000 B`, `15` suites soberanas, `4` giras `ergos` (`<= 8` actos) y `0` violaciones `ortho debris --strict`.

@@ -150,7 +150,6 @@
     "mostrador.door.print": "打印",
     "mostrador.door.improve": "工坊",
     "mostrador.door.share": "分享",
-    "mostrador.offline.save_cta": "导出便携式 HTML 副本 (USB / 蓝牙)",
     "felices.paperA4": "A4",
     "felices.paperSubA4": "World 94%",
     "felices.paperCarta": "Letter / Carta",
@@ -174,7 +173,7 @@
     "print.subtab.imposition": "2. 折页",
     "workshop.subtab.patch": "1. Suggest",
     "workshop.subtab.ladder": "2. To review",
-    "workshop.subtab.audit": "3. Send",
+    "workshop.subtab.audit": "2. Send",
     "improve.subtitle": "Anonymous community contribution · No account required",
     "improve.kind_label": "Target:",
     "improve.kind_verse": "Biblical verse / Strong root",
@@ -209,7 +208,6 @@
     "felices.foldingGuideSummary": "折叠指南、光学传输与联系",
     "study.diachronic_summary": "查看本章 1909 → 21 世纪的替换",
     "print.fontSizeLabel": "字号 (pt)：",
-    "print.btn.photocopy3gen": "测试复印清晰度（第 3 代）",
     "share.btn.copyLink": "复制此经文的直接链接",
     "share.btn.verifySig": "验证真实的编辑签名",
     "felices.closeBtn": "关闭",
@@ -360,6 +358,9 @@
     "evangelios.studyNotes4nBtn": "背面笔记页",
     "mostrador.door.offline": "Offline",
     "corpus.open_census": "在数据页浏览完整世界语言名录（7,164） →",
-    "mostrador.door.more": "更多"
+    "mostrador.door.more": "更多",
+    "picker.ontology.ui": "界面语言",
+    "picker.ontology.edition": "阅读版本",
+    "picker.ontology.script": "文字与拼写"
   }
 }

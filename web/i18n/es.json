@@ -150,7 +150,6 @@
     "mostrador.door.print": "Imprimir",
     "mostrador.door.improve": "Taller",
     "mostrador.door.share": "Compartir",
-    "mostrador.offline.save_cta": "Exportar copia HTML portable (USB / Bluetooth)",
     "felices.paperA4": "A4",
     "felices.paperSubA4": "Mundo 94%",
     "felices.paperCarta": "Carta / Letter",
@@ -174,7 +173,7 @@
     "print.subtab.imposition": "2. Papel y doblado",
     "workshop.subtab.patch": "1. Sugerir",
     "workshop.subtab.ladder": "2. Por revisar",
-    "workshop.subtab.audit": "3. Enviar",
+    "workshop.subtab.audit": "2. Enviar",
     "improve.subtitle": "Aporte comunitario anónimo · Sin cuenta ni correo",
     "improve.kind_label": "Objetivo:",
     "improve.kind_verse": "Versículo bíblico / Raíz Strong",
@@ -191,7 +190,7 @@
     "improve.apply_cascade": "Aplicar mejora a la cascada",
     "improve.lock8_badge": "Validación estructural (Candado 8):",
     "improve.celf_active_title": "Escalera Activa 250 (#{rank}/250 · 30 Horas · Guía silenciosa)",
-    "study.subtab.calibrate": "3. Raíces",
+    "study.subtab.calibrate": "3. Raíces y época",
     "rosetta.filter.roots": "1. Raíces Consonánticas Semíticas",
     "rosetta.filter.cognates": "2. Puente Cognado LXX ↔ MT",
     "rosetta.filter.divergence": "8. Reglas de Divergencia Bicanónica",
@@ -209,7 +208,6 @@
     "felices.foldingGuideSummary": "Guía de plegado, transferencia óptica y contacto",
     "study.diachronic_summary": "Ver sustituciones 1909 → Siglo XXI en este capítulo",
     "print.fontSizeLabel": "Tamaño de letra (pt):",
-    "print.btn.photocopy3gen": "Probar legibilidad en fotocopia (3.ª generación)",
     "share.btn.copyLink": "Copiar enlace directo a este pasaje",
     "share.btn.verifySig": "Verificar firma editorial auténtica",
     "felices.closeBtn": "Cerrar",
@@ -360,6 +358,9 @@
     "evangelios.studyNotes4nBtn": "Notas atrás (más grueso)",
     "mostrador.door.offline": "Sin conexión",
     "corpus.open_census": "Explorar censo completo (7,164) en Datos →",
-    "mostrador.door.more": "Más"
+    "mostrador.door.more": "Más",
+    "picker.ontology.ui": "Idioma de pantalla",
+    "picker.ontology.edition": "Edición de lectura",
+    "picker.ontology.script": "Escritura y ortografía"
   }
 }

@@ -150,7 +150,6 @@
     "mostrador.door.print": "In PDF",
     "mostrador.door.improve": "Góp ý dịch",
     "mostrador.door.share": "Chia sẻ",
-    "mostrador.offline.save_cta": "Xuất bản HTML ngoại tuyến (USB / Bluetooth)",
     "felices.paperA4": "A4",
     "felices.paperSubA4": "World 94%",
     "felices.paperCarta": "Letter / Carta",
@@ -174,7 +173,7 @@
     "print.subtab.imposition": "2. Khổ giấy & gấp sách",
     "workshop.subtab.patch": "1. Suggest",
     "workshop.subtab.ladder": "2. To review",
-    "workshop.subtab.audit": "3. Send",
+    "workshop.subtab.audit": "2. Send",
     "improve.subtitle": "Anonymous community contribution · No account required",
     "improve.kind_label": "Target:",
     "improve.kind_verse": "Biblical verse / Strong root",
@@ -209,7 +208,6 @@
     "felices.foldingGuideSummary": "Folding Guide, Optical Transfer & Contact",
     "study.diachronic_summary": "View 1909 → 21st Century substitutions in this chapter",
     "print.fontSizeLabel": "Cỡ chữ (pt):",
-    "print.btn.photocopy3gen": "Kiểm tra độ nét khi photocopy",
     "share.btn.copyLink": "Sao chép liên kết đoạn này",
     "share.btn.verifySig": "Xác minh chữ ký gốc",
     "felices.closeBtn": "Close",
@@ -360,6 +358,9 @@
     "evangelios.studyNotes4nBtn": "Back notes (thicker)",
     "mostrador.door.offline": "Offline",
     "corpus.open_census": "Xem danh mục đầy đủ (7.164 ngôn ngữ) tại Dữ liệu →",
-    "mostrador.door.more": "Thêm"
+    "mostrador.door.more": "Thêm",
+    "picker.ontology.ui": "Ngôn ngữ màn hình",
+    "picker.ontology.edition": "Bản đọc",
+    "picker.ontology.script": "Chữ viết và chính tả"
   }
 }

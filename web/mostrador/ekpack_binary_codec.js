@@ -1,14 +1,10 @@
+import { SOVEREIGN_ED25519_PUBLIC_KEY_HEX, verifyEd25519ManifestSignature, verifyEd25519ManifestSignatureWebCrypto } from "./data_layer_wasm_codecs.js";
+
 // ============================================================================
 // web/mostrador/ekpack_binary_codec.js — Códec Binario Puro `.ekpack` V3 (`EV3\x01`),
 // RFC 8878/9659 Zstd Acotado, SHA-256 FIPS 180-4 y Verificación Pre-Zstd
 // (`SLICE-EKO-V2LEA-05` · Extracción LCOM4 `C1` desde `offline_mesh.js`)
 // ============================================================================
-
-import {
-  SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
-  verifyEd25519ManifestSignature,
-  verifyEd25519ManifestSignatureWebCrypto,
-} from "./ed25519_field_math.js";
 
 export const EKPACK_SEEKABLE_MAGIC = 0x8f92eab1;
 const EKPACK_CODEC_FSST_ZSTD = 2;

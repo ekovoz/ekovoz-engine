@@ -150,7 +150,6 @@
     "mostrador.door.print": "Cetak",
     "mostrador.door.improve": "Bengkel",
     "mostrador.door.share": "Bagikan",
-    "mostrador.offline.save_cta": "Ekspor salinan HTML portabel (USB / Bluetooth)",
     "felices.paperA4": "A4",
     "felices.paperSubA4": "World 94%",
     "felices.paperCarta": "Letter / Carta",
@@ -174,7 +173,7 @@
     "print.subtab.imposition": "2. Tata Lipat",
     "workshop.subtab.patch": "1. Suggest",
     "workshop.subtab.ladder": "2. To review",
-    "workshop.subtab.audit": "3. Send",
+    "workshop.subtab.audit": "2. Send",
     "improve.subtitle": "Anonymous community contribution · No account required",
     "improve.kind_label": "Target:",
     "improve.kind_verse": "Biblical verse / Strong root",
@@ -209,7 +208,6 @@
     "felices.foldingGuideSummary": "Panduan lipat, transfer optik & kontak",
     "study.diachronic_summary": "Lihat penggantian 1909 → abad ke-21 di pasal ini",
     "print.fontSizeLabel": "Ukuran huruf (pt):",
-    "print.btn.photocopy3gen": "Uji keterbacaan fotokopi (generasi ke-3)",
     "share.btn.copyLink": "Salin tautan langsung ke perikop ini",
     "share.btn.verifySig": "Verifikasi tanda tangan editorial asli",
     "felices.closeBtn": "Tutup",
@@ -360,6 +358,9 @@
     "evangelios.studyNotes4nBtn": "Catatan di balik halaman",
     "mostrador.door.offline": "Offline",
     "corpus.open_census": "Jelajahi sensus lengkap (7.164) di Data →",
-    "mostrador.door.more": "Lainnya"
+    "mostrador.door.more": "Lainnya",
+    "picker.ontology.ui": "Bahasa layar",
+    "picker.ontology.edition": "Edisi bacaan",
+    "picker.ontology.script": "Aksara dan ejaan"
   }
 }

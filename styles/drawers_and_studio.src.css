@@ -832,10 +832,6 @@
     cursor: pointer;
   }
 
-  .quine-heading {
-    font-size: 1.25rem;
-  }
-
   .onomasticon-source-banner {
     margin: .3rem 0;
     font-size: .75rem;
@@ -867,31 +863,6 @@
     border: 1px solid color-mix(in srgb, var(--accent-amber) 45%, var(--card-border));
     background: color-mix(in srgb, var(--accent-amber) 12%, var(--cb));
     font-size: .8rem;
-  }
-
-  .photocopy-unified-card {
-    gap: .55rem;
-    margin-top: .65rem;
-    padding-top: .5rem;
-    border-top: var(--bd1);
-  }
-
-  .photocopy-segmented-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .25rem;
-  }
-
-  .photocopy-seg-btn {
-    flex: 1 0 auto;
-    font-size: .76rem;
-    padding: .28rem .5rem;
-  }
-
-  .photocopy-preview-img {
-    max-width: 100%;
-    height: auto;
-    display: block;
   }
 
   .compass-search-row {
@@ -974,9 +945,9 @@
   }
 
   #appearancePopover:not([hidden]) {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 6px);
+    position: fixed;
+    right: 8px;
+    top: 56px;
     left: auto;
     width: min(340px, calc(100vw - 16px));
     z-index: 80;
@@ -987,35 +958,50 @@
   }
 
   #languagePickerDialog {
-    width: min(620px, calc(100vw - 24px));
-    max-height: min(82dvh, 720px);
+    width: min(620px, calc(100vw - 16px));
+    max-width: calc(100vw - 16px);
+    max-inline-size: calc(100vw - 16px);
+    max-height: min(84dvh, 720px);
     padding: .85rem;
     border-radius: 16px;
     border: var(--bd1);
     background: var(--cb);
     color: var(--tp);
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  #languagePickerDialog :is(div, section, input, select) {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .picker-ontology-group {
+    padding: .45rem 0;
+    border-bottom: 1px solid var(--bd1-color, var(--accent-secondary-border));
+  }
+
+  .picker-ontology-group:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
   }
 
   #languagePickerDialog::backdrop {
     background: rgba(15, 13, 10, .48);
   }
 
+  #activeRegisterModeBadge,
   .passive-register-indicator {
     display: inline-flex;
     align-items: center;
-    padding: .14rem .45rem;
-    border-radius: 99px;
-    border: 1px solid var(--bd1-color, var(--accent-secondary-border));
-    background: var(--s2);
-    font-size: .74rem;
+    min-height: auto;
+    min-width: auto;
+    padding: 0 .25rem;
+    border: 0;
+    background: transparent;
+    font-size: .78rem;
     color: var(--text-secondary);
-  }
-
-  .direct-14-plus-2-bar {
-    display: flex;
-    flex-direction: column;
-    gap: .4rem;
-    width: 100%;
   }
 
   .tech-details>summary {
@@ -1211,21 +1197,6 @@
     padding-bottom: 0;
   }
 
-  .ek-iso-tag {
-    display: inline-flex;
-    align-items: center;
-    padding: .08rem .35rem;
-    border-radius: 6px;
-    border: 1px solid var(--badge-border);
-    background: var(--badge-bg);
-    color: var(--badge-text);
-    font-size: .7rem;
-    font-weight: 700;
-    letter-spacing: .03em;
-    text-transform: uppercase;
-    margin-inline-end: .28rem;
-  }
-
   #bibleKindleConfigurator>label:first-child {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -1253,7 +1224,7 @@
 
   dialog[open],
   .apple-sheet {
-    max-inline-size: min(92vw, 420px);
+    max-inline-size: min(calc(100vw - 16px), 420px);
     box-sizing: border-box;
   }
 
@@ -1264,6 +1235,12 @@
   summary {
     min-height: 48px;
     min-width: 48px;
+  }
+
+  .sr-only button,
+  .sr-only select {
+    min-width: 0;
+    min-height: 0;
   }
 
   input[type="range"] {
@@ -1308,6 +1285,7 @@
   }
 
   @media (max-width: 1023px) {
+    body[data-mobile-sheet-open="true"] .top-bar-frame,
     body[data-mobile-sheet-open="true"] #sovereignTopBar,
     body[data-mobile-sheet-open="true"] #sovereignWorkActions {
       visibility: hidden;

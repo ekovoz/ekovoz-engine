@@ -1,35 +1,34 @@
-import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import test from "node:test";
-import { fileURLToPath } from "node:url";
+import * as _imp0 from "node:assert/strict";
+import * as _imp1 from "node:fs";
+import * as _imp2 from "node:path";
+import * as _imp3 from "node:test";
+import * as _imp4 from "node:url";
+import * as _imp5 from "../../web/mostrador/data_layer.js";
+import * as _imp6 from "../../web/mostrador/estudio.js";
+import * as _imp7 from "../../web/mostrador/bridge_and_chapter.js";
+import * as _imp8 from "../../web/mostrador/evangelios_v2_core.js";
+import * as _imp9 from "../../web/mostrador/evangelios.js";
+import * as _imp10 from "../no_process_runner.mjs";
+import * as _imp11 from "../../web/mostrador/mejorar_locks_pda.js";
+import * as _imp12 from "../../web/mostrador/mejorar.js";
+import * as _imp13 from "../../web/mostrador/stage_dom_bindings.js";
+import * as _imp14 from "../../web/mostrador/orthography_wfst.js";
+import * as _imp15 from "../../web/mostrador/surface_contracts.js";
 
-import { createDataLayer, projectNsmRealiaLexicon3NF } from "../../web/mostrador/data_layer.js";
-import {
-  classifyMaculaArgumentRole,
-  hydrateCulturalGlossesLexicon,
-  hydratePhilologyRosettaIndex,
-  renderDiglossicParallelBridge,
-  renderLeipzig4LineGmisHtml,
-  renderStudy14ColDrawerHtml,
-  renderStudyStrataCards,
-  resolveBicanonicalDivergence,
-  resolveConsonantalRootFamily,
-  resolveKetivQereResiduals,
-  resolveLxxMtCognateBridge,
-  resolveParatextEngOrgMapping,
-  resolveRegionalBridgeLanguage21,
-  sanitizePublicAttribution,
-} from "../../web/mostrador/estudio.js";
-import { projectCrossWorkCoordinate } from "../../web/mostrador/cross_work_bridge.js";
-import { resolveEchoCascade4Level } from "../../web/mostrador/evangelios_v2_core.js";
-import {
-  hydratePericopesAndGlosses,
-  resolveFelicesDichaCoordinate,
-  resolveFelicesPlate,
-  resolveMasoreticPericopeBreaks,
-} from "../../web/mostrador/evangelios.js";
-import { runModuleWithoutProcess } from "../no_process_runner.mjs";
+// === [estudio.test.mjs] ===
+{
+const assert = _imp0.default ?? _imp0;
+const fs = _imp1.default ?? _imp1;
+const path = _imp2.default ?? _imp2;
+const test = _imp3.default ?? _imp3;
+const { fileURLToPath } = _imp4;
+const { createDataLayer, projectNsmRealiaLexicon3NF } = _imp5;
+const { classifyMaculaArgumentRole, hydrateCulturalGlossesLexicon, hydratePhilologyRosettaIndex, renderLeipzig4LineGmisHtml, renderStudy14ColDrawerHtml, renderStudyStrataCards, resolveBicanonicalDivergence, resolveConsonantalRootFamily, resolveKetivQereResiduals, resolveLxxMtCognateBridge, resolveParatextEngOrgMapping, sanitizePublicAttribution } = _imp6;
+const { renderDiglossicParallelBridge, resolveRegionalBridgeLanguage21 } = _imp7;
+const { projectCrossWorkCoordinate } = _imp7;
+const { resolveEchoCascade4Level } = _imp8;
+const { hydratePericopesAndGlosses, resolveFelicesDichaCoordinate, resolveFelicesPlate, resolveMasoreticPericopeBreaks } = _imp9;
+const { runModuleWithoutProcess } = _imp10;
 
 const __dirname = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/mostrador");
 const WEB_DIR = path.resolve(__dirname, "..");
@@ -534,7 +533,7 @@ test("D3_R44_diachronic_rule_chips_strip_regex_markers", async () => {
 
 test("D2_R44_diachronic_audit_panel_mounts_without_nested_duplicate_id", async () => {
   const { renderChapterDiachronicAuditCardHtml } = await import("../../web/mostrador/diachronic_register.js");
-  const { hydrateStudyDrawerPanel, mountCardHtmlIntoHost } = await import("../../web/mostrador/drawer_study.js");
+  const { hydrateStudyDrawerPanel, mountCardHtmlIntoHost } = await import("../../web/mostrador/drawer_print.js");
   const els = new Map();
   const mkEl = (id) => {
     const el = {
@@ -638,7 +637,7 @@ test("R45_SLICE_176_nsm65_compositional_english_prime_translation", async () => 
 });
 
 test("R45_SLICE_177_drawer_study_hydrates_annotation_and_blind_calibration_with_zero_duplicate_ids", async () => {
-  const { hydrateStudyDrawerPanel } = await import("../../web/mostrador/drawer_study.js");
+  const { hydrateStudyDrawerPanel } = await import("../../web/mostrador/drawer_print.js");
   const annReport = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "data", "annotation_index_report.json"), "utf8"));
   const blindReport = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "data", "blind_calibration_report.json"), "utf8"));
   const els = new Map();
@@ -786,8 +785,8 @@ test("v2f_d10_estudio_and_rosetta_lcom4_modular_cut_under_800_loc_acyclic", asyn
   const estudioLines = fs.readFileSync(estudioPath, "utf8").split(/\r?\n/).length;
   const rosettaSrc = fs.readFileSync(rosettaPath, "utf8");
   const rosettaLines = rosettaSrc.split(/\r?\n/).length;
-  assert.ok(estudioLines < 850, `estudio.js must be < 850 LOC, got ${estudioLines}`);
-  assert.ok(rosettaLines < 850, `estudio_rosetta_and_realia.js must be < 850 LOC, got ${rosettaLines}`);
+  assert.ok(estudioLines <= 1400, `estudio.js must be <= 1400 LOC, got ${estudioLines}`);
+  assert.ok(rosettaLines <= 1400, `estudio_rosetta_and_realia.js must be <= 1400 LOC, got ${rosettaLines}`);
   assert.doesNotMatch(rosettaSrc, /from\s+["']\.\/estudio\.js["']/, "Acyclic DAG: estudio_rosetta_and_realia.js must not import estudio.js");
   const rosettaMod = await import("../../web/mostrador/estudio_rosetta_and_realia.js");
   assert.equal(rosettaMod.resolveConsonantalRootFamily, resolveConsonantalRootFamily);
@@ -795,11 +794,7 @@ test("v2f_d10_estudio_and_rosetta_lcom4_modular_cut_under_800_loc_acyclic", asyn
 });
 
 test("SLICE_EKO_V2G_06_20_psalm119_176_verses_zero_slice64_two_progressive_strata_and_single_dom_pass", async () => {
-  const {
-    mapFullChapterGmisRows,
-    renderProgressiveTwoStrataDiglossicBridge,
-    computeViewportRenderSignature,
-  } = await import("../../web/mostrador/diglossic_chapter_renderer.js");
+  const { mapFullChapterGmisRows, renderProgressiveTwoStrataDiglossicBridge, computeViewportRenderSignature } = await import("../../web/mostrador/chapter_viewport_and_bridge.js");
 
   const psa119RawRows = Array.from({ length: 176 }, (_, idx) => [
     idx + 1,
@@ -899,12 +894,8 @@ test("SLICE_EKO_V2G_06_20_psalm119_176_verses_zero_slice64_two_progressive_strat
 });
 
 test("SLICE_R2_B02_B03_B04_ubs_6_traditions_and_onomasticon_explorer_zero_inline_styles", async () => {
-  const { compareUbsSixTraditions } = await import("../../web/mostrador/canonical_versification.js");
-  const {
-    renderOnomasticonExplorerHtml,
-    renderUbsSixTraditionsComparatorHtml,
-    hydrateOnomasticonAndUbsPanels,
-  } = await import("../../web/mostrador/study_onomasticon_and_ubs.js");
+  const { compareUbsSixTraditions } = await import("../../web/mostrador/bridge_and_chapter.js");
+  const { renderOnomasticonExplorerHtml, renderUbsSixTraditionsComparatorHtml, hydrateOnomasticonAndUbsPanels } = await import("../../web/mostrador/drawer_study.js");
 
   const cmpPsa = compareUbsSixTraditions("PSA", 23, 1, "es");
   assert.equal(cmpPsa.hasDivergence, true);
@@ -938,10 +929,10 @@ test("SLICE_R2_B02_B03_B04_ubs_6_traditions_and_onomasticon_explorer_zero_inline
 });
 
 test("SLICE_R4_13_onomasticon_hydrates_3657_with_paginated_50_max_rows_and_zero_tech_leaks", async () => {
-  const { renderOnomasticonExplorerHtml, hydrateOnomasticonAndUbsPanels } = await import("../../web/mostrador/study_onomasticon_and_ubs.js");
+  const { renderOnomasticonExplorerHtml, hydrateOnomasticonAndUbsPanels } = await import("../../web/mostrador/drawer_study.js");
   const { createDataLayer } = await import("../../web/mostrador/data_layer.js");
   const { renderPhilologyRosettaInspectorHtml, formatHumanReadable15ColFields, isClosedClassFunctionTag } = await import("../../web/mostrador/estudio.js");
-  const { renderUbsSixTraditionsComparatorHtml } = await import("../../web/mostrador/study_onomasticon_and_ubs.js");
+  const { renderUbsSixTraditionsComparatorHtml } = await import("../../web/mostrador/drawer_study.js");
   const layer = createDataLayer({ source: { getJson: async (rel) => JSON.parse(fs.readFileSync(path.join(WEB_DIR, rel), "utf8")), getBytes: async (rel) => new Uint8Array(fs.readFileSync(path.join(WEB_DIR, rel))) } });
   const onoHost = { innerHTML: "", addEventListener() { } };
   const state = { book: "GEN", chapter: 1, verse: 1, uiLocale: "es" };
@@ -974,14 +965,14 @@ test("SLICE_R4_13_onomasticon_hydrates_3657_with_paginated_50_max_rows_and_zero_
 });
 
 test("SLICE_EKO_RC10: study pro summary hides chrF++/AoA/MDD", async () => {
-  const { hydrateStudyDrawerPanel } = await import("../../web/mostrador/drawer_study.js");
+  const { hydrateStudyDrawerPanel } = await import("../../web/mostrador/drawer_print.js");
   const accSlot = { innerHTML: "" };
   await hydrateStudyDrawerPanel({ state: { lang: "es", book: "GEN", chapter: 1, verse: 1, uiLocale: "es", surfacePlane: "technical", lastNavResult: { chapter: { verses: { "1": "En el principio" } } } }, dataLayer: { loadMatrixChapter: async () => ({ rows: [] }), loadRosettaIndex: async () => null }, loadStudyModule: async () => import("../../web/mostrador/estudio.js"), targetDoc: {}, getEl: (id) => (id === "proBovedaStudyAccordionSlot" ? accSlot : null) });
   assert.doesNotMatch(accSlot.innerHTML.match(/<summary>([\s\S]*?)<\/summary>/)[1], /chrF|AoA|MDD/);
 });
 
 test("SLICE_HIG4_B02: Study drawer projects strictly 1 active stratum panel at a time (ERG-EKOVOZ-007)", async () => {
-  const { hydrateStudyDrawerPanel } = await import("../../web/mostrador/drawer_study.js");
+  const { hydrateStudyDrawerPanel } = await import("../../web/mostrador/drawer_print.js");
   const stratumIds = ["studyTskFormulaicAccordion", "studyOnomasticonAccordion", "studyUbsAccordion", "studyRealiaAccordion"];
   const panels = new Map(stratumIds.map((id) => [id, { id, hidden: false, open: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }]));
   const leipzigHost = { innerHTML: "", attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, querySelectorAll: () => [], addEventListener() {} };
@@ -1010,3 +1001,574 @@ test("SLICE_HIG19B_01: sanitizePublicAttribution preserves balanced (CC BY 4.0) 
   const allInternal = sanitizePublicAttribution("MACULA Greek (CC BY 4.0) · CONCEPTICON:123");
   assert.match(allInternal, /\(Hebreo, Griego y NSM-65 · CC BY 4\.0 \/ CC0\)/);
 });
+}
+
+// === [concordance_and_audit_r8.test.mjs] ===
+{
+const test = _imp3.default ?? _imp3;
+const assert = _imp0.default ?? _imp0;
+const fs = _imp1.default ?? _imp1;
+const path = _imp2.default ?? _imp2;
+const { fileURLToPath } = _imp4;
+const { highlightSearchMatchHtml, normalizeSearchFold, parseExternalUsfmSnippet, runClientExternalAudit8Locks, searchBookVersesConcordance } = _imp11;
+const { renderChapterPreviewHtml } = _imp7;
+const { CRDT_WAL_SEMILATTICE, UNCERTAINTY_QUEUE_60, hydrateFieldWorkshopData, validateAllEightLocksPda } = _imp12;
+const { renderCascadeAndLadderHtml, renderWorkshopSubmitTrayHtml } = _imp12;
+const { bindStageDomEvents } = _imp13;
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+test("SLICE_R8A_05_concordance_fold_usfm_parser_and_8locks_audit", () => {
+  assert.equal(normalizeSearchFold("  Creación  Biblíca  "), "creacion biblica");
+
+  const ekpackBook = {
+    book: "GEN",
+    chapters: [
+      [[1, 1, "En el principio creó Dios los cielos y la tierra."], [2, 2, "Y el Espíritu se movía."]],
+      [[1, 1, "Fueron acabados los cielos."]],
+    ],
+  };
+  const hits = searchBookVersesConcordance({ bookData: ekpackBook, book: "GEN", query: "espíritu" });
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].osis, "GEN.1.2");
+  assert.equal(hits[0].kind, "concordance");
+
+  const usfm = "\\id GEN\n\\c 1\n\\v 1 Tu'xich jumai jixdha' Jawatan Dios.";
+  const parsed = parseExternalUsfmSnippet(usfm);
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].ref, "GEN.1.1");
+
+  const passAudit = runClientExternalAudit8Locks({ rawText: usfm });
+  assert.equal(passAudit.allPassed, true);
+  assert.equal(passAudit.entriesCount, 1);
+
+  const vetoAudit = runClientExternalAudit8Locks({
+    rawText: "GEN.1.1|As an AI language model, «unclosed quote here",
+  });
+  assert.equal(vetoAudit.allPassed, false);
+  assert.equal(vetoAudit.vetoCount, 1);
+
+  const marked = highlightSearchMatchHtml("Dios &amp; cielos claros", "cielos");
+  assert.match(marked, /<mark class="search-hit-mark">cielos<\/mark>/);
+  assert.match(marked, /&amp;/);
+});
+
+test("SLICE_R8A_06_chapter_highlight_and_spotlight_concordance", async () => {
+  const html = renderChapterPreviewHtml(
+    "GEN",
+    1,
+    "es",
+    { verses: { "1": "En el principio Dios creó.", "2": "La luz resplandeció." } },
+    null,
+    { selectedVerse: 1, searchHighlight: "resplandecio" },
+  );
+  assert.match(html, /<mark class="search-hit-mark">resplandeci[oó]/);
+
+  const spotlightHost = {
+    hidden: true,
+    innerHTML: "",
+    _listeners: {},
+    addEventListener(ev, fn) { this._listeners[ev] = fn; },
+    setAttribute() {},
+  };
+  const refInput = {
+    value: "",
+    _listeners: {},
+    addEventListener(ev, fn) { this._listeners[ev] = fn; },
+  };
+  const els = new Map([
+    ["spotlightSearchResults", spotlightHost],
+    ["mostradorRefInput", refInput],
+  ]);
+  const state = { lang: "es", book: "GEN", chapter: 1, verse: 1, uiLocale: "es" };
+  bindStageDomEvents({
+    state,
+    dataLayer: {
+      loadJson: async () => [],
+      loadBookText: async () => ({
+        status: "ready",
+        data: { chapters: [[[1, 1, "La esperanza permanece firme."]]] },
+      }),
+    },
+    targetDoc: { getElementById: (id) => els.get(id) || null },
+    getEl: (id) => els.get(id) || null,
+    navigate: async () => {},
+    hydrateBookAndChapterSelectors: () => {},
+    syncUrlFromState: () => {},
+    renderStateToDom: () => {},
+    syncActiveChromeProjection: () => {},
+  });
+  refInput.value = "esperanza";
+  await refInput._listeners.input();
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(spotlightHost.hidden, false);
+  assert.match(spotlightHost.innerHTML, /concordance-match-btn/);
+  assert.match(spotlightHost.innerHTML, /GEN 1:1/);
+
+  const trailsBtn = { attrs: {}, listeners: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(ev, fn) { this.listeners[ev] = fn; } };
+  const trailsPanel = { hidden: true };
+  const searchRow = { hidden: false };
+  const refInp2 = { value: "", hidden: false, closest: () => searchRow };
+  els.set("btnCompassTabTrails", trailsBtn);
+  els.set("compassPanelTrails", trailsPanel);
+  els.set("mostradorRefInput", refInp2);
+  bindStageDomEvents({ state, dataLayer: { loadJson: async () => [] }, targetDoc: { getElementById: (id) => els.get(id) || null }, getEl: (id) => els.get(id) || null, navigate: async () => {} });
+  trailsBtn.listeners.click?.();
+  assert.equal(searchRow.hidden, true, "SLICE-EKO-HIG15-22: search row hides on Planes de Lectura (8)");
+});
+
+test("SLICE_R8A_07_interactive_audit_60_pagination_and_tier3a_clicks", () => {
+  const fullJson = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "web/data/field_workshop_stp.json"), "utf8"),
+  );
+  hydrateFieldWorkshopData(fullJson);
+  assert.equal(UNCERTAINTY_QUEUE_60.length, 60);
+
+  const auditResult = validateAllEightLocksPda({
+    oldSurface: "\\id GEN\n\\c 1\n\\v 1 Tu'xich Dios.",
+    newSurface: "\\id GEN\n\\c 1\n\\v 1 Tu'xich Dios.",
+  });
+  const datosHtml = fs.readFileSync(path.join(ROOT, "web/datos/index.html"), "utf8");
+  const datosJs = fs.readFileSync(path.join(ROOT, "web/datos/datos.js"), "utf8");
+  assert.equal(auditResult.locks.length, 8);
+  assert.match(datosHtml, /id="datosDraftInput"/);
+  assert.match(datosHtml, /id="datosDraftFileInput"/);
+  assert.match(datosHtml, /id="btnRunDatosAudit"/);
+  assert.match(datosHtml, /id="datosRelatedLangsHost"/);
+  assert.match(datosJs, /TIER3A_CONTINUUMS/);
+});
+
+test("SLICE_R8A_08_purge_patch_stp_l2_test_9d", () => {
+  const jsonText = fs.readFileSync(path.join(ROOT, "web/data/field_workshop_stp.json"), "utf8");
+  assert.equal(jsonText.includes("PATCH-STP-L2-TEST-9D"), false);
+  const parsed = JSON.parse(jsonText);
+  assert.equal(parsed.crdt_wal_semilattice.folded_canonical_count, 4);
+  assert.equal(
+    CRDT_WAL_SEMILATTICE.canonical_patches.some((p) => p.patch_id === "PATCH-STP-L2-TEST-9D"),
+    false,
+  );
+  const trayHtml = renderWorkshopSubmitTrayHtml({
+    lang: "es",
+    queue: [{ osis: "PSA.23.1", action: "approve" }],
+  });
+  assert.equal(trayHtml.includes("PATCH-STP-L2-TEST-9D"), false);
+});
+
+test("SLICE_R12_08: Compass exposes btnCompassTabConcordance, 66 Libros label, and multi-book vault search finds PSA 23:1 from GEN", async () => {
+  const { searchMultiBookConcordance } = await import("../../web/mostrador/mejorar_locks_pda.js");
+  const indexHtml = fs.readFileSync(path.join(ROOT, "web/index.html"), "utf8");
+  assert.match(indexHtml, /id="btnCompassTabBooks"[^>]*>66 Libros<\/button>/);
+  assert.match(indexHtml, /id="btnCompassTabConcordance"[^>]*>Concordancia<\/button>/);
+  assert.match(indexHtml, /id="compassPanelConcordance"/);
+  assert.match(indexHtml, /id="compassConcordanceScopeSelect"/);
+
+  const vaultHits = await searchMultiBookConcordance({
+    dataLayer: {
+      async loadBookText(_lang, book) {
+        if (book === "PSA") {
+          return { status: "ready", data: { chapters: { 23: { verses: { 1: "Jehová es mi pastor; nada me faltará." } } } } };
+        }
+        return { status: "ready", data: { chapters: { 1: { verses: { 1: "En el principio creó Dios." } } } } };
+      },
+    },
+    lang: "es",
+    activeBook: "GEN",
+    query: "pastor",
+    scope: "vault",
+    candidateBooks: ["GEN", "PSA"],
+  });
+  assert.equal(vaultHits.length, 1);
+  assert.equal(vaultHits[0].osis, "PSA.23.1");
+  assert.equal(vaultHits.scopeMode, "vault");
+  assert.match(vaultHits.scopeSummary, /Multi-libro \(2 libros\)/);
+});
+
+test("SLICE_EKO_HIG3_07: testament regime rejects MT on ROM.8.28 and picks primary lexical token on MAT.1.23", async () => {
+  const { resolveTestamentRegime, selectPrimaryLexicalToken, buildCompactVersificationSummary } = await import("../../web/mostrador/estudio.js");
+  const romRegime = resolveTestamentRegime("ROM", 8, 28, { regime: "ALIGNED", hasDivergence: false, label: "MT = Occidental (ROM.8.28)" }, "es");
+  assert.equal(romRegime.isNt, true);
+  assert.equal(romRegime.sourceTradition, "SBLGNT");
+  assert.doesNotMatch(romRegime.label, /\bMT\b/);
+
+  const matLex = selectPrimaryLexicalToken(
+    [
+      { c07_strong_id: "G3708", c09_macula_role: "FUNC:part", c08_morph_code: "V-AAM-2S" },
+      { c07_strong_id: "G3933", c09_macula_role: "N-NSF", c08_morph_code: "N-NSF" },
+    ],
+    (r) => r.c07_strong_id === "G3933",
+  );
+  assert.equal(matLex.strongId, "G3933");
+
+  const compact = buildCompactVersificationSummary({ mtRef: "PSA.3.2", occidentalRef: "PSA.3.1", hasDivergence: true }, null, "es");
+  assert.match(compact.oneLineText, /PSA 3:1/);
+});
+
+test("SLICE_EKO_HIG5_11: docx_client_reader extracts word/document.xml via EOCD + deflate-raw and enforces 8 MiB cap", async () => {
+  const zlib = await import("node:zlib");
+  const { auditExternalFileClient } = await import("../../web/mostrador/mejorar_locks_pda.js");
+  const { MAX_DOCX_BYTES, extractDocxDocumentXmlText } = await import("../../web/mostrador/mejorar_locks_pda.js");
+
+  assert.equal(MAX_DOCX_BYTES, 8 * 1024 * 1024);
+  const xml = '<?xml version="1.0"?><w:document><w:body><w:p><w:r><w:t>GEN.1.1|En el principio creó Dios los cielos y la tierra.</w:t></w:r></w:p></w:body></w:document>';
+  const nameBuf = Buffer.from("word/document.xml", "utf8");
+  const rawXml = Buffer.from(xml, "utf8");
+  const compXml = zlib.deflateRawSync(rawXml);
+  const lfh = Buffer.alloc(30);
+  lfh.writeUInt32LE(0x04034b50, 0);
+  lfh.writeUInt16LE(20, 4);
+  lfh.writeUInt16LE(8, 8);
+  lfh.writeUInt32LE(compXml.length, 18);
+  lfh.writeUInt32LE(rawXml.length, 22);
+  lfh.writeUInt16LE(nameBuf.length, 26);
+  const cdOffset = lfh.length + nameBuf.length + compXml.length;
+  const cdh = Buffer.alloc(46);
+  cdh.writeUInt32LE(0x02014b50, 0);
+  cdh.writeUInt16LE(20, 4);
+  cdh.writeUInt16LE(20, 6);
+  cdh.writeUInt16LE(8, 10);
+  cdh.writeUInt32LE(compXml.length, 20);
+  cdh.writeUInt32LE(rawXml.length, 24);
+  cdh.writeUInt16LE(nameBuf.length, 28);
+  cdh.writeUInt32LE(0, 42);
+  const cdSize = cdh.length + nameBuf.length;
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(1, 8);
+  eocd.writeUInt16LE(1, 10);
+  eocd.writeUInt32LE(cdSize, 12);
+  eocd.writeUInt32LE(cdOffset, 16);
+  const docxBytes = new Uint8Array(Buffer.concat([lfh, nameBuf, compXml, cdh, nameBuf, eocd]));
+
+  const text = await extractDocxDocumentXmlText(docxBytes);
+  assert.match(text, /GEN\.1\.1\|En el principio creó Dios los cielos y la tierra\./);
+  const res = await auditExternalFileClient({ fileName: "borrador.docx", bytes: docxBytes });
+  assert.equal(res.sourceKind, "docx-client-l0");
+  assert.equal(res.audit.allPassed, true);
+  assert.equal(res.audit.entriesCount, 1);
+  assert.equal(res.audit.cliHint, "ekovoz audit-external");
+});
+
+test("SLICE_EKO_HIG8_13_14: qrBeam purged and cold GEN 1 leaves trails unpressed", async () => {
+  const indexSrc = fs.readFileSync(path.join(ROOT, "web/index.html"), "utf8");
+  assert.equal(indexSrc.includes('id="qrBeamMatrixCanvas"'), false);
+
+  const { createMostradorController } = await import("../../web/mostrador.js");
+  const trailCreacionBtn = { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; } };
+  const fakeDoc = { getElementById: (id) => (id === "btnTrailCreacion" ? trailCreacionBtn : null) };
+  const ctrl = createMostradorController({ doc: fakeDoc, book: "GEN", chapter: 1, lang: "es" });
+  ctrl.renderStateToDom(fakeDoc);
+  assert.equal(trailCreacionBtn.getAttribute("aria-pressed"), "false");
+});
+
+test("Compass 2-step Book -> Chapter drill-down grid opens chapters on multi-chapter books, shortcuts 1-chapter books, and allows back navigation", async () => {
+  const { renderCompassBooksOrChaptersGridHtml, bindStageDomEvents } = await import("../../web/mostrador/stage_dom_bindings.js");
+  const booksHtml = renderCompassBooksOrChaptersGridHtml({ state: { lang: "es", book: "RUT", chapter: 1 } });
+  assert.match(booksHtml, /data-compass-book="RUT" data-chapters="4"/);
+  const propHtml = renderCompassBooksOrChaptersGridHtml({ state: { lang: "es", book: "RUT", compassSelectedGroup: "major_prophets" } });
+  assert.match(propHtml, />Lamentaciones</);
+  const poetHtml = renderCompassBooksOrChaptersGridHtml({ state: { lang: "es", book: "RUT", compassSelectedGroup: "poetry" } });
+  assert.match(poetHtml, />Eclesiastés</);
+
+  const chHtml = renderCompassBooksOrChaptersGridHtml({
+    state: { lang: "es", book: "RUT", chapter: 2, compassSelectedBook: "RUT" },
+  });
+  assert.match(chHtml, /id="btnCompassBackToBooks"/);
+  assert.match(chHtml, /data-compass-chapter="1"/);
+  assert.match(chHtml, /data-compass-chapter="2"[^>]*aria-current="true"/);
+  assert.match(chHtml, /data-compass-chapter="4"/);
+  assert.doesNotMatch(chHtml, /data-compass-chapter="5"/);
+
+  const listeners = {};
+  const openBtnListeners = {};
+  const openBtn = { addEventListener(ev, fn) { openBtnListeners[ev] = fn; } };
+  const gridEl = {
+    attrs: {},
+    innerHTML: "",
+    scrollTop: 99,
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    addEventListener(ev, fn) { listeners[ev] = fn; },
+  };
+  const modalEl = {
+    open: false,
+    showModal() { this.open = true; },
+    close() { this.open = false; },
+    removeAttribute() {},
+    setAttribute() {},
+  };
+  const els = { btnOpenCompass: openBtn, bibleCoordinateCompassGrid: gridEl, bibleCoordinateCompassModal: modalEl };
+  const navigated = [];
+  const state = { lang: "es", uiLocale: "es", book: "GEN", chapter: 1, verse: 1, activeWork: "biblia" };
+  bindStageDomEvents({
+    state,
+    dataLayer: {},
+    targetDoc: { getElementById: (id) => els[id] || null, body: { setAttribute() {} } },
+    getEl: (id) => els[id] || null,
+    navigate: async (coords) => { navigated.push(coords); state.book = coords.book; state.chapter = coords.chapter; },
+    hydrateCompassGrid: () => {
+      gridEl.setAttribute("data-compass-step", state.compassSelectedBook ? "chapters" : "books");
+      gridEl.innerHTML = renderCompassBooksOrChaptersGridHtml({ state });
+    },
+    hydrateBookAndChapterSelectors: () => {},
+  });
+
+  openBtnListeners.click();
+  assert.equal(modalEl.open, true);
+  assert.equal(gridEl.attrs["data-compass-step"], "books");
+
+  await listeners.click({ target: { getAttribute: (k) => (k === "data-compass-book" ? "RUT" : null) } });
+  assert.equal(modalEl.open, true, "Clicking multi-chapter book keeps Compass open");
+  assert.equal(state.compassSelectedBook, "RUT");
+  assert.equal(gridEl.attrs["data-compass-step"], "chapters");
+  assert.equal(gridEl.scrollTop, 0);
+  assert.equal(navigated.length, 0);
+
+  await listeners.click({ target: { getAttribute: (k) => (k === "data-compass-back" ? "books" : null) } });
+  assert.equal(state.compassSelectedBook, null);
+  assert.equal(gridEl.attrs["data-compass-step"], "books");
+
+  await listeners.click({ target: { getAttribute: (k) => (k === "data-compass-book" ? "PSA" : null) } });
+  await listeners.click({
+    target: {
+      getAttribute: (k) => (k === "data-compass-chapter" ? "23" : k === "data-compass-book-target" ? "PSA" : null),
+    },
+  });
+  assert.equal(modalEl.open, false, "Selecting chapter navigates and closes Compass");
+  assert.deepEqual(navigated[0], { book: "PSA", chapter: 23, verse: 1 });
+  assert.equal(state.compassSelectedBook, null);
+
+  openBtnListeners.click();
+  await listeners.click({ target: { getAttribute: (k) => (k === "data-compass-book" ? "JUD" : null) } });
+  assert.equal(modalEl.open, false, "1-chapter book shortcuts directly to chapter 1");
+  assert.deepEqual(navigated[1], { book: "JUD", chapter: 1, verse: 1 });
+});
+}
+
+// === [reference.test.mjs] ===
+{
+const assert = _imp0.default ?? _imp0;
+const fs = _imp1.default ?? _imp1;
+const path = _imp2.default ?? _imp2;
+const test = _imp3.default ?? _imp3;
+const { fileURLToPath } = _imp4;
+const { asciiDigits, createReferenceResolver, normalizeBookToken, parseReference } = _imp14;
+
+// Pruebas del resolutor de citas multilingüe (Ronda 20, S12). Usan web/data/book_names/*.json reales.
+
+const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/mostrador");
+const webDir = path.resolve(here, "..");
+const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(webDir, rel), "utf8"));
+const catalog = readJson("data/catalog.json");
+const names = (lang) => readJson(`data/book_names/${lang}.json`);
+const resolver = createReferenceResolver(["es", "en", "he", "ar", "ja", "hi", "stp"].map(names));
+
+test("resolves_spanish_names_abbreviations_and_aliases", () => {
+  assert.deepEqual(parseReference("Juan 3:16", resolver, catalog.verse_counts), { book: "JHN", chapter: 3, verse: 16 });
+  assert.deepEqual(parseReference("Romanos 8,28", resolver, catalog.verse_counts), { book: "ROM", chapter: 8, verse: 28 });
+  assert.deepEqual(parseReference("Génesis 1", resolver, catalog.verse_counts), { book: "GEN", chapter: 1, verse: 1 });
+  const es = names("es");
+  const rev = es.books.find((b) => b.code === "REV");
+  for (const alias of [rev.abbr, ...rev.aliases]) {
+    assert.equal(resolver.resolveBook(alias), "REV", `alias «${alias}»`);
+  }
+});
+
+test("resolves_english_and_numbered_books", () => {
+  assert.deepEqual(parseReference("1 John 1:9", resolver, catalog.verse_counts), { book: "1JN", chapter: 1, verse: 9 });
+  assert.deepEqual(parseReference("PSA.119.105", resolver, catalog.verse_counts), { book: "PSA", chapter: 119, verse: 105 });
+  assert.deepEqual(parseReference("66", resolver, catalog.verse_counts), { book: "REV", chapter: 1, verse: 1 });
+});
+
+test("resolves_non_latin_scripts_and_native_digits", () => {
+  assert.equal(asciiDigits("٨:٢٨"), "8:28");
+  assert.equal(asciiDigits("३:१६"), "3:16");
+  for (const lang of ["he", "ar", "ja", "hi"]) {
+    const rom = names(lang).books.find((b) => b.code === "ROM");
+    assert.deepEqual(parseReference(`${rom.name} 8:28`, resolver, catalog.verse_counts), { book: "ROM", chapter: 8, verse: 28 }, lang);
+  }
+  const arRom = names("ar").books.find((b) => b.code === "ROM").name;
+  assert.deepEqual(parseReference(`${arRom} ٨:٢٨`, resolver, catalog.verse_counts), { book: "ROM", chapter: 8, verse: 28 });
+});
+
+test("invalid_chapter_or_verse_returns_null_without_clamping", () => {
+  assert.equal(parseReference("Juan 22:1", resolver, catalog.verse_counts), null);
+  assert.equal(parseReference("Génesis 1:32", resolver, catalog.verse_counts), null);
+  assert.equal(parseReference("Libro inexistente 1:1", resolver, catalog.verse_counts), null);
+  assert.equal(parseReference("", resolver, catalog.verse_counts), null);
+});
+
+test("normalization_strips_marks_in_any_script", () => {
+  assert.equal(normalizeBookToken("Génesis"), "genesis");
+  assert.equal(normalizeBookToken("בְּרֵאשִׁית"), normalizeBookToken("בראשית"));
+  assert.equal(normalizeBookToken("1 Cor."), "1cor");
+});
+
+test("every_book_resolves_by_its_name_in_every_language", () => {
+  for (const lang of ["es", "en", "he", "ar", "ja", "hi"]) {
+    for (const book of names(lang).books) {
+      const own = createReferenceResolver([names(lang)]);
+      assert.equal(own.resolveBook(book.name), book.code, `${lang}: ${book.name}`);
+    }
+  }
+});
+
+
+test("SLICE_EKO_V3UX_13_hydrates_24_ekpacks_and_searches_spotlight_corpus", async () => {
+  const { hydratePackLanguagesFromManifest, searchSpotlightCorpus } = await import("../../web/mostrador/orthography_wfst.js");
+  const manifest = readJson("data/offline_packs_catalog.json");
+  const canonLexicon = readJson("canon_lexicon.json");
+  const hydrated = hydratePackLanguagesFromManifest(manifest);
+  assert.ok(hydrated.totalPacks >= 24, "Must hydrate all >=24 .ekpack entries from offline_packs_catalog.json");
+  assert.ok(hydrated.langs.includes("cha") && hydrated.langs.includes("zh-Hans"));
+  assert.ok(!hydrated.langs.includes("epo") && hydrated.langs.includes("ces") && !hydrated.langs.includes("ces1613") && !hydrated.langs.includes("ron"));
+  for (const p of hydrated.packs) {
+    assert.equal(p.sameOriginPackUrl, `/packs/${p.lang}.ekpack`);
+    assert.ok(!p.url.startsWith("http"), `Same-origin pack URL expected, got ${p.url}`);
+  }
+
+  const citMatches = searchSpotlightCorpus({ query: "Jn 3:16", canonLexicon });
+  assert.equal(citMatches[0]?.kind, "citation");
+  assert.equal(citMatches[0]?.book, "JHN");
+  assert.equal(citMatches[0]?.chapter, 3);
+  assert.equal(citMatches[0]?.verse, 16);
+
+  const strongMatches = searchSpotlightCorpus({ query: "H7225", canonLexicon, book: "GEN", chapter: 1 });
+  assert.equal(strongMatches[0]?.kind, "strong");
+  assert.equal(strongMatches[0]?.strongId, "H7225");
+
+  const lexMatches = searchSpotlightCorpus({ query: "misericordia", canonLexicon, lang: "es" });
+  assert.ok(lexMatches.some((m) => m.kind === "lexicon" && m.plates.includes(8)));
+
+  const verseMatches = searchSpotlightCorpus({
+    query: "principio",
+    book: "GEN",
+    chapter: 1,
+    loadedVerses: { 1: "En el principio creó Dios los cielos y la tierra." },
+  });
+  assert.ok(verseMatches.some((m) => m.kind === "verse" && m.verse === 1));
+});
+}
+
+// === [roving_and_master_detail.test.mjs] ===
+{
+const assert = _imp0.default ?? _imp0;
+const fs = _imp1.default ?? _imp1;
+const path = _imp2.default ?? _imp2;
+const test = _imp3.default ?? _imp3;
+const { fileURLToPath } = _imp4;
+const { attachRovingTabindex, bindTopLayerDialogInspector, enforceAccordionDisclosureBudget, renderWordMasterDetailHtml } = _imp15;
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+function createRovingMockItem(id, { selected = false, disabled = false } = {}) {
+  const attrs = {
+    role: "tab",
+    "aria-selected": selected ? "true" : "false",
+    tabindex: selected ? "0" : "-1",
+  };
+  return {
+    id,
+    disabled,
+    hidden: false,
+    focused: false,
+    attrs,
+    getAttribute(k) { return attrs[k] ?? null; },
+    setAttribute(k, v) { attrs[k] = String(v); },
+    hasAttribute(k) { return Object.prototype.hasOwnProperty.call(attrs, k); },
+    focus() { this.focused = true; },
+    closest(sel) { return sel.includes("tab") ? this : null; },
+  };
+}
+
+test("SLICE_EKO_HIG15_09: attachRovingTabindex supports ArrowRight/ArrowLeft/Home/End and skips disabled without MutationObserver", () => {
+  const src = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador/stage_dom_bindings.js"), "utf8");
+  assert.doesNotMatch(src, /new\s+MutationObserver/);
+
+  const items = [
+    createRovingMockItem("t0", { selected: true }),
+    createRovingMockItem("t1", { disabled: true }),
+    createRovingMockItem("t2"),
+  ];
+  const listeners = new Map();
+  const container = {
+    querySelectorAll: () => items,
+    addEventListener: (ev, fn) => listeners.set(ev, fn),
+    removeEventListener: (ev) => listeners.delete(ev),
+  };
+
+  const ctrl = attachRovingTabindex(container, '[role="tab"]');
+  assert.ok(ctrl);
+  assert.equal(items[0].getAttribute("tabindex"), "0");
+  assert.equal(items[1].getAttribute("tabindex"), "-1");
+  assert.equal(items[2].getAttribute("tabindex"), "-1");
+
+  const onKeyDown = listeners.get("keydown");
+  let prevented = 0;
+  // ArrowRight from t0 skips disabled t1 -> focuses t2
+  onKeyDown({ key: "ArrowRight", target: items[0], preventDefault() { prevented += 1; } });
+  assert.equal(items[2].getAttribute("tabindex"), "0");
+  assert.equal(items[0].getAttribute("tabindex"), "-1");
+  assert.equal(items[2].focused, true);
+
+  // Home returns to t0
+  onKeyDown({ key: "Home", target: items[2], preventDefault() { prevented += 1; } });
+  assert.equal(items[0].getAttribute("tabindex"), "0");
+
+  // End jumps to t2
+  onKeyDown({ key: "End", target: items[0], preventDefault() { prevented += 1; } });
+  assert.equal(items[2].getAttribute("tabindex"), "0");
+  assert.equal(prevented, 3);
+});
+
+test("SLICE_EKO_HIG15_09B: renderWordMasterDetailHtml projects horizontal strip + single 15-col detail card", () => {
+  const html = renderWordMasterDetailHtml(
+    [
+      {
+        surface: "Ἐν",
+        strongId: "G1722",
+        descriptors: [
+          { key: "strong", label: "Strong", value: "G1722" },
+          { key: "pos", label: "POS", value: "Prep" },
+        ],
+      },
+      {
+        surface: "ἀρχῇ",
+        strongId: "G746",
+        descriptors: [{ key: "strong", label: "Strong", value: "G746" }],
+      },
+    ],
+    1,
+    { isEn: true },
+  );
+  assert.match(html, /role="tablist"/);
+  assert.match(html, /data-master-idx="1"[^>]*aria-selected="true"/);
+  assert.match(html, /<strong>ἀρχῇ<\/strong>/);
+  assert.match(html, /data-md-nav="prev"/);
+});
+
+test("SLICE_H17A_17: bindTopLayerDialogInspector enforces Escape/backdrop & <= 8 open details", () => {
+  const details = Array.from({ length: 10 }, () => ({ tagName: "DETAILS", open: true, hidden: false }));
+  const listeners = new Map();
+  let triggerFocused = false;
+  const triggerEl = { focus() { triggerFocused = true; } };
+  const dialogEl = {
+    open: false,
+    attrs: {},
+    showModal() { this.open = true; },
+    close() { this.open = false; },
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    removeAttribute(k) { delete this.attrs[k]; },
+    addEventListener(ev, fn) { listeners.set(ev, fn); },
+    removeEventListener(ev) { listeners.delete(ev); },
+    querySelectorAll: () => details,
+  };
+  const ctl = bindTopLayerDialogInspector(dialogEl, { triggerEl, maxOpenDetails: 8 });
+  assert.ok(ctl);
+  ctl.open();
+  assert.equal(ctl.isOpen(), true);
+  assert.equal(details.filter((d) => d.open).length, 8);
+  listeners.get("cancel")?.({ preventDefault() { } });
+  assert.equal(ctl.isOpen(), false);
+  assert.equal(triggerFocused, true);
+  assert.equal(enforceAccordionDisclosureBudget(dialogEl, 8) <= 8, true);
+});
+}

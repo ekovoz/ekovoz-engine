@@ -9,7 +9,7 @@ export function assertRegisterSelectorContract(html) {
   assert.match(chromeSlice, /id="btnRegClasica"/, "Classic 1909 register trigger missing");
   assert.match(chromeSlice, /id="bibleBridgeLangSelect"/, "Bridge language selector missing");
   const appearanceStart = chromeSlice.indexOf('id="appearancePopover"');
-  const appearanceEnd = chromeSlice.indexOf('</header>', appearanceStart);
+  const appearanceEnd = chromeSlice.indexOf('id="languagePickerDialog"', appearanceStart);
   assert.match(
     chromeSlice.slice(appearanceStart, appearanceEnd),
     /id="bibleRegisterSelector"/,
@@ -32,4 +32,45 @@ export function assertNonOcclusiveStudioActivation(resultOrDom) {
       || resultOrDom.activeSheet,
   );
   assert.equal(active, true, "Expected non-occlusive routing to /datos/, active sheet, or legacy host");
+}
+
+const GHOST_DOM_IDS_DEB_HIG20_01 = Object.freeze([
+  "felicesSocraticWonderCard",
+  "stpLexiconSearchInput",
+  "bibleCalibrationAndAuditSheet",
+  "externalAudit8LocksPanel",
+  "studyDeepCorpusMetricsDetails",
+  "tallerCc0DownloadsDetails",
+  "shareOfflinePacksDetails",
+  "stpLexiconExplorerHost",
+  "direct14Plus2TechControls",
+  "desktopContextActionsBar",
+  "dosisHarelSubtabsBar",
+  "bibleProgressiveSheetDoors",
+  "evangeliosHostedPrintSheetHost",
+  "btnWorkshopSubtabLadder",
+]);
+
+export function assertNoGhostContractTokens(serializedContract, label = "contract") {
+  const haystack = String(serializedContract || "");
+  for (const ghostId of GHOST_DOM_IDS_DEB_HIG20_01) {
+    assert.equal(
+      haystack.includes(ghostId),
+      false,
+      `DEB-HIG20-01: Ghost ID #${ghostId} must be purged from ${label}`,
+    );
+  }
+}
+
+export function assertSingleOwnerCapabilityContract(capabilityMap = {}, contractsList = []) {
+  assert.ok(capabilityMap && typeof capabilityMap === "object", "SINGLE_OWNER_CAPABILITY_MAP must exist");
+  const entries = Array.isArray(contractsList)
+    ? contractsList
+    : contractsList && typeof contractsList === "object"
+      ? Object.values(contractsList)
+      : [];
+  assert.ok(entries.length > 0, "SINGLE_OWNER_CAPABILITY_CONTRACTS must be non-empty");
+  for (const c of entries) {
+    assert.ok(c.selector || c.canonicalOwner, `Contract missing selector/canonicalOwner: ${JSON.stringify(c)}`);
+  }
 }

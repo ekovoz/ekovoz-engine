@@ -89,8 +89,6 @@ function discoverAllTestSuites() {
   const testsDir = path.dirname(fileURLToPath(import.meta.url));
   const webSuites = discoverRelocatedWebSuites();
   const extras = [
-    path.join(testsDir, "sw_and_quine.test.mjs"),
-    path.join(testsDir, "e2e", "dom_gate.test.mjs"),
     path.join(testsDir, "e2e", "cdp_real_browser.test.mjs"),
   ].filter((p) => fs.existsSync(p));
   return [...webSuites, ...extras];
@@ -159,8 +157,8 @@ if (invokedDirectly) {
   const skipBuild = process.argv.includes("--skip-build") || process.argv.includes("--no-rebuild");
   const changedOnly = process.argv.includes("--changed");
   const webSuites = discoverRelocatedWebSuites();
-  if (webSuites.length < 19) {
-    console.error(`Expected >= 19 relocated suites in tests/web/, found ${webSuites.length}`);
+  if (webSuites.length < 14) {
+    console.error(`Expected >= 14 sovereign suites in tests/web/, found ${webSuites.length}`);
     process.exit(1);
   }
   if (skipBuild) {

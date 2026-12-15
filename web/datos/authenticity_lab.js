@@ -1,15 +1,14 @@
+import { resolveCliSurfaceKind } from "../mostrador/boot.js";
+import { escapeHtml, svgIcon } from "../mostrador/bridge_and_chapter.js";
+import { parseEkpackPreamble32Js, sha256BytesSyncPureJs } from "../mostrador/ekpack_binary_codec.js";
+import { validateAllEightLocksPda } from "../mostrador/mejorar_locks_pda.js";
+
 // ============================================================================
 // web/datos/authenticity_lab.js — Laboratorio L2 `/datos/#autenticidad`
 // Berna Art. 15.3 (SHA-256), OpenTimestamps, Merkle Roots, inspector `.ekpack`,
 // Onomasticon Zstd, `llms*.txt`, `downloads_manifest.json` y Censo Maestro.
 // Consolidado para el plano L2 desde `SLICE-HIG17B-10` (L1 ∩ L2 == ∅).
 // ============================================================================
-
-import { escapeHtml } from "../mostrador/bridge_and_chapter.js";
-import { parseEkpackPreamble32Js, sha256BytesSyncPureJs } from "../mostrador/ekpack_binary_codec.js";
-import { validateAllEightLocksPda } from "../mostrador/mejorar.js";
-import { resolveCliSurfaceKind } from "../mostrador/projection_contract.js";
-import { svgIcon } from "../mostrador/svg_icons.js";
 
 const DEFAULT_PROVENANCE = Object.freeze({
   title: "Ekovoz: Open Polyglot Biblical Resources",
@@ -231,7 +230,7 @@ export function renderMasterCensusBoardSectionHtml(masterCensus = null, uiLocale
       .join(" · ")}${coprCoverage > 0 ? ` · ${isEn ? "SPDX Audit" : "Auditoría SPDX"}: ${coprCoverage.toFixed(1)}%` : ""}${canonEqPct > 0 ? ` · ${isEn ? "Canon Eq. L1" : "Equiv. Canon L1"}: ${canonEqPct.toFixed(2)}%` : ""}</dd>`
     : "";
   const hrvTopHtml = hrvWf && Array.isArray(hrvWf.top_bottlenecks) && hrvWf.top_bottlenecks.length > 0
-    ? `<dt>${isEn ? "Top HRV Bottlenecks (L1 / Cost)" : "Cuellos HRV Accionables (L1 / Costo)"}</dt><dd>${hrvWf.top_bottlenecks
+    ? `<dt>${isEn ? "Priority Open Gaps (Population)" : "Brechas Prioritarias (Población)"}</dt><dd>${hrvWf.top_bottlenecks
       .slice(0, 3)
       .map((b) => {
         const rawLane = String(b.lane || "").trim();

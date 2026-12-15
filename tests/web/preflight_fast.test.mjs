@@ -1,11 +1,20 @@
-import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import test from "node:test";
-import { fileURLToPath } from "node:url";
+import * as _imp0 from "node:assert/strict";
+import * as _imp1 from "node:fs";
+import * as _imp2 from "node:os";
+import * as _imp3 from "node:path";
+import * as _imp4 from "node:test";
+import * as _imp5 from "node:url";
+import * as _imp6 from "../../scripts/preflight_fast.mjs";
 
-import { runPreflightFast } from "../../scripts/preflight_fast.mjs";
+// === [preflight_fast.test.mjs] ===
+{
+const assert = _imp0.default ?? _imp0;
+const fs = _imp1.default ?? _imp1;
+const os = _imp2.default ?? _imp2;
+const path = _imp3.default ?? _imp3;
+const test = _imp4.default ?? _imp4;
+const { fileURLToPath } = _imp5;
+const { runPreflightFast } = _imp6;
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -67,3 +76,4 @@ test("SLICE_HRV_EKO_01_repo_real_preflight_passes_cleanly", async () => {
   );
   assert.ok(rep.checkedJsFiles >= 40, `Esperados >= 40 archivos JS, got ${rep.checkedJsFiles}`);
 });
+}

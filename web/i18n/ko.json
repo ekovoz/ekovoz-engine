@@ -150,7 +150,6 @@
     "mostrador.door.print": "인쇄",
     "mostrador.door.improve": "작업실",
     "mostrador.door.share": "공유",
-    "mostrador.offline.save_cta": "휴대용 HTML 사본 내보내기 (USB / Bluetooth)",
     "felices.paperA4": "A4",
     "felices.paperSubA4": "World 94%",
     "felices.paperCarta": "Letter / Carta",
@@ -174,7 +173,7 @@
     "print.subtab.imposition": "2. 제본",
     "workshop.subtab.patch": "1. Suggest",
     "workshop.subtab.ladder": "2. To review",
-    "workshop.subtab.audit": "3. Send",
+    "workshop.subtab.audit": "2. Send",
     "improve.subtitle": "Anonymous community contribution · No account required",
     "improve.kind_label": "Target:",
     "improve.kind_verse": "Biblical verse / Strong root",
@@ -209,7 +208,6 @@
     "felices.foldingGuideSummary": "접기 안내, 광학 전송 및 연락처",
     "study.diachronic_summary": "이 장의 1909 → 21세기 대체어 보기",
     "print.fontSizeLabel": "글자 크기 (pt):",
-    "print.btn.photocopy3gen": "복사본 가독성 시험 (3세대)",
     "share.btn.copyLink": "이 본문 직접 링크 복사",
     "share.btn.verifySig": "정품 편집 서명 확인",
     "felices.closeBtn": "닫기",
@@ -360,6 +358,9 @@
     "evangelios.studyNotes4nBtn": "뒷면 메모 포함",
     "mostrador.door.offline": "Offline",
     "corpus.open_census": "전체 7,164개 언어 목록을 데이터에서 보기 →",
-    "mostrador.door.more": "더보기"
+    "mostrador.door.more": "더보기",
+    "picker.ontology.ui": "화면 언어",
+    "picker.ontology.edition": "읽기 판본",
+    "picker.ontology.script": "문자 및 표기"
   }
 }

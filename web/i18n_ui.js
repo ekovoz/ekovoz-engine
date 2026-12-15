@@ -1,9 +1,9 @@
-import { resolveOverlayEntryForOsis, resolveVerseWithOverlay } from "./mostrador/drawer_workshop.js";
-import { FELICES_PLATE_TO_BIBLE_COORDINATE, parseInitialRouteAndLocale, resolveFelicesPlateCoord, serializeMostradorRouteQuery as serializeRouteCore } from "./mostrador/evangelios.js";
-import { renderLocalizedFelicesPlateCardHtml } from "./mostrador/felices_stage_controller.js";
+import { FELICES_PLATE_TO_BIBLE_COORDINATE, serializeMostradorRouteQuery as serializeRouteCore, renderLocalizedFelicesPlateCardHtml } from "./mostrador/boot.js";
+import { resolveFelicesPlateCoord } from "./mostrador/evangelios.js";
+import { ensureSupportedLocaleAssetsLoaded } from "./mostrador/lang_funnel.js";
+import { resolveOverlayEntryForOsis, resolveVerseWithOverlay } from "./mostrador/mejorar.js";
 import { syncCanonicalPaperFormat } from "./mostrador/state_store.js";
-import { ensureSupportedLocaleAssetsLoaded } from "./mostrador/language_capability_core.js";
-export { FELICES_PLATE_TO_BIBLE_COORDINATE, parseInitialRouteAndLocale };
+
 export const LANGUAGE_PACKS = Object.freeze("en|English,es|Español,bn-BD|Bengali BD|বাংলা|Beng,bn-IN|Bengali IN|বাংলা|Beng,fr|Français,pt|Português,it|Italiano,id|Indonesia,tr|Türkçe,ru|Русский||Cyrl,zh-Hans|中文||Hans,ja|日本語||Jpan,ko|한국어||Kore,hi|हिन्दी||Deva,bn|বাংলা||Beng,ar|العربية||Arab|rtl,ur|اردو||Aran|rtl,fa|فارسی||Arab|rtl".split(",").map(s=>{const[code,name,a,script="Latn",dir="ltr"]=s.split("|");return{code,name,autonym:a||name,dir,script};}));
 const N=27,D=()=>typeof document!=="undefined"?document:null,$=(d,id)=>d?.getElementById?.(id),L=x=>S(x).toLowerCase(),clp=(v,h,d=1)=>Math.max(1,Math.min(h,Number(v)||d)),S=(v,d="")=>String(v||d).trim(),gL=(d,o)=>o||stRef?.lang||$(d,"langSelect")?.value||"es",gUi=(d,uO,st)=>S(uO||st?.uiLocale||$(d,"langSelect")?.value||d?.documentElement?.lang||"es","es"),dirOf=l=>LANGUAGE_PACKS.find(p=>p.code===l||p.code===pLc(l))?.dir||"ltr",sA=(e,k,v)=>e?.setAttribute?.(k,v);
 let pIdx=24,sIdx=0,pFmt="a4",onC=null,stRef=null;
@@ -76,3 +76,5 @@ export async function updateUI(doc = D()) {
   for (const s of "categoryBadge:badge,workTitle:title,workDesc:desc,btnTitleSheets,btnSubSheets,btnTitleBooklet,btnSubBooklet,opticalTriggerText:opticalTrigger,offlineBadgeText:offlineBadge,footerNote,btnPrintPlateText:btnPrintPlate,foldGuideTrigger,nameCarta,subCarta:subCarta|labelCartaSub,nameA4,subA4:subA4|labelA4Sub,focalPlateZoomHintText:tapToZoom".split(",")) { const [id, k = id] = s.split(":"), [k1, k2] = k.split("|"), e = $(doc, id), src = id === "categoryBadge" || id === "workTitle" || id === "workDesc" ? tWork : t, v = src[k1] || (k2 && src[k2]); if (e && v) e.textContent = v; }
   applyAriaLabelsToDom(doc, uC.get(l) || uC.get("en") || {}); updateDownloadLinks(doc, textL); updateFocalPlate(doc, textL, false, l, stRef);
 }
+
+export { FELICES_PLATE_TO_BIBLE_COORDINATE, parseInitialRouteAndLocale } from "./mostrador/boot.js";

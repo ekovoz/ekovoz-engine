@@ -150,7 +150,6 @@
     "mostrador.door.print": "Print",
     "mostrador.door.improve": "Workshop",
     "mostrador.door.share": "Share",
-    "mostrador.offline.save_cta": "Export portable HTML copy (USB / Bluetooth)",
     "felices.paperA4": "A4",
     "felices.paperSubA4": "World 94%",
     "felices.paperCarta": "Letter / Carta",
@@ -174,7 +173,7 @@
     "print.subtab.imposition": "2. Paper & folding",
     "workshop.subtab.patch": "1. Suggest",
     "workshop.subtab.ladder": "2. To review",
-    "workshop.subtab.audit": "3. Send",
+    "workshop.subtab.audit": "2. Send",
     "improve.subtitle": "Anonymous community contribution · No account required",
     "improve.kind_label": "Target:",
     "improve.kind_verse": "Biblical verse / Strong root",
@@ -191,7 +190,7 @@
     "improve.apply_cascade": "Apply improvement to cascade",
     "improve.lock8_badge": "Structural Check (Lock 8):",
     "improve.celf_active_title": "Active 250 Ladder (#{rank}/250 · 30 Hours · Silent guide)",
-    "study.subtab.calibrate": "3. Roots",
+    "study.subtab.calibrate": "3. Roots & era",
     "rosetta.filter.roots": "1. Semitic Consonantal Roots",
     "rosetta.filter.cognates": "2. LXX ↔ MT Cognate Bridge",
     "rosetta.filter.divergence": "8. Bicanonical Divergence Rules",
@@ -209,7 +208,6 @@
     "felices.foldingGuideSummary": "Folding Guide, Optical Transfer & Contact",
     "study.diachronic_summary": "View 1909 → 21st Century substitutions in this chapter",
     "print.fontSizeLabel": "Font size (pt):",
-    "print.btn.photocopy3gen": "Test Photocopy Legibility (3rd Gen)",
     "share.btn.copyLink": "Copy direct link to this passage",
     "share.btn.verifySig": "Verify Authentic Editorial Signature",
     "felices.closeBtn": "Close",
@@ -360,6 +358,9 @@
     "evangelios.studyNotes4nBtn": "Back notes (thicker)",
     "mostrador.door.offline": "Offline",
     "corpus.open_census": "Browse full world census (7,164) in Data →",
-    "mostrador.door.more": "More"
+    "mostrador.door.more": "More",
+    "picker.ontology.ui": "Screen language",
+    "picker.ontology.edition": "Reading edition",
+    "picker.ontology.script": "Script & spelling"
   }
 }

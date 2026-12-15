@@ -1,75 +1,208 @@
-// ============================================================================
-// web/mostrador/offline_mesh.js — Semillas Autónomas `.ekpack` (`0x8F92EAB1`, Zstd `codec_id=2`),
-// Verificación Criptográfica Real `Ed25519` (`RFC 8032` / `WebCrypto` + WASM),
-// Persistencia `IndexedDB` (`CRC32 ∧ WebCrypto Ed25519`) y Malla Sneakernet Opt-In
-// (`@req[BIB-V2-12]` · `@req[BIB-V2-15]` · Decisiones `3-A+`, `4-A+`, `5-A+` · `0` LZ4 / `0` JS MYTE)
-// ============================================================================
-
-import {
-  SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
-  verifyEd25519ManifestSignature,
-  verifyEd25519ManifestSignatureAsync,
-  verifyEd25519ManifestSignatureWebCrypto,
-} from "./ed25519_field_math.js";
-import { resolvePackRoute } from "./pack_route_resolver.js";
-import { svgIcon } from "./svg_icons.js";
+import { svgIcon } from "./bridge_and_chapter.js";
+import { resolvePackRoute } from "./data_layer_packs.js";
+import { SOVEREIGN_ED25519_PUBLIC_KEY_HEX, verifyEd25519ManifestSignature, verifyEd25519ManifestSignatureWebCrypto } from "./data_layer_wasm_codecs.js";
 import {
   MAX_EV3_META_OUT_BYTES,
-  buildEkpackSigningMessageV2,
   bytesToHexLower,
-  computeBooksDirectoryBytesJs,
-  computeEcoPackCrc32Hex,
   computeEditionMerkleRootHexSync,
-  computeSha256HexWebCrypto,
-  decodeRfc8878RawZstdFrameJs,
   extractEkpackMetaZstdSliceNoWasm,
-  parseAndVerifyEkpackV3PreDecompressAsync,
-  parseAndVerifyEkpackV3PreDecompressSync,
-  parseEkpackContainerJs,
-  parseEkpackFrame0UnverifiedLayout,
-  parseEkpackPreamble32Js,
-  parseEm2MetaTrailerBytes,
   sha256BytesSyncPureJs,
-  verifyMatrixTier0PackForVault
+  verifyMatrixTier0PackForVault,
+  computeSha256HexWebCrypto,
+  computeEcoPackCrc32Hex,
+  parseEkpackPreamble32Js,
+  decodeRfc8878RawZstdFrameJs,
+  parseEm2MetaTrailerBytes,
+  computeBooksDirectoryBytesJs,
+  parseAndVerifyEkpackV3PreDecompressSync,
+  parseAndVerifyEkpackV3PreDecompressAsync,
+  parseEkpackFrame0UnverifiedLayout,
 } from "./ekpack_binary_codec.js";
-import {
-  buildFullCorpusDeflateQuineHtml,
-  buildQuineHtml,
-  createSneakernetCodecs,
-} from "./quine_and_sneakernet.js";
-import {
-  CACHE_NAME,
-  buildOptInAssetList,
-  setOfflineOptInState,
-} from "./sw_routing_core.js";
+import { CACHE_NAME, buildOptInAssetList, setOfflineOptInState } from "./sw_routing_core.js";
 import {
   IDB_STORE_FONTS,
   IDB_STORE_PACKS,
   readRecordFromIndexedDb as _vaultReadRecordIdb,
   writeRecordToIndexedDb as _vaultWriteRecordIdb,
   listRecordsFromIndexedDb,
-  sliceBlobRangeBytes
-} from "./vault_indexeddb.js";
+  sliceBlobRangeBytes,
+} from "./vault_and_offline_library.js";
 
-export {
-  SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
-  buildEkpackSigningMessageV2,
-  buildFullCorpusDeflateQuineHtml,
-  buildQuineHtml,
-  computeBooksDirectoryBytesJs,
-  computeEcoPackCrc32Hex,
-  computeSha256HexWebCrypto,
-  decodeRfc8878RawZstdFrameJs,
-  parseAndVerifyEkpackV3PreDecompressAsync,
-  parseAndVerifyEkpackV3PreDecompressSync,
-  parseEkpackContainerJs,
-  parseEkpackFrame0UnverifiedLayout,
-  parseEkpackPreamble32Js,
-  parseEm2MetaTrailerBytes,
-  verifyEd25519ManifestSignature,
-  verifyEd25519ManifestSignatureAsync,
-  verifyEd25519ManifestSignatureWebCrypto
-};
+// --- [quine_and_sneakernet.js] ---
+function createSneakernetCodecs({
+  manifestList,
+  defaultPubKeyHex,
+  computeCrc32HexFn,
+  computeSha256HexSyncFn = null,
+  verifyEd25519SyncFn,
+  probeBoundsFn,
+  extractMetaZstdSliceNoWasmFn = null,
+}) {
+  function exportSneakernetBundleJson({
+    lang = "es",
+    packBytes = null,
+    sha256 = "",
+    requireBinaryPackBytes = true,
+  } = {}) {
+    const cleanLang = String(lang || "es").trim();
+    const lowerLang = cleanLang.toLowerCase();
+    const hasBinaryPack = packBytes instanceof Uint8Array && packBytes.byteLength >= 32;
+    if (requireBinaryPackBytes && !hasBinaryPack) {
+      throw new Error(
+        `ERR_SNEAKERNET_MISSING_PACK_BYTES: real .ekpack binary bytes (>= 32 B) required for ${cleanLang}`,
+      );
+    }
+    const manifestEntry =
+      manifestList.find((p) => p.lang.toLowerCase() === lowerLang) || manifestList[0];
+    const bytes = hasBinaryPack
+      ? packBytes
+      : new TextEncoder().encode(manifestEntry.signingMessage);
+    const hexChars = new Array(bytes.byteLength);
+    for (let i = 0; i < bytes.byteLength; i += 1) {
+      hexChars[i] = bytes[i].toString(16).padStart(2, "0");
+    }
+    const hexPayload = hexChars.join("");
+    const crc32Hex = computeCrc32HexFn(bytes);
+    const computedSha =
+      typeof computeSha256HexSyncFn === "function" ? computeSha256HexSyncFn(bytes) : "";
+    const normalizedSha =
+      /^[0-9a-f]{64}$/i.test(String(sha256 || "").trim())
+        ? String(sha256).trim().toLowerCase()
+        : computedSha || manifestEntry.sha256;
+    return JSON.stringify(
+      {
+        schema: "ekovoz.sneakernet.ekpack.v2",
+        payloadKind: hasBinaryPack ? "ekpack-binary" : "manifest-receipt-only",
+        lang: cleanLang,
+        file: manifestEntry.file || `${cleanLang}.ekpack`,
+        bytes: bytes.byteLength,
+        crc32Hex,
+        sha256: normalizedSha,
+        ed25519PublicKeyHex: manifestEntry.ed25519PublicKeyHex || defaultPubKeyHex,
+        signingMessage: manifestEntry.signingMessage,
+        ed25519SignatureHex: manifestEntry.ed25519SignatureHex,
+        payloadHex: hexPayload,
+      },
+      null,
+      2,
+    );
+  }
+
+  function importSneakernetBundleJson(bundleJsonString, wasmPlayerMod = null) {
+    const parsed = JSON.parse(String(bundleJsonString || "{}"));
+    const rawHex = String(parsed.payloadHex || "").trim();
+    const cleanHex = rawHex.length % 2 === 0 ? rawHex : rawHex.slice(0, -1);
+    const byteCount = cleanHex.length >>> 1;
+    const bytes = new Uint8Array(byteCount);
+    for (let i = 0; i < byteCount; i += 1) {
+      bytes[i] = parseInt(cleanHex.slice(i * 2, i * 2 + 2), 16) || 0;
+    }
+    const computedCrc = computeCrc32HexFn(bytes);
+    const declaredCrc = String(parsed.crc32Hex || "").trim().toLowerCase();
+    const crcMatch = /^[0-9a-f]{8}$/.test(declaredCrc) && computedCrc === declaredCrc;
+    const declaredSha = String(parsed.sha256 || "").trim().toLowerCase();
+    const computedSha =
+      typeof computeSha256HexSyncFn === "function" ? computeSha256HexSyncFn(bytes) : "";
+    const shaMatch =
+      !declaredSha ||
+      !computedSha ||
+      (/^[0-9a-f]{64}$/.test(declaredSha) && computedSha === declaredSha);
+    const pinnedPubKey = String(defaultPubKeyHex || "").trim().toLowerCase();
+    const bundlePubKey = String(parsed.ed25519PublicKeyHex || "").trim().toLowerCase();
+    const keyPinned = Boolean(pinnedPubKey) && bundlePubKey === pinnedPubKey;
+    const sigHex = String(parsed.ed25519SignatureHex || "").trim();
+    const probe = probeBoundsFn(bytes, 0, parsed.lang || "es", "", wasmPlayerMod);
+    const hasContainerMagic =
+      bytes.byteLength >= 4 &&
+      new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0, true) >>> 0 === 0x8f92eab1;
+    let sigBoundToPayload = false;
+    let edOk = false;
+    if (keyPinned && sigHex && bytes.byteLength > 0) {
+      if (hasContainerMagic) {
+        if (probe?.engine === "EKPACK_SEEKABLE_ZSTD_MYTE_O1") {
+          const containerMsg = String(probe?.signingMessage || "");
+          const msgMatches = !parsed.signingMessage || parsed.signingMessage === containerMsg;
+          edOk = Boolean(
+            probe?.ed25519Verified &&
+            probe?.symSha256Verified &&
+            verifyEd25519SyncFn(containerMsg, sigHex, pinnedPubKey),
+          );
+          sigBoundToPayload = Boolean(probe?.verified && edOk && msgMatches && shaMatch);
+        } else if (probe?.engine === "EKPACK_CRYPTO_AUTH_FAILED") {
+          edOk = false;
+          sigBoundToPayload = false;
+        } else {
+          // Fallback síncrono sin WASM: prioriza EV3\x01 pre-Zstd; conserva V2 legacy solo para vectores sintéticos
+          const metaInfo =
+            typeof extractMetaZstdSliceNoWasmFn === "function"
+              ? extractMetaZstdSliceNoWasmFn(bytes)
+              : null;
+          const ev3 = metaInfo?.ev3 || null;
+          const cleanLang = String(parsed.lang || "es").trim().toLowerCase();
+          if (ev3) {
+            const msgMatches = !parsed.signingMessage || parsed.signingMessage === ev3.signingMessageEv3Hex;
+            const edSigOk = Boolean(
+              !ev3.isDevTest &&
+              ev3.langCode.toLowerCase() === cleanLang &&
+              metaInfo.preamble.totalFileBytes === bytes.byteLength &&
+              msgMatches &&
+              sigHex.toLowerCase() === ev3.signatureHex.toLowerCase() &&
+              verifyEd25519SyncFn(ev3.signingPayload219, sigHex, pinnedPubKey),
+            );
+            edOk = edSigOk;
+            sigBoundToPayload = Boolean(edOk && shaMatch);
+          } else {
+            const sigMsg = String(parsed.signingMessage || "").trim();
+            const msgMatch = sigMsg.match(
+              /^EKPACK-V2-MANIFEST:([^:]+):2:([0-9a-f]{64}):([0-9a-f]{64}):([0-9a-f]{64})$/i,
+            );
+            const msgLangMatches = Boolean(msgMatch && msgMatch[1].toLowerCase() === cleanLang);
+            const expectedMetaSha = msgMatch ? msgMatch[4].toLowerCase() : "";
+            const actualMetaSha =
+              metaInfo?.metaZstdSlice && typeof computeSha256HexSyncFn === "function"
+                ? computeSha256HexSyncFn(metaInfo.metaZstdSlice)
+                : "";
+            const metaBound = Boolean(
+              metaInfo &&
+              metaInfo.preamble.totalFileBytes === bytes.byteLength &&
+              expectedMetaSha &&
+              actualMetaSha === expectedMetaSha,
+            );
+            const edSigOk = Boolean(sigMsg && verifyEd25519SyncFn(sigMsg, sigHex, pinnedPubKey));
+            edOk = Boolean(edSigOk && metaBound && msgLangMatches);
+            sigBoundToPayload = Boolean(edOk && shaMatch);
+          }
+        }
+      } else {
+        edOk = Boolean(verifyEd25519SyncFn(bytes, sigHex, pinnedPubKey));
+        sigBoundToPayload = Boolean(edOk && shaMatch);
+      }
+    }
+    const isValid = Boolean(crcMatch && sigBoundToPayload && bytes.byteLength > 0);
+    return {
+      valid: isValid,
+      verified: isValid,
+      ed25519Verified: Boolean(edOk && sigBoundToPayload),
+      lang: String(parsed.lang || "es"),
+      bytes: bytes.byteLength,
+      payloadHex: cleanHex,
+      payloadBytes: bytes,
+      crc32Hex: computedCrc,
+      sha256: computedSha || declaredSha,
+      randomAccessUs: isValid ? probe.randomAccessUs : null,
+    };
+  }
+
+  return { exportSneakernetBundleJson, importSneakernetBundleJson };
+}
+
+// --- [offline_mesh.js] ---
+// ============================================================================
+// web/mostrador/offline_mesh.js — Semillas Autónomas `.ekpack` (`0x8F92EAB1`, Zstd `codec_id=2`),
+// Verificación Criptográfica Real `Ed25519` (`RFC 8032` / `WebCrypto` + WASM),
+// Persistencia `IndexedDB` (`CRC32 ∧ WebCrypto Ed25519`) y Malla Sneakernet Opt-In
+// (`@req[BIB-V2-12]` · `@req[BIB-V2-15]` · Decisiones `3-A+`, `4-A+`, `5-A+` · `0` LZ4 / `0` JS MYTE)
+// ============================================================================
 
 const STORED_FONT_ZST_BLOBS = new Map();
 
@@ -829,10 +962,6 @@ export async function loadFontBytesFromVault(fontKey, opts = {}) {
   return null;
 }
 
-export async function savePackToIndexedDb(lang, packRecord) {
-  return commitVerifiedPackToIndexedDb({ ...packRecord, lang });
-}
-
 export async function loadPackFromIndexedDb(lang) {
   const clean = String(lang || "es").toLowerCase();
   try {
@@ -905,10 +1034,6 @@ export function importSneakernetBundleJson(bundleJsonString, wasmPlayerMod = nul
 
 export function exportBundleAsFile(opts = {}) {
   return exportSneakernetBundleJson({ ...opts, requireBinaryPackBytes: true });
-}
-
-export function importBundleFromFile(bundleJsonString) {
-  return importSneakernetBundleJson(bundleJsonString);
 }
 
 export async function verifyAndStoreEcoPack({
@@ -1042,3 +1167,18 @@ export function renderOfflineMeshEcoCardHtml({
     `</div>`
   );
 }
+
+export { SOVEREIGN_ED25519_PUBLIC_KEY_HEX, verifyEd25519ManifestSignature, verifyEd25519ManifestSignatureWebCrypto } from "./data_layer_wasm_codecs.js";
+export {
+  buildEkpackSigningMessageV2,
+  computeBooksDirectoryBytesJs,
+  computeEcoPackCrc32Hex,
+  computeSha256HexWebCrypto,
+  decodeRfc8878RawZstdFrameJs,
+  parseAndVerifyEkpackV3PreDecompressAsync,
+  parseAndVerifyEkpackV3PreDecompressSync,
+  parseEkpackContainerJs,
+  parseEkpackFrame0UnverifiedLayout,
+  parseEkpackPreamble32Js,
+  parseEm2MetaTrailerBytes,
+} from "./ekpack_binary_codec.js";

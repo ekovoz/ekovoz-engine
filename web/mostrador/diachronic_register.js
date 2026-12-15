@@ -1,6 +1,7 @@
+import { svgIcon } from "./bridge_and_chapter.js";
+import { formatHumanMetricLabel } from "./i18n.js";
+
 // Modernizador Diacrónico en 3 Capas (Tier 1/2/3) y Termómetro Analítico (Decisión D2-B+).
-import { formatHumanMetricLabel } from "./human_labels.js";
-import { svgIcon } from "./svg_icons.js";
 
 const TIER_1_ARCHAIC_LEXICON = [
   ["Jehová", "el Señor"],
@@ -945,6 +946,3 @@ export function renderChapterDiachronicAuditCardHtml({
     `</div>`
   );
 }
-
-
-

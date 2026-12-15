@@ -1,18 +1,31 @@
+import * as _imp0 from "node:assert/strict";
+import * as _imp1 from "node:fs";
+import * as _imp2 from "node:path";
+import * as _imp3 from "node:test";
+import * as _imp4 from "node:url";
+import * as _imp5 from "../../web/mostrador/data_layer.js";
+import * as _imp6 from "../no_process_runner.mjs";
+import * as _imp7 from "../../web/mostrador/data_layer_packs.js";
+import * as _imp8 from "../../web/mostrador/bridge_and_chapter.js";
+import * as _imp9 from "../../web/mostrador/data_layer_catalog.js";
+import * as _imp10 from "../../web/mostrador/lang_funnel.js";
+import * as _imp11 from "../../web/mostrador/dosis.js";
+import * as _imp12 from "../../web/mostrador/i18n.js";
+import * as _imp13 from "../../web/mostrador/polyglot_picker_view.js";
+import * as _imp14 from "../../web/datos/authenticity_lab.js";
+
+// === [data_layer.test.mjs] ===
+{
+const assert = _imp0.default ?? _imp0;
+const fs = _imp1.default ?? _imp1;
+const path = _imp2.default ?? _imp2;
+const test = _imp3.default ?? _imp3;
+const { fileURLToPath } = _imp4;
+const { ARTIFACT_PROJECTION_SCHEMA, createDataLayer, resolveLocalizedBookMeta, STATUS, verifyArtifactProjectionClosure } = _imp5;
+const { runWithoutProcess } = _imp6;
+
 // Pruebas de la capa de datos (Ronda 20, S09). El adaptador de disco lee los shards reales que
 // genera `xtask build-web-data` en web/data/.
-import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import test from "node:test";
-import { fileURLToPath } from "node:url";
-import {
-  ARTIFACT_PROJECTION_SCHEMA,
-  createDataLayer,
-  resolveLocalizedBookMeta,
-  STATUS,
-  verifyArtifactProjectionClosure,
-} from "../../web/mostrador/data_layer.js";
-import { runWithoutProcess } from "../no_process_runner.mjs";
 
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/mostrador");
 const webDir = path.resolve(here, "..");
@@ -386,14 +399,9 @@ test("R45_SLICE_177_bible_constants_and_annotation_blind_calibration_reports", a
 
 
 test("SLICE_V2_15_webcrypto_ed25519_real_rfc8032_and_1bit_flip_rejection", async () => {
-  const {
-    SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
-    STORED_ECO_PACKS,
-    commitVerifiedPackToIndexedDb,
-    computeEcoPackCrc32Hex,
-    verifyEd25519ManifestSignature,
-    verifyEd25519ManifestSignatureWebCrypto,
-  } = await import("../../web/mostrador/offline_mesh.js");
+  const { SOVEREIGN_ED25519_PUBLIC_KEY_HEX, verifyEd25519ManifestSignature, verifyEd25519ManifestSignatureWebCrypto } = await import("../../web/mostrador/data_layer_wasm_codecs.js");
+  const { STORED_ECO_PACKS, commitVerifiedPackToIndexedDb } = await import("../../web/mostrador/offline_mesh.js");
+  const { computeEcoPackCrc32Hex } = await import("../../web/mostrador/ekpack_binary_codec.js");
 
   // 1. Vector oficial RFC 8032 §7.1 TEST 1
   const tv1Pk = "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a";
@@ -520,7 +528,7 @@ test("SLICE_V2_15_ekpack_http206_range_hydrates_single_book_without_loose_json",
 });
 
 test("SLICE_V2R_04_dom_projection_contracts_reexported_1_to_1_from_data_layer", async () => {
-  const contractsMod = await import("../../web/mostrador/dom_projection_contracts.js");
+  const contractsMod = await import("../../web/mostrador/surface_contracts.js");
   const dataLayerMod = await import("../../web/mostrador/data_layer.js");
   assert.strictEqual(contractsMod.MOSTRADOR_DOM_SCOPE_CONTRACTS, dataLayerMod.MOSTRADOR_DOM_SCOPE_CONTRACTS);
   assert.strictEqual(contractsMod.ARTIFACT_PROJECTION_SCHEMA, dataLayerMod.ARTIFACT_PROJECTION_SCHEMA);
@@ -892,9 +900,9 @@ test("SLICE_EKO_V2J_13_fail_closed_meta_zstd_matrix_pinning_tier3_bits_and_load_
 
 test("SLICE_EKO_V2LC_A16_bible_constants_ssot_and_pure_epistemic_book_count_arp_to_es", async () => {
   const { BIBLE_CONSTANTS } = await import("../../web/bible_constants.js");
-  const { parseEkpackContainerJs } = await import("../../web/mostrador/offline_mesh.js");
+  const { parseEkpackContainerJs } = await import("../../web/mostrador/ekpack_binary_codec.js");
   const { isBookHumanVerifiedByEpistemicTier } = await import("../../web/mostrador/bridge_and_chapter.js");
-  const { resolveVerifiedBookCount } = await import("../../web/mostrador/mostrador_viewport_dose1.js");
+  const { resolveVerifiedBookCount } = await import("../../web/mostrador/chapter_viewport_and_bridge.js");
 
   assert.equal(BIBLE_CONSTANTS.MATRIX_COLUMNS_COUNT, 15);
   assert.equal(BIBLE_CONSTANTS.MATRIX_TIER0_DESCRIPTORS_COUNT, 15);
@@ -920,13 +928,13 @@ test("SLICE_EKO_V2LC_A16_bible_constants_ssot_and_pure_epistemic_book_count_arp_
   assert.equal(isBookHumanVerifiedByEpistemicTier("GEN", esNav), true);
   assert.equal(resolveVerifiedBookCount({ lastNavResult: arpNav }), 1);
   assert.equal(resolveVerifiedBookCount({ lastNavResult: esNav }), 66);
-  const { compareUbsSixTraditions } = await import("../../web/mostrador/canonical_versification.js");
+  const { compareUbsSixTraditions } = await import("../../web/mostrador/bridge_and_chapter.js");
   assert.deepEqual(compareUbsSixTraditions("JON", 1, 17, "es").traditions.ORG.ref, "JON.2.1");
 
   const layer = createDataLayer({ source: diskSource(), cacheLimit: 8 });
   const ukrBookNames = await layer.loadBookNames("ukr");
   assert.ok(ukrBookNames && Array.isArray(ukrBookNames.books) && ukrBookNames.books.length === 66);
-  const { resolveCandidateBookNamesUrls } = await import("../../web/mostrador/pack_route_resolver.js");
+  const { resolveCandidateBookNamesUrls } = await import("../../web/mostrador/data_layer_packs.js");
   assert.deepEqual(
     resolveCandidateBookNamesUrls("es"),
     ["data/book_names/es.json", "packs/book_names/es.json"],
@@ -953,7 +961,7 @@ test("SLICE_EKO_V2LC_A16_bible_constants_ssot_and_pure_epistemic_book_count_arp_
 });
 
 test("SLICE_EV2I_14_loadBookText_and_batched_offline_fallback_uses_idb_lru_v3", async () => {
-  const { resetVaultDbCache, readCachedBookFromVault } = await import("../../web/mostrador/vault_indexeddb.js");
+  const { resetVaultDbCache, readCachedBookFromVault } = await import("../../web/mostrador/vault_and_offline_library.js");
   const booksMap = new Map();
   let upgradeSawBooksStore = false;
   const mockIdb = {
@@ -1078,3 +1086,497 @@ test("SLICE_EV2I_14_loadBookText_and_batched_offline_fallback_uses_idb_lru_v3", 
     globalThis.indexedDB = prevIdb;
   }
 });
+}
+
+// === [pack_route_resolver.test.mjs] ===
+{
+const assert = _imp0.default ?? _imp0;
+const test = _imp3.default ?? _imp3;
+const { REGIONAL_PACK_MOUNT_BASES, computeRegionalPackMount, normalizePackMountBase, resolveCandidatePackUrls, resolvePackRoute } = _imp7;
+
+test("resolvePackRoute pins matrix_tier0 to data/packs and active langs to packs/", () => {
+  assert.equal(resolvePackRoute("matrix_tier0"), "data/packs/matrix_tier0.ekpack");
+  assert.equal(resolvePackRoute("es"), "packs/es.ekpack");
+  assert.equal(resolvePackRoute("ron"), "packs/ron.ekpack");
+  assert.equal(
+    resolvePackRoute("vie", { mount_base: "/packs-r04/" }),
+    "packs-r04/vie.ekpack",
+  );
+  assert.equal(
+    resolvePackRoute("ces", { ekpackUrl: "/packs-r02/ces.ekpack" }),
+    "packs-r02/ces.ekpack",
+  );
+});
+
+test("normalizePackMountBase accepts primary, embedded matrix base, and packs-r01..r12", () => {
+  assert.equal(REGIONAL_PACK_MOUNT_BASES.length, 12);
+  assert.equal(normalizePackMountBase("/packs/"), "packs");
+  assert.equal(normalizePackMountBase("/data/packs/"), "data/packs");
+  assert.equal(normalizePackMountBase("packs-r01"), "packs-r01");
+  assert.equal(normalizePackMountBase("/packs-r12/"), "packs-r12");
+  assert.equal(normalizePackMountBase("packs-r13"), "");
+  assert.equal(normalizePackMountBase("https://evil.example/packs"), "");
+});
+
+test("resolveCandidatePackUrls honors pack_mounts including regional shards and prunes failed probes", () => {
+  const urls = resolveCandidatePackUrls("stp", {
+    packCatalog: {
+      pack_mounts: [
+        { base_url: "packs-r07" },
+        { base_url: "packs" },
+        { base_url: "data/packs" },
+      ],
+    },
+    failedProbes: new Set(["packs-r07/stp.ekpack"]),
+  });
+  assert.deepEqual(urls, ["packs/stp.ekpack", "data/packs/stp.ekpack"]);
+
+  const withFallback = resolveCandidatePackUrls("stp", {
+    includeRegionalFallback: true,
+  });
+  assert.equal(withFallback[0], "packs/stp.ekpack");
+  assert.equal(withFallback[1], `${computeRegionalPackMount("stp")}/stp.ekpack`);
+  assert.equal(withFallback[2], "data/packs/stp.ekpack");
+});
+
+test("computeRegionalPackMount distributes cleanly inside packs-r01..r12", () => {
+  const shard = computeRegionalPackMount("ron");
+  assert.match(shard, /^packs-r(?:0[1-9]|1[0-2])$/);
+  assert.equal(computeRegionalPackMount("ron"), shard);
+});
+
+test("D13-SEO: resolvePackRoute and resolveCandidatePackUrls preserve canonical BCP-47 case (zh-Hans, zh-Hant)", () => {
+  assert.equal(
+    resolvePackRoute("zh-Hans", { lang: "zh-Hans", mount_base: "packs" }),
+    "packs/zh-Hans.ekpack",
+  );
+  assert.equal(
+    resolvePackRoute("zh-Hant", { lang: "zh-Hant", mount_base: "packs" }),
+    "packs/zh-Hant.ekpack",
+  );
+  const zhHansUrls = resolveCandidatePackUrls("zh-Hans", {
+    packCatalog: {
+      pack_mounts: [{ base_url: "packs" }],
+      packs: [{ lang: "zh-Hans", mount_base: "packs" }],
+    },
+  });
+  assert.equal(zhHansUrls[0], "packs/zh-Hans.ekpack");
+  const zhHantFromLower = resolveCandidatePackUrls("zh-hant", {
+    packCatalog: {
+      pack_mounts: [{ base_url: "packs" }],
+      packs: [{ lang: "zh-Hant", mount_base: "packs" }],
+    },
+  });
+  assert.equal(zhHantFromLower[0], "packs/zh-Hant.ekpack");
+});
+}
+
+// === [reactive_dataset_exposure.test.mjs] ===
+{
+const assert = _imp0.default ?? _imp0;
+const fs = _imp1.default ?? _imp1;
+const path = _imp2.default ?? _imp2;
+const test = _imp3.default ?? _imp3;
+const { fileURLToPath } = _imp4;
+const { formatSeBridgeRecommendationChipHtml } = _imp8;
+const { findDirectSimplexForLang, hydrateReactiveMirrorAndOoniContext } = _imp9;
+const { resolveSeBridgeRecommendation } = _imp10;
+const { renderUnified13Plus2SelectorHtml } = _imp11;
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+test("SLICE-OPT-A12: se_bridge_index surfaces actionable bridge chip for partial portions (< 66 books)", () => {
+  const seBridgeDoc = JSON.parse(
+    fs.readFileSync(path.join(REPO_ROOT, "web/data/se_bridge_index.json"), "utf8"),
+  );
+  const rec = resolveSeBridgeRecommendation({
+    iso: "stp",
+    seBridgeIndex: seBridgeDoc,
+    availableBooksCount: 27,
+    ssotEntry: { country: "MX" },
+  });
+  assert.equal(rec.partialCorpus, true);
+  assert.equal(rec.hasSeBridge, true);
+  assert.equal(rec.recommendedBridgeCode, "es");
+  const chipHtml = formatSeBridgeRecommendationChipHtml({
+    recommendedBridgeCode: rec.recommendedBridgeCode,
+    uiLocale: "es",
+  });
+  assert.match(chipHtml, /data-bridge-recommend="es"/);
+  assert.match(chipHtml, /puente recomendado \(ES\)/);
+});
+
+test("SLICE-OPT-A13: hydrateReactiveMirrorAndOoniContext loads local JSONs with zero external network leaks in R4/CN", async () => {
+  const mirrorsDoc = JSON.parse(
+    fs.readFileSync(path.join(REPO_ROOT, "web/data/distribution_mirrors.json"), "utf8"),
+  );
+  const ooniDoc = JSON.parse(
+    fs.readFileSync(path.join(REPO_ROOT, "web/data/ooni_reachability_snapshot.json"), "utf8"),
+  );
+  const requestedUrls = [];
+  const fakeFetch = async (url) => {
+    requestedUrls.push(String(url));
+    if (String(url).startsWith("http")) {
+      throw new Error(`Forbidden external probe in censored regime: ${url}`);
+    }
+    const payload = String(url).includes("ooni_reachability_snapshot") ? ooniDoc : mirrorsDoc;
+    return { ok: true, json: async () => payload };
+  };
+
+  const state = { lang: "zh-Hans", countryIso2: "CN" };
+  const res = await hydrateReactiveMirrorAndOoniContext({
+    state,
+    fetchImpl: fakeFetch,
+    countryCode: "CN",
+  });
+  assert.equal(requestedUrls.every((u) => !/^https?:/i.test(u)), true);
+  assert.equal(res.ooni.regime, "R4");
+  assert.ok(findDirectSimplexForLang(state.distributionMirrors, "es")?.release_url);
+});
+
+test("SLICE-OPT-A14: renderUnified13Plus2SelectorHtml hides CLI Braille jargon in visible prose", () => {
+  const html = renderUnified13Plus2SelectorHtml({
+    state: { activePrintProfileId: "02_2col_pastoral" },
+    archiveFullEditions: { total_editions: 221 },
+    uiLocale: "es",
+  });
+  const textOnly = html.replace(/<[^>]+>/g, " ");
+  assert.doesNotMatch(textOnly, /11_braille_nemeth_b70|CLI\/archivo/);
+  assert.match(textOnly, /Alta visibilidad/);
+});
+
+test("SLICE-RC-B12: OONI diagnostic badge stays silent in R1 and absent in Evangelios", async () => {
+  const { mountOfflineFontVaultSubpanel } = await import("../../web/mostrador/vault_and_offline_library.js");
+  const renderHostFor = (state) => {
+    const host = { innerHTML: "" };
+    const doc = {
+      getElementById: (id) => (id === "editorialFontPackVaultPanel" ? host : null),
+      createElement: () => ({ id: "", innerHTML: "", setAttribute() {}, querySelectorAll: () => [] }),
+    };
+    mountOfflineFontVaultSubpanel({
+      state,
+      dataLayer: { getHydratedOfflinePacksCatalog: () => [], getHydratedFontManifest: () => null },
+      targetDoc: doc,
+      getEl: (id) => (id === "editorialFontPackVaultPanel" ? host : null),
+      ensureShareChildHost: () => host,
+    });
+    return host.innerHTML;
+  };
+  const r1Html = renderHostFor({ activeWork: "biblia", lang: "es", uiLocale: "es", empiricalRegime: "R1", ooniSeStatus: "ok", preferLocalMirror: false });
+  assert.doesNotMatch(r1Html, /data-ooni-status=/, "OONI badge must stay silent in R1");
+  const r4BibliaHtml = renderHostFor({ activeWork: "biblia", lang: "es", uiLocale: "es", empiricalRegime: "R4", ooniSeStatus: "blocked", preferLocalMirror: true });
+  assert.match(r4BibliaHtml, /data-ooni-status="blocked"/, "OONI badge must still warn in censored Bible R4");
+  const evHtml = renderHostFor({ activeWork: "evangelios", lang: "es", uiLocale: "es", empiricalRegime: "R4", ooniSeStatus: "blocked", preferLocalMirror: true });
+  assert.doesNotMatch(evHtml, /data-ooni-status=/, "OONI badge must be omitted in Evangelios");
+});
+}
+
+// === [catalogs.test.mjs] ===
+{
+const test = _imp3.default ?? _imp3;
+const assert = _imp0.default ?? _imp0;
+const fs = _imp1.default ?? _imp1;
+const path = _imp2.default ?? _imp2;
+const { fileURLToPath } = _imp4;
+const { createI18n, pseudoLocalizeCatalog, formatMessage } = _imp12;
+
+// Pruebas de los catálogos de UI (Ronda 20, S08). Leen web/i18n/*.json reales.
+
+const i18nDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/i18n");
+const read = (code) => JSON.parse(fs.readFileSync(path.join(i18nDir, `${code}.json`), "utf8"));
+const codes = fs
+  .readdirSync(i18nDir)
+  .filter((f) => f.endsWith(".json") && f !== "index.json")
+  .map((f) => f.replace(/\.json$/, ""));
+const en = read("en");
+const enKeys = Object.keys(en.messages);
+
+function placeholders(message) {
+  const names = new Set();
+  const re = /\{\s*(\w+)\s*(,\s*plural\s*,)?/g;
+  let m;
+  while ((m = re.exec(message))) names.add(m[1]);
+  return [...names].sort();
+}
+
+function pluralSelectors(message) {
+  const m = /\{\s*\w+\s*,\s*plural\s*,([\s\S]*)\}/.exec(message);
+  if (!m) return [];
+  return [...m[1].matchAll(/(=\d+|zero|one|two|few|many|other)\s*\{/g)].map((x) => x[1]);
+}
+
+test("en_is_complete_source_with_mostrador_keys", () => {
+  assert.ok(enKeys.some((k) => k.startsWith("mostrador.")));
+  assert.ok(enKeys.some((k) => k.startsWith("dose.")));
+  assert.ok(enKeys.some((k) => k.startsWith("seal.")));
+  assert.equal(en.meta.dir, "ltr");
+  for (const key of enKeys) assert.ok(en.messages[key].trim().length > 0, key);
+});
+
+test("every_locale_keys_subset_of_en", () => {
+  for (const code of codes) {
+    for (const key of Object.keys(read(code).messages)) {
+      assert.ok(enKeys.includes(key), `${code}: clave «${key}» no existe en en.json`);
+    }
+  }
+});
+
+test("placeholders_match_en", () => {
+  for (const code of codes) {
+    const catalog = read(code);
+    for (const [key, value] of Object.entries(catalog.messages)) {
+      assert.deepEqual(placeholders(value), placeholders(en.messages[key]), `${code}.${key}`);
+    }
+  }
+});
+
+test("plural_forms_valid_for_locale", () => {
+  for (const code of codes) {
+    const categories = new Intl.PluralRules(code).resolvedOptions().pluralCategories;
+    for (const [key, value] of Object.entries(read(code).messages)) {
+      const selectors = pluralSelectors(value);
+      if (selectors.length === 0) continue;
+      assert.ok(selectors.includes("other"), `${code}.${key}: falta «other»`);
+      for (const sel of selectors) {
+        assert.ok(sel.startsWith("=") || categories.includes(sel), `${code}.${key}: «${sel}» no es categoría de ${code}`);
+      }
+      for (const n of [0, 1, 2, 3, 5, 11, 100]) {
+        const out = formatMessage(value, { n, pages: n, block: 7, size: "4 MB", pct: 50, book: "X", chapter: 1, text: "x" }, code);
+        assert.ok(!out.includes("{"), `${code}.${key} con n=${n}: «${out}»`);
+      }
+    }
+  }
+});
+
+test("pseudo_locale_en_xa_expands_40_percent", () => {
+  const pseudo = pseudoLocalizeCatalog(en, "en-XA");
+  for (const key of enKeys) {
+    const original = en.messages[key];
+    const visible = original.replace(/\{[^{}]*\}/g, "");
+    if (visible.length < 10) continue;
+    assert.ok(pseudo.messages[key].length >= original.length * 1.35, `${key}: expansión insuficiente`);
+    assert.deepEqual(placeholders(pseudo.messages[key]), placeholders(original), key);
+  }
+  assert.equal(pseudo.meta.status, "pseudo");
+});
+
+test("pseudo_locale_ar_xb_is_rtl", async () => {
+  const pseudo = pseudoLocalizeCatalog(en, "ar-XB");
+  assert.equal(pseudo.meta.dir, "rtl");
+  const i18n = createI18n({
+    loadCatalog: async (code) => (code === "ar-XB" ? pseudo : code === "en" ? en : null),
+    available: ["en", "ar-XB"],
+  });
+  await i18n.setLocale(["ar-XB"]);
+  assert.equal(i18n.meta().dir, "rtl");
+  assert.ok(i18n.t("mostrador.title").startsWith("\u200F"));
+});
+
+test("coverage_reported_per_locale", () => {
+  const index = JSON.parse(fs.readFileSync(path.join(i18nDir, "index.json"), "utf8"));
+  assert.equal(index.default, "en");
+  const byCode = new Map(index.locales.map((l) => [l.code, l]));
+  assert.equal(byCode.get("en").coverage, 1);
+  assert.equal(byCode.get("es").coverage, 1);
+  for (const code of codes) {
+    const entry = byCode.get(code);
+    assert.ok(entry, `${code} falta en index.json`);
+    const own = Object.keys(read(code).messages).filter((k) => enKeys.includes(k)).length;
+    assert.ok(Math.abs(entry.coverage - own / enKeys.length) < 0.001, `${code}: cobertura desfasada`);
+    assert.ok(["human", "reviewed", "machine-draft"].includes(entry.status), `${code}: status ${entry.status}`);
+  }
+});
+
+test("R38_SLICE_124_monolingual_pastoral_i18n_catalog_parity_and_zero_jargon_leak", () => {
+  const es = read("es");
+  assert.equal(Object.keys(es.messages).length, enKeys.length);
+  for (const [k, v] of Object.entries(es.messages)) {
+    assert.equal(/INV-EKO-TYP|Sauvola|GF\(2\)/i.test(v), false, `es.${k} must not leak raw technical jargon: ${v}`);
+  }
+  for (const [k, v] of Object.entries(en.messages)) {
+    assert.equal(/INV-EKO-TYP|Sauvola|GF\(2\)/i.test(v), false, `en.${k} must not leak raw technical jargon: ${v}`);
+  }
+});
+
+test("R45_SLICE_175_zero_dead_i18n_keys_and_accurate_diachronic_subtab_label", () => {
+  const webRoot = path.resolve(i18nDir, "..");
+  const prodFiles = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (["node_modules", "i18n", "dist", ".git"].includes(entry.name)) continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (!/\.(test|spec)\.(js|mjs|ts)$/.test(entry.name) && /\.(html|js|mjs)$/.test(entry.name)) {
+        prodFiles.push(full);
+      }
+    }
+  };
+  walk(webRoot);
+  const prodCorpus = prodFiles.map((f) => fs.readFileSync(f, "utf8")).join("\n");
+  const dynamicPrefixes = new Set();
+  for (const m of prodCorpus.matchAll(/startsWith\(\s*["'`]([A-Za-z0-9_.-]+\.)["'`]\s*\)/g)) {
+    dynamicPrefixes.add(m[1]);
+  }
+  for (const m of prodCorpus.matchAll(/`([A-Za-z0-9_.-]+\.)\$\{/g)) {
+    dynamicPrefixes.add(m[1]);
+  }
+
+  const deadKeys = enKeys.filter(
+    (k) => ![...dynamicPrefixes].some((p) => k.startsWith(p)) && !prodCorpus.includes(k),
+  );
+  assert.deepEqual(deadKeys, [], `DEB-R45-02: expected 0 dead i18n keys in en.json, found ${deadKeys.join(", ")}`);
+
+  const es = read("es");
+  assert.equal(en.messages["study.subtab.diachronic"], "2. Context");
+  assert.equal(es.messages["study.subtab.diachronic"], "2. Contexto");
+  assert.equal("study.subtab.rosetta" in en.messages, false);
+});
+}
+
+// === [corpora_registry_r13.test.mjs] ===
+{
+const assert = _imp0.default ?? _imp0;
+const fs = _imp1.default ?? _imp1;
+const path = _imp2.default ?? _imp2;
+const test = _imp3.default ?? _imp3;
+const { fileURLToPath } = _imp4;
+const { renderVerifiedCorpusPillsHtml } = _imp13;
+const { computeCatalogMetrics, formatCanonLabel, resolvePdfLandingHref } = _imp9;
+const { renderMasterCensusBoardSectionHtml } = _imp14;
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, "../..");
+
+test("SLICE_R13_11_15: corpora_registry, packs_manifest, web/pdf/<lang>/index.html y sitemap.xml mantienen paridad sin Tier 4 doorway", async () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "packs/packs_manifest.json"), "utf8"));
+  const slimCatalog = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "web/data/offline_packs_catalog.json"), "utf8"));
+  assert.ok(!fs.existsSync(path.join(REPO_ROOT, "web/data/packs/packs_manifest.json")), "D2-RC/HRV2: web/data/packs/packs_manifest.json duplicado debe permanecer eliminado");
+  const dm = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "web/downloads_manifest.json"), "utf8"));
+  const fm = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "web/data/fonts_zst_manifest.json"), "utf8"));
+  const packLangs = manifest.packs.map((p) => String(p.lang)).sort();
+  assert.equal((slimCatalog.packs || []).length, packLangs.length, "offline_packs_catalog.json debe reflejar 1:1 packs_manifest.json");
+  assert.ok(packLangs.length >= 38, `Se esperaban >= 38 packs en packs_manifest.json, encontrados: ${packLangs.length}`);
+
+  const ssotMetrics = computeCatalogMetrics({ packsManifest: manifest, downloadsManifest: dm, fontsManifest: fm });
+  assert.equal(ssotMetrics.totalPacks, packLangs.length);
+  assert.equal(ssotMetrics.fontsCount, 34);
+  assert.equal(formatCanonLabel("Canon español (66 libros)", "es"), "Canon: Español (66 libros)");
+  assert.equal(resolvePdfLandingHref("es"), "pdf/es/");
+
+  const registryToml = fs.readFileSync(path.join(REPO_ROOT, "obras/biblia/corpora_registry.toml"), "utf8");
+  assert.doesNotMatch(registryToml, /spdx_license\s*=\s*"[^"]*-ND/i, "corpora_registry.toml no puede contener licencias -ND");
+  assert.ok(!packLangs.includes("epo"), "epo no debe figurar en packs_manifest.json");
+  assert.ok(packLangs.includes("ces") && !packLangs.includes("ces1613") && !packLangs.includes("ron"), "Ediciones archaic_hold (ces1613, ron1924) deben quedar fuera de packs activos; ces moderno (ces_bib 0-ND) sustituye a ces1613");
+
+  const pdfRoot = path.join(REPO_ROOT, "web/pdf");
+  const pdfDirs = fs
+    .readdirSync(pdfRoot, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort();
+  assert.deepEqual(
+    pdfDirs,
+    packLangs,
+    "D3-SEO: web/pdf/<lang>/ debe cubrir 100% de packs_manifest.json sin huérfanos ni Tier 4",
+  );
+  assert.ok(fs.existsSync(path.join(pdfRoot, "index.html")), "Falta hub estático web/pdf/index.html");
+  assert.ok(!fs.existsSync(path.join(REPO_ROOT, "web/sitemap_biblia.xml")), "D8-SEO: web/sitemap_biblia.xml (7,164 URLs fantasma) debe permanecer purgado");
+
+  const canonicalOrigin = fs.existsSync(path.join(REPO_ROOT, "web/CNAME"))
+    ? `https://${fs.readFileSync(path.join(REPO_ROOT, "web/CNAME"), "utf8").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "")}`
+    : "https://ekovoz.github.io";
+  const sitemapXml = fs.readFileSync(path.join(REPO_ROOT, "web/sitemap.xml"), "utf8");
+  if (!fs.existsSync(path.join(REPO_ROOT, "web/CNAME"))) {
+    assert.doesNotMatch(sitemapXml, /ekovoz\.org/, "D2-SEO: sitemap.xml no debe citar ekovoz.org sin web/CNAME");
+  }
+  const hubHtml = fs.readFileSync(path.join(pdfRoot, "index.html"), "utf8");
+  for (const lang of pdfDirs) {
+    const htmlPath = path.join(pdfRoot, lang, "index.html");
+    assert.ok(fs.existsSync(htmlPath), `Falta ${htmlPath}`);
+    const stat = fs.statSync(htmlPath);
+    assert.ok(stat.size > 400 && stat.size <= 12288, `web/pdf/${lang}/index.html debe medir <= 12 KB, midió ${stat.size}`);
+    const html = fs.readFileSync(htmlPath, "utf8");
+    assert.match(html, /DigitalDocument/);
+    assert.match(html, /<blockquote/);
+    assert.match(html, /property="og:title"/);
+    assert.ok(
+      html.includes(`&amp;lang=${lang}&amp;ref=`) ||
+        html.includes(`&lang=${lang}&ref=`) ||
+        html.includes(`&amp;lang=${lang}&amp;book=`) ||
+        html.includes(`&lang=${lang}&book=`),
+      `web/pdf/${lang}/index.html debe incluir deep-link con ref/book válido`,
+    );
+    assert.ok(hubHtml.includes(`./${lang}/`), `Hub web/pdf/index.html debe enlazar ./${lang}/`);
+    assert.ok(sitemapXml.includes(`${canonicalOrigin}/pdf/${lang}/`), `sitemap.xml debe incluir /pdf/${lang}/`);
+  }
+  assert.doesNotMatch(sitemapXml, /\/pdf\/(?:tlh|qaa)\//, "Lenguas Tier 4 no deben tener página /pdf/");
+
+  const indexHtml = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
+  const gridMatch = indexHtml.match(/id="bibleVerifiedCorpusPills"[\s\S]*?<\/div>/);
+  assert.ok(gridMatch, "#bibleVerifiedCorpusPills must exist");
+  const ssrPillMatches = gridMatch[0].match(/data-corpus-lang="/g) || [];
+  assert.ok(ssrPillMatches.length >= 5, "#bibleVerifiedCorpusPills debe conservar >= 5 píldoras semilla SSR");
+  assert.doesNotMatch(gridMatch[0], /id="quickLangEs1909"/);
+
+  const defaultWindowHtml = renderVerifiedCorpusPillsHtml(manifest.packs, { activeLang: "es", activeTier: "all" });
+  const defaultPills = defaultWindowHtml.match(/data-corpus-lang="/g) || [];
+  assert.ok(defaultPills.length <= 12, `L1 default pill window must render <= 12 pills, got ${defaultPills.length}`);
+
+  const dynHtml = renderVerifiedCorpusPillsHtml(manifest.packs, { activeLang: "es", activeTier: "all", limit: 0 });
+  const dynPills = dynHtml.match(/data-corpus-lang="/g) || [];
+  assert.equal(dynPills.length, packLangs.length, "Renderizado dinámico multi-Tier con limit:0 debe proyectar 100% de packs_manifest.json");
+  const tier3Html = renderVerifiedCorpusPillsHtml(manifest.packs, { activeTier: "3", limit: 0 });
+  assert.match(tier3Html, /data-corpus-lang="arp"/);
+  assert.match(dynHtml, /Українська/);
+  assert.doesNotMatch(dynHtml, />\s*UKR\s*<\/span>\s*<bdi[^>]*>\s*UKR\s*<\/bdi>/i);
+  assert.match(dynHtml, /Adang/);
+  const tooltipHtml = renderVerifiedCorpusPillsHtml([
+    { lang: "ar", tier: 1, autonym: "العربية", translationName: "Ketab El Hayat", publicationYear: 2012, spdxLicense: "CC-BY-SA-4.0" },
+    { lang: "ces", tier: 1, autonym: "Čeština", status: "archaic_hold", readingRegister: "archaic_hold" },
+  ]);
+  assert.match(tooltipHtml, /Ketab El Hayat \(2012\) · CC-BY-SA-4\.0/);
+  assert.doesNotMatch(tooltipHtml, /data-corpus-lang="ces"/);
+  const packsUkrBooksPath = path.join(REPO_ROOT, "packs/book_names/ukr.json");
+  const webUkrBooksPath = path.join(REPO_ROOT, "web/data/book_names/ukr.json");
+  const ukrBooksPath = fs.existsSync(packsUkrBooksPath) ? packsUkrBooksPath : webUkrBooksPath;
+  if (fs.existsSync(ukrBooksPath)) {
+    const ukrBooks = JSON.parse(fs.readFileSync(ukrBooksPath, "utf8"));
+    assert.equal(ukrBooks.name_source, "usfm_toc2");
+    const gen = ukrBooks.books?.find((b) => b.code === "GEN");
+    assert.ok(gen && gen.name && gen.name !== "Génesis", `Expected native Ukrainian GEN name, got ${gen?.name}`);
+  }
+
+  const hrvBoardHtml = renderMasterCensusBoardSectionHtml({
+    total_living_languages: 7164,
+    tier_completeness: {
+      copr_audit_coverage_pct: 75.5,
+      pct_world_canon_equivalent_l1: 68.42,
+      tiers: [
+        { tier: "T1", active_count: 50, pct_open_capture: 60.0, pct_intracanon_human_verses: 100.0, pct_world_l1: 66.5 },
+      ],
+      hrv_waterfall: {
+        pct_world_canon_equivalent_l1: 68.42,
+        top_bottlenecks: [{ lang_code: "npi", tier: 1, lane: "hygiene", l1_speakers: 16_000_000 }],
+      },
+    },
+  }, "es");
+  assert.match(hrvBoardHtml, /66\.50% L1/);
+  assert.match(hrvBoardHtml, /Equiv\. Canon L1: 68\.42%/);
+  assert.match(hrvBoardHtml, /npi \(T1 · hygiene · 16\.0M L1\)/);
+  const hrvBoardEn = renderMasterCensusBoardSectionHtml({
+    total_living_languages: 7164,
+    tier_completeness: {
+      tiers: [{ tier: "T1", active_count: 50, pct_open_capture: 60.0, pct_intracanon_human_verses: 100.0, pct_world_l1: 66.5 }],
+      hrv_waterfall: { pct_world_canon_equivalent_l1: 68.42, top_bottlenecks: [{ lang_code: "asm", tier: 1, lane: "zstd_bound", l1_speakers: 15_000_000 }] },
+    },
+  }, "en");
+  assert.match(hrvBoardEn, /Canon Eq\. L1: 68\.42%/);
+  assert.match(hrvBoardEn, /Priority Open Gaps \(Population\)/);
+
+  const { resolveDatosContextFromSearch } = await import("../../web/datos/datos.js");
+  const ctx = resolveDatosContextFromSearch("?lang=stp&territory=MX", "es");
+  assert.equal(ctx.lang, "stp");
+  assert.equal(ctx.territory, "MX");
+  assert.equal(ctx.backHref, "../?ui=es&lang=stp");
+});
+}

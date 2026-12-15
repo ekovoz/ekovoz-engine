@@ -150,7 +150,6 @@
     "mostrador.door.print": "Imprimer",
     "mostrador.door.improve": "Atelier",
     "mostrador.door.share": "Partager",
-    "mostrador.offline.save_cta": "Exporter copie HTML portable (USB / Bluetooth)",
     "felices.paperA4": "A4",
     "felices.paperSubA4": "World 94%",
     "felices.paperCarta": "Letter / Carta",
@@ -174,7 +173,7 @@
     "print.subtab.imposition": "2. Cahiers",
     "workshop.subtab.patch": "1. Suggest",
     "workshop.subtab.ladder": "2. To review",
-    "workshop.subtab.audit": "3. Send",
+    "workshop.subtab.audit": "2. Send",
     "improve.subtitle": "Anonymous community contribution · No account required",
     "improve.kind_label": "Target:",
     "improve.kind_verse": "Biblical verse / Strong root",
@@ -209,7 +208,6 @@
     "felices.foldingGuideSummary": "Guide de pliage, transfert optique et contact",
     "study.diachronic_summary": "Voir les substitutions 1909 → XXIe siècle dans ce chapitre",
     "print.fontSizeLabel": "Taille de police (pt) :",
-    "print.btn.photocopy3gen": "Tester la lisibilité en photocopie (3e génération)",
     "share.btn.copyLink": "Copier le lien direct vers ce passage",
     "share.btn.verifySig": "Vérifier la signature éditoriale authentique",
     "felices.closeBtn": "Fermer",
@@ -360,6 +358,9 @@
     "evangelios.studyNotes4nBtn": "Notes au verso",
     "mostrador.door.offline": "Offline",
     "corpus.open_census": "Explorer le recensement complet (7 164) dans Données →",
-    "mostrador.door.more": "Plus"
+    "mostrador.door.more": "Plus",
+    "picker.ontology.ui": "Langue de l’écran",
+    "picker.ontology.edition": "Édition de lecture",
+    "picker.ontology.script": "Écriture et orthographe"
   }
 }

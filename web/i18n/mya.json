@@ -150,7 +150,6 @@
     "mostrador.door.print": "PDF ပုံနှိပ်",
     "mostrador.door.improve": "ပြင်ဆင်အကြံပြု",
     "mostrador.door.share": "မျှဝေရန်",
-    "mostrador.offline.save_cta": "အော့ဖ်လိုင်း HTML ဖိုင် ထုတ်ယူရန် (USB / Bluetooth)",
     "felices.paperA4": "A4",
     "felices.paperSubA4": "World 94%",
     "felices.paperCarta": "Letter / Carta",
@@ -174,7 +173,7 @@
     "print.subtab.imposition": "၂။ ခေါက်ချိုးပုံ",
     "workshop.subtab.patch": "1. Suggest",
     "workshop.subtab.ladder": "2. To review",
-    "workshop.subtab.audit": "3. Send",
+    "workshop.subtab.audit": "2. Send",
     "improve.subtitle": "Anonymous community contribution · No account required",
     "improve.kind_label": "Target:",
     "improve.kind_verse": "Biblical verse / Strong root",
@@ -209,7 +208,6 @@
     "felices.foldingGuideSummary": "Folding Guide, Optical Transfer & Contact",
     "study.diachronic_summary": "View 1909 → 21st Century substitutions in this chapter",
     "print.fontSizeLabel": "စာလုံးအရွယ် (pt):",
-    "print.btn.photocopy3gen": "မိတ္တူကူး ကြည်လင်မှု စစ်ဆေးရန်",
     "share.btn.copyLink": "ဤကျမ်းပိုဒ် လင့်ခ် ကူးယူရန်",
     "share.btn.verifySig": "မူရင်း လက်မှတ် စစ်ဆေးရန်",
     "felices.closeBtn": "Close",
@@ -360,6 +358,9 @@
     "evangelios.studyNotes4nBtn": "Back notes (thicker)",
     "mostrador.door.offline": "Offline",
     "corpus.open_census": "ဘာသာစကား ၇,၁၆၄ မျိုး စာရင်းအပြည့်အစုံကို Data တွင် ကြည့်ရန် →",
-    "mostrador.door.more": "နောက်ထပ်"
+    "mostrador.door.more": "နောက်ထပ်",
+    "picker.ontology.ui": "မျက်နှာပြင် ဘာသာ",
+    "picker.ontology.edition": "ဖတ်ရှုမည့် စာမူ",
+    "picker.ontology.script": "အက္ခရာနှင့် စာလုံးပေါင်း"
   }
 }

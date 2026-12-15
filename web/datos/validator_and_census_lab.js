@@ -1,28 +1,22 @@
+import { CLI_BRIDGE_SURFACE_MAP, DEEP_PROJECTION_SUBKEYS, L2_LAB_ROUTES } from "../mostrador/boot.js";
+import { renderStudyBicanonicalAndDiachronicPanelHtml, svgIcon } from "../mostrador/bridge_and_chapter.js";
+import { BIBLE_CONSTANTS } from "../mostrador/data_layer.js";
+import {
+  decodeSdbhHierarchicalCode,
+  translateNsm65PrimePhrase,
+  summarizeAnnotationIndexTotals,
+  summarizeDiachronicAndBlindCalibration,
+} from "../mostrador/estudio.js";
+import { formatSourceCorpusLabel } from "../mostrador/i18n.js";
+import { auditExternalFileClient, validateAllEightLocksPda } from "../mostrador/mejorar_locks_pda.js";
+import { renderCascadeAndLadderHtml, renderWorkshopElicitAndCldfSectionHtml } from "../mostrador/mejorar.js";
+import { renderEditorialProvenanceCardHtml, renderMasterCensusBoardSectionHtml } from "./authenticity_lab.js";
+
 // ============================================================================
 // @ekovoz-spec[REQ-BIB-012 | D05-HIG17 | validator_and_census_lab.js]
 // Laboratorio Técnico L2 (`/datos/#validador`, `#censo`, `#calibracion`):
 // Validador local de 8 candados y calibración I+D cargado por hash en demanda.
 // ============================================================================
-
-import { auditExternalFileClient } from "../mostrador/concordance_search.js";
-import { BIBLE_CONSTANTS } from "../mostrador/data_layer.js";
-import { decodeSdbhHierarchicalCode, translateNsm65PrimePhrase } from "../mostrador/estudio.js";
-import { formatSourceCorpusLabel } from "../mostrador/human_labels.js";
-import { renderCascadeAndLadderHtml } from "../mostrador/mejorar.js";
-import { validateAllEightLocksPda } from "../mostrador/mejorar_locks_pda.js";
-import { renderWorkshopElicitAndCldfSectionHtml } from "../mostrador/workshop_elicit_and_cldf.js";
-import { summarizeAnnotationIndexTotals, summarizeDiachronicAndBlindCalibration } from "../mostrador/study_verse_viewmodel.js";
-import { renderStudyBicanonicalAndDiachronicPanelHtml } from "../mostrador/study_bicanonical_and_diachronic.js";
-import { svgIcon } from "../mostrador/svg_icons.js";
-import {
-  renderEditorialProvenanceCardHtml,
-  renderMasterCensusBoardSectionHtml,
-} from "./authenticity_lab.js";
-import {
-  CLI_BRIDGE_SURFACE_MAP,
-  DEEP_PROJECTION_SUBKEYS,
-  L2_LAB_ROUTES,
-} from "../mostrador/lab_and_cli_contract.js";
 
 /**
  * Monta los oyentes locales del Validador USFM/DOCX (8 controles deterministas) en `#datosExternalValidatorHost`.

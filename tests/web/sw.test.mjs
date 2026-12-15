@@ -1,27 +1,25 @@
-import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import test from "node:test";
-import { fileURLToPath } from "node:url";
-import vm from "node:vm";
+import * as _imp0 from "node:assert/strict";
+import * as _imp1 from "node:fs";
+import * as _imp2 from "node:path";
+import * as _imp3 from "node:test";
+import * as _imp4 from "node:url";
+import * as _imp5 from "node:vm";
+import * as _imp6 from "../../scripts/build_evangelios_v2_web.mjs";
+import * as _imp7 from "../../web/mostrador/sw_routing_core.js";
+import * as _imp8 from "../../web/mostrador/offline_mesh.js";
+import * as _imp9 from "../../web/mostrador/ekpack_binary_codec.js";
 
-import { buildAndVerifyEvangeliosV2Web } from "../../scripts/build_evangelios_v2_web.mjs";
-
-import * as swMod from "../../web/mostrador/sw_routing_core.js";
-import {
-  CACHE_NAME,
-  OPT_IN_META_KEY,
-  SHELL_CORE_ASSETS,
-  SUPPORTED_BOOK_NAMES_LANGS,
-  buildOptInAssetList,
-  classifyRequestRoute,
-  deriveDeterministicCacheName,
-  isCacheableResponse,
-  isFullBibleOrWorkPdfUrl,
-  serializeFieldFeedbackPatchL1L5,
-  setOfflineOptInState,
-  shouldFallbackToIndexHtml,
-} from "../../web/mostrador/sw_routing_core.js";
+// === [sw.test.mjs] ===
+{
+const assert = _imp0.default ?? _imp0;
+const fs = _imp1.default ?? _imp1;
+const path = _imp2.default ?? _imp2;
+const test = _imp3.default ?? _imp3;
+const { fileURLToPath } = _imp4;
+const vm = _imp5.default ?? _imp5;
+const { buildAndVerifyEvangeliosV2Web } = _imp6;
+const swMod = _imp7;
+const { CACHE_NAME, OPT_IN_META_KEY, SHELL_CORE_ASSETS, SUPPORTED_BOOK_NAMES_LANGS, buildOptInAssetList, classifyRequestRoute, deriveDeterministicCacheName, isCacheableResponse, isFullBibleOrWorkPdfUrl, serializeFieldFeedbackPatchL1L5, setOfflineOptInState, shouldFallbackToIndexHtml } = _imp7;
 
 const SW_PATH = fileURLToPath(new URL("../../web/sw.js", import.meta.url));
 const WEB_DIR = path.dirname(SW_PATH);
@@ -122,31 +120,27 @@ test("zero_legacy_eco_zst_slicing", () => {
 
 test("R45_SLICE_187_shell_core_assets_includes_bible_constants_and_r45_seams", () => {
   assert.match(CACHE_NAME, /^ekovoz-mostrador-v\d+-[0-9a-f]{8}$/);
-  assert.equal(CACHE_NAME, deriveDeterministicCacheName("ekovoz-mostrador-v84", SHELL_CORE_ASSETS));
+  assert.equal(CACHE_NAME, deriveDeterministicCacheName("ekovoz-mostrador-v85", SHELL_CORE_ASSETS));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/boot.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/work_plugin_host.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/surface_contract_l1.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/lab_and_cli_contract.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/stage_dom_bindings.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/surface_contracts.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/datos/validator_and_census_lab.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/evangelios_v2_boot.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/evangelios_v2_core.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/evangelios_v2_render.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/evangelios_v2_stage.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/uax24_script_core.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/inbox_relay_transport.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/distribution_and_ooni_client.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/study_word_pager.js"));
+  assert.equal(SHELL_CORE_ASSETS.includes("/mostrador/evangelios_v2_stage.js"), false);
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/orthography_wfst.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/workshop_inbox_and_support.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/vault_and_offline_library.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/drawer_study.js"));
   assert.equal(SHELL_CORE_ASSETS.includes("/data/field_workshop_stp.json"), false);
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/support_contact_modal.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/workshop_live_overlay.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/chrome_and_plane_bindings.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/docx_client_reader.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/drawer_share.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/datos/authenticity_lab.js"));
   assert.equal(SHELL_CORE_ASSETS.includes("/mostrador/reading_register_controls.js"), false);
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/plugins/felices_plugin.js"));
+  assert.equal(SHELL_CORE_ASSETS.includes("/mostrador/svg_icons.js"), false);
   assert.equal(SHELL_CORE_ASSETS.includes("/mostrador/oral_audio_crc_verifier.js"), false);
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/print_page_contour_preview.js"));
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/study_bicanonical_and_diachronic.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/print_guide_and_imposition.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/estudio.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/datos/typography_lab.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/data/onomasticon_3657.json.zst"), "SHELL_CORE_ASSETS must precache onomasticon_3657.json.zst");
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/evangelios.js"), "D5-R11 (Chesterton): SHELL_CORE_ASSETS keeps evangelios.js shared by Biblia & Felices");
   assert.equal(SHELL_CORE_ASSETS.includes("/data/evangelios/corpus.json"), false, "Obsolete V1 corpus.json never cached");
@@ -188,12 +182,12 @@ test("R45_SLICE_187_shell_core_assets_includes_bible_constants_and_r45_seams", (
   for (const requiredAsset of [
     "/bible_constants.js",
     "/mostrador/stage_dom_bindings.js",
-    "/mostrador/print_work_and_photocopy.js",
-    "/mostrador/print_catalog_actions.js",
+    "/mostrador/print_guide_and_imposition.js",
+    "/mostrador/drawer_print.js",
     "/mostrador/sw_routing_core.js",
-    "/mostrador/dom_patch.js",
+    "/mostrador/surface_compositor.js",
     "/mostrador/state_store.js",
-    "/mostrador/vault_indexeddb.js",
+    "/mostrador/vault_and_offline_library.js",
     "/canon_lexicon.json",
     "/downloads_manifest.json",
     "/wasm/wasm_manifest.json",
@@ -233,9 +227,9 @@ test("R45_SLICE_187_shell_core_assets_includes_bible_constants_and_r45_seams", (
     );
   }
   for (const wsh1Asset of [
-    "/mostrador/chrome_static_i18n.js",
-    "/mostrador/workshop_inbox_client.js",
-    "/mostrador/quine_and_sneakernet.js",
+    "/mostrador/i18n.js",
+    "/mostrador/workshop_inbox_and_support.js",
+    "/mostrador/offline_mesh.js",
     "/datos/",
     "/datos/index.html",
     "/datos/datos.js",
@@ -291,53 +285,25 @@ test("T_OBS_V2LB_03_transitive_static_esm_closure_from_mostrador_100pct_in_SHELL
   assert.ok(SHELL_CORE_ASSETS.includes("/data/formulaic_index.json"));
 });
 
-test("SLICE_EKO_V2I_24_quine_fallback_doc_rtl_frame67_es1909_and_sneakernet_guard", async () => {
-  const {
-    buildFullCorpusDeflateQuineHtml,
-    buildQuineHtml,
-    exportBundleAsFile,
-    parseEkpackContainerJs,
-  } = await import("../../web/mostrador/offline_mesh.js");
+test("SLICE_EKO_V2I_24_quine_purged_and_sneakernet_guard", async () => {
+  const offlineMod = await import("../../web/mostrador/offline_mesh.js");
+  const { exportBundleAsFile } = await import("../../web/mostrador/drawer_print.js");
+  const { parseEkpackContainerJs } = await import("../../web/mostrador/ekpack_binary_codec.js");
 
-  // 1. RTL attribute on Hebrew/Arabic Quine + __resetToInitialQuineSeed fixed-point reset
-  const heQuine = buildQuineHtml("he", "Ekovoz Offline Quine", {
-    book: "GEN",
-    chapter: 1,
-    verses: { "1": "בְּרֵאאשִׁית בָּרָא אֱלֹהִים" },
-  });
-  assert.match(heQuine, /<html lang="he" dir="rtl">/);
-  assert.match(heQuine, /window\.__resetToInitialQuineSeed/);
+  // 1. DEB-HIG20-03: client Quine HTML synthesis purged from L1 runtime
+  assert.equal(offlineMod.buildQuineHtml, undefined);
+  assert.equal(offlineMod.buildFullCorpusDeflateQuineHtml, undefined);
 
-  // 2. fallbackChapterDoc signature honored when packBytes == null
-  const fbQuine = await buildFullCorpusDeflateQuineHtml("es", "Ekovoz Offline Quine", {
-    packBytes: null,
-    fallbackChapterDoc: {
-      book: "JHN",
-      chapter: 3,
-      verses: { "16": "Porque tanto amó Dios al mundo..." },
-    },
-  });
-  assert.match(fbQuine, /JHN 3/);
-  assert.match(fbQuine, /Porque tanto amó Dios al mundo/);
-
-  // 3. Frame 67 es-1909 decoded in Quine when lang === 'es-1909'
+  // 2. Real es.ekpack container parses 66 books offline via playerWasm
   const webPackPath = path.join(WEB_DIR, "data", "packs", "es.ekpack");
   const rootPackPath = path.resolve(WEB_DIR, "..", "packs", "es.ekpack");
   const esBytes = new Uint8Array(fs.readFileSync(fs.existsSync(webPackPath) ? webPackPath : rootPackPath));
-  const playerWasmBytes = new Uint8Array(
-    fs.readFileSync(path.join(WEB_DIR, "wasm", "ekovoz_player_wasm.wasm")),
-  );
-  const playerExports = new WebAssembly.Instance(new WebAssembly.Module(playerWasmBytes), {}).exports;
-  const quine1909 = await buildFullCorpusDeflateQuineHtml("es-1909", "RV1909 Quine", {
-    packBytes: esBytes,
-    parseEkpackContainerJs,
-    playerWasm: { exports: playerExports },
-    fallbackChapterDoc: { book: "GEN", chapter: 1, verses: {} },
-  });
-  assert.match(quine1909, /data-quine-books="66"/);
-  assert.match(quine1909, /ES-1909/);
+  const playerWasmBytes = new Uint8Array(fs.readFileSync(path.join(WEB_DIR, "wasm", "ekovoz_player_wasm.wasm")));
+  const playerWasm = new WebAssembly.Instance(new WebAssembly.Module(playerWasmBytes), {});
+  const parsed = parseEkpackContainerJs(esBytes, playerWasm);
+  assert.ok(parsed && parsed.books?.length === 66, "es.ekpack must contain 66 parsed books");
 
-  // 4. Sneakernet file export rejects missing packBytes (0 fake signingMessage export)
+  // 3. Sneakernet file export rejects missing packBytes (0 fake signingMessage export)
   assert.throws(
     () => exportBundleAsFile({ lang: "es", packBytes: null }),
     /ERR_SNEAKERNET_MISSING_PACK_BYTES/,
@@ -346,7 +312,7 @@ test("SLICE_EKO_V2I_24_quine_fallback_doc_rtl_frame67_es1909_and_sneakernet_guar
 
 test("SLICE_EKO_V2LC_B04_sw_caches_typeset_worker_wasm_schema_and_he_grc_biblical_fonts", () => {
   for (const requiredAsset of [
-    "/mostrador/dosis_profiles_schema.js",
+    "/mostrador/dosis_profiles_and_fonts.js",
     "/mostrador/ekovoz_typeset_worker.wasm",
     "/assets/fonts/Cardo-Hebrew-Biblical.ttf",
     "/assets/fonts/EBGaramond-Greek-Biblical.ttf",
@@ -371,12 +337,12 @@ test("SLICE_EKO_V2LC_B04_sw_caches_typeset_worker_wasm_schema_and_he_grc_biblica
     "SHELL_CORE_ASSETS must precache extracted ekpack_binary_codec.js",
   );
   assert.ok(
-    SHELL_CORE_ASSETS.includes("/mostrador/offline_font_bundle.js"),
-    "SHELL_CORE_ASSETS must precache offline_font_bundle.js",
+    SHELL_CORE_ASSETS.includes("/mostrador/offline_mesh.js"),
+    "SHELL_CORE_ASSETS must precache offline_mesh.js",
   );
   assert.ok(
-    SHELL_CORE_ASSETS.includes("/mostrador/concordance_search.js"),
-    "SHELL_CORE_ASSETS must precache concordance_search.js",
+    SHELL_CORE_ASSETS.includes("/mostrador/estudio.js"),
+    "SHELL_CORE_ASSETS must precache estudio.js",
   );
   assert.equal(
     classifyRequestRoute("/packs/fonts/NotoSansDevanagari-Regular.ttf.zst", { offlineOptIn: true }),
@@ -406,10 +372,8 @@ test("SLICE_EKO_V2LC_B04_sw_caches_typeset_worker_wasm_schema_and_he_grc_biblica
 });
 
 test("SLICE_EKO_HIG3_04_study_verse_viewmodel_pure_and_in_sw", async () => {
-  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/study_verse_viewmodel.js"), "SHELL_CORE_ASSETS must precache study_verse_viewmodel.js");
-  const { resolveTestamentRegime, selectPrimaryLexicalToken, buildCompactVersificationSummary } = await import(
-    "../../web/mostrador/study_verse_viewmodel.js"
-  );
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/estudio.js"), "SHELL_CORE_ASSETS must precache estudio.js");
+  const { resolveTestamentRegime, selectPrimaryLexicalToken, buildCompactVersificationSummary } = await import("../../web/mostrador/estudio.js");
   const rom = resolveTestamentRegime("ROM", 8, 28, { hasDivergence: false, mtRef: "ROM.8.28", label: "MT = Occidental (ROM.8.28)" }, "es");
   assert.equal(rom.isNt, true);
   assert.equal(rom.sourceTradition, "SBLGNT");
@@ -449,7 +413,7 @@ test("SLICE_EV2I_01_sw_cache_parity_and_dynamic_imports_precached", () => {
   assert.match(realSw.CACHE_NAME, /^ekovoz-mostrador-v\d+-[0-9a-f]{8}$/);
   assert.equal(
     CACHE_NAME,
-    deriveDeterministicCacheName("ekovoz-mostrador-v84", SHELL_CORE_ASSETS),
+    deriveDeterministicCacheName("ekovoz-mostrador-v85", SHELL_CORE_ASSETS),
     "CACHE_NAME debe derivarse determinísticamente de SHELL_CORE_ASSETS",
   );
   for (const evShellUrl of [
@@ -519,5 +483,121 @@ test("SLICE_HRV_EKO_03_web_input_digest_is_deterministic_without_build", async (
   assert.match(d1, /^[0-9a-f]{64}$/);
   assert.equal(d1, d2, "SHA-256 web digest debe ser determinista entre invocaciones");
 });
+}
 
+// === [sw_and_quine.test.mjs] ===
+{
+const assert = _imp0.default ?? _imp0;
+const fs = _imp1.default ?? _imp1;
+const path = _imp2.default ?? _imp2;
+const test = _imp3.default ?? _imp3;
+const { fileURLToPath } = _imp4;
+assert.equal(_imp8.buildQuineHtml, undefined);
+assert.equal(_imp8.buildFullCorpusDeflateQuineHtml, undefined);
+const { decodeRfc8878RawZstdFrameJs, parseEkpackContainerJs } = _imp9;
+const { SHELL_CORE_ASSETS, buildOptInAssetList, classifyRequestRoute, serializeFieldFeedbackPatchL1L5 } = _imp7;
 
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+test("test_sw_opt_in_shell_closure_and_client_quine (REQ-BIB-013 | R45 SLICE-187 + SLICE-EKO-V2G-13)", () => {
+  // 1. Clausura transitiva de SHELL_CORE_ASSETS y cero rutas /data/text/*.json inexistentes (DEBRIS-V2G-05)
+  for (const modPath of [
+    "/bible_constants.js",
+    "/mostrador.js",
+    "/mostrador/stage_dom_bindings.js",
+    "/mostrador/offline_mesh.js",
+    "/mostrador/data_layer_wasm_codecs.js",
+    "/mostrador/bridge_and_chapter.js",
+  ]) {
+    assert.ok(
+      SHELL_CORE_ASSETS.includes(modPath),
+      `SHELL_CORE_ASSETS debe incluir ${modPath}`,
+    );
+    assert.equal(
+      fs.existsSync(path.join(REPO_ROOT, "web", modPath.slice(1))),
+      true,
+      `El módulo ${modPath} debe existir en disco`,
+    );
+  }
+  const optInAssets = buildOptInAssetList({ uiLocale: "es", lang: "es" });
+  assert.equal(
+    optInAssets.some((u) => u.includes("/data/text/")),
+    false,
+    "DEBRIS-V2G-05: buildOptInAssetList must never include nonexistent /data/text/*.json URLs",
+  );
+  assert.equal(
+    classifyRequestRoute("/packs/es.ekpack", { offlineOptIn: true, hasRangeHeader: false }),
+    "cache-first",
+  );
+  assert.equal(
+    classifyRequestRoute("/packs/es.ekpack", { offlineOptIn: true, hasRangeHeader: true }),
+    "network-only",
+  );
+  assert.equal(
+    classifyRequestRoute("/obras/biblia/ediciones/es/biblia_es_completa_2col-a4.pdf", {
+      offlineOptIn: true,
+    }),
+    "bypass-full-pdf",
+  );
+
+  // 2. DEB-HIG20-03: sin Quine cliente en drawer_share.js y sin URL muerta /obras/biblia/packs/
+  const shareSrc = fs.readFileSync(path.join(REPO_ROOT, "web", "mostrador", "drawer_share.js"), "utf8");
+  assert.equal(
+    shareSrc.includes("obras/biblia/packs/"),
+    false,
+    "DEBRIS-V2G-06: dead obras/biblia/packs/.../lector_offline URL must be purged from drawer_share.js",
+  );
+  assert.equal(_imp8.buildQuineHtml, undefined, "DEB-HIG20-03: client Quine generator purged from offline_mesh.js");
+
+  // 3. Retroalimentación de campo en Texto Puro L1-L5 (35C — 0 Bytes Audio)
+  const patch = serializeFieldFeedbackPatchL1L5({
+    langCode: "stp",
+    cascadeLevel: "L3",
+    targetRefOrLemma: "G1577",
+    oldSurface: "templo",
+    newSurface: "comunidad reunida",
+    notePureText: "Corrección léxica comunitaria en texto puro",
+  });
+  assert.equal(patch.audio_bytes, 0);
+  assert.equal(patch.jpg_bytes, 0);
+  assert.equal(patch.cascade_level, "L3");
+
+  // 4. Verificar que web/index.html incluye #bibleFieldWorkshopSheet y #cascadeImpactPreviewList
+  const indexHtml = fs.readFileSync(path.join(REPO_ROOT, "web", "index.html"), "utf8");
+  assert.ok(indexHtml.includes('id="bibleFieldWorkshopSheet"'));
+  assert.ok(indexHtml.includes('id="cascadeImpactPreviewList"'));
+});
+
+test("SLICE_EKO_V2H_10_full_66_book_ekpack_zstd_decompression_roundtrip_zero_fetch", async () => {
+  const primaryPackPath = path.join(REPO_ROOT, "packs", "es.ekpack");
+  const fallbackPackPath = path.join(REPO_ROOT, "web", "data", "packs", "es.ekpack");
+  const esPackBytes = new Uint8Array(
+    fs.readFileSync(fs.existsSync(primaryPackPath) ? primaryPackPath : fallbackPackPath),
+  );
+  const { parseEkpackFrame0UnverifiedLayout } = await import("../../web/mostrador/ekpack_binary_codec.js");
+  const { decodeZstdFrameInPlayerWasm } = await import("../../web/mostrador/data_layer_wasm_codecs.js");
+  const wasmBytes = new Uint8Array(
+    fs.readFileSync(path.join(REPO_ROOT, "web", "wasm", "ekovoz_player_wasm.wasm")),
+  );
+  const playerWasm = new WebAssembly.Instance(new WebAssembly.Module(wasmBytes), {});
+  const parsed = parseEkpackContainerJs(esPackBytes, playerWasm);
+  assert.equal(parsed.books.length, 66, "es.ekpack must expose all 66 books");
+  const f0 = parseEkpackFrame0UnverifiedLayout(esPackBytes, playerWasm);
+  const decodedSym = decodeZstdFrameInPlayerWasm(playerWasm, f0.symZstdSlice);
+  assert.ok(decodedSym instanceof Uint8Array && decodedSym.byteLength > 0, "Zstd symbol table decode must yield bytes");
+
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/offline_mesh.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/print_guide_and_imposition.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/estudio.js"));
+  assert.ok(SHELL_CORE_ASSETS.includes("/datos/typography_lab.js"));
+});
+
+test("SLICE_EKO_RC23_quine_progressive_vault_and_zero_network", () => {
+  const rsPath = fileURLToPath(new URL("../../crates/ekovoz-cli/src/quine_builder.rs", import.meta.url));
+  const rsSrc = fs.readFileSync(rsPath, "utf8");
+  assert.ok(rsSrc.includes('id="btnQuineOpenVault" class="btn" hidden'), "Quine builder must include hidden progressive #btnQuineOpenVault");
+  assert.ok(rsSrc.includes("ekovoz_vault_v2"), "Quine builder must progressively probe IndexedDB ekovoz_vault_v2");
+  assert.ok(rsSrc.includes("openVaultQuickSwitch"), "Quine builder must define openVaultQuickSwitch");
+  assert.equal(rsSrc.includes("fetch("), false, "quine_builder.rs must retain 0 fetch() calls");
+});
+}

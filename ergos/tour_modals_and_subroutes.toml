@@ -1,0 +1,61 @@
+# ergos/tour_modals_and_subroutes.toml — Cobertura de Modales, Subtabs y Subportales (<= 8 actos, 0 overrides DOM)
+project              = "ekovoz"
+default_persona      = "ingeniero_apple_mac"
+auto_discover_routes = false
+
+[[acts]]
+id            = "ms01_picker_dialog"
+name          = "Dialog Selector de Idioma y Registro fuera de header"
+smoke         = true
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=GEN.1.1"
+action_js     = "(() => { const b = document.getElementById('sovereignCorpusLangBtn'); if (b) b.click(); const dlg = document.getElementById('languagePickerDialog'); return Boolean(dlg && dlg.open); })()"
+wait_selector = "html[data-ekovoz-ready='true']"
+
+[[acts]]
+id            = "ms02_compass_dialog"
+name          = "Dialog Brujula de 66 Libros agrupados AT y NT"
+smoke         = true
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=GEN.1.1"
+action_js     = "(() => { const b = document.getElementById('btnOpenCompass'); if (b) b.click(); const dlg = document.getElementById('bibleCoordinateCompassModal'); return Boolean(dlg && dlg.open); })()"
+wait_selector = "#bibleCoordinateCompassModal[open]"
+
+[[acts]]
+id            = "ms03_share_and_audit"
+name          = "Gaveta Compartir y Modal Autenticidad CC0"
+path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=JHN.3.16"
+action_js     = "(() => { const b = document.getElementById('btnOpenShareAndAuditSheet'); if (b) b.click(); const p = document.getElementById('bibleShareAndAuditSheet'); return Boolean(p && !p.hidden); })()"
+wait_selector = "#bibleShareAndAuditSheet"
+
+[[acts]]
+id            = "ms04_felices_plate_modal"
+name          = "Los Felices · Lightbox Lamina y cierre con Escape"
+path_or_hash  = "/index.html?work=felices&lang=es&ui=es&plate=24"
+action_js     = "(() => { const img = document.getElementById('focalPlateFrame') || document.querySelector('.focal-plate-frame, [data-open-plate-modal]'); if (img) img.click(); const dlg = document.getElementById('plateModal'); return Boolean(dlg && dlg.open); })()"
+wait_selector = "#plateModal"
+
+[[acts]]
+id            = "ms05_pdf_hub"
+name          = "Subportal /pdf/ · Catalogo por Macro-Regiones"
+smoke         = true
+path_or_hash  = "/pdf/"
+wait_selector = "main"
+
+[[acts]]
+id            = "ms06_evangelios_landing"
+name          = "Subportal /evangelios/ · Landing Estatica Above-the-Fold"
+smoke         = true
+path_or_hash  = "/evangelios/"
+wait_selector = "main"
+
+[[acts]]
+id            = "ms07_felices_landing"
+name          = "Subportal /felices/ · Landing Estatica Above-the-Fold"
+smoke         = true
+path_or_hash  = "/felices/"
+wait_selector = "main"
+
+[[acts]]
+id            = "ms08_datos_calibracion"
+name          = "Laboratorio /datos/#calibracion · Boveda colapsada y enlace estudio"
+path_or_hash  = "/datos/#calibracion"
+wait_selector = "main"

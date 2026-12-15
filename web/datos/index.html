@@ -12,8 +12,8 @@
   <main class="ek-stack" style="max-width:920px;margin:1.25rem auto;padding:0 1rem 3rem">
     <header class="ek-row-between">
       <div>
-        <h1 id="datosTitle" style="margin:0;font-size:1.35rem">Datos Abiertos e Investigación Lingüística (CC0)</h1>
-        <p id="datosSubtitle" class="ek-subtitle">Recursos de campo libres para lingüistas, traductores e investigadores.</p>
+        <h1 id="datosTitle" style="margin:0;font-size:1.35rem">Datos Libres e Idiomas</h1>
+        <p id="datosSubtitle" class="ek-subtitle">Archivos gratis, mapa de 7,164 idiomas y guías de papel.</p>
       </div>
       <div class="ek-row-wrap">
         <button type="button" id="datosUiToggleBtn" class="uls-chip workshop-chip-btn" data-datos-lang-toggle="true">English</button>
@@ -26,7 +26,7 @@
     </section>
 
     <details id="datosCensusGeoDetails" class="ek-card ek-stack-sm r9-stratum-accordion">
-      <summary id="datosCensusGeoTitle" class="ek-title-sm" data-i18n="corpus.geo_selector">Explorar 7,164 lenguas por región y país y cobertura mundial</summary>
+      <summary id="datosCensusGeoTitle" class="ek-title-sm" data-i18n="corpus.geo_selector">Explorar 7,164 idiomas por país y región</summary>
       <section id="censo" class="ek-stack-sm ek-mt-xs">
         <div class="ek-row-wrap">
           <select id="bibleSelectRegion" class="ek-select-compact" aria-label="Macrorregión geográfica"></select>
@@ -34,11 +34,11 @@
         </div>
         <div id="countryContextCardHost" class="ek-mt-xs" hidden></div>
         <div id="datosCoberturaDisclosure" class="ek-stack-sm ek-mt-xs">
-          <h3 id="datosOpenLicensingRadarTitle" class="ek-title-sm ek-m-0">Cobertura Mundial y Arca de Noé (Top 10 sin edición abierta)</h3>
+          <h3 id="datosOpenLicensingRadarTitle" class="ek-title-sm ek-m-0">Lugares donde aún falta texto libre</h3>
           <div id="cobertura" class="ek-stack-sm" aria-live="polite">
             <div id="datosOpenLicensingRadarHost" class="ek-stack-sm">
-              <p id="datosOpenLicensingRadarDesc" class="ek-meta ek-m-0">Lenguas con mayor población materna sin texto abierto (distinguiendo puente vehicular de Nivel 1 activo).</p>
-              <div id="datosOpenLicensingRadarSlot" class="ek-mt-xs">Cargando objetivos de licenciamiento abierto…</div>
+              <p id="datosOpenLicensingRadarDesc" class="ek-meta ek-m-0">Idiomas con más hablantes que todavía necesitan edición libre para leer e imprimir.</p>
+              <div id="datosOpenLicensingRadarSlot" class="ek-mt-xs">Cargando datos de cobertura…</div>
             </div>
           </div>
         </div>
@@ -46,12 +46,12 @@
     </details>
 
     <details id="datosCc0Disclosure" class="ek-card ek-stack-sm r9-stratum-accordion">
-      <summary id="datosCc0Title" class="ek-title-sm">Artefactos abiertos de traducción (CC0-1.0) · Paquetes con perfil tipográfico de campo</summary>
+      <summary id="datosCc0Title" class="ek-title-sm">Archivos libres para descargar y traducir (CC0)</summary>
       <section id="datosCc0DownloadsHost" class="ek-stack-sm ek-mt-xs">
         <div class="ek-row-wrap">
-          <label id="datosLangInputLabel" class="ek-meta" for="datosLangInput">Idioma ISO 639:</label>
+          <label id="datosLangInputLabel" class="ek-meta" for="datosLangInput">Código de idioma:</label>
           <input id="datosLangInput" class="ek-input-compact" type="text" value="es" style="max-width:100px" aria-label="Código ISO de idioma">
-          <label id="datosTallerSelectLabel" class="ek-meta" for="datosTallerLangSelect">Perfiles tipográficos de taller abiertos:</label>
+          <label id="datosTallerSelectLabel" class="ek-meta" for="datosTallerLangSelect">Paquetes listos por idioma:</label>
           <select id="datosTallerLangSelect" class="ek-select-compact" aria-label="Perfiles tipográficos de taller"></select>
         </div>
         <div id="datosCc0LinksList" class="ek-row-wrap"></div>
@@ -60,14 +60,14 @@
     </details>
 
     <details id="datosValidatorDetails" class="ek-card ek-stack-sm r9-stratum-accordion">
-      <summary id="datosValidatorTitle" class="ek-title-sm">Validador local de borradores (.usfm / .txt / .docx · 8 controles)</summary>
+      <summary id="datosValidatorTitle" class="ek-title-sm">Revisor de borradores locales (.usfm, .txt, .docx)</summary>
       <section id="validador" class="ek-stack-sm ek-mt-xs">
         <div id="datosExternalValidatorHost" class="ek-stack-sm">
-          <p id="datosValidatorDesc" class="ek-meta ek-m-0">Ejecuta los 8 controles editoriales localmente en tu navegador sin subir archivos a internet.</p>
-          <textarea id="datosDraftInput" class="ek-input" rows="4" placeholder="Pega un borrador o versículo USFM (\id GEN \c 1 \v 1 ...)"></textarea>
+          <p id="datosValidatorDesc" class="ek-meta ek-m-0">Revisa tus textos aquí mismo en tu dispositivo. Nada sale a internet.</p>
+          <textarea id="datosDraftInput" class="ek-input" rows="4" placeholder="Pega aquí un texto o borrador USFM (\id GEN \c 1 \v 1 ...)"></textarea>
           <div class="ek-row-wrap">
             <input id="datosDraftFileInput" class="ek-input-compact" type="file" accept=".usfm,.sfm,.txt,.docx" style="max-width:300px" aria-label="Cargar borrador">
-            <button type="button" id="btnRunDatosAudit" class="btn-modal-action">Verificar 8 controles</button>
+            <button type="button" id="btnRunDatosAudit" class="btn-modal-action">Revisar borrador</button>
           </div>
           <div id="datosAuditResult" class="ek-card-muted" role="status" hidden></div>
         </div>
@@ -75,23 +75,31 @@
     </details>
 
     <details id="datosCascadeLadderDetails" class="ek-card ek-stack-sm r9-stratum-accordion">
-      <summary id="datosCascadeTitle" class="ek-title-sm">Cascada Comunitaria (L1–L5) y Escalera de 250 Versículos</summary>
+      <summary id="datosCascadeTitle" class="ek-title-sm">Guía de 250 versículos clave para revisar</summary>
       <section id="cascada" class="ek-stack-sm ek-mt-xs">
         <div id="datosCascadeLadderSlot" class="ek-stack-xs"></div>
       </section>
     </details>
 
+    <details id="datosTypographyLabDetails" class="ek-card ek-stack-sm r9-stratum-accordion">
+      <summary id="datosTypographyTitle" class="ek-title-sm">Pruebas de papel, letra y fotocopias</summary>
+      <section id="tipografia" class="ek-stack-sm ek-mt-xs">
+        <p id="datosTypographyDesc" class="ek-meta ek-m-0">Comprueba que cada página se lea bien incluso tras varias fotocopias en papel sencillo.</p>
+        <div id="datosTypographyLabHost" class="ek-stack-sm"></div>
+      </section>
+    </details>
+
     <details id="datosBerneDisclosure" class="ek-card ek-stack-sm r9-stratum-accordion">
-      <summary id="datosBerneTitle" class="ek-title-sm"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg> Autenticidad, Bóveda Pro y Calibración I+D</summary>
+      <summary id="datosBerneTitle" class="ek-title-sm"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-right:.35rem;vertical-align:-2px" aria-hidden="true"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg> Autenticidad, firmas digitales y datos avanzados</summary>
       <section id="autenticidad" class="ek-stack-sm ek-mt-xs">
         <div id="berneVerifyHost" class="ek-stack-sm">
           <div id="datosBerneCardSlot" class="ek-mt-xs"></div>
         </div>
         <div id="calibracion" class="ek-stack-sm ek-mt-sm">
           <div id="datosProBovedaCalibrationHost" class="ek-stack-sm">
-            <h3 id="datosProBovedaTitle" class="ek-title-sm ek-m-0">Bóveda Pro · Calibración Lingüística y Matriz de Anotación</h3>
-            <p id="datosProBovedaDesc" class="ek-meta ek-m-0">Métricas I+D completas (fidelidad textual, clases residuales, hashes SHA-256 y calibración comparativa) para investigadores.</p>
-            <div id="datosProBovedaCalibSlot" class="ek-mt-xs">Cargando métricas de calibración…</div>
+            <h3 id="datosProBovedaTitle" class="ek-title-sm ek-m-0">Pruebas de calidad por idioma</h3>
+            <p id="datosProBovedaDesc" class="ek-meta ek-m-0">Resultados de claridad, huellas de verificación y comparativa entre lenguas.</p>
+            <div id="datosProBovedaCalibSlot" class="ek-mt-xs">Cargando métricas…</div>
           </div>
         </div>
       </section>

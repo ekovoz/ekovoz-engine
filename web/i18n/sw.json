@@ -150,7 +150,6 @@
     "mostrador.door.print": "Chapisha PDF",
     "mostrador.door.improve": "Pendekeza",
     "mostrador.door.share": "Shiriki",
-    "mostrador.offline.save_cta": "Hamisha nakala ya HTML nje ya mtandao (USB / Bluetooth)",
     "felices.paperA4": "A4",
     "felices.paperSubA4": "World 94%",
     "felices.paperCarta": "Letter / Carta",
@@ -174,7 +173,7 @@
     "print.subtab.imposition": "2. Karatasi na kukunja",
     "workshop.subtab.patch": "1. Suggest",
     "workshop.subtab.ladder": "2. To review",
-    "workshop.subtab.audit": "3. Send",
+    "workshop.subtab.audit": "2. Send",
     "improve.subtitle": "Anonymous community contribution · No account required",
     "improve.kind_label": "Target:",
     "improve.kind_verse": "Biblical verse / Strong root",
@@ -209,7 +208,6 @@
     "felices.foldingGuideSummary": "Folding Guide, Optical Transfer & Contact",
     "study.diachronic_summary": "View 1909 → 21st Century substitutions in this chapter",
     "print.fontSizeLabel": "Ukubwa wa maandishi (pt):",
-    "print.btn.photocopy3gen": "Pima uwazi wa fotokopi",
     "share.btn.copyLink": "Nakili kiungo cha kifungu hiki",
     "share.btn.verifySig": "Thibitisha saini halisi",
     "felices.closeBtn": "Close",
@@ -360,6 +358,9 @@
     "evangelios.studyNotes4nBtn": "Maelezo nyuma ya ukurasa",
     "mostrador.door.offline": "Offline",
     "corpus.open_census": "Vinjari orodha kamili ya lugha (7,164) katika Data →",
-    "mostrador.door.more": "Zaidi"
+    "mostrador.door.more": "Zaidi",
+    "picker.ontology.ui": "Lugha ya skrini",
+    "picker.ontology.edition": "Toleo la kusoma",
+    "picker.ontology.script": "Mwandiko na tahajia"
   }
 }

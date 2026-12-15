@@ -150,7 +150,6 @@
     "mostrador.door.print": "Imprimir",
     "mostrador.door.improve": "Oficina",
     "mostrador.door.share": "Partilhar",
-    "mostrador.offline.save_cta": "Exportar cópia HTML portátil (USB / Bluetooth)",
     "felices.paperA4": "A4",
     "felices.paperSubA4": "World 94%",
     "felices.paperCarta": "Letter / Carta",
@@ -174,7 +173,7 @@
     "print.subtab.imposition": "2. Cadernos",
     "workshop.subtab.patch": "1. Suggest",
     "workshop.subtab.ladder": "2. To review",
-    "workshop.subtab.audit": "3. Send",
+    "workshop.subtab.audit": "2. Send",
     "improve.subtitle": "Anonymous community contribution · No account required",
     "improve.kind_label": "Target:",
     "improve.kind_verse": "Biblical verse / Strong root",
@@ -209,7 +208,6 @@
     "felices.foldingGuideSummary": "Guia de dobragem, transferência óptica e contato",
     "study.diachronic_summary": "Ver substituições 1909 → Século XXI neste capítulo",
     "print.fontSizeLabel": "Tamanho da letra (pt):",
-    "print.btn.photocopy3gen": "Testar legibilidade em fotocópia (3.ª geração)",
     "share.btn.copyLink": "Copiar link direto para esta passagem",
     "share.btn.verifySig": "Verificar assinatura editorial autêntica",
     "felices.closeBtn": "Fechar",
@@ -360,6 +358,9 @@
     "evangelios.studyNotes4nBtn": "Notas no verso",
     "mostrador.door.offline": "Offline",
     "corpus.open_census": "Explorar o censo completo (7.164) em Dados →",
-    "mostrador.door.more": "Mais"
+    "mostrador.door.more": "Mais",
+    "picker.ontology.ui": "Idioma da tela",
+    "picker.ontology.edition": "Edição de leitura",
+    "picker.ontology.script": "Escrita e ortografia"
   }
 }

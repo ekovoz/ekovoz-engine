@@ -150,7 +150,6 @@
     "mostrador.door.print": "প্রিন্ট",
     "mostrador.door.improve": "কর্মশালা",
     "mostrador.door.share": "শেয়ার",
-    "mostrador.offline.save_cta": "পোর্টেবল HTML কপি রপ্তানি করুন (USB / Bluetooth)",
     "felices.paperA4": "A4",
     "felices.paperSubA4": "World 94%",
     "felices.paperCarta": "Letter / Carta",
@@ -174,7 +173,7 @@
     "print.subtab.imposition": "২. পুস্তিকা",
     "workshop.subtab.patch": "1. Suggest",
     "workshop.subtab.ladder": "2. To review",
-    "workshop.subtab.audit": "3. Send",
+    "workshop.subtab.audit": "2. Send",
     "improve.subtitle": "Anonymous community contribution · No account required",
     "improve.kind_label": "Target:",
     "improve.kind_verse": "Biblical verse / Strong root",
@@ -209,7 +208,6 @@
     "felices.foldingGuideSummary": "ভাঁজ নির্দেশিকা, অপটিক্যাল স্থানান্তর ও যোগাযোগ",
     "study.diachronic_summary": "এই অধ্যায়ে ১৯০৯ → একবিংশ শতকের প্রতিস্থাপন দেখুন",
     "print.fontSizeLabel": "অক্ষরের আকার (pt):",
-    "print.btn.photocopy3gen": "ফটোকপির পাঠযোগ্যতা পরীক্ষা (৩য় প্রজন্ম)",
     "share.btn.copyLink": "এই অংশের সরাসরি লিংক কপি করুন",
     "share.btn.verifySig": "আসল সম্পাদকীয় স্বাক্ষর যাচাই করুন",
     "felices.closeBtn": "বন্ধ করুন",
@@ -360,6 +358,9 @@
     "evangelios.studyNotes4nBtn": "Back notes (thicker)",
     "mostrador.door.offline": "Offline",
     "corpus.open_census": "সম্পূর্ণ ভাষা শুমারি (৭,১৬৪) ডেটা-তে দেখুন →",
-    "mostrador.door.more": "আরও"
+    "mostrador.door.more": "আরও",
+    "picker.ontology.ui": "পর্দার ভাষা",
+    "picker.ontology.edition": "পাঠের সংস্করণ",
+    "picker.ontology.script": "লিপি ও বানান"
   }
 }

@@ -1,11 +1,20 @@
-import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import test from "node:test";
-import { fileURLToPath } from "node:url";
+import * as _imp0 from "node:assert/strict";
+import * as _imp1 from "node:fs";
+import * as _imp2 from "node:path";
+import * as _imp3 from "node:test";
+import * as _imp4 from "node:url";
+import * as _imp5 from "../../web/mostrador/data_layer.js";
+import * as _imp6 from "../../web/mostrador/data_layer_packs.js";
 
-import { STATUS, createDataLayer } from "../../web/mostrador/data_layer.js";
-import { resolveCandidatePackUrls } from "../../web/mostrador/pack_route_resolver.js";
+// === [all_242_ekpacks_runtime.test.mjs] ===
+{
+const assert = _imp0.default ?? _imp0;
+const fs = _imp1.default ?? _imp1;
+const path = _imp2.default ?? _imp2;
+const test = _imp3.default ?? _imp3;
+const { fileURLToPath } = _imp4;
+const { STATUS, createDataLayer } = _imp5;
+const { resolveCandidatePackUrls } = _imp6;
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const WEB_DIR = path.join(REPO_ROOT, "web");
@@ -189,3 +198,4 @@ test("D8-GEO: country_noahs_ark.json guarda paridad 1:1 con iso3166_countries.ts
   const jsonIso2 = new Set(doc.countries.map((c) => c.iso2));
   assert.deepEqual([...jsonIso2].sort(), [...tsvIso2].sort());
 });
+}

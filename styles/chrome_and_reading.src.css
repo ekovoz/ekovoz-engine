@@ -34,6 +34,25 @@
     min-height: 48px;
   }
 
+  .top-bar-frame {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: 1360px;
+    margin: 0 auto 0.25rem;
+  }
+
+  .top-bar-frame > .top-bar-shell {
+    margin: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .appearance-utility-wrap {
+    position: relative;
+    flex: 0 0 auto;
+  }
+
   .spatial-nav-bar {
     margin-bottom: .2rem;
     max-width: 700px;
@@ -73,6 +92,10 @@
   }
 
   #sovereignWorkActions[hidden] {
+    display: none;
+  }
+
+  #bibleLivePreviewHint {
     display: none;
   }
 
@@ -726,8 +749,6 @@
     text-align: center;
   }
 
-  #epistemicStatusSeal,
-  #activeRegisterModeBadge,
   #bibleChapterPericopesRibbon summary {
     min-height: 48px;
     min-width: 48px;
@@ -879,21 +900,27 @@
     }
 
     .stage-heading-row { margin-bottom: .04rem; }
-    #epistemicStatusSeal { min-height: 48px; padding: .2rem .5rem; font-size: .74rem; line-height: 1.2; }
-    #activeRegisterModeBadge { padding: .1rem .35rem; font-size: .68rem; line-height: 1.15; }
+    #activeRegisterModeBadge { padding: 0 .2rem; font-size: .7rem; line-height: 1.2; }
+    #languagePickerDialog .uls-chip { white-space: normal; text-align: start; max-width: 100%; height: auto; }
 
-    #bibleLivePreviewHint {
-      display: none;
-    }
-
-    .ortho-pills-bar,
-    #bibleVerifiedCorpusPills {
+    .ortho-pills-bar {
       flex-wrap: nowrap;
       overflow-x: auto;
       max-width: 100%;
       padding-bottom: .2rem;
       margin-bottom: .2rem;
       scrollbar-width: thin;
+    }
+
+    #bibleVerifiedCorpusPills {
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+
+    #languagePickerDialog #bibleVerifiedCorpusPills .uls-chip {
+      white-space: normal;
+      flex: 0 1 auto;
+      max-width: 100%;
     }
   }
 

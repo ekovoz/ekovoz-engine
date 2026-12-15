@@ -150,7 +150,6 @@
     "mostrador.door.print": "印刷",
     "mostrador.door.improve": "工房",
     "mostrador.door.share": "共有",
-    "mostrador.offline.save_cta": "ポータブル HTML コピーを書き出す (USB / Bluetooth)",
     "felices.paperA4": "A4",
     "felices.paperSubA4": "World 94%",
     "felices.paperCarta": "Letter / Carta",
@@ -174,7 +173,7 @@
     "print.subtab.imposition": "2. 面付け",
     "workshop.subtab.patch": "1. Suggest",
     "workshop.subtab.ladder": "2. To review",
-    "workshop.subtab.audit": "3. Send",
+    "workshop.subtab.audit": "2. Send",
     "improve.subtitle": "Anonymous community contribution · No account required",
     "improve.kind_label": "Target:",
     "improve.kind_verse": "Biblical verse / Strong root",
@@ -209,7 +208,6 @@
     "felices.foldingGuideSummary": "折り方ガイド・光学転送・連絡先",
     "study.diachronic_summary": "この章の 1909 → 21 世紀の置き換えを見る",
     "print.fontSizeLabel": "文字サイズ (pt)：",
-    "print.btn.photocopy3gen": "コピーの判読性を試す（第3世代）",
     "share.btn.copyLink": "この箇所への直接リンクをコピー",
     "share.btn.verifySig": "正規の編集署名を検証",
     "felices.closeBtn": "閉じる",
@@ -360,6 +358,9 @@
     "evangelios.studyNotes4nBtn": "裏面にメモ欄",
     "mostrador.door.offline": "Offline",
     "corpus.open_census": "全7,164言語センサスをデータページで見る →",
-    "mostrador.door.more": "その他"
+    "mostrador.door.more": "その他",
+    "picker.ontology.ui": "画面の言語",
+    "picker.ontology.edition": "読む版",
+    "picker.ontology.script": "文字と表記"
   }
 }

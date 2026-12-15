@@ -150,7 +150,6 @@
     "mostrador.door.print": "چاپ",
     "mostrador.door.improve": "کارگاه",
     "mostrador.door.share": "اشتراک",
-    "mostrador.offline.save_cta": "خروجی HTML قابل حمل (USB / بلوتوث)",
     "felices.paperA4": "A4",
     "felices.paperSubA4": "استاندارد جهانی ۹۴٪",
     "felices.paperCarta": "نامه / Letter",
@@ -209,7 +208,6 @@
     "felices.foldingGuideSummary": "راهنمای تاکردن، انتقال نوری و تماس",
     "study.diachronic_summary": "مشاهدهٔ جایگزینی‌های ۱۹۰۹ → قرن بیست‌ویکم در این باب",
     "print.fontSizeLabel": "اندازهٔ قلم (pt):",
-    "print.btn.photocopy3gen": "آزمون خوانایی فتوکپی (نسل سوم)",
     "share.btn.copyLink": "رونوشت پیوند مستقیم این بخش",
     "share.btn.verifySig": "تأیید امضای ویرایشی اصیل",
     "felices.closeBtn": "بستن",
@@ -360,6 +358,9 @@
     "evangelios.studyNotes4nBtn": "یادداشت‌های پشت صفحه",
     "mostrador.door.offline": "آفلاین",
     "corpus.open_census": "مرور سرشماری کامل (۷٬۱۶۴ زبان) در بخش داده‌ها ←",
-    "mostrador.door.more": "بیشتر"
+    "mostrador.door.more": "بیشتر",
+    "picker.ontology.ui": "زبان صفحه",
+    "picker.ontology.edition": "نسخه خواندن",
+    "picker.ontology.script": "خط و املا"
   }
 }

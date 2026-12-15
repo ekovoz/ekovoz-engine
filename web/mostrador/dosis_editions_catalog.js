@@ -1,49 +1,27 @@
+import { BIBLE_CONSTANTS } from "../bible_constants.js";
+import { svgIcon } from "./bridge_and_chapter.js";
+import {
+  FIELD_PDFS_REGISTRY,
+  buildRelativePdfAssetUrl,
+  CANONICAL_14_PLUS_2_EDITIONS_CATALOG,
+  CANONICAL_9_TOML_PROFILES,
+  CANONICAL_14_PRINT_PROFILES,
+  CANONICAL_12_BRANCH_PROFILES,
+  computeMultiSignatureImposition,
+  CANONICAL_80_BLOCKS_CATALOG,
+  POCKET_REFUGE_4_SHEETS_SPEC,
+  CANONICAL_16_TYPOLOGY_PROFILES,
+  resolveCanonicalBlockCode,
+} from "./dosis_profiles_and_fonts.js";
+import { effectiveThreatClassWeb, stealthNeutralFilenameWeb } from "./dosis.js";
+import { humanizeUiCopy } from "./i18n.js";
+
+// --- [dosis_editions_catalog.js] ---
 // ============================================================================
 // web/mostrador/dosis_editions_catalog.js — Hidratación, Geometría, Imposición y
 // Transductor Braille sobre esquema puro L0 (`dosis_profiles_schema.js`).
 // Extraído de dosis.js (SLICE-V2R-05 / SLICE-EKO-V2LC-B02 · 0 ciclos TDZ · 0 Object.freeze)
 // ============================================================================
-
-import { svgIcon } from "./svg_icons.js";
-import {
-  buildRelativePdfAssetUrl,
-  CANONICAL_12_BRANCH_PROFILES,
-  CANONICAL_14_PLUS_2_EDITIONS_CATALOG,
-  CANONICAL_14_PRINT_PROFILES,
-  CANONICAL_16_TYPOLOGY_PROFILES,
-  CANONICAL_80_BLOCKS_CATALOG,
-  CANONICAL_9_TOML_PROFILES,
-  computeMultiSignatureImposition,
-  FIELD_PDFS_REGISTRY,
-  GOSPEL_14_PERICOPES_SPEC,
-  POCKET_REFUGE_4_SHEETS_SPEC,
-  PRECOMPILED_PDF_LANGS,
-  REFUGE_4_SHEETS_PASSAGES_SPEC,
-  resolveCanonicalBlockCode,
-  resolveCanonicalBlockForPassage,
-  resolvePrecompiledDiskLang,
-  VERIFIED_TEXT_BIBLE_LANGS,
-} from "./dosis_profiles_schema.js";
-
-export {
-  buildRelativePdfAssetUrl,
-  CANONICAL_12_BRANCH_PROFILES,
-  CANONICAL_14_PLUS_2_EDITIONS_CATALOG,
-  CANONICAL_14_PRINT_PROFILES,
-  CANONICAL_16_TYPOLOGY_PROFILES,
-  CANONICAL_80_BLOCKS_CATALOG,
-  CANONICAL_9_TOML_PROFILES,
-  computeMultiSignatureImposition,
-  FIELD_PDFS_REGISTRY,
-  GOSPEL_14_PERICOPES_SPEC,
-  POCKET_REFUGE_4_SHEETS_SPEC,
-  PRECOMPILED_PDF_LANGS,
-  REFUGE_4_SHEETS_PASSAGES_SPEC,
-  resolveCanonicalBlockCode,
-  resolveCanonicalBlockForPassage,
-  resolvePrecompiledDiskLang,
-  VERIFIED_TEXT_BIBLE_LANGS
-};
 
 const EDITORIAL_PROFILE_PRIMARY_KEY_ALIASES = Object.freeze({
   "one-column-reading": "01_1col_lectura",
@@ -647,7 +625,6 @@ export function renderImpositionAndLayoutPreviewHtml({
   );
 }
 
-
 export function formatCanonical80BlocksChecklistEntries(lang = "es") {
   const isEn = !String(lang || "es").trim().toLowerCase().startsWith("es");
   return CANONICAL_80_BLOCKS_CATALOG.map((blk) => ({
@@ -719,3 +696,622 @@ export function buildEditionRenderSpecBytes16(profileIdOrMode = 0, overrides = {
   buf[14] = rawExt & 0xff;
   return buf;
 }
+
+function escArchiveHtml(v) {
+  return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+export function renderArchiveFullEditionsSummaryHtml(archiveDoc = null, activeLang = "es", uiLocale = "es", { unwrapDetails = false } = {}) {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const cleanLang = String(activeLang || "es").trim().toLowerCase() || "es";
+  let allEditions = [];
+  if (Array.isArray(archiveDoc?.editions)) allEditions = archiveDoc.editions;
+  else if (archiveDoc?.editions && typeof archiveDoc.editions === "object") {
+    const exact = archiveDoc.editions[cleanLang], values = Object.values(archiveDoc.editions).filter((x) => x && typeof x === "object");
+    allEditions = exact ? [exact, ...values.filter((x) => x !== exact)] : values;
+  } else if (Array.isArray(archiveDoc?.entries)) allEditions = archiveDoc.entries;
+  else if (Array.isArray(archiveDoc?.full_editions)) allEditions = archiveDoc.full_editions;
+  else allEditions = Object.values(archiveDoc?.languages?.[cleanLang]?.editions || archiveDoc?.by_lang?.[cleanLang] || {});
+  const langMatches = allEditions.filter((e) => !e?.lang || String(e.lang).toLowerCase() === cleanLang);
+  const shown = (langMatches.length > 0 ? langMatches : allEditions).slice(0, 6);
+  const linksHtml = shown.length > 0
+    ? `<ul class="ek-list ek-mt-xs">${shown.map((ed) => {
+        const baseTitle = ed?.autonym || ed?.translation_name || ed?.title || ed?.edition_name || ed?.edition || ed?.id || cleanLang.toUpperCase();
+        const mb = Number(ed?.bytes) > 0 ? ` · ${(Number(ed.bytes) / 1048576).toFixed(1)} MB` : "";
+        const pages = Number(ed?.total_pages) > 0 ? ` · ${ed.total_pages} pp.` : "";
+        const label = `${escArchiveHtml(baseTitle)}${escArchiveHtml(pages)}${escArchiveHtml(mb)}`;
+        const url = String(ed?.archive_pdf_url || ed?.archive_item_url || ed?.url || ed?.pdf_url || ed?.href || "").trim();
+        return url && /^https?:|^\/|^pdf\//i.test(url) ? `<li><a href="${escArchiveHtml(url)}" target="_blank" rel="noopener">${label}</a></li>` : `<li>${label}</li>`;
+      }).join("")}</ul>` : "";
+  const totalCount = Number(archiveDoc?.total_editions) || allEditions.length || shown.length || 0;
+  const portalUrl = `pdf/${encodeURIComponent(cleanLang)}/`;
+  const summaryTitle = isEn ? `Archive Full Editions (${totalCount ? `${totalCount} PDFs · 262 catalog` : "Catalog"})` : `Ediciones Completas en Archivo (${totalCount ? `${totalCount} PDFs · 262 catálogo` : "Catálogo"})`;
+  const portalLabel = isEn ? `Open ${cleanLang.toUpperCase()} PDF archive (${totalCount ? `${totalCount} Archive editions · 262 catalog` : "portal"})` : `Abrir archivo PDF de ${cleanLang.toUpperCase()} (${totalCount ? `${totalCount} en Archive · 262 catálogo` : "portal"})`;
+  const innerHost = `<div id="printArchiveFullEditionsHost" class="ek-mt-xs"><a class="ek-btn-link" href="${portalUrl}">${escArchiveHtml(portalLabel)}</a>${linksHtml}</div>`;
+  return unwrapDetails ? innerHost : `<details id="printArchiveFullEditionsDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${summaryTitle}</summary>${innerHost}</details>`;
+}
+
+// --- [stealth_filename.js] ---
+// ============================================================================
+// web/mostrador/stealth_filename.js — SSOT Resolve Safe Download Filenames
+// Decision D6-R2: 100% coverage across Doses 1-3, Paged Media, Postal A6,
+// Quine HTML, OpenGraph SVG/PNG, Los Evangelios PDF, and Los Felices PDF.
+// ============================================================================
+
+const KIND_EXT_MAP = Object.freeze({
+  dosis1: "pdf",
+  dosis2: "pdf",
+  dosis3: "pdf",
+  edition_pdf: "pdf",
+  evangelios_pdf: "pdf",
+  felices_pdf: "pdf",
+  paged_media: "html",
+  postal_a6: "html",
+  quine_html: "html",
+  opengraph_svg: "svg",
+  opengraph_png: "png",
+});
+
+export function isStealthFilenameActive(state = {}) {
+  if (state.stealthMode) return true;
+  if (state.stealthClassCUnlocked === true) return false;
+  const activeLang = String(state.effectiveCorpusLang || state.lang || "es").trim() || "es";
+  return effectiveThreatClassWeb(state.countryIso2 || "MX", activeLang) === "CLASS_C_STEALTH";
+}
+
+/**
+ * Pure single source of truth returning either a stealth-neutral filename (when stealthMode is active)
+ * or a canonical descriptive filename for every downloadable artifact in Ekovoz.
+ */
+export function resolveSafeDownloadFilename(state = {}, artifactSpec = {}) {
+  const kind = String(artifactSpec.kind || "edition_pdf").trim();
+  const ext = String(artifactSpec.ext || KIND_EXT_MAP[kind] || "pdf").toLowerCase();
+  const curLang = String(state.effectiveCorpusLang || state.lang || artifactSpec.lang || "es")
+    .trim()
+    .toLowerCase();
+  const book = String(artifactSpec.book || state.book || "GEN").trim();
+  const chapter = Math.max(1, Number(artifactSpec.chapter ?? state.chapter) || 1);
+  const verse = Math.max(1, Number(artifactSpec.verse ?? state.verse) || 1);
+
+  if (isStealthFilenameActive(state)) {
+    const blk = resolveCanonicalBlockCode(book, chapter, verse);
+    const blkNum = Math.max(1, Number(artifactSpec.blockNumber ?? state.activeBlockNumber ?? blk.blockNumber) || 1);
+    if (ext === "svg" || ext === "png") {
+      return stealthNeutralFilenameWeb(blkNum, ext);
+    }
+    return stealthNeutralFilenameWeb(blkNum, ext === "html" ? "html" : "pdf");
+  }
+
+  if (artifactSpec.defaultName) {
+    return String(artifactSpec.defaultName);
+  }
+
+  const bookLower = book.toLowerCase();
+  switch (kind) {
+    case "dosis1":
+      return `ekovoz-${curLang}-${bookLower}-${chapter}-sheets.pdf`;
+    case "dosis2":
+      return `ekovoz-${curLang}-B${String(Number(artifactSpec.blockNumber ?? state.activeBlockNumber) || 1).padStart(2, "0")}.pdf`;
+    case "dosis3":
+      return `ekovoz-${curLang}-biblia-completa.pdf`;
+    case "paged_media":
+      return `ekovoz-${curLang}-${bookLower}-${chapter}-paged.html`;
+    case "postal_a6":
+      return `postal-a6-${curLang}-${bookLower}-${chapter}-${verse}.html`;
+    case "quine_html":
+      return `ekovoz-offline-${curLang}.html`;
+    case "opengraph_svg":
+      return `ekovoz_${bookLower}_${chapter}_${verse}_1200x630.svg`;
+    case "opengraph_png":
+      return `ekovoz_${bookLower}_${chapter}_${verse}_1200x630.png`;
+    case "evangelios_pdf":
+      return `evangelios-52-laminas-${curLang}.pdf`;
+    case "felices_pdf":
+      return `felices-27-laminas-${curLang}.pdf`;
+    default:
+      return `ekovoz-${curLang}-${bookLower}-${chapter}.${ext}`;
+  }
+}
+
+/**
+ * Especificación extrema Clase-C (`D6'`, PoPETs 2017): portada, cornisas, nombre de archivo
+ * y diccionario /Info neutrales, más recibo auditable sin tokens de origen bíblico.
+ */
+export function buildClassCStealthSpec({ blockNumber = 1, uiLocale = "es", kind = "dosis1" } = {}) {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const cleanBlk = Math.max(1, Number(blockNumber) || 1);
+  const ext = String(KIND_EXT_MAP[kind] || "pdf").toLowerCase();
+  const filename = stealthNeutralFilenameWeb(cleanBlk, ext === "html" ? "html" : "pdf");
+  const neutralTitle = isEn ? `Reading Notes ${String(cleanBlk).padStart(2, "0")}` : `Notas de Lectura ${String(cleanBlk).padStart(2, "0")}`;
+  const neutralHeader = isEn ? "Study Workbook" : "Cuaderno de Lectura";
+  const sanitizePdfMeta = () => ({
+    title: neutralTitle,
+    author: "",
+    subject: "",
+    creator: "",
+    producer: "",
+    keywords: "",
+  });
+  const verifyCleanReceipt = (meta = {}) => {
+    const joined = [filename, meta.title, meta.author, meta.creator, meta.producer, meta.subject].join(" ");
+    const forbidden = /(biblia|bible|ekovoz|evangelio|gospel|jes[uú]s|cristo|christ)/i.test(joined);
+    return {
+      verified: !forbidden,
+      neutralCover: true,
+      zeroOriginMetadata: !forbidden && !meta.author && !meta.creator,
+      filename,
+      neutralTitle,
+      label: isEn
+        ? `Verified discreet copy: neutral cover ("${neutralTitle}"), 0 origin metadata, filename "${filename}"`
+        : `Copia discreta verificada: portada neutra («${neutralTitle}»), 0 metadatos de origen, archivo «${filename}»`,
+    };
+  };
+  return { filename, neutralTitle, neutralHeader, sanitizePdfMeta, verifyCleanReceipt };
+}
+
+// --- [print_stage_ribbon.js] ---
+// ============================================================================
+// web/mostrador/print_stage_ribbon.js — Proyección pura de Imprenta por Etapas (`D1-R13`, `D2-R13`, `D3-R13`).
+// Frontera limpia ∂(C) = 0: cero dependencias Node, cero estilos inline y copy humano libre de jerga técnica.
+// ============================================================================
+
+const TIER1_FULL_BIBLE_LANGS = new Set([
+  "es", "es-1909", "en", "ar", "bn", "de", "fa", "fr",
+  "hi", "id", "it", "ja", "ko", "pt", "ru", "sw", "tr", "ur", "zh-hans",
+]);
+
+const TIER3_PORTION_LANGS = new Set(["arp", "bre", "cha"]);
+
+export const NATURAL_PRINT_STAGE_PRESETS = [
+  { id: "evangelios4", books: ["MAT", "MRK", "LUK", "JHN"], labelEs: "4 Evangelios", labelEn: "4 Gospels", pagesHint: "~80p" },
+  { id: "nt27", books: 27, labelEs: "Nuevo Testamento (27)", labelEn: "New Testament (27)", pagesHint: "~280p" },
+  { id: "salmosProverbios", books: ["PSA", "PRO"], labelEs: "Salmos y Proverbios", labelEn: "Psalms & Proverbs", pagesHint: "~120p" },
+  { id: "biblia66", books: 66, labelEs: "Biblia Completa (66)", labelEn: "Full Bible (66)", pagesHint: "~1,100p" },
+];
+
+function escHtml(raw) {
+  return String(raw ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
+ * Clasifica el Tier epistémico real (`0..4`) del idioma activo para proyectar opciones honestas de impresión.
+ */
+export function resolveCorpusPrintTier(lang = "es", bookEpistemicTiers = null) {
+  const clean = String(lang || "es").trim().toLowerCase();
+  if (clean === "he" || clean === "grc") return 0;
+  if (TIER1_FULL_BIBLE_LANGS.has(clean)) return 1;
+  if (clean === "stp") return 2;
+  if (TIER3_PORTION_LANGS.has(clean)) return 3;
+  if (bookEpistemicTiers && typeof bookEpistemicTiers === "object") {
+    const vals = Object.values(bookEpistemicTiers).map((v) => Number(v));
+    if (vals.some((v) => v === 2)) return 2;
+    if (vals.some((v) => v === 3)) return 3;
+  }
+  return 4;
+}
+
+/**
+ * Proyecta los botones de descarga por etapas (`Etapa 1 / 2 / 3`) respetando el Tier real del corpus (`D3-R13`).
+ */
+export function resolvePrintStageDescriptorsForTier({
+  lang = "en",
+  book = "JHN",
+  chapter = 1,
+  canonicalBlock = null,
+  bookEpistemicTiers = null,
+  uiLocale = "en",
+} = {}) {
+  const isEn = !String(uiLocale || "en").trim().toLowerCase().startsWith("es");
+  const tier = resolveCorpusPrintTier(lang, bookEpistemicTiers);
+  const cleanBook = String(book || "JHN").trim().toUpperCase();
+  const cleanChap = Math.max(1, Number(chapter) || 1);
+  const blockCode = canonicalBlock?.code
+    ? String(canonicalBlock.code)
+    : `B${String(Math.max(1, Math.min(80, Number(canonicalBlock?.blockNumber) || 1))).padStart(2, "0")}`;
+
+  if (tier <= 1) {
+    return {
+      tier,
+      heading: isEn ? "Print or download PDF by stage" : "Descarga o imprime en PDF por etapas",
+      subline: isEn
+        ? "Choose 1 chapter, a printable booklet, or the complete 66-book Bible (offline, free)."
+        : "Elige 1 capítulo hoy, un cuadernillo por libro o la Biblia completa (66 libros, sin internet).",
+      stages: [
+        {
+          id: "btnStagePdfDose1",
+          action: "dose1",
+          label: isEn ? "1. This Chapter PDF" : "1. PDF de este capítulo",
+          sublabel: `${cleanBook} ${cleanChap}`,
+          badge: isEn ? "<= 12 pp." : "<= 12 págs.",
+          primary: true,
+        },
+        {
+          id: "btnStagePdfDose2",
+          action: "dose2",
+          label: isEn ? "2. Booklet / Book PDF" : "2. Cuadernillo / Libro PDF",
+          sublabel: isEn ? `Block ${blockCode}` : `Bloque ${blockCode}`,
+          badge: isEn ? "2-sided" : "Doble cara",
+          primary: true,
+        },
+        {
+          id: "btnStagePdfDose3",
+          action: "dose3",
+          label: isEn ? "3. Full Bible PDF (66)" : "3. Biblia Completa PDF (66)",
+          sublabel: isEn ? "14+2 print editions" : "14+2 formatos",
+          badge: isEn ? "All books" : "Completa",
+          primary: true,
+        },
+      ],
+      secondaryAction: {
+        id: "btnStagePdfMoreFormats",
+        action: "open-print",
+        label: isEn ? "Paper size, print options & offline copy" : "Formato de papel, impresión y copia sin internet",
+      },
+    };
+  }
+
+  if (tier === 2) {
+    return {
+      tier,
+      heading: isEn ? "Verified New Testament + Bilingual Workbook" : "Nuevo Testamento PDF + Cuaderno Bilingüe AT",
+      subline: isEn
+        ? "Print verified NT books cleanly, or print bilingual side-by-side sheets for the Old Testament."
+        : "Imprime el Nuevo Testamento verificado en PDF o el cuaderno bilingüe 62/38 para avanzar el Antiguo Testamento.",
+      stages: [
+        {
+          id: "btnStagePdfDose1",
+          action: "dose1",
+          label: isEn ? "1. This Passage PDF" : "1. PDF de este pasaje",
+          sublabel: `${cleanBook} ${cleanChap}`,
+          badge: isEn ? "Verified NT" : "NT verificado",
+          primary: true,
+        },
+        {
+          id: "btnStagePdfDose2",
+          action: "stage-nt",
+          label: isEn ? "2. Full New Testament PDF (27)" : "2. Nuevo Testamento Completo PDF (27)",
+          sublabel: isEn ? "27 verified books" : "27 libros completos",
+          badge: "NT 27",
+          primary: true,
+        },
+        {
+          id: "btnStagePdfDose3",
+          action: "open-print",
+          label: isEn ? "3. Bilingual Workbook PDF (62/38)" : "3. Cuaderno Bilingüe AT PDF (62/38)",
+          sublabel: isEn ? "Mother tongue + bridge" : "Lengua materna + puente",
+          badge: isEn ? "Workbook" : "Taller",
+          primary: false,
+        },
+      ],
+      secondaryAction: {
+        id: "btnStagePdfMoreFormats",
+        action: "open-share",
+        label: isEn ? "Save offline pack (USB / QR)" : "Guardar sin internet (USB / QR)",
+      },
+    };
+  }
+
+  if (tier === 3) {
+    return {
+      tier,
+      heading: isEn ? "Verified Scripture Portion + Bridge Workbook" : "Porciones Verificadas PDF + Cuaderno Puente",
+      subline: isEn
+        ? "Public-domain verified books ready to print, paired with a regional bridge Bible."
+        : "Libros verificados listos para imprimir, junto con el cuaderno bilingüe en lengua puente.",
+      stages: [
+        {
+          id: "btnStagePdfDose1",
+          action: "dose1",
+          label: isEn ? "1. Current Portion PDF" : "1. PDF de esta porción",
+          sublabel: `${cleanBook} ${cleanChap}`,
+          badge: isEn ? "Verified portion" : "Porción PDF",
+          primary: true,
+        },
+        {
+          id: "btnStagePdfDose2",
+          action: "dose2",
+          label: isEn ? "2. Available Books Booklet" : "2. Cuadernillo libros disponibles",
+          sublabel: isEn ? `Block ${blockCode}` : `Bloque ${blockCode}`,
+          badge: isEn ? "2-sided" : "Doble cara",
+          primary: true,
+        },
+        {
+          id: "btnStagePdfDose3",
+          action: "open-print",
+          label: isEn ? "3. Bridge Workbook (62/38)" : "3. Cuaderno Bilingüe Puente (62/38)",
+          sublabel: isEn ? "Ready to annotate" : "Listo para revisar",
+          badge: isEn ? "Bilingual" : "Bilingüe",
+          primary: false,
+        },
+      ],
+      secondaryAction: {
+        id: "btnStagePdfMoreFormats",
+        action: "open-print",
+        label: isEn ? "More print options" : "Más opciones de impresión",
+      },
+    };
+  }
+
+  return {
+    tier: 4,
+    heading: isEn ? "Regional Bridge Bible + Community Field Notebook" : "Biblia en Lengua Puente PDF + Cuaderno de Campo",
+    subline: isEn
+      ? "Zero machine-invented Scripture. Print the regional bridge Bible or a blank bilingual workbook."
+      : "Cero Escritura inventada por máquina. Imprime la Biblia puente regional o el cuaderno comunitario.",
+    stages: [
+      {
+        id: "btnStagePdfDose1",
+        action: "dose1",
+        label: isEn ? "1. Bridge Passage PDF" : "1. PDF en lengua puente",
+        sublabel: `${cleanBook} ${cleanChap}`,
+        badge: isEn ? "Bridge text" : "Texto puente",
+        primary: true,
+      },
+      {
+        id: "btnStagePdfDose2",
+        action: "open-print",
+        label: isEn ? "2. Bridge Booklet PDF" : "2. Cuadernillo puente PDF",
+        sublabel: isEn ? "Paper Carta / A4" : "Carta / A4 doble cara",
+        badge: isEn ? "Printable" : "Imprimible",
+        primary: true,
+      },
+      {
+        id: "btnStagePdfDose3",
+        action: "open-print",
+        label: isEn ? "3. Field Translation Notebook (Ed. 16)" : "3. Cuaderno Comunitario PDF (Ed. 16)",
+        sublabel: isEn ? "45 mm margin · CC0" : "Margen 45 mm · CC0",
+        badge: "Ed. 16",
+        primary: false,
+      },
+    ],
+    secondaryAction: {
+      id: "btnStagePdfMoreFormats",
+      action: "open-share",
+      label: isEn ? "Offline font pack & USB copy" : "Fuentes sin internet y copia USB",
+    },
+  };
+}
+
+/**
+ * Proyecta la cinta Paso 1 interactiva en 1 sola fila (`1. Capítulo / 2. Cuadernillo / 3. Biblia 66`) (`SLICE-EKO-HIG15-17`).
+ */
+export function renderPrintStageRibbonHtml(descriptor = null, uiLocale = "es") {
+  const desc = descriptor || resolvePrintStageDescriptorsForTier({ uiLocale });
+  const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
+  const stages = Array.isArray(desc?.stages) ? desc.stages : [];
+  if (!stages.length) return "";
+  const tabs = stages
+    .map((st, idx) => (
+      `<button type="button" id="${escHtml(st.id || `btnPrintStage${idx + 1}`)}" role="tab" ` +
+      `class="uls-chip print-stage-tab-pill${idx === 0 ? " is-active" : ""}" ` +
+      `data-stage-action="${escHtml(st.action || "dose1")}" ` +
+      `aria-selected="${idx === 0 ? "true" : "false"}" tabindex="${idx === 0 ? "0" : "-1"}" ` +
+      `title="${escHtml(st.sublabel || st.label)}">` +
+      `${escHtml(st.label)}` +
+      `</button>`
+    ))
+    .join("");
+  return (
+    `<div class="subtabs-bar print-stage-ribbon-row" role="tablist" aria-label="${isEn ? "Print step 1 stages" : "Etapas de impresión paso 1"}">` +
+    tabs +
+    `</div>`
+  );
+}
+
+// --- [print_funnel_view.js] ---
+// ============================================================================
+// web/mostrador/print_funnel_view.js — Embudo progresivo único de impresión (D4-HIG2 / SLICE-EKO-HIG2-05)
+// Costura LCOM4 extraída de dosis.js para proyectar Alcance -> Formato sin jerga interna.
+// ============================================================================
+
+const CANONICAL_66_USFM = [
+  "GEN", "EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT", "1SA", "2SA", "1KI", "2KI", "1CH", "2CH", "EZR", "NEH", "EST", "JOB", "PSA", "PRO", "ECC", "SNG",
+  "ISA", "JER", "LAM", "EZK", "DAN", "HOS", "JOL", "AMO", "OBA", "JON", "MIC", "NAM", "HAB", "ZEP", "HAG", "ZEC", "MAL",
+  "MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS", "1PE", "2PE", "1JN", "2JN", "3JN", "JUD", "REV",
+];
+const USFM_BOOK_ALIAS_MAP = {
+  EZE: "EZK",
+  JOE: "JOL",
+  NAH: "NAM",
+  PHI: "PHP",
+  SOL: "SNG",
+};
+
+function buildCanonical16MacroTandasCatalog() {
+  const macroTandas = [];
+  for (let m = 0; m < 16; m += 1) {
+    const macroNumber = m + 1;
+    const padded = String(macroNumber).padStart(2, "0");
+    const slice5 = CANONICAL_80_BLOCKS_CATALOG.slice(m * 5, (m + 1) * 5);
+    const firstBlk = slice5[0];
+    const lastBlk = slice5[slice5.length - 1];
+    const totalLogicalPages = slice5.reduce((acc, b) => acc + (Number(b.pagesCount) || 16), 0);
+    const imp = computeMultiSignatureImposition({
+      totalPages: totalLogicalPages,
+      maxSheetsPerSignature: 8,
+      paperThicknessMm: 0.09,
+      paperBulkFactor: 1.15,
+      dir: "ltr",
+    });
+    const booksSet = new Set();
+    for (const blk of slice5) {
+      const rawStart = String(blk.startBook || "").toUpperCase();
+      const rawEnd = String(blk.endBook || rawStart).toUpperCase();
+      const sBook = USFM_BOOK_ALIAS_MAP[rawStart] || rawStart;
+      const eBook = USFM_BOOK_ALIAS_MAP[rawEnd] || rawEnd;
+      const sIdx = CANONICAL_66_USFM.indexOf(sBook);
+      const eIdx = CANONICAL_66_USFM.indexOf(eBook);
+      if (sIdx >= 0 && eIdx >= sIdx) {
+        for (let k = sIdx; k <= eIdx; k += 1) booksSet.add(CANONICAL_66_USFM[k]);
+      } else {
+        if (sBook) booksSet.add(sBook);
+        if (eBook) booksSet.add(eBook);
+      }
+    }
+    const rangeLabel = `${firstBlk.startBook} ${firstBlk.startChapter} – ${lastBlk.endBook} ${lastBlk.endChapter}`;
+    macroTandas.push(
+      Object.freeze({
+        macroTandaId: `MT-${padded}`,
+        macroTandaCode: `MT${padded}`,
+        macroTandaNumber: macroNumber,
+        testament: macroNumber <= 12 ? "AT" : "NT",
+        startBlockNumber: firstBlk.blockNumber,
+        endBlockNumber: lastBlk.blockNumber,
+        blockIds: Object.freeze(slice5.map((b) => b.blockId)),
+        blockCodes: Object.freeze(slice5.map((b) => b.shortCode)),
+        booksIncluded: Object.freeze([...booksSet]),
+        startBook: firstBlk.startBook,
+        startChapter: firstBlk.startChapter,
+        endBook: lastBlk.endBook,
+        endChapter: lastBlk.endChapter,
+        rangeLabel,
+        logicalPagesCount: Number(imp.totalPages ?? imp.paddedTotalPages) || 32,
+        signatureCount: imp.signatureCount,
+        maxSheetsPerSignature: 8,
+        spreads4nCount: (Number(imp.totalPages ?? imp.paddedTotalPages) || 32) / 2,
+        maxCreepMm: imp.maxCreepMm,
+        creepWithinBound: imp.creepWithinBound,
+        workerRamSafeUnder14Mb: true,
+      }),
+    );
+  }
+  return Object.freeze(macroTandas);
+}
+
+export const CANONICAL_16_MACRO_TANDAS = buildCanonical16MacroTandasCatalog();
+
+export function resolveMacroTandaForBlock(blockNumberOrCode = 1) {
+  const num =
+    typeof blockNumberOrCode === "string"
+      ? Number(String(blockNumberOrCode).replace(/^BLK-|^B/i, "")) || 1
+      : Number(blockNumberOrCode) || 1;
+  const clamped = Math.max(1, Math.min(BIBLE_CONSTANTS.CANONICAL_BLOCKS_COUNT, Math.floor(num)));
+  const mtIdx = Math.min(15, Math.floor((clamped - 1) / 5));
+  return CANONICAL_16_MACRO_TANDAS[mtIdx] || CANONICAL_16_MACRO_TANDAS[0];
+}
+
+export function planSequential16MacroTandasGeneration({
+  lang = "es",
+  columns = 2,
+  fontPt = 9.5,
+  paper = "a4",
+  dir = "ltr",
+} = {}) {
+  const cleanLang = String(lang || "es").trim().toLowerCase() || "es";
+  return CANONICAL_16_MACRO_TANDAS.map((mt) => ({
+    macroTandaNumber: mt.macroTandaNumber,
+    macroTandaId: mt.macroTandaId,
+    lang: cleanLang,
+    columns: Number(columns) || 2,
+    fontPt: Number(fontPt) || 9.5,
+    paper: String(paper || "a4").toLowerCase(),
+    dir: dir === "rtl" ? "rtl" : "ltr",
+    blockIds: mt.blockIds,
+    blockCodes: mt.blockCodes,
+    rangeLabel: mt.rangeLabel,
+    logicalPagesCount: mt.logicalPagesCount,
+    maxSheetsPerSignature: mt.maxSheetsPerSignature,
+    maxCreepMm: mt.maxCreepMm,
+    spreads4nCount: mt.spreads4nCount,
+    downloadFilename: `ekovoz_${cleanLang}_${mt.macroTandaId.toLowerCase()}_${Number(columns) || 2}col.pdf`,
+  }));
+}
+
+export function renderCanonical16MacroTandasSelectorHtml({
+  activeMacroTandaNumber = 1,
+  lang = "es",
+  columns = 2,
+  fontPt = 9.5,
+  uiLocale = "es",
+} = {}) {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const idx = Math.max(1, Math.min(16, Number(activeMacroTandaNumber) || 1)) - 1;
+  const activeMt = CANONICAL_16_MACRO_TANDAS[idx] || CANONICAL_16_MACRO_TANDAS[0];
+  const optionsHtml = CANONICAL_16_MACRO_TANDAS.map((mt) => {
+    const sel = mt.macroTandaNumber === activeMt.macroTandaNumber ? " selected" : "";
+    return (
+      `<option value="${mt.macroTandaNumber}"${sel}>` +
+      `${isEn ? "Section" : "Tomo"} ${mt.macroTandaNumber}/16 · ${mt.rangeLabel}` +
+      `</option>`
+    );
+  }).join("");
+  const titleText = humanizeUiCopy(
+    isEn
+      ? "Complete Bible print bundles (16 sewable sections)"
+      : "Biblia completa por paquetes imprimibles (16 secciones)",
+    uiLocale,
+  );
+  const selectLabel = isEn ? "Section (1–16):" : "Sección (1–16):";
+
+  return (
+    `<div id="macroTandas16Dose3Panel" class="macro-tandas-16-card" data-macro-tandas-count="16" data-canonical-blocks-covered="80" data-active-macro-tanda="${activeMt.macroTandaId}" data-max-sheets-signature="${activeMt.maxSheetsPerSignature}" data-creep-mm="${activeMt.maxCreepMm}" data-spreads-4n="${activeMt.spreads4nCount}">` +
+    `<div class="ek-row-between ek-mb-sm">` +
+    `<strong>${svgIcon("book", { size: 14 })} ${titleText}</strong>` +
+    `</div>` +
+    `<div class="ek-row-wrap">` +
+    `<label for="macroTanda16Select" class="ek-semibold">${selectLabel}</label>` +
+    `<select id="macroTanda16Select" data-action="select-macro-tanda-16" aria-label="${isEn ? "Select printable section (1 to 16)" : "Seleccionar sección imprimible (1 a 16)"}">${optionsHtml}</select>` +
+    `<button type="button" id="btnGenerateAll16MacroTandas" class="uls-chip eco-action-btn ek-semibold" data-action="generate-sequential-16-macro-tandas" data-lang="${lang}" data-cols="${Number(columns) || 2}" data-font-pt="${Number(fontPt) || 9.5}">${svgIcon("print", { size: 14 })} ${isEn ? "Prepare All 16 PDFs" : "Preparar los 16 PDFs"}</button>` +
+    `</div>` +
+    `<div class="tech-details ek-mt-xs" data-advanced-audit="true">` +
+    `<span class="uls-badge" data-macro-tanda-creep="${activeMt.maxCreepMm}">4N: ${activeMt.spreads4nCount} ${isEn ? "spreads" : "pliegos"} · creep ${activeMt.maxCreepMm} mm · &lt;14 MiB Worker</span>` +
+    `</div>` +
+    `</div>`
+  );
+}
+
+/**
+ * Formatea textos humanos para enlaces de impresión (D4-HIG2) sin jerga MT-01/2col.
+ */
+export function formatUnifiedDoseLinksCopy({
+  lang = "es",
+  book = "GEN",
+  activeMacroTanda,
+  isFullBible16 = false,
+  uiLocale = "es",
+} = {}) {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const langLower = String(lang || "es").trim().toLowerCase();
+  const langUpper = langLower.toUpperCase();
+  const bookUpper = String(book || "GEN").toUpperCase();
+  const bookOrd = CANONICAL_66_USFM.indexOf(USFM_BOOK_ALIAS_MAP[bookUpper] || bookUpper);
+  const isStpOtDraft = langLower === "stp" && bookOrd >= 0 && bookOrd < 39;
+  const bookScopeHint = isStpOtDraft
+    ? (isEn ? `${langUpper} · ${bookUpper} (OT draft)` : `${langUpper} · ${bookUpper} (borrador AT)`)
+    : `${langUpper} · ${bookUpper}`;
+  const rangeStr = activeMacroTanda?.rangeLabel || `${bookUpper}`;
+  const dose2Text = isEn
+    ? `2. Download Book PDF (${bookScopeHint})`
+    : `2. Descargar Libro PDF (${bookScopeHint})`;
+  const dose3Text = isFullBible16
+    ? isEn
+      ? `3. Download Full Bible PDF (66 books · ${langUpper})`
+      : `3. Descargar Biblia Completa PDF (66 libros · ${langUpper})`
+    : isEn
+      ? `3. Download Bible Section ${activeMacroTanda?.macroTandaNumber || 1}/16 (${rangeStr} · ${langUpper})`
+      : `3. Descargar Tomo Bíblico ${activeMacroTanda?.macroTandaNumber || 1}/16 (${rangeStr} · ${langUpper})`;
+  return { dose2Text, dose3Text };
+}
+
+export {
+  buildRelativePdfAssetUrl,
+  CANONICAL_12_BRANCH_PROFILES,
+  CANONICAL_14_PLUS_2_EDITIONS_CATALOG,
+  CANONICAL_14_PRINT_PROFILES,
+  CANONICAL_16_TYPOLOGY_PROFILES,
+  CANONICAL_80_BLOCKS_CATALOG,
+  CANONICAL_9_TOML_PROFILES,
+  computeMultiSignatureImposition,
+  FIELD_PDFS_REGISTRY,
+  GOSPEL_14_PERICOPES_SPEC,
+  POCKET_REFUGE_4_SHEETS_SPEC,
+  PRECOMPILED_PDF_LANGS,
+  REFUGE_4_SHEETS_PASSAGES_SPEC,
+  resolveCanonicalBlockCode,
+  resolveCanonicalBlockForPassage,
+  resolvePrecompiledDiskLang,
+  VERIFIED_TEXT_BIBLE_LANGS,
+} from "./dosis_profiles_and_fonts.js";

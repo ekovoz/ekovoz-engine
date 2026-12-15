@@ -150,7 +150,6 @@
     "mostrador.door.print": "ພິມ PDF",
     "mostrador.door.improve": "ແນະນຳແກ້ໄຂ",
     "mostrador.door.share": "ແບ່ງປັນ",
-    "mostrador.offline.save_cta": "ສົ່ງອອກໄຟລ໌ HTML ອອບໄລນ໌ (USB / Bluetooth)",
     "felices.paperA4": "A4",
     "felices.paperSubA4": "World 94%",
     "felices.paperCarta": "Letter / Carta",
@@ -174,7 +173,7 @@
     "print.subtab.imposition": "2. ເຈ້ຍ & ການພັບ",
     "workshop.subtab.patch": "1. Suggest",
     "workshop.subtab.ladder": "2. To review",
-    "workshop.subtab.audit": "3. Send",
+    "workshop.subtab.audit": "2. Send",
     "improve.subtitle": "Anonymous community contribution · No account required",
     "improve.kind_label": "Target:",
     "improve.kind_verse": "Biblical verse / Strong root",
@@ -209,7 +208,6 @@
     "felices.foldingGuideSummary": "Folding Guide, Optical Transfer & Contact",
     "study.diachronic_summary": "View 1909 → 21st Century substitutions in this chapter",
     "print.fontSizeLabel": "ຂະໜາດຕົວອັກສອນ (pt):",
-    "print.btn.photocopy3gen": "ກວດສອບຄວາມຄົມຊັດເວລາອັດສຳເນົາ",
     "share.btn.copyLink": "ສຳເນົາລິ້ງຂໍ້ນີ້",
     "share.btn.verifySig": "ກວດສອບລາຍເຊັນຕົ້ນສະບັບ",
     "felices.closeBtn": "Close",
@@ -360,6 +358,9 @@
     "evangelios.studyNotes4nBtn": "Back notes (thicker)",
     "mostrador.door.offline": "Offline",
     "corpus.open_census": "ສຳຫຼວດບັນຊີພາສາທັງໝົດ (7,164) ໃນໜ້າຂໍ້ມູນ →",
-    "mostrador.door.more": "ເພີ່ມເຕີມ"
+    "mostrador.door.more": "ເພີ່ມເຕີມ",
+    "picker.ontology.ui": "ພາສາໜ້າຈໍ",
+    "picker.ontology.edition": "ສະບັບອ່ານ",
+    "picker.ontology.script": "ຕົວອັກສອນ ແລະ ການສະກົດ"
   }
 }
