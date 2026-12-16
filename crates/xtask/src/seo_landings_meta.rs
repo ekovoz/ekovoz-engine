@@ -570,7 +570,17 @@ pub fn build_localized_seo_meta_with_clir(
         spdx_license,
         ui_locale,
     );
-    let title = if country.trim().is_empty() {
+    let title = if lang_slug == "es" && is_es {
+        format!(
+            "Biblia en Español PDF Gratis para Imprimir ({} Libros) — Ekovoz",
+            books_count
+        )
+    } else if lang_slug == "en" && short_ui.starts_with("en") {
+        format!(
+            "Free Printable Bible PDF in English ({} Books) — Ekovoz",
+            books_count
+        )
+    } else if country.trim().is_empty() {
         format!("{} — {} · Ekovoz", anchor_pair, short_bible)
     } else {
         format!("{} — {} · {} · Ekovoz", anchor_pair, short_bible, country)

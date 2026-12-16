@@ -289,6 +289,111 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
     },
 ];
 
+fn render_folding_diagram_svg(is_en: bool) -> &'static str {
+    if is_en {
+        "<svg class=\"fold-svg\" viewBox=\"0 0 660 112\" role=\"img\" aria-label=\"3-step paper folding guide: print double-sided short edge, fold center, staple spine\"><g fill=\"none\" stroke=\"#1c1917\" stroke-width=\"1.6\" font-family=\"system-ui,sans-serif\"><rect x=\"12\" y=\"14\" width=\"190\" height=\"84\" rx=\"6\" fill=\"#f8f5f0\"/><line x1=\"107\" y1=\"14\" x2=\"107\" y2=\"98\" stroke-dasharray=\"4 3\"/><rect x=\"235\" y=\"14\" width=\"190\" height=\"84\" rx=\"6\" fill=\"#f8f5f0\"/><path d=\"M330 22 L330 90 M312 56 L348 56\"/><rect x=\"458\" y=\"14\" width=\"190\" height=\"84\" rx=\"6\" fill=\"#f8f5f0\"/><line x1=\"553\" y1=\"14\" x2=\"553\" y2=\"98\"/><line x1=\"550\" y1=\"34\" x2=\"556\" y2=\"34\" stroke-width=\"3\"/><line x1=\"550\" y1=\"78\" x2=\"556\" y2=\"78\" stroke-width=\"3\"/></g><g fill=\"#1c1917\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\"><text x=\"107\" y=\"52\">1. Print 2-sided</text><text x=\"107\" y=\"68\" font-weight=\"400\" font-size=\"11\">Short-edge flip (Letter/A4)</text><text x=\"330\" y=\"46\">2. Fold in half</text><text x=\"330\" y=\"74\" font-weight=\"400\" font-size=\"11\">Align edges flat</text><text x=\"553\" y=\"52\">3. Staple spine</text><text x=\"553\" y=\"68\" font-weight=\"400\" font-size=\"11\">Ready for table &amp; class</text></g></svg>"
+    } else {
+        "<svg class=\"fold-svg\" viewBox=\"0 0 660 112\" role=\"img\" aria-label=\"Guía visual en 3 pasos: imprimir doble cara borde corto, doblar al centro y engrapar lomo\"><g fill=\"none\" stroke=\"#1c1917\" stroke-width=\"1.6\" font-family=\"system-ui,sans-serif\"><rect x=\"12\" y=\"14\" width=\"190\" height=\"84\" rx=\"6\" fill=\"#f8f5f0\"/><line x1=\"107\" y1=\"14\" x2=\"107\" y2=\"98\" stroke-dasharray=\"4 3\"/><rect x=\"235\" y=\"14\" width=\"190\" height=\"84\" rx=\"6\" fill=\"#f8f5f0\"/><path d=\"M330 22 L330 90 M312 56 L348 56\"/><rect x=\"458\" y=\"14\" width=\"190\" height=\"84\" rx=\"6\" fill=\"#f8f5f0\"/><line x1=\"553\" y1=\"14\" x2=\"553\" y2=\"98\"/><line x1=\"550\" y1=\"34\" x2=\"556\" y2=\"34\" stroke-width=\"3\"/><line x1=\"550\" y1=\"78\" x2=\"556\" y2=\"78\" stroke-width=\"3\"/></g><g fill=\"#1c1917\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\"><text x=\"107\" y=\"52\">1. Imprime doble cara</text><text x=\"107\" y=\"68\" font-weight=\"400\" font-size=\"11\">Volteo borde corto (Carta/A4)</text><text x=\"330\" y=\"46\">2. Dobla por mitad</text><text x=\"330\" y=\"74\" font-weight=\"400\" font-size=\"11\">Alinea las hojas</text><text x=\"553\" y=\"52\">3. Engrapa el lomo</text><text x=\"553\" y=\"68\" font-weight=\"400\" font-size=\"11\">Cuadernillo listo</text></g></svg>"
+    }
+}
+
+fn work_faq_pairs(work_id: &str, is_en: bool) -> &'static [(&'static str, &'static str)] {
+    match (work_id, is_en) {
+        ("felices", false) => &[
+            ("¿Puedo fotocopiar y repartir estas láminas en mi escuela o iglesia?", "Sí. Todo el cuaderno está en Dominio Público (CC0 1.0) y diseñado en negro puro sobre blanco para salir nítido en impresoras de hogar o papelerías económicas."),
+            ("¿Qué tamaño de papel conviene elegir: Carta o A4?", "Elige Carta (216 x 279 mm) en México, América y EE. UU., o A4 (210 x 297 mm) en Europa, África y Asia. Ambos generan exactamente 27 láminas sin recortes."),
+            ("¿Necesito cuenta o internet en la papelería para imprimirlo?", "No. Puedes generar el PDF directamente en tu navegador sin registro y llevarlo en memoria USB o WhatsApp a cualquier centro de copiado."),
+        ],
+        ("felices", true) => &[
+            ("Can churches, schools, and families photocopy these coloring sheets freely?", "Yes. All 27 plates are dedicated to the Public Domain (CC0 1.0) with crisp pure-black line art engineered for inexpensive home printers and copy shops."),
+            ("Should I download US Letter or ISO A4?", "Pick US Letter (8.5 x 11 in) across North and Latin America, or ISO A4 (210 x 297 mm) everywhere else. Both fit all 27 plates cleanly without cropping."),
+            ("Do I need an account or live internet at the print shop?", "No. Generate the PDF locally in your browser with zero sign-up and bring it on a USB drive to any local copy shop."),
+        ],
+        ("evangelios", false) => &[
+            ("¿Cómo están organizados los manuales de los 4 Evangelios?", "Cada Evangelio (Marcos, Mateo, Lucas y Juan) se ofrece como libro continuo en 104 encuentros completos sin capítulos saltados, ideal para leer en mesa o en grupo."),
+            ("¿Cuántas hojas gasta imprimir una lección o cuadernillo?", "Una lección semanal ocupa de 2 a 4 hojas frente y vuelta. Cada cuadernillo doblado está acotado a un máximo de 16 hojas para engraparse fácil en el centro."),
+            ("¿Puedo imprimir edición bilingüe para comunidades o familias?", "Sí. Desde el mostrador puedes activar lectura paralela en 253 lenguas, incluida la vista bilingüe con español o lenguas indígenas de México."),
+        ],
+        _ => &[
+            ("How are the Four Gospels printable manuals structured?", "Mark, Matthew, Luke, and John are organized into 104 continuous encounters with zero skipped chapters, built for 1-year or 2-year table reading."),
+            ("How many sheets does a weekly handout or folded booklet take?", "A single weekly lesson uses 2 to 4 sheets, and folded saddle-stitch booklets stay capped at 16 sheets so standard staplers bind them cleanly."),
+            ("Can I print parallel bilingual Gospels for multi-generational homes?", "Yes. Open any Gospel in the web printer and pair any of the 253 supported living languages side by side before exporting to PDF."),
+        ],
+    }
+}
+
+fn render_work_extra_html(spec: &WorkLandingPageSpec) -> String {
+    let is_en = spec.lang == "en";
+    let mut out = String::new();
+    if spec.work_id == "felices" {
+        if is_en {
+            out.push_str(&format!(
+                "<h2>Preview of Printable Coloring Plates</h2>\
+                 <div class=\"pv-grid\">\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/01.jpg\" alt=\"Matthew 5:3 Beatitudes coloring page Blessed are the poor in spirit printable PDF\"><figcaption>Plate 1 · Blessed are the poor in spirit (Matt 5:3)</figcaption></figure>\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/02.jpg\" alt=\"Matthew 5:4 coloring sheet Blessed are those who mourn free printable PDF\"><figcaption>Plate 2 · Those who mourn shall be comforted (Matt 5:4)</figcaption></figure>\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/03.jpg\" alt=\"Matthew 5:5 coloring plate Blessed are the meek printable PDF\"><figcaption>Plate 3 · The meek shall inherit the earth (Matt 5:5)</figcaption></figure>\
+                 </div>\
+                 <h2>Complete Matthew 5:1–12 Beatitudes Guide (27 Plates)</h2>\
+                 <ul class=\"facts\">\
+                 <li><strong>Plates 1–9 (Matt 5:1–5):</strong> Mountain setting, poor in spirit, comfort for those who mourn, and meekness.</li>\
+                 <li><strong>Plates 10–18 (Matt 5:6–8):</strong> Hunger for righteousness, mercy shown to others, and purity of heart.</li>\
+                 <li><strong>Plates 19–27 (Matt 5:9–12):</strong> Peacemakers, endurance under trial, joy, and closing verse summary.</li>\
+                 </ul>",
+                r = escape_html(spec.rel_root)
+            ));
+        } else {
+            out.push_str(&format!(
+                "<h2>Vista previa de las láminas para colorear</h2>\
+                 <div class=\"pv-grid\">\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/01.jpg\" alt=\"Lámina 1 para colorear Mateo 5:3 Bienaventurados los pobres en espíritu PDF\"><figcaption>Lámina 1 · Pobres en espíritu (Mateo 5:3)</figcaption></figure>\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/02.jpg\" alt=\"Lámina 2 para colorear Mateo 5:4 Los que lloran serán consolados PDF\"><figcaption>Lámina 2 · Los que lloran (Mateo 5:4)</figcaption></figure>\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/03.jpg\" alt=\"Lámina 3 para colorear Mateo 5:5 Bienaventurados los mansos PDF\"><figcaption>Lámina 3 · Los mansos (Mateo 5:5)</figcaption></figure>\
+                 </div>\
+                 <h2>Guía completa de las 27 láminas (Mateo 5:1–12)</h2>\
+                 <ul class=\"facts\">\
+                 <li><strong>Láminas 1–9 (Mateo 5:1–5):</strong> Subida al monte, pobres en espíritu, consuelo a los que lloran y mansedumbre.</li>\
+                 <li><strong>Láminas 10–18 (Mateo 5:6–8):</strong> Hambre de justicia, misericordia práctica y limpieza de corazón.</li>\
+                 <li><strong>Láminas 19–27 (Mateo 5:9–12):</strong> Pacificadores, firmeza ante pruebas, gozo y resumen de Mateo 5.</li>\
+                 </ul>",
+                r = escape_html(spec.rel_root)
+            ));
+        }
+    } else if is_en {
+        out.push_str(&format!(
+            "<h2>The Four Gospels Included for Printing</h2>\
+             <table class=\"gtbl\"><thead><tr><th>Gospel</th><th>Chapters</th><th>Key Focus</th><th>Open / Print</th></tr></thead><tbody>\
+             <tr><td>Mark</td><td>16</td><td>Fast-paced action &amp; service</td><td><a href=\"{r}?work=evangelios&amp;ui=en&amp;lang=en&amp;ref=MRK.1.1\">Open Mark</a></td></tr>\
+             <tr><td>Matthew</td><td>28</td><td>Sermon on the Mount &amp; Kingdom</td><td><a href=\"{r}?work=evangelios&amp;ui=en&amp;lang=en&amp;ref=MAT.1.1\">Open Matthew</a></td></tr>\
+             <tr><td>Luke</td><td>24</td><td>Parables, compassion &amp; prayer</td><td><a href=\"{r}?work=evangelios&amp;ui=en&amp;lang=en&amp;ref=LUK.1.1\">Open Luke</a></td></tr>\
+             <tr><td>John</td><td>21</td><td>Signs, Light &amp; Word of Life</td><td><a href=\"{r}?work=evangelios&amp;ui=en&amp;lang=en&amp;ref=JHN.1.1\">Open John</a></td></tr>\
+             </tbody></table>",
+            r = escape_html(spec.rel_root)
+        ));
+    } else {
+        out.push_str(&format!(
+            "<h2>Los cuatro Evangelios incluidos para imprimir</h2>\
+             <table class=\"gtbl\"><thead><tr><th>Evangelio</th><th>Capítulos</th><th>Enfoque principal</th><th>Abrir / Imprimir</th></tr></thead><tbody>\
+             <tr><td>Marcos</td><td>16</td><td>Servicio, acción y camino de Jesús</td><td><a href=\"{r}?work=evangelios&amp;ui=es&amp;lang=es&amp;ref=MRK.1.1\">Abrir Marcos</a></td></tr>\
+             <tr><td>Mateo</td><td>28</td><td>Sermón del Monte y Reino</td><td><a href=\"{r}?work=evangelios&amp;ui=es&amp;lang=es&amp;ref=MAT.1.1\">Abrir Mateo</a></td></tr>\
+             <tr><td>Lucas</td><td>24</td><td>Parábolas, compasión y oración</td><td><a href=\"{r}?work=evangelios&amp;ui=es&amp;lang=es&amp;ref=LUK.1.1\">Abrir Lucas</a></td></tr>\
+             <tr><td>Juan</td><td>21</td><td>Señales, Luz y Palabra de Vida</td><td><a href=\"{r}?work=evangelios&amp;ui=es&amp;lang=es&amp;ref=JHN.1.1\">Abrir Juan</a></td></tr>\
+             </tbody></table>",
+            r = escape_html(spec.rel_root)
+        ));
+    }
+    let faq_heading = if is_en { "Frequently Asked Questions" } else { "Preguntas frecuentes" };
+    out.push_str(&format!("<h2>{}</h2>", faq_heading));
+    for (q, a) in work_faq_pairs(spec.work_id, is_en) {
+        out.push_str(&format!(
+            "<details class=\"faq-it\"><summary>{}</summary><p>{}</p></details>",
+            escape_html(q),
+            escape_html(a)
+        ));
+    }
+    out
+}
+
 fn render_work_landing_html(spec: &WorkLandingPageSpec, origin: &str) -> String {
     let base = origin.trim_end_matches('/');
     let canonical = format!("{}{}", base, spec.url_path);
@@ -307,14 +412,27 @@ fn render_work_landing_html(spec: &WorkLandingPageSpec, origin: &str) -> String 
         escape_html(&en_url),
     );
 
+    let faq_json: String = work_faq_pairs(spec.work_id, spec.lang == "en")
+        .iter()
+        .map(|(q, a)| {
+            format!(
+                "{{\"@type\":\"Question\",\"name\":\"{}\",\"acceptedAnswer\":{{\"@type\":\"Answer\",\"text\":\"{}\"}}}}",
+                json_escape_inner(q),
+                json_escape_inner(a),
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+
     let ld_json = format!(
-        "{{\"@context\":\"https://schema.org\",\"@graph\":[{{\"@type\":\"Book\",\"name\":\"{name}\",\"description\":\"{desc}\",\"inLanguage\":\"{lang}\",\"bookFormat\":\"https://schema.org/EBook\",\"isAccessibleForFree\":true,\"license\":\"https://creativecommons.org/publicdomain/zero/1.0/\",\"url\":\"{can}\"}},{{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Ekovoz\",\"item\":\"{base}/\"}},{{\"@type\":\"ListItem\",\"position\":2,\"name\":\"{work}\",\"item\":\"{can}\"}}]}}]}}",
+        "{{\"@context\":\"https://schema.org\",\"@graph\":[{{\"@type\":\"Book\",\"name\":\"{name}\",\"description\":\"{desc}\",\"inLanguage\":\"{lang}\",\"bookFormat\":\"https://schema.org/EBook\",\"isAccessibleForFree\":true,\"license\":\"https://creativecommons.org/publicdomain/zero/1.0/\",\"url\":\"{can}\"}},{{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Ekovoz\",\"item\":\"{base}/\"}},{{\"@type\":\"ListItem\",\"position\":2,\"name\":\"{work}\",\"item\":\"{can}\"}}]}},{{\"@type\":\"FAQPage\",\"mainEntity\":[{faq}]}}]}}",
         name = json_escape_inner(spec.h1),
         desc = json_escape_inner(spec.meta_desc),
         lang = json_escape_inner(spec.lang),
         can = json_escape_inner(&canonical),
         base = json_escape_inner(base),
         work = json_escape_inner(spec.work_id),
+        faq = faq_json,
     );
 
     let facts_html: String = spec
@@ -338,6 +456,8 @@ fn render_work_landing_html(spec: &WorkLandingPageSpec, origin: &str) -> String 
         .iter()
         .map(|s| format!("<li>{}</li>", escape_html(s)))
         .collect();
+    let fold_svg = render_folding_diagram_svg(spec.lang == "en");
+    let extra_html = render_work_extra_html(spec);
 
     let css = crate::seo_portal_theme::WORK_LANDING_CSS;
 
@@ -347,7 +467,7 @@ fn render_work_landing_html(spec: &WorkLandingPageSpec, origin: &str) -> String 
         "Primary Print Actions"
     };
     format!(
-        "<!DOCTYPE html>\n<html lang=\"{lang}\" dir=\"ltr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n{sec}<title>{title}</title>\n<meta name=\"description\" content=\"{desc}\">\n<link rel=\"canonical\" href=\"{can}\">\n{hreflangs}<meta property=\"og:type\" content=\"book\">\n<meta property=\"og:title\" content=\"{title}\">\n<meta property=\"og:description\" content=\"{desc}\">\n<meta property=\"og:url\" content=\"{can}\">\n<meta property=\"og:image\" content=\"{og}\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<script type=\"application/ld+json\">{ld}</script>\n<style>{css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a class=\"btn\" href=\"{rel_root}\">← Ekovoz</a><span class=\"bdg\">{badge}</span></header>\n<section class=\"hero\"><h1>{h1}</h1>\n<p class=\"meta\">{lead}</p>\n<nav class=\"grid\" aria-label=\"{actions_aria}\"><a class=\"btn p\" href=\"{cta1_href}\">{cta1_lbl}</a><a class=\"btn\" href=\"{cta2_href}\">{cta2_lbl}</a><a class=\"btn\" href=\"{sis_href}\">{sis_lbl}</a></nav></section>\n<h2>{facts_h}</h2>\n<ul class=\"facts\">{facts}</ul>\n<h2>{sample_h}</h2>\n{quotes}\n<h2>{guide_h}</h2>\n<ol class=\"facts\">{guide}</ol>\n<footer class=\"tags\" aria-label=\"{alt_lbl}\"><a href=\"{sw_es}\">Español</a><a href=\"{sw_en}\">English</a><a href=\"{sw_hub}\">Ekovoz</a><a href=\"{rel_root}datos/\">Datos abiertos</a></footer>\n</main>\n</body>\n</html>\n",
+        "<!DOCTYPE html>\n<html lang=\"{lang}\" dir=\"ltr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n{sec}<title>{title}</title>\n<meta name=\"description\" content=\"{desc}\">\n<link rel=\"canonical\" href=\"{can}\">\n{hreflangs}<meta property=\"og:type\" content=\"book\">\n<meta property=\"og:title\" content=\"{title}\">\n<meta property=\"og:description\" content=\"{desc}\">\n<meta property=\"og:url\" content=\"{can}\">\n<meta property=\"og:image\" content=\"{og}\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<script type=\"application/ld+json\">{ld}</script>\n<style>{css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a class=\"btn\" href=\"{rel_root}\">← Ekovoz</a><span class=\"bdg\">{badge}</span></header>\n<section class=\"hero\"><h1>{h1}</h1>\n<p class=\"meta\">{lead}</p>\n<nav class=\"grid\" aria-label=\"{actions_aria}\"><a class=\"btn p\" href=\"{cta1_href}\">{cta1_lbl}</a><a class=\"btn\" href=\"{cta2_href}\">{cta2_lbl}</a><a class=\"btn\" href=\"{sis_href}\">{sis_lbl}</a></nav></section>\n<h2>{facts_h}</h2>\n<ul class=\"facts\">{facts}</ul>\n<h2>{sample_h}</h2>\n{quotes}\n<h2>{guide_h}</h2>\n{fold_svg}\n<ol class=\"facts\">{guide}</ol>\n{extra_html}\n<footer class=\"tags\" aria-label=\"{alt_lbl}\"><a href=\"{sw_es}\">Español</a><a href=\"{sw_en}\">English</a><a href=\"{sw_hub}\">Ekovoz</a><a href=\"{rel_root}datos/\">Datos abiertos</a></footer>\n</main>\n</body>\n</html>\n",
         lang = escape_html(spec.lang),
         sec = sec_tags,
         title = escape_html(spec.title),
@@ -372,7 +492,9 @@ fn render_work_landing_html(spec: &WorkLandingPageSpec, origin: &str) -> String 
         sample_h = escape_html(spec.sample_heading),
         quotes = quotes_html,
         guide_h = escape_html(spec.print_guide_heading),
+        fold_svg = fold_svg,
         guide = guide_html,
+        extra_html = extra_html,
         alt_lbl = escape_html(spec.alt_links_label),
         sw_es = escape_html(spec.switch_es_href),
         sw_en = escape_html(spec.switch_en_href),
