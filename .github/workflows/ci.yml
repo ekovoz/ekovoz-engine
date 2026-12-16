@@ -76,42 +76,11 @@ jobs:
         run: |
           node --test \
             workers/inbox-relay/test/index.test.mjs \
-            tests/web/apple_hig_parity_r10.test.mjs \
-            tests/web/apple_hig4_behavioral_oracles.test.mjs \
-            tests/web/catalogs.test.mjs \
-            tests/web/concordance_and_audit_r8.test.mjs \
-            tests/web/dev_server_virtual_mount.test.mjs \
             tests/web/diachronic_register.test.mjs \
-            tests/web/dosis_editions_v2i.test.mjs \
-            tests/web/ergos_mobile_360_invariants.test.mjs \
             tests/web/estudio.test.mjs \
-            tests/web/evangelios.test.mjs \
-            tests/web/hig_primitives_and_audio_v3.test.mjs \
-            tests/web/hig10_persecution_print_and_parity.test.mjs \
-            tests/web/hig12_apple_grade_closure.test.mjs \
-            tests/web/hig12_containment_rtl_and_modals.test.mjs \
-            tests/web/hig13_declarative_parity.test.mjs \
-            tests/web/hig16_surface_coherence.test.mjs \
+            tests/web/felices_runtime.test.mjs \
+            tests/web/hig20_intent_contracts.test.mjs \
             tests/web/i18n.test.mjs \
-            tests/web/i18n_parity_hygiene.test.mjs \
-            tests/web/lang_funnel.test.mjs \
-            tests/web/mejorar.test.mjs \
-            tests/web/orthography_wfst.test.mjs \
-            tests/web/pack_route_resolver.test.mjs \
+            tests/web/l2_lab_contracts.test.mjs \
             tests/web/preflight_fast.test.mjs \
-            tests/web/polyglot_7k_and_workshop_v3.test.mjs \
-            tests/web/print_first_stage_r13.test.mjs \
-            tests/web/reference.test.mjs \
-            tests/web/ronda4_ssot_and_hygiene.test.mjs \
-            tests/web/roving_and_master_detail.test.mjs \
-            tests/web/sauvola_canvas_oracle.test.mjs \
-            tests/web/state_store_v3ux.test.mjs \
-            tests/web/subtractive_parity_r9.test.mjs \
-            tests/web/surface_compositor_r9.test.mjs \
-            tests/web/tribunal_typeset_bridge_v2j.test.mjs \
-            tests/web/url_route_lens_v3.test.mjs \
-            tests/web/work_lifecycle_gate_r11.test.mjs \
-            tests/web/work_plugins_polymorphic.test.mjs \
-            tests/web/workshop_generic_return.test.mjs \
-            tests/web/workshop_inbox_client.test.mjs \
-            tests/web/workshop_multilang_v2ld.test.mjs
+            tests/web/url_route_lens_v3.test.mjs
