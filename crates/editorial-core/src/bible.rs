@@ -389,6 +389,7 @@ pub fn estimate_physical_budget_for_paper(
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BookRosettaEntry {
     pub ordinal: u8,
+    #[serde(default, skip_serializing)]
     pub ordinal_str: String,
     pub usfm_id: String,
     pub chapters: u16,

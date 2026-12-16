@@ -1213,13 +1213,14 @@ export function buildZeroTyping3LayerFunnel(indexOrShards, {
   const layer2Pool = resolvedReg
     ? idx.listByRegion(resolvedReg, subregionName)
     : Array.from(idx.byIso?.values?.() || []).filter((l) => l.hasText);
+  const cappedLimit = Math.max(6, Math.min(12, Number(limit) || 12));
   return {
     layers: 3,
     requiresTyping: false,
     activeWork: String(activeWork || "biblia").toLowerCase(),
     layer0LocalShelf,
     layer1MacroRegions,
-    layer2WorkLanguages: layer2Pool.slice(0, Math.max(1, Math.min(36, Number(limit) || 24))),
+    layer2WorkLanguages: layer2Pool.slice(0, cappedLimit),
     censusHref: "datos/#censo",
   };
 }

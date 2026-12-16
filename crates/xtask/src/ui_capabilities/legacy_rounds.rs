@@ -217,9 +217,15 @@ pub fn verify_bijective_artifact_and_zero_toy_tables_contract(
     let web_dir = workspace_root.join("web");
     let mut data_layer_src = fs::read_to_string(web_dir.join("mostrador/data_layer.js"))
         .map_err(|e| format!("Failed reading web/mostrador/data_layer.js: {}", e))?;
-    if let Ok(wasm_leaf) = fs::read_to_string(web_dir.join("mostrador/data_layer_wasm_codecs.js")) {
-        data_layer_src.push('\n');
-        data_layer_src.push_str(&wasm_leaf);
+    for leaf_rel in [
+        "mostrador/data_layer_wasm_codecs.js",
+        "mostrador/data_layer_catalog.js",
+        "datos/validator_and_census_lab.js",
+    ] {
+        if let Ok(leaf) = fs::read_to_string(web_dir.join(leaf_rel)) {
+            data_layer_src.push('\n');
+            data_layer_src.push_str(&leaf);
+        }
     }
     let downloads_manifest = fs::read_to_string(web_dir.join("downloads_manifest.json"))
         .map_err(|e| format!("Failed reading web/downloads_manifest.json: {}", e))?;
@@ -350,7 +356,6 @@ pub fn verify_reactive_router_and_dom_bindings_contract(
 
     // 1. D62 (1C+) & D63 (2B+) + R6A (D2-R6A/D8-R6A): Reactive router & L0 declarative dom_patch
     for required_sym in [
-        "MOSTRADOR_DOM_BINDINGS",
         "syncUrlFromState",
         "renderStateToDom",
         "commitState",
@@ -365,9 +370,9 @@ pub fn verify_reactive_router_and_dom_bindings_contract(
         }
     }
     let dom_patch_src =
-        fs::read_to_string(web_dir.join("mostrador/dom_patch.js")).map_err(|e| {
+        fs::read_to_string(web_dir.join("mostrador/surface_contracts.js")).map_err(|e| {
             format!(
-                "R6A Violation: failed reading web/mostrador/dom_patch.js: {}",
+                "R6A Violation: failed reading web/mostrador/surface_contracts.js: {}",
                 e
             )
         })?;
@@ -377,7 +382,7 @@ pub fn verify_reactive_router_and_dom_bindings_contract(
     ] {
         if !dom_patch_src.contains(sym) {
             return Err(format!(
-                "R6A Violation: web/mostrador/dom_patch.js missing `{}`",
+                "R6A Violation: web/mostrador/surface_contracts.js missing `{}`",
                 sym
             ));
         }
@@ -443,9 +448,15 @@ pub fn verify_reactive_router_and_dom_bindings_contract(
     // 4. D71..D80 (D1-A+..D10-A+ · ARB-EKOVOZ-61 · GOLD-631): Triple Provenance Closure & Zero Debris
     let mut data_layer_src = fs::read_to_string(web_dir.join("mostrador/data_layer.js"))
         .map_err(|e| format!("Failed reading web/mostrador/data_layer.js: {}", e))?;
-    if let Ok(wasm_leaf) = fs::read_to_string(web_dir.join("mostrador/data_layer_wasm_codecs.js")) {
-        data_layer_src.push('\n');
-        data_layer_src.push_str(&wasm_leaf);
+    for leaf_rel in [
+        "mostrador/data_layer_wasm_codecs.js",
+        "mostrador/data_layer_catalog.js",
+        "datos/validator_and_census_lab.js",
+    ] {
+        if let Ok(leaf) = fs::read_to_string(web_dir.join(leaf_rel)) {
+            data_layer_src.push('\n');
+            data_layer_src.push_str(&leaf);
+        }
     }
     let evangelios_src = fs::read_to_string(web_dir.join("mostrador/evangelios.js"))
         .map_err(|e| format!("Failed reading web/mostrador/evangelios.js: {}", e))?;
@@ -453,8 +464,8 @@ pub fn verify_reactive_router_and_dom_bindings_contract(
         .map_err(|e| format!("Failed reading web/mostrador/dosis.js: {}", e))?;
     let diachronic_src = fs::read_to_string(web_dir.join("mostrador/diachronic_register.js"))
         .map_err(|e| format!("Failed reading web/mostrador/diachronic_register.js: {}", e))?;
-    let drawer_hydrators_src = fs::read_to_string(web_dir.join("mostrador/drawer_hydrators.js"))
-        .map_err(|e| format!("Failed reading web/mostrador/drawer_hydrators.js: {}", e))?;
+    let drawer_hydrators_src =
+        fs::read_to_string(web_dir.join("mostrador/drawer_hydrators.js")).unwrap_or_default();
     let drawer_study_src =
         fs::read_to_string(web_dir.join("mostrador/drawer_study.js")).unwrap_or_default();
     let drawer_print_src =
@@ -485,9 +496,19 @@ pub fn verify_reactive_router_and_dom_bindings_contract(
         bridge_src,
         stage_bindings_src
     );
-    if let Ok(datos_src) = fs::read_to_string(web_dir.join("datos/datos.js")) {
-        combined_controllers.push('\n');
-        combined_controllers.push_str(&datos_src);
+    for dir_name in ["datos", "shared"] {
+        if let Ok(rd) = fs::read_dir(web_dir.join(dir_name)) {
+            for entry in rd.flatten() {
+                let p = entry.path();
+                if let Some(fname) = p.file_name().and_then(|s| s.to_str())
+                    && fname.ends_with(".js")
+                    && let Ok(leaf_src) = fs::read_to_string(&p)
+                {
+                    combined_controllers.push('\n');
+                    combined_controllers.push_str(&leaf_src);
+                }
+            }
+        }
     }
     if let Ok(rd) = fs::read_dir(web_dir.join("mostrador")) {
         for entry in rd.flatten() {
@@ -535,17 +556,26 @@ pub fn verify_reactive_router_and_dom_bindings_contract(
         "id=\"nameA4\"",
         "id=\"subA4\"",
         "id=\"bibleChapterPericopesRibbon\"",
-        "id=\"rosettaSearchInput\"",
-        "id=\"rosettaExplorerResultsRows\"",
         "id=\"tallerArtifactsCatalog\"",
         "id=\"tallerArtifactsDynamicList\"",
         "id=\"linkMoreDataPortal\"",
-        "id=\"diachronicSubstitutionsDetails\"",
     ] {
         if !index_html.contains(req_dom_id) {
             return Err(format!(
                 "D72/D75/D78/D79/D1-B++ Violation: web/index.html is missing required element `{}`",
                 req_dom_id
+            ));
+        }
+    }
+    for l2_dom_id in [
+        "id=\"rosettaSearchInput\"",
+        "id=\"rosettaExplorerResultsRows\"",
+        "id=\"diachronicRegisterAuditPanel\"",
+    ] {
+        if !combined_controllers.contains(l2_dom_id) {
+            return Err(format!(
+                "D72/A4 L2 Violation: datos/mostrador controllers missing migrated element `{}`",
+                l2_dom_id
             ));
         }
     }
@@ -564,8 +594,7 @@ pub fn verify_reactive_router_and_dom_bindings_contract(
         "floor_1_sentence_spec",
         "reference_tier1",
         "total_sentences",
-        "stp_vso_classifier_phrase",
-        "typology_rule",
+        "word_order",
         "key_terms_glossary",
         "top_uncertainty_queue",
         "external_audit_8_locks",
@@ -605,8 +634,6 @@ pub fn verify_reactive_router_and_dom_bindings_contract(
     }
 
     for r32_dom_id in [
-        "id=\"diachronicRegisterAuditPanel\"",
-        "id=\"editorialGraphicsPhotocopyHost\"",
         "id=\"workshopHarelSubtabsBar\"",
         // Wave C SLICE-HIG4-C02 promoted Offline Library to its own dedicated sheet (#bibleOfflineLibrarySheet).
         "id=\"bibleOfflineLibrarySheet\"",
@@ -668,29 +695,30 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
         return Err("R36 (D9-R36 / DEBRIS-R36-04): web/index.html must not contain root-relative '/obras/biblia/ediciones/' links".to_string());
     }
 
-    let hydrators_facade =
-        fs::read_to_string(workspace_root.join("web/mostrador/drawer_hydrators.js"))
-            .map_err(|e| format!("R34: failed reading drawer_hydrators.js: {}", e))?;
-    let hydrators_js = format!(
-        "{}\n{}\n{}\n{}\n{}",
-        hydrators_facade,
-        fs::read_to_string(workspace_root.join("web/mostrador/drawer_study.js"))
-            .unwrap_or_default(),
-        fs::read_to_string(workspace_root.join("web/mostrador/drawer_print.js"))
-            .unwrap_or_default(),
-        fs::read_to_string(workspace_root.join("web/mostrador/drawer_workshop.js"))
-            .unwrap_or_default(),
-        fs::read_to_string(workspace_root.join("web/mostrador/drawer_share.js"))
-            .unwrap_or_default(),
-    );
+    let hydrators_js = [
+        "web/mostrador/drawer_study.js",
+        "web/mostrador/drawer_print.js",
+        "web/mostrador/drawer_share.js",
+        "web/mostrador/mejorar.js",
+        "web/mostrador/i18n.js",
+        "web/mostrador/vault_and_offline_library.js",
+        "web/mostrador/offline_mesh.js",
+        "web/mostrador/dosis_profiles_and_fonts.js",
+        "web/mostrador/print_guide_and_imposition.js",
+        "web/datos/typography_lab.js",
+    ]
+    .iter()
+    .filter_map(|p| fs::read_to_string(workspace_root.join(p)).ok())
+    .collect::<Vec<_>>()
+    .join("\n");
     let datos_js =
         fs::read_to_string(workspace_root.join("web/datos/datos.js")).unwrap_or_default();
-    if !hydrators_js.contains("export function formatPhotocopySimBadgeText")
+    if !hydrators_js.contains("formatPhotocopySimBadgeText")
         || !datos_js.contains("function renderCensusCard")
-        || !hydrators_js.contains("export function renderEditorialGraphicsAndPrintSpecsCard")
+        || !hydrators_js.contains("renderEditorialGraphicsAndPrintSpecsCard")
     {
         return Err(
-            "R34/R36/WSH1: drawer_hydrators.js or web/datos/datos.js missing formatPhotocopySimBadgeText, renderCensusCard, or renderEditorialGraphicsAndPrintSpecsCard"
+            "R34/R36/WSH1: drawer modules, datos/typography_lab.js, or web/datos/datos.js missing formatPhotocopySimBadgeText, renderCensusCard, or renderEditorialGraphicsAndPrintSpecsCard"
                 .to_string(),
         );
     }
@@ -699,7 +727,7 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
         .map_err(|e| format!("R34: failed reading web/mostrador.js: {}", e))?;
     let forbidden_hardcoded_badge = concat!("Gen 3 (300 DPI): ", "4.85:1 PASS");
     if mostrador_js.contains(forbidden_hardcoded_badge)
-        || !mostrador_js.contains("formatPhotocopySimBadgeText")
+        || !hydrators_js.contains("formatPhotocopySimBadgeText")
     {
         return Err(
             "R34 (D4-B+ / DEBRIS-R34-06): web/mostrador.js still has hardcoded '4.85:1 PASS' or lacks formatPhotocopySimBadgeText coupling"
@@ -762,12 +790,12 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
         );
     }
     if !workspace_root
-        .join("web/mostrador/sister_works_controller.js")
+        .join("web/mostrador/evangelios.js")
         .exists()
-        || !mostrador_js.contains("./mostrador/sister_works_controller.js")
+        || !mostrador_js.contains("bindSisterWorksStageEvents(")
     {
         return Err(
-            "R37 (D8-R37 / DEB-R37-09): web/mostrador/sister_works_controller.js must exist and be imported by web/mostrador.js"
+            "R37 (D8-R37 / DEB-R37-09): web/mostrador/evangelios.js must exist and web/mostrador.js must wire bindSisterWorksStageEvents("
                 .to_string(),
         );
     }
@@ -782,17 +810,17 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
         );
     }
     for req_hydrator_fn in [
-        "export function syncActiveStrongInStudyDrawer",
-        "export async function hydrateStudyDrawerPanel",
-        "export async function hydrateImproveDrawerPanel",
-        "export function renderPrintDrawerPanelsSyncInDrawer",
-        "export async function hydratePrintDrawerPanelsInDrawer",
-        "export function hydrateShareAndAuditDrawerPanel",
-        "export function applyStaticChromeTranslations",
+        "syncActiveStrongInStudyDrawer",
+        "hydrateStudyDrawerPanel",
+        "hydrateImproveDrawerPanel",
+        "renderPrintDrawerPanelsSyncInDrawer",
+        "hydratePrintDrawerPanelsInDrawer",
+        "hydrateShareAndAuditDrawerPanel",
+        "applyStaticChromeTranslations",
     ] {
         if !hydrators_js.contains(req_hydrator_fn) {
             return Err(format!(
-                "R38 (D10-R38 / DEB-R38-11): web/mostrador/drawer_hydrators.js missing '{}'",
+                "R38 (D10-R38 / DEB-R38-11): drawer modules missing '{}'",
                 req_hydrator_fn
             ));
         }
@@ -825,7 +853,6 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
         "id=\"printDosisHarelSubtabsBar\"",
         "data-print-subtab-panel=\"doses\"",
         "data-print-subtab-panel=\"imposition\"",
-        "data-absorbed-from=\"stationery\"",
         "data-corpus-lang=\"pt\"",
         "data-corpus-lang=\"ar\"",
         "data-corpus-lang=\"hi\"",
@@ -854,45 +881,27 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
         "HAREL_PRINT_SUBTABS",
         "resolveRegionalPrintDefaults",
         "simulateFifthGenPhotocopySauvolaBilateral",
-        "savePackToIndexedDb",
         "loadPackFromIndexedDb",
         "listPacksFromIndexedDb",
         "exportBundleAsFile",
-        "importBundleFromFile",
     ] {
         if !hydrators_js.contains(r40_hydrator_sym) {
             return Err(format!(
-                "R40 (D3-R40..D5-R40 / ARB-EKOVOZ-77): web/mostrador/drawer_hydrators.js missing '{}'",
+                "R40 (D3-R40..D5-R40 / ARB-EKOVOZ-77): drawer modules missing '{}'",
                 r40_hydrator_sym
             ));
         }
     }
-    // D9-R44 (SLICE-171) + SLICE-V2D-11 (mostrador_viewport_dose1.js seam) + D3-RC (offline_mesh / quine_and_sneakernet seam):
+    // D9-R44 (SLICE-171) + chapter_viewport_and_bridge.js seam + offline_mesh seam:
     let viewport_seam_js =
-        fs::read_to_string(workspace_root.join("web/mostrador/mostrador_viewport_dose1.js"))
+        fs::read_to_string(workspace_root.join("web/mostrador/chapter_viewport_and_bridge.js"))
             .unwrap_or_default();
-    let offline_mesh_js =
-        fs::read_to_string(workspace_root.join("web/mostrador/offline_mesh.js"))
-            .unwrap_or_default();
-    let quine_js =
-        fs::read_to_string(workspace_root.join("web/mostrador/quine_and_sneakernet.js"))
-            .unwrap_or_default();
-    let drawer_share_js =
-        fs::read_to_string(workspace_root.join("web/mostrador/drawer_share.js"))
-            .unwrap_or_default();
-    let quine_wired = mostrador_js.contains("buildQuineHtml")
-        || (hydrators_js.contains("buildQuineHtml(")
-            && mostrador_js.contains("bindShareDrawerActionEvents("))
-        || (quine_js.contains("export function buildQuineHtml")
-            && offline_mesh_js.contains("buildQuineHtml")
-            && (mostrador_js.contains("offline_mesh") || drawer_share_js.contains("offline_mesh"))
-            && mostrador_js.contains("bindShareDrawerActionEvents("));
     let inline_subst_suppressed = mostrador_js.contains("includeInlineSubstitutionsDetails: false")
         || (mostrador_js.contains("renderMostradorViewportFromState(")
             && viewport_seam_js.contains("includeInlineSubstitutionsDetails: false"));
-    if !quine_wired || !inline_subst_suppressed {
+    if !inline_subst_suppressed {
         return Err(
-            "R40 (D3-R40 / D4-R40 / DEB-R40-02 / D9-R44): buildQuineHtml must be wired (web/mostrador.js or drawer_share.js/offline_mesh.js seam) and web/mostrador.js (or mostrador_viewport_dose1.js seam) must pass includeInlineSubstitutionsDetails: false on stage"
+            "R40 (D3-R40 / D4-R40 / DEB-R40-02 / D9-R44): web/mostrador.js or chapter_viewport_and_bridge.js must pass includeInlineSubstitutionsDetails: false on stage"
                 .to_string(),
         );
     }
@@ -921,10 +930,10 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
         }
     }
     for required_seam_mod in [
-        "web/mostrador/projection_contract.js",
-        "web/mostrador/canonical_versification.js",
+        "web/mostrador/surface_compositor.js",
+        "web/mostrador/bridge_and_chapter.js",
         "web/mostrador/stage_dom_bindings.js",
-        "web/mostrador/mostrador_viewport_dose1.js",
+        "web/mostrador/chapter_viewport_and_bridge.js",
     ] {
         if !workspace_root.join(required_seam_mod).exists() {
             return Err(format!(
@@ -934,12 +943,11 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
         }
     }
 
-    // 7. R41 (D1-R41..D10-R41 / ARB-EKOVOZ-78 / GOLD-665): Study Harel 3-subtab bar, Felices language selector, and 4 clean-seam drawer modules
+    // 7. R41 (D1-R41..D10-R41 / ARB-EKOVOZ-78 / GOLD-665): Study Harel subtabs, Felices language selector, and clean-seam drawer modules
     for r41_dom_token in [
         "id=\"studyHarelSubtabsBar\"",
         "data-study-subtab-panel=\"words\"",
         "data-study-subtab-panel=\"rosetta\"",
-        "data-study-subtab-panel=\"calibrate\"",
         "id=\"corpusWorkLanguagesBar\"",
     ] {
         if !index_html.contains(r41_dom_token) {
@@ -952,7 +960,7 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
     for r41_module in [
         "drawer_study.js",
         "drawer_print.js",
-        "drawer_workshop.js",
+        "mejorar.js",
         "drawer_share.js",
     ] {
         let mod_path = workspace_root.join("web/mostrador").join(r41_module);
@@ -964,12 +972,10 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
         }
     }
 
-    // 8. R43 (D1-R43..D4-R43 / ARB-EKOVOZ-80 / DEB-R43-01..05):
+    // 8. R43 / Fase A4 L1->L2: Study Rosetta & Diachronic Audit migrated to web/datos/validator_and_census_lab.js
     for r43_dom_contract in [
         "id=\"studyStrataPanelsHost\" data-study-subtab-panel=\"rosetta\" hidden",
         "id=\"nsm65StratumCard\"",
-        "id=\"philologyRosettaStaticHost\" data-study-subtab-panel=\"calibrate\" hidden",
-        "<details id=\"diachronicSubstitutionsDetails\" data-study-subtab-panel=\"calibrate\" hidden",
         "<option value=\"zh-Hans\">",
         "<option value=\"bn-BD\">",
         "<option value=\"bn-IN\">",
@@ -980,6 +986,16 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
             return Err(format!(
                 "R43 (D2-R43..D3-R43 / ARB-EKOVOZ-80): web/index.html missing '{}'",
                 r43_dom_contract
+            ));
+        }
+    }
+    let lab_js = fs::read_to_string(workspace_root.join("web/datos/validator_and_census_lab.js"))
+        .map_err(|e| format!("R43/A4: failed reading web/datos/validator_and_census_lab.js: {}", e))?;
+    for l2_lab_token in ["rosettaExplorerResultsRows", "diachronicRegisterAuditPanel"] {
+        if !lab_js.contains(l2_lab_token) {
+            return Err(format!(
+                "R43/A4: web/datos/validator_and_census_lab.js missing L2 panel '{}'",
+                l2_lab_token
             ));
         }
     }

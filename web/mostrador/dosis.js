@@ -34,7 +34,7 @@ import {
   resolveCanonicalBlockCode,
 } from "./dosis_profiles_and_fonts.js";
 import { renderPrintDrawerPanelsSyncInDrawer } from "./drawer_print.js";
-import { summarizeOfflineFontsVaultCatalog, sha256HexBytes } from "./drawer_share.js";
+import { summarizeOfflineFontsVaultCatalog, sha256HexBytes } from "./font_vault_codec.js";
 import { decodeRfc8878RawZstdFrameJs } from "./ekpack_binary_codec.js";
 import { detectScriptUax24Js } from "./evangelios_v2_core.js";
 import { storeFontBytesInVault, loadFontBytesFromVault } from "./offline_mesh.js";

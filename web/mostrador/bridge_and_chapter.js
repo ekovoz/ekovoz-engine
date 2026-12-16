@@ -9,6 +9,7 @@ import { formatLocalizedNumeralWeb, isRtlLocale } from "./i18n.js";
 import { lookupIso639MacroRegionO1, createSingleFlightLoader, resolveHornOfAfricaOrRegionalBridge } from "./lang_funnel.js";
 import { highlightSearchMatchHtml } from "./mejorar_locks_pda.js";
 import {
+  listOrthographyProfilesForLang,
   ReverseOrthographyMap,
   resolveCanonicalOrthoProfileId,
   resolveOrthoFamilyKey,
@@ -450,7 +451,8 @@ export function formatActiveCorpusBadgeText(
     : (CORPUS_AUTONYM_LABELS[norm] || explicitLabel || rawCode);
   const isUiEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   if (opts?.activeWork === "felices") {
-    return isUiEn ? `${langLabel} · 18 languages` : `${langLabel} · 18 idiomas`;
+    const felLabel = Number(packsCount) >= 225 ? `${Number(packsCount)}` : "225+";
+    return isUiEn ? `${langLabel} · ${felLabel} languages` : `${langLabel} · ${felLabel} idiomas`;
   }
   if (opts?.activeWork === "evangelios") {
     return isUiEn ? `${langLabel} · 253 languages` : `${langLabel} · 253 idiomas`;
@@ -466,10 +468,12 @@ export function syncOrthographyPillsVisibilityInDom({ state, targetDoc, getEl })
   const orthoContainer = getEl("bibleOrthographyPills", targetDoc);
   if (!orthoContainer) return;
   const familyKey = resolveOrthoFamilyKey(state.lang);
-  const isMultiOrtho = Boolean(familyKey) || MULTI_ORTHO_LANGS.has(String(state.lang || "").toLowerCase());
+  const orthoProfiles = listOrthographyProfilesForLang(state.lang);
+  const isMultiOrtho = Array.isArray(orthoProfiles) && orthoProfiles.length > 1;
   orthoContainer.hidden = !isMultiOrtho;
   orthoContainer.setAttribute("data-ortho-visible", isMultiOrtho ? "true" : "false");
   orthoContainer.setAttribute("data-ortho-family", familyKey || "none");
+  orthoContainer.setAttribute("data-ortho-count", String(orthoProfiles.length));
 
   const activeCanonProfile = resolveCanonicalOrthoProfileId(
     familyKey || state.lang,
@@ -1109,6 +1113,10 @@ export function renderChapterPreviewHtml(
         );
       }
       const masoreticSymbol = currentBlockKind === "petuhah" ? "פ" : "ס";
+      const pageNum = blocks.length + 1;
+      if (pageNum > 1 && pageNum % 2 === 0) {
+        blocks.push(`<div class="mostrador-page-landmark" data-page-landmark="p${pageNum}" aria-hidden="true"><span>§ ${pageNum}</span></div>`);
+      }
       blocks.push(
         `<div class="mostrador-pericope-block${isPoetic ? " mostrador-poetic-stichometry" : ""
         }" data-break-kind="${escapeHtml(currentBlockKind)}" data-masoretic-marker="${masoreticSymbol}">${currentSpans.join(" ")}</div>`

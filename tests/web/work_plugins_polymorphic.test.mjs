@@ -2978,15 +2978,10 @@ test("corpusWorkLanguagesBar_in_index_html_has_exact_1_to_1_bijection_with_18_la
   const workBarMatch = indexHtml.match(/<div[^>]*id="corpusWorkLanguagesBar"[^>]*>([\s\S]*?)<\/div>/);
   assert.ok(workBarMatch, "#corpusWorkLanguagesBar must exist in web/index.html");
   assert.doesNotMatch(indexHtml, /id="felicesLangSelect"/, "SLICE-EKO-RC-05: orphan #felicesLangSelect removed");
-  const optionValues = [...workBarMatch[1].matchAll(/data-corpus-lang="([^"]+)"\s+data-work-scope="felices"/g)].map((m) => m[1]);
+  assert.doesNotMatch(workBarMatch[1], /id="quickWorkLang/, "SLICE-AHIG26B-05: static 18-language bottleneck removed in favor of 225+ runtime packs");
   const expectedCodes = LANGUAGE_PACKS.map((p) => p.code);
-  assert.equal(optionValues.length, 18, "#corpusWorkLanguagesBar must have exactly 18 quick buttons");
-  assert.deepEqual(
-    [...optionValues].sort(),
-    [...expectedCodes].sort(),
-    "SLICE-EKO-RC-05: 18 buttons must match LANGUAGE_PACKS order",
-  );
-  // SLICE-FEL229A-13 / ARB-EKOVOZ-165: legacy MT-2022 non-es JSONs were purged from GH Pages; only es.json stays on disk, while 225 packs hydrate live via felices_runtime.js + WASM.
+  assert.equal(expectedCodes.length, 18);
+  // SLICE-FEL229A-13 / ARB-EKOVOZ-165: legacy MT-2022 non-es JSONs were purged from GH Pages; only es.json stays on disk, while 225+ packs hydrate live via felices_runtime.js + WASM.
   assert.equal(fs.existsSync(path.join(FELICES_DATA_DIR, "es.json")), true, "Canonical es.json must exist on disk");
   for (const purged of ["en", "bn", "bn-BD", "bn-IN", "ar", "hi", "ur"]) {
     assert.equal(
@@ -2996,7 +2991,7 @@ test("corpusWorkLanguagesBar_in_index_html_has_exact_1_to_1_bijection_with_18_la
     );
   }
   const { projectFelicesPlatesFromMat5 } = await import("../../web/mostrador/felices_runtime.js");
-  for (const code of optionValues.filter((c) => c !== "es")) {
+  for (const code of expectedCodes.filter((c) => c !== "es")) {
     const proj = projectFelicesPlatesFromMat5({
       lang: code,
       mat5Verses: Array.from({ length: 12 }, (_, idx) => ({ start: idx + 1, end: idx + 1, text: `${code}-v${idx + 1}` })),
@@ -3004,9 +2999,7 @@ test("corpusWorkLanguagesBar_in_index_html_has_exact_1_to_1_bijection_with_18_la
     assert.equal(proj.source, "ekpack_mat5", `${code} must project verbatim MAT 5:1-12 without English fallback`);
     assert.ok(proj.plates[6].includes(`${code}-v3`), `${code} plate 6 must project verbatim v3`);
   }
-  for (const forbidden of ["de", "vi", "sw", "tl", "zh"]) {
-    assert.ok(!optionValues.includes(forbidden), `Orphan code ${forbidden} must not appear in felices scope`);
-  }
+  assert.doesNotMatch(indexHtml, /data-work-scope="felices"/, "SLICE-AHIG26B-05: static quickWorkLang* pills removed from index.html");
   const { resolveMacroRegionId, indexRegionShards, listLanguagesInCountry } = await import("../../web/mostrador/lang_funnel.js");
   assert.equal(resolveMacroRegionId("americas-mesoamerica"), 1);
   const shard01 = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "shards", "region_01.json"), "utf8"));

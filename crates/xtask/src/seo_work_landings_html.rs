@@ -176,7 +176,7 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
         meta_desc: "Descarga e imprime 27 láminas ilustradas y cuadernillo gratis sobre las Bienaventuranzas (Mateo 5) para colorear y fotocopiar en Carta o A4.",
         badge: "Los Felices · 27 láminas · Dominio Público",
         h1: "Los Felices: cuaderno de las Bienaventuranzas para imprimir",
-        lead: "Veintisiete láminas ilustradas en trazo limpio listas para imprimir una página por hoja o como cuadernillo doblado en papel Carta y A4, en 16 idiomas y dominio público CC0.",
+        lead: "Veintisiete láminas en trazo limpio listas para imprimir en hojas sueltas o cuadernillo Carta y A4, en 225+ idiomas y dominio público.",
         cta_primary_label: "Abrir e imprimir láminas",
         cta_primary_href: "../?work=felices&ui=es",
         cta_secondary_label: "Explorar Biblias PDF (262)",
@@ -187,7 +187,7 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
         facts: &[
             "27 láminas basadas en el Sermón del Monte (Mateo 5:1–12) diseñadas con líneas nítidas de alto contraste y amplias zonas blancas para colorear con lápices, crayones o marcadores sin traspasar el papel.",
             "Dos modos de salida inmediata: 27 hojas sueltas para repartir en aula o un cuadernillo impuesto listo para doblar por la mitad y engrapar.",
-            "Disponible en 16 idiomas listos para descargar (español, inglés, portugués, francés, italiano, árabe, chino, japonés, coreano, hindi, bengalí, ruso, turco, indonesio, urdu y persa).",
+            "Disponible en 225+ idiomas compilados listos para leer e imprimir en hoja Carta o A4 sin depender de internet.",
             "Recurso 100% libre en Dominio Público (CC0 1.0): escuelas, familias, iglesias y papelerías pueden imprimirlo y fotocopiarlo sin restricciones ni pagos.",
         ],
         sample_heading: "Versículos base incluidos en el cuaderno",
@@ -341,8 +341,13 @@ fn render_work_landing_html(spec: &WorkLandingPageSpec, origin: &str) -> String 
 
     let css = crate::seo_portal_theme::WORK_LANDING_CSS;
 
+    let actions_aria = if spec.lang == "es" {
+        "Acciones principales de impresión"
+    } else {
+        "Primary Print Actions"
+    };
     format!(
-        "<!DOCTYPE html>\n<html lang=\"{lang}\" dir=\"ltr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n{sec}<title>{title}</title>\n<meta name=\"description\" content=\"{desc}\">\n<link rel=\"canonical\" href=\"{can}\">\n{hreflangs}<meta property=\"og:type\" content=\"book\">\n<meta property=\"og:title\" content=\"{title}\">\n<meta property=\"og:description\" content=\"{desc}\">\n<meta property=\"og:url\" content=\"{can}\">\n<meta property=\"og:image\" content=\"{og}\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<script type=\"application/ld+json\">{ld}</script>\n<style>{css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a class=\"btn\" href=\"{rel_root}\">← Ekovoz</a><span class=\"bdg\">{badge}</span></header>\n<section class=\"hero\"><h1>{h1}</h1>\n<p class=\"meta\">{lead}</p>\n<nav class=\"grid\" aria-label=\"Primary Print Actions\"><a class=\"btn p\" href=\"{cta1_href}\">{cta1_lbl}</a><a class=\"btn\" href=\"{cta2_href}\">{cta2_lbl}</a><a class=\"btn\" href=\"{sis_href}\">{sis_lbl}</a></nav></section>\n<h2>{facts_h}</h2>\n<ul class=\"facts\">{facts}</ul>\n<h2>{sample_h}</h2>\n{quotes}\n<h2>{guide_h}</h2>\n<ol class=\"facts\">{guide}</ol>\n<footer class=\"tags\" aria-label=\"{alt_lbl}\"><a href=\"{sw_es}\">Español</a><a href=\"{sw_en}\">English</a><a href=\"{sw_hub}\">Ekovoz</a><a href=\"{rel_root}datos/\">Datos abiertos</a></footer>\n</main>\n</body>\n</html>\n",
+        "<!DOCTYPE html>\n<html lang=\"{lang}\" dir=\"ltr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n{sec}<title>{title}</title>\n<meta name=\"description\" content=\"{desc}\">\n<link rel=\"canonical\" href=\"{can}\">\n{hreflangs}<meta property=\"og:type\" content=\"book\">\n<meta property=\"og:title\" content=\"{title}\">\n<meta property=\"og:description\" content=\"{desc}\">\n<meta property=\"og:url\" content=\"{can}\">\n<meta property=\"og:image\" content=\"{og}\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<script type=\"application/ld+json\">{ld}</script>\n<style>{css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a class=\"btn\" href=\"{rel_root}\">← Ekovoz</a><span class=\"bdg\">{badge}</span></header>\n<section class=\"hero\"><h1>{h1}</h1>\n<p class=\"meta\">{lead}</p>\n<nav class=\"grid\" aria-label=\"{actions_aria}\"><a class=\"btn p\" href=\"{cta1_href}\">{cta1_lbl}</a><a class=\"btn\" href=\"{cta2_href}\">{cta2_lbl}</a><a class=\"btn\" href=\"{sis_href}\">{sis_lbl}</a></nav></section>\n<h2>{facts_h}</h2>\n<ul class=\"facts\">{facts}</ul>\n<h2>{sample_h}</h2>\n{quotes}\n<h2>{guide_h}</h2>\n<ol class=\"facts\">{guide}</ol>\n<footer class=\"tags\" aria-label=\"{alt_lbl}\"><a href=\"{sw_es}\">Español</a><a href=\"{sw_en}\">English</a><a href=\"{sw_hub}\">Ekovoz</a><a href=\"{rel_root}datos/\">Datos abiertos</a></footer>\n</main>\n</body>\n</html>\n",
         lang = escape_html(spec.lang),
         sec = sec_tags,
         title = escape_html(spec.title),

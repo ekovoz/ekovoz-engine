@@ -1,7 +1,6 @@
-import { resolveCliSurfaceKind } from "../mostrador/boot.js";
-import { escapeHtml, svgIcon } from "../mostrador/bridge_and_chapter.js";
-import { parseEkpackPreamble32Js, sha256BytesSyncPureJs } from "../mostrador/ekpack_binary_codec.js";
-import { validateAllEightLocksPda } from "../mostrador/mejorar_locks_pda.js";
+import { escapeHtml, resolveCliSurfaceKind, svgIcon } from "../shared/primitives.js";
+import { parseEkpackPreamble32Js, sha256BytesSyncPureJs } from "../shared/ekpack_codec.js";
+import { validateAllEightLocksPda } from "../shared/editorial_locks.js";
 
 // ============================================================================
 // web/datos/authenticity_lab.js — Laboratorio L2 `/datos/#autenticidad`
@@ -19,7 +18,8 @@ const DEFAULT_PROVENANCE = Object.freeze({
   signature_scheme: "Ed25519 + SHA-256 Merkle Tree",
   berne_article_15_3: {
     standard: "Berne Convention Art. 15.3",
-    creator_commitment_hash: "c7d9e8f1029384756152437890abcdef1234567890abcdef1234567890abcdef",
+    status: "pending_seal",
+    creator_commitment_hash: null,
   },
   onomasticon_pack: {
     entries_count: 3657,
@@ -300,15 +300,20 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
     )
     .join("");
 
+  const rawCommitment = berne.creator_commitment_hash;
+  const hasBerneCommitment = typeof rawCommitment === "string" && /^[0-9a-f]{64}$/i.test(rawCommitment.trim());
+  const berneCommitmentValue = hasBerneCommitment ? rawCommitment.trim() : "pending_seal";
   const berneForensicFooterHtml = includeBerneForm
-    ? `<details id="berneForensicDetails${sfx}" class="tech-details ek-mt-xs" data-forensic-berne="true"><summary class="tech-details-summary">${svgIcon("shield", { size: 14 })} ${isEn ? "Forensic authorship verification (Berne Art. 15.3 · SHA-256)" : "Verificación forense de autoría (Berna Art. 15.3 · SHA-256)"}</summary>` +
-      `<div class="ek-stack-xs ek-mt-xs">` +
-      `<div class="ek-row-wrap">` +
-      `<input type="text" id="bernePreimageInput${sfx}" class="ek-input-compact" placeholder="${isEn ? "Authorship phrase" : "Frase de autoría"}" aria-label="${isEn ? "Authorship verification phrase" : "Frase de verificación de autoría"}">` +
-      `<button type="button" id="btnVerifyBerneCommitment${sfx}" class="uls-chip">${svgIcon("shield", { size: 14 })} ${isEn ? "Verify authorship phrase" : "Comprobar frase de autoría"}</button>` +
-      `</div>` +
-      `<output id="berneVerifyStatus${sfx}" class="ek-meta" aria-live="polite"></output>` +
-      `</div></details>`
+    ? hasBerneCommitment
+      ? `<details id="berneForensicDetails${sfx}" class="tech-details ek-mt-xs" data-forensic-berne="true"><summary class="tech-details-summary">${svgIcon("shield", { size: 14 })} ${isEn ? "Forensic authorship verification (Berne Art. 15.3 · SHA-256)" : "Verificación forense de autoría (Berna Art. 15.3 · SHA-256)"}</summary>` +
+        `<div class="ek-stack-xs ek-mt-xs">` +
+        `<div class="ek-row-wrap">` +
+        `<input type="text" id="bernePreimageInput${sfx}" data-berne-preimage-input="true" class="ek-input-compact" placeholder="${isEn ? "Authorship phrase" : "Frase de autoría"}" aria-label="${isEn ? "Authorship verification phrase" : "Frase de verificación de autoría"}">` +
+        `<button type="button" id="btnVerifyBerneCommitment${sfx}" data-verify-berne-btn="true" class="uls-chip">${svgIcon("shield", { size: 14 })} ${isEn ? "Verify authorship phrase" : "Comprobar frase de autoría"}</button>` +
+        `</div>` +
+        `<output id="berneVerifyStatus${sfx}" data-berne-verify-status="true" class="ek-meta" aria-live="polite"></output>` +
+        `</div></details>`
+      : `<div id="bernePendingSealNotice${sfx}" class="ek-meta ek-mt-xs" data-berne-status="pending_seal">${svgIcon("shield", { size: 14 })} ${isEn ? "Berne Art. 15.3 public authorship commitment: pending formal seal." : "Compromiso público de autoría (Berna Art. 15.3): pendiente de sellado formal."}</div>`
     : "";
 
   const portalQuickLink = includeBerneForm
@@ -316,18 +321,18 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
     : `<a id="linkBerneVerifyPortal${sfx}" class="uls-chip ek-btn-link" href="#autenticidad">${svgIcon("shield", { size: 14 })} ${isEn ? "Verify authorship & authenticity in Data Portal →" : "Comprobar autoría y autenticidad en Datos →"}</a>`;
 
   return (
-    `<div id="editorialProvenanceIntegrityCard${sfx}" class="editorial-provenance-card ek-stack-sm" data-authenticity-lab="true" data-berne-commitment="${escapeHtml(berne.creator_commitment_hash)}" data-manifest-version="${escapeHtml(manifestVersion)}" data-cli-bridge-kind="${escapeHtml(cliBridgeMeta.kind)}">` +
+    `<div id="editorialProvenanceIntegrityCard${sfx}" class="editorial-provenance-card ek-stack-sm" data-authenticity-lab="true" data-berne-commitment="${escapeHtml(berneCommitmentValue)}" data-manifest-version="${escapeHtml(manifestVersion)}" data-cli-bridge-kind="${escapeHtml(cliBridgeMeta.kind)}">` +
     `<div id="berneCommitmentVerifierCard${sfx}" class="ek-stack-sm ek-mt-xs">` +
     `<div class="ek-row-wrap">` +
     portalQuickLink +
-    `<label for="inputVerifyLocalEkpack${sfx}" class="uls-chip ek-file-picker-btn">${svgIcon("offline", { size: 14 })} ${isEn ? "Check downloaded package" : "Comprobar paquete descargado"}<input type="file" id="inputVerifyLocalEkpack${sfx}" class="sr-only-file-input" accept=".ekpack" aria-label="${isEn ? "Select local package file to verify" : "Seleccionar paquete local para verificar"}"></label>` +
+    `<label for="inputVerifyLocalEkpack${sfx}" class="uls-chip ek-file-picker-btn">${svgIcon("offline", { size: 14 })} ${isEn ? "Check downloaded package" : "Comprobar paquete descargado"}<input type="file" id="inputVerifyLocalEkpack${sfx}" data-verify-local-ekpack="true" class="sr-only-file-input" accept=".ekpack" aria-label="${isEn ? "Select local package file to verify" : "Seleccionar paquete local para verificar"}"></label>` +
     `</div>` +
-    `<output id="localEkpackVerifyStatus${sfx}" class="ek-meta" aria-live="polite"></output>` +
+    `<output id="localEkpackVerifyStatus${sfx}" data-local-ekpack-status="true" class="ek-meta" aria-live="polite"></output>` +
     `</div>` +
     `<details class="tech-details ek-mt-xs" data-advanced-audit="true"><summary class="tech-details-summary">${svgIcon("search", { size: 14 })} ${isEn ? "Cryptographic verification fingerprints & 34 guides" : "Huellas de verificación y 34 guías abiertas"}</summary>` +
     `<dl class="provenance-meta-list">` +
     `<dt>${isEn ? "Authorship Commitment" : "Compromiso de Autoría"}</dt>` +
-    `<dd><code>${escapeHtml(berneAlgo)}</code> · <code>${escapeHtml(String(berne.creator_commitment_hash || "").slice(0, 24))}…</code></dd>` +
+    `<dd><code>${escapeHtml(berneAlgo)}</code> · <code>${escapeHtml(hasBerneCommitment ? `${berneCommitmentValue.slice(0, 24)}…` : (isEn ? "Pending seal" : "Pendiente de sellado"))}</code></dd>` +
     `<dt>${isEn ? "Archival Verification Scheme" : "Esquema de Verificación Abierta"}</dt>` +
     `<dd>${escapeHtml(archiveLabel)} (v${escapeHtml(manifestVersion)})</dd>` +
     `<dt>${isEn ? "Compressed Proper Names Pack" : "Paquete de Nombres Propios"}</dt>` +
@@ -352,14 +357,23 @@ export function bindProvenanceVerifierEvents(containerEl, provenance = null, uiL
   }
   containerEl._berneVerifierBound = true;
   const p = provenance && typeof provenance === "object" ? provenance : DEFAULT_PROVENANCE;
-  const expectedHash = String(p?.berne_article_15_3?.creator_commitment_hash || DEFAULT_PROVENANCE.berne_article_15_3.creator_commitment_hash);
+  const expectedHash = String(p?.berne_article_15_3?.creator_commitment_hash || "");
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   containerEl.addEventListener("change", async (ev) => {
-    if (ev?.target?.id !== "inputVerifyLocalEkpack") return;
-    const file = ev.target?.files?.[0];
+    const target = ev?.target;
+    const isLocalVerifyInput = Boolean(
+      target?.matches?.('[data-verify-local-ekpack="true"]') ||
+      target?.getAttribute?.("data-verify-local-ekpack") === "true" ||
+      /^inputVerifyLocalEkpack/.test(String(target?.id || "")),
+    );
+    if (!isLocalVerifyInput) return;
+    const file = target?.files?.[0];
     if (!file || typeof file.arrayBuffer !== "function") return;
     const ownerDoc = containerEl.ownerDocument || globalThis.document;
-    const out = containerEl.querySelector?.("#localEkpackVerifyStatus") || ownerDoc?.getElementById?.("localEkpackVerifyStatus");
+    const card = target.closest?.('[data-authenticity-lab="true"]') || containerEl;
+    const out = card.querySelector?.('[data-local-ekpack-status="true"], [id^="localEkpackVerifyStatus"]') ||
+      containerEl.querySelector?.('[data-local-ekpack-status="true"], #localEkpackVerifyStatus') ||
+      ownerDoc?.getElementById?.("localEkpackVerifyStatus");
     const dl = opts?.dataLayer;
     const wasmMod = dl?.getHydratedWasmModule?.("ekovoz_player_wasm") || (typeof dl?.loadWasmModule === "function" ? await dl.loadWasmModule("ekovoz_player_wasm").catch(() => null) : null);
     const bytes = new Uint8Array(await file.arrayBuffer());
@@ -371,11 +385,16 @@ export function bindProvenanceVerifierEvents(containerEl, provenance = null, uiL
     }
   });
   containerEl.addEventListener("click", async (ev) => {
-    const btn = ev?.target?.closest ? ev.target.closest("#btnVerifyBerneCommitment") : ev?.target?.id === "btnVerifyBerneCommitment" ? ev.target : null;
+    const btn = ev?.target?.closest
+      ? (ev.target.closest('[data-verify-berne-btn="true"]') || ev.target.closest('[id^="btnVerifyBerneCommitment"]'))
+      : (ev?.target?.getAttribute?.("data-verify-berne-btn") === "true" || /^btnVerifyBerneCommitment/.test(String(ev?.target?.id || "")) ? ev.target : null);
     if (!btn) return;
     const ownerDoc = containerEl.ownerDocument || globalThis.document;
-    const input = containerEl.querySelector?.("#bernePreimageInput") || ownerDoc?.getElementById?.("bernePreimageInput");
-    const status = containerEl.querySelector?.("#berneVerifyStatus") || ownerDoc?.getElementById?.("berneVerifyStatus");
+    const card = btn.closest?.('[data-authenticity-lab="true"]') || containerEl;
+    const input = card.querySelector?.('[data-berne-preimage-input="true"], [id^="bernePreimageInput"]') ||
+      ownerDoc?.getElementById?.("bernePreimageInput");
+    const status = card.querySelector?.('[data-berne-verify-status="true"], [id^="berneVerifyStatus"]') ||
+      ownerDoc?.getElementById?.("berneVerifyStatus");
     const res = await verifyBerneCommitmentSha256(input?.value || "", expectedHash);
     if (status) {
       status.setAttribute?.("data-berne-verified", String(res.matched));

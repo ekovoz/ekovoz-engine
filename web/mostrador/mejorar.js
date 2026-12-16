@@ -49,7 +49,7 @@ function esc(val) {
 
 export const IMPROVE_I18N_FALLBACKS = {
   "workshop.subtab.patch": "1. Suggest",
-  "workshop.subtab.ladder": "2. To review",
+  "workshop.subtab.ladder": "To review",
   "workshop.subtab.audit": "2. Send",
   "improve.title": "Suggest a translation improvement",
   "improve.subtitle": "Anonymous community contribution · No account required",
@@ -62,7 +62,7 @@ export const IMPROVE_I18N_FALLBACKS = {
 
 export const IMPROVE_I18N_FALLBACKS_ES = {
   "workshop.subtab.patch": "1. Sugerir",
-  "workshop.subtab.ladder": "2. Por revisar",
+  "workshop.subtab.ladder": "Por revisar",
   "workshop.subtab.audit": "2. Enviar",
   "improve.title": "Sugerir una mejora de traducción",
   "improve.subtitle": "Aporte comunitario anónimo · Sin cuenta ni correo",
@@ -491,7 +491,7 @@ function csvCell(val) {
 }
 
 /**
- * Renderiza la tarjeta de sesión de elicitación (`elicitation_ladder_250.json`).
+ * Renderiza la tarjeta de sesión de recopilación oral en campo.
  */
 const NT_BOOK_CODES = new Set([
   "MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL",
@@ -603,7 +603,7 @@ export function renderElicitSessionCardHtml(sessionData = null, uiLocale = "es",
 }
 
 /**
- * Renderiza la barra de avance real del Censo (`master_census_summary.json -> stp_ledger_progress`).
+ * Renderiza la barra de avance real del Censo (`stp_ledger_progress`).
  */
 export function renderStpLedgerProgressHtml(masterCensus = null, uiLocale = "es") {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
@@ -887,12 +887,8 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
           ? dataLayer.loadMatrixChapter.bind(dataLayer)
           : null;
 
-    const hydratedMasterCensus = typeof dataLayer?.getHydratedMasterCensusSummary === "function" ? dataLayer.getHydratedMasterCensusSummary() : null;
-    const knownTier2List = Array.isArray(hydratedMasterCensus?.tier2_nt_human_ot_workshop_corpora)
-      ? hydratedMasterCensus.tier2_nt_human_ot_workshop_corpora.map((x) => String(x || "").trim().toLowerCase())
-      : ["stp"];
     const isStpWorkshopLang = activeLang === "stp";
-    const isTier2WorkshopLang = isStpWorkshopLang || knownTier2List.includes(activeLang);
+    const isTier2WorkshopLang = isStpWorkshopLang;
 
     const [matSettled, primaryStrongSettled] = await Promise.allSettled([
       !state.lastNavResult?.matrix?.rows && loadMatFn ? loadMatFn(state.book || "GEN", state.chapter || 1) : Promise.resolve(null),
@@ -962,8 +958,8 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
       queueEl.innerHTML =
         `<section class="ek-card ek-stack-xs">` +
         `<p class="ek-meta ek-m-0">${String(state.uiLocale || "es").startsWith("en")
-          ? "Full 250-item elicitation ladder & multi-language cascade diagnostics live in the Open Data lab."
-          : "La escalera completa de 250 preguntas y los diagnósticos de cascada viven en el portal de Datos Abiertos."}</p>` +
+          ? "The full bank of review questions and detailed notes lives in Open Data."
+          : "El banco completo de preguntas y comparaciones vive en Datos Abiertos."}</p>` +
         `<a class="uls-chip ek-btn-link" href="datos/#datosCascadeLadderDetails">${String(state.uiLocale || "es").startsWith("en") ? "Open Validator Lab in Datos →" : "Abrir Validador completo en Datos →"}</a>` +
         `</section>`;
     }

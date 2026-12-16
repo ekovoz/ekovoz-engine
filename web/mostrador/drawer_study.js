@@ -574,7 +574,7 @@ export function bindLifeTrailsNavigation({
 // Decisiones D1-R41, D2-R41, D3-R41, D8-R41 · Costura Limpia ∂(C)=0
 // ============================================================================
 
-export const HAREL_STUDY_SUBTABS = ["words", "rosetta", "calibrate"];
+export const HAREL_STUDY_SUBTABS = ["words", "rosetta"];
 
 function escHtml(val) {
   return String(val ?? "")
@@ -714,7 +714,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
     studyWordPage: state.studyWordPage || 1, pageSize: resolveDefaultStudyPageSize(targetDoc?.defaultView),
     activeStrongId: state.activeStrongId || "", nsmLexicon, rosettaIndex,
     rosettaQuery: state.rosettaQuery || "", rosettaCategory: state.rosettaCategory || "all",
-    includeInlineStrata: false, includeRosettaInspector: !staticRosettaHostEl, includeExplorer: !staticRosettaHostEl,
+    includeInlineStrata: false, includeRosettaInspector: false, includeExplorer: false,
     i18n: i18nInstance, t: i18nInstance ? (k, p) => i18nInstance.t(k, p) : undefined,
   };
   const html = mod.renderStudy14ColDrawerHtml(matrixChapter, studyOpts);
@@ -722,7 +722,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
     getEl("leipzig14ColStratumAction", targetDoc) ||
     getEl("bibleEasyDrawerPanel", targetDoc);
   if (container) {
-    container.setAttribute?.("data-study-contextual-tabs", "3");
+    container.setAttribute?.("data-study-contextual-tabs", "2");
     if (targetDoc?.activeElement?.id !== "rosettaSearchInput") {
       container.innerHTML = html;
     }
@@ -946,7 +946,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
   }
 
   const strataChipsBar = getEl("studyStrataChipsBar", targetDoc);
-  const stratumTargets = ["studyTskFormulaicAccordion", "studyOnomasticonAccordion", "studyUbsAccordion", "studyRealiaAccordion"];
+  const stratumTargets = ["studyTskFormulaicAccordion", "studyRealiaAccordion"];
   const applySingleActiveStratum = (activeId) => {
     const chosenId = stratumTargets.includes(activeId) ? activeId : stratumTargets[0];
     state.activeStudyStratum = chosenId;

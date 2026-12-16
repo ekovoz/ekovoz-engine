@@ -4,7 +4,7 @@
 // Referencia: D2-V2LD + D10-V2LD / ARB-EKOVOZ-115 + HIG14 + WSH1 + HIG16 + D14-SEO + OLA-INB1 (v66).
 // ============================================================================
 
-export const CACHE_NAME = "ekovoz-mostrador-v85-8a2a0753";
+export const CACHE_NAME = "ekovoz-mostrador-v85-2e1ee389";
 export const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 export function deriveDeterministicCacheName(basePrefix, assets = []) {
@@ -53,6 +53,11 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador.js",
   "/sw.js",
   "/i18n_ui.js",
+  "/shared/editorial_locks.js",
+  "/shared/ekpack_codec.js",
+  "/shared/lang_geo_core.js",
+  "/shared/primitives.js",
+  "/shared/typology_inspector.js",
   "/mostrador/boot.js",
   "/mostrador/bridge_and_chapter.js",
   "/mostrador/chapter_viewport_and_bridge.js",
@@ -74,6 +79,7 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/evangelios_v2_boot.js",
   "/mostrador/evangelios_v2_core.js",
   "/mostrador/felices_runtime.js",
+  "/mostrador/font_vault_codec.js",
   "/mostrador/i18n.js",
   "/mostrador/lang_funnel.js",
   "/mostrador/mejorar.js",
@@ -103,15 +109,10 @@ export const SHELL_CORE_ASSETS = [
   "/canon_lexicon.json",
   "/downloads_manifest.json",
   "/manifest.webmanifest",
-  "/data/annotation_index_report.json",
-  "/data/blind_calibration_report.json",
   "/data/catalog.json",
-  "/data/diachronic_register_es.json",
   "/data/editorial_profiles.json",
-  "/data/elicitation_ladder_250.json",
   "/data/fonts_zst_manifest.json",
   "/data/formulaic_index.json",
-  "/data/master_census_summary.json",
   "/data/offline_packs_catalog.json",
   "/data/onomasticon_3657.json.zst",
   "/data/pericopes_and_glosses.json",

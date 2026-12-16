@@ -767,8 +767,12 @@ pub fn emit_onomasticon_and_provenance_artifacts(workspace_root: &Path) -> Resul
         .ok()
         .and_then(|s| serde_json::from_str(&s).ok())
         .unwrap_or_else(|| json!({}));
-    let web_merkle = fs::read_to_string(workspace_root.join("web/merkle_root.txt"))
-        .unwrap_or_default()
+    let web_merkle_raw = fs::read_to_string(workspace_root.join("web/merkle_root.txt"))
+        .unwrap_or_default();
+    let web_merkle = web_merkle_raw
+        .split_whitespace()
+        .next()
+        .unwrap_or("")
         .trim()
         .to_string();
     let mut dist_merkle_roots = BTreeMap::new();
@@ -785,6 +789,28 @@ pub fn emit_onomasticon_and_provenance_artifacts(workspace_root: &Path) -> Resul
             }
         }
     }
+    let real_berne_hash = std::env::var("EKOVOZ_BERNE_PREIMAGE_SHA256")
+        .ok()
+        .map(|s| s.trim().to_ascii_lowercase())
+        .filter(|s| {
+            s.len() == 64
+                && s.bytes().all(|b| b.is_ascii_hexdigit())
+                && s != "c7d9e8f1029384756152437890abcdef1234567890abcdef1234567890abcdef"
+        });
+    let berne_section = match real_berne_hash {
+        Some(h) => json!({
+            "standard": "Berne Convention Art. 15.3 (Pseudonymous / Anonymous Authorship Protection)",
+            "commitment_sha256_algorithm": "SHA-256(private_affidavit_preimage)",
+            "status": "sealed",
+            "creator_commitment_hash": h
+        }),
+        None => json!({
+            "standard": "Berne Convention Art. 15.3 (Pseudonymous / Anonymous Authorship Protection)",
+            "commitment_sha256_algorithm": "SHA-256(private_affidavit_preimage)",
+            "status": "pending_seal",
+            "creator_commitment_hash": serde_json::Value::Null
+        }),
+    };
     let prov = json!({
         "schema": "ekovoz.editorial_provenance.v1",
         "title": zenodo_val.get("title").and_then(Value::as_str).unwrap_or("Ekovoz: Open Polyglot Biblical Resources"),
@@ -792,11 +818,7 @@ pub fn emit_onomasticon_and_provenance_artifacts(workspace_root: &Path) -> Resul
         "license_media": zenodo_val.get("license").and_then(Value::as_str).unwrap_or("cc-by-sa-4.0"),
         "archive_scheme": "Local Cryptographic Verification (Ed25519 + SHA-256 Merkle)",
         "manifest_version": zenodo_val.get("version").and_then(Value::as_str).unwrap_or("1.0.0"),
-        "berne_article_15_3": {
-            "standard": "Berne Convention Art. 15.3 (Pseudonymous / Anonymous Authorship Protection)",
-            "commitment_sha256_algorithm": "SHA-256(private_affidavit_preimage)",
-            "creator_commitment_hash": "c7d9e8f1029384756152437890abcdef1234567890abcdef1234567890abcdef"
-        },
+        "berne_article_15_3": berne_section,
         "signature_scheme": "Ed25519 + SHA-256 Merkle Tree",
         "opentimestamps": {
             "protocol": "OpenTimestamps (Bitcoin block header attestation)",
@@ -1016,5 +1038,15 @@ mod tests {
         assert!(count >= 3500, "Expected >= 3500 onomasticon entries, got {}", count);
         let prov_len = fs::metadata(&prov_path).unwrap().len();
         assert!(prov_len < 16_384, "editorial_provenance.json must stay compact: {} B", prov_len);
+        let merkle = prov.get("web_merkle_root").and_then(Value::as_str).unwrap_or("");
+        if !merkle.is_empty() {
+            assert_eq!(merkle.len(), 64, "web_merkle_root must be 64 hex chars: {}", merkle);
+            assert!(merkle.bytes().all(|b| b.is_ascii_hexdigit()), "web_merkle_root must be pure hex: {}", merkle);
+        }
+        let berne = prov.get("berne_article_15_3").expect("berne_article_15_3 required");
+        assert_ne!(
+            berne.get("creator_commitment_hash").and_then(Value::as_str),
+            Some("c7d9e8f1029384756152437890abcdef1234567890abcdef1234567890abcdef")
+        );
     }
 }

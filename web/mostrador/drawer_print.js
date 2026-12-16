@@ -45,7 +45,7 @@ import {
   renderAndBindPhotocopyPanel,
   resolveRegionalPrintDefaults,
 } from "./dosis.js";
-import { mountOfflineFontNoticeWithLocalImporter } from "./drawer_share.js";
+import { mountOfflineFontNoticeWithLocalImporter } from "./font_vault_codec.js";
 import { decodeRfc8878RawZstdFrameJs } from "./ekpack_binary_codec.js";
 import { renderEvangeliosPrintSheetHtml } from "./evangelios.js";
 import { isRtlLocale } from "./i18n.js";
@@ -608,8 +608,8 @@ export async function applyGrambankTypologyToPrint(ctx = {}, branchId, typologyI
           fontTenthsPt: Math.round(preset.fontSizePt * 10),
           paperCode: encodePaperFormatCode(state.paperFormat || "a4", preset.orientation),
           extFlags: packEditionRenderSpecExtFlags({
-            outlineBookmarks: Boolean(state.printOutlineBookmarks),
-            knuthPlassStrict: Boolean(state.printKnuthPlassStrict),
+            outlineBookmarks: Boolean(preset?.outlineBookmarks ?? true),
+            knuthPlassStrict: Boolean(preset?.knuthPlassStrict ?? false),
           }),
         })
         : null;
@@ -1054,7 +1054,9 @@ export async function hydratePrintDrawerPanelsInDrawer(ctx = {}) {
     }
   }
 
+  const regimeNow = String(state.empiricalRegime || "R1").toUpperCase();
   if (
+    !["R3", "R4", "R5"].includes(regimeNow) &&
     state.federationReachable === undefined &&
     typeof globalThis.fetch === "function" &&
     typeof globalThis.window !== "undefined"
@@ -1145,8 +1147,8 @@ export async function hydratePrintDrawerPanelsInDrawer(ctx = {}) {
             columns: activeCols,
             fontTenthsPt: Math.round((Number(activeFontPt) || 9.5) * 10),
             paperCode: encodePaperFormatCode(state.paperFormat || "a4", state.orientation || "portrait"),
-            outlineBookmarks: Boolean(state.printOutlineBookmarks),
-            knuthPlassStrict: Boolean(state.printKnuthPlassStrict),
+            outlineBookmarks: true,
+            knuthPlassStrict: false,
           })
           : null;
         state.doseBuildStates = {

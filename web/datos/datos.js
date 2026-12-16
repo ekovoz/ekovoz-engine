@@ -1,29 +1,27 @@
-import { CLI_BRIDGE_SURFACE_MAP, L2_LAB_ROUTES } from "../mostrador/boot.js";
-import { svgIcon } from "../mostrador/bridge_and_chapter.js";
 import {
+  CLI_BRIDGE_SURFACE_MAP,
+  L2_LAB_ROUTES,
   SEED_FULL_BIBLES_COUNT,
   SEED_NEW_TESTAMENTS_COUNT,
   SEED_ORIGINAL_T0_COUNT,
   SEED_PACKS_FALLBACK_COUNT,
   SEED_PORTIONS_COUNT,
+  escapeHtml as esc,
   formatEditionBreakdownLabel,
-} from "../mostrador/data_layer_catalog.js";
-import { formatIsoLangPillBadge } from "../mostrador/i18n.js";
-import { MASTER_CENSUS_SUMMARY, TALLER_CC0_ARTIFACTS, TIER3A_CONTINUUMS } from "../mostrador/mejorar_locks_pda.js";
+  formatIsoLangPillBadge,
+  svgIcon,
+} from "../shared/primitives.js";
+import {
+  MASTER_CENSUS_SUMMARY,
+  TALLER_CC0_ARTIFACTS,
+  TIER3A_CONTINUUMS,
+} from "../shared/editorial_locks.js";
 import { mountCensusGeoExplorer } from "./census_geo_explorer.js";
 
 // ============================================================================
 // web/datos/datos.js — Portal Dedicado de Datos Abiertos, Censo 7,164 y Validador USFM/DOCX
 // Decisión D7-WSH1 · SLICE-EKO-HIG16B-08 (Bilingüe ES/EN, 32 paquetes de taller Zstd, Berna 15.3)
 // ============================================================================
-
-function esc(val) {
-  return String(val ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 const MATERIALIZED_TALLER_LANGS = new Set(["es", "en", "stp", "he", "grc"]);
 export const TALLER_PACK_ZST_32_LANGS = Object.freeze([
@@ -211,6 +209,7 @@ function applyDatosPortalLocaleChrome(uiLocale) {
     datosCc0Title: isEn ? "Free files to download and translate (CC0)" : "Archivos libres para descargar y traducir (CC0)",
     datosLangInputLabel: isEn ? "Language code:" : "Código de idioma:",
     datosTallerSelectLabel: isEn ? "Ready language packs:" : "Paquetes listos por idioma:",
+    datosEstudioTitle: isEn ? "Philology & Canon Lab (Onomasticon 3,657, 6 UBS Traditions & Diachronic)" : "Laboratorio de Filología y Cánones (Onomasticon 3,657, UBS, Rosetta y Diacrónico)",
     datosValidatorTitle: isEn ? "Local draft checker (.usfm, .txt, .docx)" : "Revisor de borradores locales (.usfm, .txt, .docx)",
     datosValidatorDesc: isEn ? "Check your texts right on your device. Nothing leaves your browser." : "Revisa tus textos aquí mismo en tu dispositivo. Nada sale a internet.",
     btnRunDatosAudit: isEn ? "Check draft" : "Revisar borrador",
@@ -370,6 +369,7 @@ async function bootDatosPortal() {
   const syncDatosAccordionsByHash = (hashVal = "") => {
     const cleanHash = String(hashVal || globalThis.location?.hash || "").toLowerCase();
     const targetDetailByHash = {
+      "#estudio": "datosEstudioDetails",
       "#validador": "datosValidatorDetails",
       "#cascada": "datosCascadeLadderDetails",
       "#tipografia": "datosTypographyLabDetails",
@@ -532,9 +532,29 @@ async function bootDatosPortal() {
     if (ev?.target?.open) void ensureGeoExplorerMounted()?.hydrate?.();
   });
   if (geoDetailsEl?.open) void ensureGeoExplorerMounted()?.hydrate?.();
+  let estudioLoaded = false;
+  const ensureEstudioLabMounted = async () => {
+    const slot = document.getElementById("datosEstudioLabSlot");
+    if (!slot || estudioLoaded) return;
+    estudioLoaded = true;
+    const labMod = await loadLabModule();
+    if (typeof labMod.hydrateEstudioLabSlot === "function") {
+      await labMod.hydrateEstudioLabSlot({
+        slotEl: slot,
+        lang: langInput?.value || "es",
+        uiLocale: activeDatosUiLocale,
+      }).catch(() => { estudioLoaded = false; });
+    }
+  };
+  const estudioDetailsEl = document.getElementById("datosEstudioDetails");
+  estudioDetailsEl?.addEventListener("toggle", (ev) => {
+    if (ev?.target?.open) void ensureEstudioLabMounted();
+  });
+  if (estudioDetailsEl?.open) void ensureEstudioLabMounted();
   const syncLabByHash = async () => {
     const hash = String(globalThis.location?.hash || "").toLowerCase();
     syncDatosAccordionsByHash(hash);
+    if (hash === "#estudio") void ensureEstudioLabMounted();
     if (hash === "#censo") void ensureGeoExplorerMounted()?.hydrate?.();
     if (hash === "#tipografia" || hash === "#fotocopia") ensureTypographyLabMounted();
     const labMod = await loadLabModule();

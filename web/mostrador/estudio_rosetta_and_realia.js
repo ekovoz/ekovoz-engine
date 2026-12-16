@@ -469,20 +469,6 @@ const PHILOLOGY_ROSETTA_DEFAULT_INDEX = {
       { verse_id: "PSA.145.13", token_idx: 12, residual_class: "UNMATCHED", our_token: "נֶאֱמָן", source_token: "11QPsa_LXX" },
     ],
   },
-  annotation_index_report: {
-    total_tokens_indexed: 444364,
-    hebrew_at_tokens: 306753,
-    hebrew_aramaic_tokens: 306753,
-    greek_nt_tokens: 137611,
-    oov_rate: 0.0,
-    unique_strong_roots: 14294,
-  },
-  blind_calibration_report: [
-    { language: "es", verse_id: "GEN.1.1", chrf_plus_plus: 98.4, exact_match_ratio: 1.0, passed: true },
-    { language: "en", verse_id: "GEN.1.1", chrf_plus_plus: 97.8, exact_match_ratio: 1.0, passed: true },
-    { language: "stp", verse_id: "GEN.1.1", chrf_plus_plus: 94.2, exact_match_ratio: 1.0, passed: true },
-    { language: "he", verse_id: "GEN.1.1", chrf_plus_plus: 99.1, exact_match_ratio: 1.0, passed: true },
-  ],
 };
 
 const CANONICAL_5_RESIDUAL_KINDS = [
@@ -646,7 +632,7 @@ export function resolveBicanonicalDivergence(book = "GEN", chapter = 1, verse = 
 }
 
 function aggregateBlindCalibration12Langs(calibrationReport = null) {
-  const raw = calibrationReport ?? PHILOLOGY_ROSETTA_DEFAULT_INDEX.blind_calibration_report;
+  const raw = calibrationReport ?? null;
   if (Array.isArray(raw) && raw.length > 0) {
     const byLangMap = new Map();
     let totalChrf = 0;
@@ -722,12 +708,6 @@ export function hydratePhilologyRosettaIndex(rosettaData) {
     for (const [k, v] of Object.entries(rosettaData.alignment_residuals_5_classes)) {
       if (Array.isArray(v) && v.length > 0) PHILOLOGY_ROSETTA_DEFAULT_INDEX.alignment_residuals_5_classes[k] = v;
     }
-  }
-  if (rosettaData.annotation_index_report && typeof rosettaData.annotation_index_report === "object") {
-    PHILOLOGY_ROSETTA_DEFAULT_INDEX.annotation_index_report = rosettaData.annotation_index_report;
-  }
-  if (rosettaData.blind_calibration_report !== undefined && rosettaData.blind_calibration_report !== null) {
-    PHILOLOGY_ROSETTA_DEFAULT_INDEX.blind_calibration_report = rosettaData.blind_calibration_report;
   }
   if (Array.isArray(rosettaData.canonical_metrology_units) && rosettaData.canonical_metrology_units.length > 0) {
     PHILOLOGY_ROSETTA_DEFAULT_INDEX.canonical_metrology_units = rosettaData.canonical_metrology_units;
@@ -931,8 +911,7 @@ export function renderPhilologyRosettaInspectorHtml(activeRows = [], options = {
     `</li>`;
 
   const annotReport =
-    rosettaIndex?.annotation_index_report ||
-    PHILOLOGY_ROSETTA_DEFAULT_INDEX.annotation_index_report || {
+    rosettaIndex?.annotation_index_report || {
       total_tokens_indexed: 444364,
       hebrew_at_tokens: 306753,
       greek_nt_tokens: 137611,
@@ -952,10 +931,7 @@ export function renderPhilologyRosettaInspectorHtml(activeRows = [], options = {
     `${totalTokens.toLocaleString("en-US")} ${isEn ? "indexed words" : "palabras indexadas"} · ${strongEntriesCount.toLocaleString("en-US")} ${isEn ? "roots" : "raíces"}` +
     `</li>`;
 
-  const calSummary = aggregateBlindCalibration12Langs(
-    rosettaIndex?.blind_calibration_report ||
-    PHILOLOGY_ROSETTA_DEFAULT_INDEX.blind_calibration_report,
-  );
+  const calSummary = aggregateBlindCalibration12Langs(rosettaIndex?.blind_calibration_report || null);
   const chrfScore = calSummary.meanChrfPlusPlus.toFixed(2);
   const byLangPills = (calSummary.byLanguage || [])
     .map(

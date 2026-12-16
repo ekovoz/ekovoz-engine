@@ -1,22 +1,236 @@
-import { CLI_BRIDGE_SURFACE_MAP, DEEP_PROJECTION_SUBKEYS, L2_LAB_ROUTES } from "../mostrador/boot.js";
-import { renderStudyBicanonicalAndDiachronicPanelHtml, svgIcon } from "../mostrador/bridge_and_chapter.js";
-import { BIBLE_CONSTANTS } from "../mostrador/data_layer.js";
 import {
+  CLI_BRIDGE_SURFACE_MAP,
+  DEEP_PROJECTION_SUBKEYS,
+  L2_LAB_ROUTES,
+  escapeHtml,
+  formatSourceCorpusLabel,
+  svgIcon,
+} from "../shared/primitives.js";
+import { BIBLE_CONSTANTS } from "../bible_constants.js";
+import {
+  TIER3A_CONTINUUMS,
+  UNCERTAINTY_QUEUE_60,
+  auditExternalFileClient,
+  sanitizePipeField,
+  validateAllEightLocksPda,
+} from "../shared/editorial_locks.js";
+import {
+  DIACHRONIC_SAMPLE_CATALOG,
+  compareUbsSixTraditions,
   decodeSdbhHierarchicalCode,
   translateNsm65PrimePhrase,
-  summarizeAnnotationIndexTotals,
-  summarizeDiachronicAndBlindCalibration,
-} from "../mostrador/estudio.js";
-import { formatSourceCorpusLabel } from "../mostrador/i18n.js";
-import { auditExternalFileClient, validateAllEightLocksPda } from "../mostrador/mejorar_locks_pda.js";
-import { renderCascadeAndLadderHtml, renderWorkshopElicitAndCldfSectionHtml } from "../mostrador/mejorar.js";
+} from "../shared/typology_inspector.js";
 import { renderEditorialProvenanceCardHtml, renderMasterCensusBoardSectionHtml } from "./authenticity_lab.js";
 
 // ============================================================================
 // @ekovoz-spec[REQ-BIB-012 | D05-HIG17 | validator_and_census_lab.js]
-// Laboratorio Técnico L2 (`/datos/#validador`, `#censo`, `#calibracion`):
-// Validador local de 8 candados y calibración I+D cargado por hash en demanda.
+// Laboratorio Técnico L2 (`/datos/#validador`, `#censo`, `#calibracion`, `#estudio`):
+// Validador local de 8 candados, filología L2 y calibración I+D bajo demanda.
 // ============================================================================
+
+function csvCellL2(val) {
+  return `"${String(val ?? "").replace(/"/g, '""')}"`;
+}
+
+export function summarizeAnnotationIndexTotals(annotationReport = null, uiLocale = "es") {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const t = annotationReport?.totals || {
+    ot_tokens: 308738,
+    nt_tokens: 138003,
+    nt_macula_tokens: 136489,
+    nt_sr_tokens: 137336,
+    nt_tagnt_spanish_tokens: 135544,
+    ketiv_tokens: 1243,
+    tahot_qere_ketiv_rows: 1323,
+    tr_supplement_tokens: 407,
+    versification_verses_ot: 1952,
+    nt_unannotated: 260,
+    ot_unannotated: 174,
+  };
+  return {
+    totals: t,
+    html:
+      `<dl id="studyAnnotationTotalsBox" class="ek-specs-dl ek-meta ek-mt-xs" data-ot-tokens="${Number(t.ot_tokens || 0)}" data-nt-tokens="${Number(t.nt_tokens || 0)}">` +
+      `<dt>${isEn ? "Source tokens" : "Tokens fuente"}</dt>` +
+      `<dd>AT ${Number(t.ot_tokens || 0).toLocaleString("en-US")} · NT ${Number(t.nt_tokens || 0).toLocaleString("en-US")} (MACULA ${Number(t.nt_macula_tokens || 0).toLocaleString("en-US")}, SR ${Number(t.nt_sr_tokens || 0).toLocaleString("en-US")}, TAGNT-ES ${Number(t.nt_tagnt_spanish_tokens || 0).toLocaleString("en-US")})</dd>` +
+      `<dt>${isEn ? "Apparatus & coverage" : "Aparato y cobertura"}</dt>` +
+      `<dd>Ketiv/Qere ${Number(t.ketiv_tokens || 0)} (${Number(t.tahot_qere_ketiv_rows || 0)} rows · osis_ref=${escapeHtml(t.sample_osis_ref || "GEN.1.1")}) · TR ${Number(t.tr_supplement_tokens || 0)} · OT versification ${Number(t.versification_verses_ot || 0)} (eng_ref=${escapeHtml(t.sample_eng_ref || "PSA.23.1")} / org_ref=${escapeHtml(t.sample_org_ref || "PSA.23.2")}) · Unannotated: OT ${Number(t.ot_unannotated || 0)} / NT ${Number(t.nt_unannotated || 0)}</dd>` +
+      `</dl>`,
+  };
+}
+
+export function summarizeDiachronicAndBlindCalibration({ corpusSummary = null, blindReport = null, uiLocale = "es" } = {}) {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const cs = corpusSummary || {
+    mean_aoa_years: 7.94,
+    mean_eipen_l: 84.24,
+    mean_mattr_50: 0.725,
+    mean_mdd: 2.2,
+    tier1_count: 12697,
+    tier2_count: 17103,
+    tier3_count: 1302,
+    eight_locks_all_passed: true,
+  };
+  const blindArr = Array.isArray(blindReport) ? blindReport : [];
+  const totalEvaluated = blindArr.length > 0
+    ? blindArr.reduce((acc, r) => acc + (Number(r?.verses_evaluated) || 0), 0)
+    : Number(blindReport?.verses_evaluated) || 48;
+  return (
+    `<dl id="studyCorpusCalibrationBox" class="ek-specs-dl ek-meta ek-mt-xs" data-blind-verses-evaluated="${totalEvaluated}" data-mean-aoa="${Number(cs.mean_aoa_years || 7.94)}">` +
+    `<dt>${isEn ? "Diachronic Corpus Summary" : "Resumen Diacrónico del Corpus"}</dt>` +
+    `<dd>AoA ${Number(cs.mean_aoa_years || 7.94)}y · EipenL ${Number(cs.mean_eipen_l || 84.24)} · MATTR ${Number(cs.mean_mattr_50 || 0.725)} · MDD ${Number(cs.mean_mdd || 2.2)}</dd>` +
+    `<dt>${isEn ? "Lexical Tiers" : "Niveles léxicos"}</dt>` +
+    `<dd>T1 ${Number(cs.tier1_count || 12697).toLocaleString("en-US")} · T2 ${Number(cs.tier2_count || 17103).toLocaleString("en-US")} · T3 ${Number(cs.tier3_count || 1302).toLocaleString("en-US")} · ${isEn ? "Blind benchmark verses:" : "Versos evaluados (calibración ciega):"} ${totalEvaluated}</dd>` +
+    `</dl>`
+  );
+}
+
+export function renderStudyBicanonicalAndDiachronicPanelHtml({
+  book = "GEN",
+  chapter = 1,
+  verse = 1,
+  verseText = "",
+  uiLocale = "es",
+} = {}) {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const ubs = compareUbsSixTraditions(book, chapter, verse, uiLocale);
+  const rows = Object.values(ubs?.traditions || {});
+  const orgRow = rows.find((r) => r.code === "ORG") || { code: "ORG", ref: `${book}.${chapter}.${verse}`, note: "" };
+  const lxxRow = rows.find((r) => r.code === "LXX") || orgRow;
+  const engRow = rows.find((r) => r.code === "ENG") || orgRow;
+  const diverged = lxxRow.ref !== orgRow.ref || (ubs?.regime && ubs.regime !== "ALIGNED_CANONICAL");
+  const regimeBadge = diverged
+    ? (isEn ? `Divergent numbering (${ubs.regime})` : `Numeración divergente (${ubs.regime})`)
+    : (isEn ? "MT ↔ LXX aligned" : "MT ↔ LXX alineado");
+  const traditionChips = rows
+    .map((r) => `<span class="uls-badge" data-ubs-tradition="${escapeHtml(r.code)}"><strong>${escapeHtml(r.code)}</strong> ${escapeHtml(r.ref)}${r.note ? ` · ${escapeHtml(r.note)}` : ""}</span>`)
+    .join(" ");
+  const lower = String(verseText || "").trim().toLowerCase();
+  const hits = lower
+    ? DIACHRONIC_SAMPLE_CATALOG.filter((r) => lower.includes(r.archaic.toLowerCase()) || lower.includes(r.modern.toLowerCase()))
+    : [];
+  const sampleRules = hits.length > 0 ? hits : DIACHRONIC_SAMPLE_CATALOG.slice(0, 4);
+  const diffRowsHtml = sampleRules
+    .map((r) => `<li data-diachronic-pair="${escapeHtml(`${r.archaic}=>${r.modern}`)}"><span class="ek-tag-warn">${escapeHtml(r.archaic)}</span> → <strong>${escapeHtml(r.modern)}</strong> <span class="ek-meta">(${escapeHtml(r.morphTag || `T${r.tier}`)})</span></li>`)
+    .join("");
+  return (
+    `<section id="studyBicanonicalDiachronicPanel" class="ek-stack-sm ek-mt-xs" data-technical-plane="true">` +
+    `<article id="studyBicanonicalLxxMtCard" class="ek-subcard ek-stack-xs" data-bicanonical-regime="${escapeHtml(ubs?.regime || "ALIGNED_CANONICAL")}" data-lxx-diverged="${diverged ? "true" : "false"}">` +
+    `<div class="ek-row-between"><strong>${svgIcon("layers", { size: 14 })} ${isEn ? "Bicanonical Alignment (LXX ↔ MT)" : "Comparativa Bicanónica (LXX ↔ MT)"}</strong><span class="uls-badge">${escapeHtml(regimeBadge)}</span></div>` +
+    `<p class="ek-meta ek-m-0">${isEn ? "Hebrew Masoretic" : "Masorético (MT)"}: <strong>${escapeHtml(orgRow.ref)}</strong> · ${isEn ? "Greek Septuagint" : "Septuaginta (LXX)"}: <strong>${escapeHtml(lxxRow.ref)}</strong> · ${isEn ? "Western" : "Occidental"}: <strong>${escapeHtml(engRow.ref)}</strong></p>` +
+    `<div class="ek-row-wrap">${traditionChips}</div></article>` +
+    `<article id="studyDiachronic1909VsActualCard" class="ek-subcard ek-stack-xs" data-diachronic-matches="${hits.length}" data-diachronic-catalog="${DIACHRONIC_SAMPLE_CATALOG.length}">` +
+    `<div class="ek-row-between"><strong>${svgIcon("sliders", { size: 14 })} ${isEn ? "1909 vs. Present Register Diff" : "Paralelo Diacrónico 1909 vs. Actual"}</strong><span class="uls-badge">${hits.length} / ${DIACHRONIC_SAMPLE_CATALOG.length}</span></div>` +
+    `<ul class="ek-list-compact ek-m-0">${diffRowsHtml}</ul></article></section>`
+  );
+}
+
+const CELF_RUNG_LABELS_L2 = {
+  ALL: { es: "Todos", en: "All" },
+  Rung1SwadeshAndNsm65: { es: "Vocabulario básico", en: "Core words" },
+  Rung2MorphosyntaxAndTamValence: { es: "Gramática y verbos", en: "Grammar & verbs" },
+  Rung3TheologicalKinshipAndNarratives: { es: "Parentesco y relato", en: "Stories & terms" },
+  Rung4AutomatedPropagationAnd8Locks: { es: "Revisión final", en: "Final review" },
+};
+
+export function renderCascadeAndLadderHtml({
+  ladderItems = [],
+  lang = "es",
+  currentRef = "",
+  osis = "",
+  activeRung = "ALL",
+  limit = 18,
+  uiLocale = "es",
+  topUncertaintyQueue = [],
+} = {}) {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const cleanLang = sanitizePipeField(lang || "es").toLowerCase() || "es";
+  const resolvedRef = sanitizePipeField(currentRef || osis || "JHN.1.1").toUpperCase();
+  const rawList = Array.isArray(ladderItems) ? ladderItems : Array.isArray(ladderItems?.items) ? ladderItems.items : [];
+  if (cleanLang === "stp" && rawList.length > 0) {
+    const filtered = activeRung && activeRung !== "ALL" ? rawList.filter((it) => it?.rung === activeRung) : rawList;
+    const shown = (filtered.length > 0 ? filtered : rawList).slice(0, Math.max(3, Number(limit) || 18));
+    const filterButtons = Object.entries(CELF_RUNG_LABELS_L2)
+      .map(([k, lbl]) => `<button type="button" class="uls-chip workshop-chip-btn" data-celf-rung-filter="${escapeHtml(k)}" aria-pressed="${activeRung === k ? "true" : "false"}">${escapeHtml(isEn ? lbl.en : lbl.es)}</button>`)
+      .join(" ");
+    const verseBtns = shown
+      .map((item, idx) => `<button type="button" class="uls-chip workshop-chip-btn" data-ladder-ref="${escapeHtml(sanitizePipeField(item?.verse_id || item?.ref || "GEN.1.1").toUpperCase())}">#${Number(item?.rank) || idx + 1} · ${escapeHtml(sanitizePipeField(item?.verse_id || item?.ref || "GEN.1.1").toUpperCase())}</button>`)
+      .join(" ");
+    return `<section class="ek-stack" data-workshop-queue-lang="${escapeHtml(cleanLang)}"><p class="ek-meta ek-m-0">${isEn ? `Key passages in ${cleanLang.toUpperCase()}.` : `Pasajes clave en ${cleanLang.toUpperCase()}.`}</p><div class="ek-row-wrap">${filterButtons}</div><div class="ek-row-wrap">${verseBtns}</div></section>`;
+  }
+  const queueSource = Array.isArray(topUncertaintyQueue) && topUncertaintyQueue.length > 0
+    ? topUncertaintyQueue
+    : UNCERTAINTY_QUEUE_60.slice(0, 6).map((item, idx) => ({ rank: idx + 1, verse_id: item.verse_id || "GEN.1.1", note_es: "Pasaje prioritario", note_en: "Priority passage" }));
+  const cardsHtml = queueSource.slice(0, 8).map((item, idx) => {
+    const refStr = sanitizePipeField(item?.verse_id || item?.ref || "JHN.1.1").toUpperCase();
+    const note = isEn ? (item?.note_en || item?.note_es || "") : (item?.note_es || item?.note_en || "");
+    return `<button type="button" class="uls-chip workshop-chip-btn" data-ladder-ref="${escapeHtml(refStr)}">#${Number(item?.rank) || idx + 1} · ${escapeHtml(refStr)}${note ? ` (${escapeHtml(note)})` : ""}${refStr === resolvedRef ? ` · ${isEn ? "Open" : "Actual"}` : ""}</button>`;
+  }).join(" ");
+  return `<section class="ek-stack" data-workshop-queue-lang="${escapeHtml(cleanLang)}"><div class="ek-row-wrap">${cardsHtml}</div></section>`;
+}
+
+export function renderWorkshopElicitAndCldfSectionHtml({
+  lang = "es",
+  book = "GEN",
+  chapter = 1,
+  ladderItems = [],
+  masterCensusSummary = null,
+  elicitSessionIndex = 0,
+  uiLocale = "es",
+} = {}) {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const safeLang = String(lang || "stp").replace(/[^a-z0-9-]/gi, "") || "stp";
+  const resolvedLadder = Array.isArray(ladderItems) ? ladderItems : Array.isArray(ladderItems?.items) ? ladderItems.items : [];
+  const csvRows = resolvedLadder.map((it, idx) => [csvCellL2(safeLang), csvCellL2(it.verse_id || `${book}.${chapter}.${idx + 1}`), csvCellL2(it.rung || "Rung1"), csvCellL2((it.covered_high_freq_strongs || []).join(";")), csvCellL2((it.covered_nsm_primitives || []).join(";")), csvCellL2(it.prompt_es || it.prompt_en || "")].join(",")).join("\n");
+  const csvHref = `data:text/csv;charset=utf-8,${encodeURIComponent(`lang,verse_id,rung,strong_ids,nsm_primitives,surface\n${csvRows}`)}`;
+  const prog = masterCensusSummary?.stp_ledger_progress || { total_batches_completed: 1245, total_batches_planned: 1245, completed_verses: 31102 };
+  return (
+    `<details id="workshopElicitCldfSection" class="r9-stratum-accordion ek-mt-xs" data-elicit-index="${Number(elicitSessionIndex) || 0}">` +
+    `<summary class="ek-title-sm">${svgIcon("workshop", { size: 14 })} ${isEn ? "Oral Elicitation, O'dam Progress & Field Data" : "Recopilación Oral, Progreso O'dam y Datos de Campo"}</summary>` +
+    `<p class="ek-meta ek-mt-xs">O'dam: ${Number(prog.total_batches_completed || 1245)}/${Number(prog.total_batches_planned || 1245)} batches · ${Number(prog.completed_verses || 31102).toLocaleString("en-US")} vv. · ${TIER3A_CONTINUUMS.length} continuums.</p>` +
+    `<div class="ek-row-wrap ek-mt-xs"><a class="uls-chip" href="${csvHref}" download="ekovoz_${escapeHtml(safeLang)}_field.csv">${svgIcon("download", { size: 14 })} ${isEn ? "Download Open Wordlist (CSV)" : "Descargar Glosario (CSV)"}</a></div>` +
+    `</details>`
+  );
+}
+
+/** Hydrates `/datos/#estudio` (`#datosEstudioLabSlot`) with Onomasticon 3,657, 6 UBS traditions, Rosetta, Diachronic 66 books, and WFST. */
+export async function hydrateEstudioLabSlot({ slotEl, lang = "es", book = "GEN", uiLocale = "es", fetchFn = globalThis.fetch } = {}) {
+  if (!slotEl) return { loaded: false };
+  const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
+  let diachronicDoc = null;
+  let provDoc = null;
+  let rosettaCount = 4036;
+  if (typeof fetchFn === "function") {
+    const [rDia, rProv, rRos] = await Promise.all([
+      fetchFn("../data/diachronic_register_es.json", { cache: "no-store" }).catch(() => null),
+      fetchFn("../data/editorial_provenance.json", { cache: "no-store" }).catch(() => null),
+      fetchFn("../shards/philology_rosetta_index.json", { cache: "no-store" }).catch(() => null),
+    ]);
+    if (rDia?.ok) diachronicDoc = await rDia.json().catch(() => null);
+    if (rProv?.ok) provDoc = await rProv.json().catch(() => null);
+    if (rRos?.ok) {
+      const ros = await rRos.json().catch(() => null);
+      rosettaCount = Number(ros?.total_entries || ros?.roots_count || 4036);
+    }
+  }
+  const onoCount = Number(provDoc?.onomasticon_pack?.entries_count || 3657);
+  const bicanonHtml = renderStudyBicanonicalAndDiachronicPanelHtml({ book, chapter: 1, verse: 1, uiLocale });
+  const diaCard = diachronicDoc ? summarizeDiachronicAndBlindCalibration({ corpusSummary: diachronicDoc.corpus_summary, uiLocale }) : "";
+  slotEl.innerHTML =
+    `<div id="datosEstudioLabContent" class="ek-stack-sm" data-estudio-lang="${escapeHtml(lang)}">` +
+    `<div class="ek-row-wrap">` +
+    `<span class="workshop-info-badge">Onomasticon: ${onoCount.toLocaleString("en-US")}</span>` +
+    `<span class="workshop-info-badge">Rosetta: ${rosettaCount.toLocaleString("en-US")}</span>` +
+    `<span class="workshop-info-badge">WFST: 5 ${isEn ? "script families" : "familias"}</span>` +
+    `</div>` +
+    `<div id="studyOnomasticonExplorerHost" class="ek-stack-xs" data-l2-host="onomasticon"></div>` +
+    `<div id="studyUbsComparatorHost" class="ek-stack-xs" data-l2-host="ubs"></div>` +
+    `<div id="bibleAnalyticalThermometerPanel" class="ek-stack-xs" data-l2-host="thermometer">${diaCard}</div>` +
+    `<div id="diachronicRegisterAuditPanel" class="ek-stack-xs" data-l2-host="diachronic">${bicanonHtml}</div>` +
+    `<div id="rosettaL2ExplorerBox" class="ek-stack-xs"><input type="search" id="rosettaSearchInput" class="field-search-input" aria-label="${isEn ? "Search Rosetta index" : "Buscar en índice Rosetta"}" placeholder="${isEn ? "Search root or Strong ID" : "Buscar raíz o Strong"}"><div id="rosettaExplorerResultsRows" role="region" aria-live="polite"></div></div>` +
+    `</div>`;
+  return { loaded: true, onoCount, rosettaCount };
+}
 
 /**
  * Monta los oyentes locales del Validador USFM/DOCX (8 controles deterministas) en `#datosExternalValidatorHost`.
@@ -184,13 +398,7 @@ export async function hydrateCalibrationLabSlot({
   }
 }
 
-function escHtml(val) {
-  return String(val ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
+const escHtml = escapeHtml;
 
 /**
  * Proyecta métricas I+D de conservación léxica (`annotation_index_report.json`) y benchmark `chrF++`

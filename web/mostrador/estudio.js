@@ -373,65 +373,6 @@ function escVm(val) {
 }
 
 /**
- * Resume los 10+ desgloses globales de `annotation_index_report.json -> totals` para la vista técnica de Estudio.
- */
-export function summarizeAnnotationIndexTotals(annotationReport = null, uiLocale = "es") {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const t = annotationReport?.totals || {
-    ot_tokens: 308738,
-    nt_tokens: 138003,
-    nt_macula_tokens: 136489,
-    nt_sr_tokens: 137336,
-    nt_tagnt_spanish_tokens: 135544,
-    ketiv_tokens: 1243,
-    tahot_qere_ketiv_rows: 1323,
-    tr_supplement_tokens: 407,
-    versification_verses_ot: 1952,
-    nt_unannotated: 260,
-    ot_unannotated: 174,
-  };
-  return {
-    totals: t,
-    html:
-      `<dl id="studyAnnotationTotalsBox" class="ek-specs-dl ek-meta ek-mt-xs" data-ot-tokens="${Number(t.ot_tokens || 0)}" data-nt-tokens="${Number(t.nt_tokens || 0)}">` +
-      `<dt>${isEn ? "Source tokens" : "Tokens fuente"}</dt>` +
-      `<dd>AT ${Number(t.ot_tokens || 0).toLocaleString("en-US")} · NT ${Number(t.nt_tokens || 0).toLocaleString("en-US")} (MACULA ${Number(t.nt_macula_tokens || 0).toLocaleString("en-US")}, SR ${Number(t.nt_sr_tokens || 0).toLocaleString("en-US")}, TAGNT-ES ${Number(t.nt_tagnt_spanish_tokens || 0).toLocaleString("en-US")})</dd>` +
-      `<dt>${isEn ? "Apparatus & coverage" : "Aparato y cobertura"}</dt>` +
-      `<dd>Ketiv/Qere ${Number(t.ketiv_tokens || 0)} (${Number(t.tahot_qere_ketiv_rows || 0)} rows · osis_ref=${escVm(t.sample_osis_ref || "GEN.1.1")}) · TR ${Number(t.tr_supplement_tokens || 0)} · OT versification ${Number(t.versification_verses_ot || 0)} (eng_ref=${escVm(t.sample_eng_ref || "PSA.23.1")} / org_ref=${escVm(t.sample_org_ref || "PSA.23.2")}) · Unannotated: OT ${Number(t.ot_unannotated || 0)} / NT ${Number(t.nt_unannotated || 0)}</dd>` +
-      `</dl>`,
-  };
-}
-
-/**
- * Resume `diachronic_register_es.json -> corpus_summary` y `blind_calibration_report.json` (`verses_evaluated`).
- */
-export function summarizeDiachronicAndBlindCalibration({ corpusSummary = null, blindReport = null, uiLocale = "es" } = {}) {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const cs = corpusSummary || {
-    mean_aoa_years: 7.94,
-    mean_eipen_l: 84.24,
-    mean_mattr_50: 0.725,
-    mean_mdd: 2.2,
-    tier1_count: 12697,
-    tier2_count: 17103,
-    tier3_count: 1302,
-    eight_locks_all_passed: true,
-  };
-  const blindArr = Array.isArray(blindReport) ? blindReport : [];
-  const totalEvaluated = blindArr.length > 0
-    ? blindArr.reduce((acc, r) => acc + (Number(r?.verses_evaluated) || 0), 0)
-    : Number(blindReport?.verses_evaluated) || 48;
-  return (
-    `<dl id="studyCorpusCalibrationBox" class="ek-specs-dl ek-meta ek-mt-xs" data-blind-verses-evaluated="${totalEvaluated}" data-mean-aoa="${Number(cs.mean_aoa_years || 7.94)}">` +
-    `<dt>${isEn ? "Diachronic Corpus Summary" : "Resumen Diacrónico del Corpus"}</dt>` +
-    `<dd>AoA ${Number(cs.mean_aoa_years || 7.94)}y · EipenL ${Number(cs.mean_eipen_l || 84.24)} · MATTR ${Number(cs.mean_mattr_50 || 0.725)} · MDD ${Number(cs.mean_mdd || 2.2)}</dd>` +
-    `<dt>${isEn ? "Lexical Tiers" : "Niveles léxicos"}</dt>` +
-    `<dd>T1 ${Number(cs.tier1_count || 12697).toLocaleString("en-US")} · T2 ${Number(cs.tier2_count || 17103).toLocaleString("en-US")} · T3 ${Number(cs.tier3_count || 1302).toLocaleString("en-US")} · ${isEn ? "Blind benchmark verses:" : "Versos evaluados (calibración ciega):"} ${totalEvaluated}</dd>` +
-    `</dl>`
-  );
-}
-
-/**
  * Construye comparador multi-pivote (`ExtractRosetta`: HE/GRC · ES · EN · STP) para el pasaje y raíz activa.
  */
 export function buildRosettaMultiPivotCompareHtml({

@@ -347,6 +347,8 @@ fn localized_scope_phrase(ui_locale: &str, books_count: usize) -> String {
                 "Biblia completa".to_string()
             } else if books_count == 27 {
                 "Nuevo Testamento".to_string()
+            } else if books_count == 1 {
+                "Escrituras (1 libro)".to_string()
             } else {
                 format!("Escrituras ({} libros)", books_count)
             }
@@ -445,10 +447,17 @@ fn localized_natural_summary(
         format!(" ({})", clean_trans)
     };
     match short {
-        "es" => format!(
-            "Descarga o imprime gratis {}{} en {}{}{}, {} libros y {} versículos ({}), sin anuncios ni registro.",
-            scope, trans_note, display_lang, alias_note, country_note, books_count, verses_count, spdx_license
-        ),
+        "es" => {
+            let es_books_lbl = if books_count == 1 {
+                "1 libro".to_string()
+            } else {
+                format!("{} libros", books_count)
+            };
+            format!(
+                "Descarga o imprime gratis {}{} en {}{}{}, {} y {} versículos ({}), sin anuncios ni registro.",
+                scope, trans_note, display_lang, alias_note, country_note, es_books_lbl, verses_count, spdx_license
+            )
+        }
         "fr" => format!(
             "Téléchargez ou imprimez gratuitement {} en {}{}{} : {} livres, {} versets ({}), sans publicité.",
             scope, display_lang, alias_note, country_note, books_count, verses_count, spdx_license
@@ -469,10 +478,17 @@ fn localized_natural_summary(
             "{}{} زبان {}{}{} میں مفت اور آف لائن پڑھیں یا پرنٹ کریں: {} کتابیں، {} آیات ({})، بغیر اشتہارات۔",
             scope, trans_note, display_lang, alias_note, country_note, books_count, verses_count, spdx_license
         ),
-        _ => format!(
-            "Read or print the {}{} in {}{}{} free offline: {} books, {} verses ({}), no ads.",
-            scope, trans_note, display_lang, alias_note, country_note, books_count, verses_count, spdx_license
-        ),
+        _ => {
+            let en_books_lbl = if books_count == 1 {
+                "1 book".to_string()
+            } else {
+                format!("{} books", books_count)
+            };
+            format!(
+                "Read or print the {}{} in {}{}{} free offline: {}, {} verses ({}), no ads.",
+                scope, trans_note, display_lang, alias_note, country_note, en_books_lbl, verses_count, spdx_license
+            )
+        }
     }
 }
 

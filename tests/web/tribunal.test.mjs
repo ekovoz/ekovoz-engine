@@ -905,7 +905,7 @@ test("SLICE_V2D_11_mostrador_viewport_dose1_clean_seam_below_1200_loc", async ()
 test("SLICE_EKO_V3UX_04_ssot_14_artifacts_bible_constants_27_plates_and_ed13_18pt", async () => {
   const [{ BIBLE_CONSTANTS }, { ARTIFACT_PROJECTION_SCHEMA }, { WORK_LIFECYCLE }] = await Promise.all([import("../../web/bible_constants.js"), import("../../web/mostrador/surface_contracts.js"), import("../../web/mostrador/state_store.js")]);
   const pGl = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/data/pericopes_and_glosses.json"), "utf8"));
-  assert.deepEqual([BIBLE_CONSTANTS.FELICES_PLATES_COUNT, BIBLE_CONSTANTS.FELICES_DICHAS_COUNT, BIBLE_CONSTANTS.LOW_VISION_MIN_FONT_PT_X10, BIBLE_CONSTANTS.BILINGUAL_MATERNAL_WIDTH_PCT, ARTIFACT_PROJECTION_SCHEMA.length, pGl.felices_plates_count, pGl.felices_plate_to_dicha?.["24"], pGl.felices_plate_to_dicha?.["27"], typeof pGl.felices_12_dichas?.["1"]?.title_en], [27, 12, 180, 62, 14, 27, 11, 12, "string"]);
+  assert.deepEqual([BIBLE_CONSTANTS.FELICES_PLATES_COUNT, BIBLE_CONSTANTS.FELICES_DICHAS_COUNT, BIBLE_CONSTANTS.LOW_VISION_MIN_FONT_PT_X10, BIBLE_CONSTANTS.BILINGUAL_MATERNAL_WIDTH_PCT, ARTIFACT_PROJECTION_SCHEMA.length, pGl.felices_plates_count, pGl.felices_plate_to_dicha?.["24"], pGl.felices_plate_to_dicha?.["27"], typeof pGl.felices_12_dichas?.["1"]?.title_en], [27, 12, 180, 62, 9, 27, 11, 12, "string"]);
   assert.equal(WORK_LIFECYCLE.evangelios, "public");
 
   // SLICE-EKO-HIG5-14: Onomasticon pack path points to real web/data/onomasticon_3657.json.zst
@@ -1101,21 +1101,13 @@ test("D62_to_D69_ARB_EKOVOZ_65_reactive_router_quotient_lens_focus_preservation_
   const btnPreview = mockDoc.getElementById("btnOpenPreviewCarousel");
   assert.ok(btnPreview.listeners.click, "#btnOpenPreviewCarousel must have click listener bound");
 
-  // 4. D67 (6B+): Sub-tree surgical update preserves #rosettaSearchInput & #stpLexiconSearchInput node identity
+  // 4. D67 (6B+): L1 Study drawer stays focused on words & context while Rosetta L2 search lives in /datos/#estudio
   await bootedCtrl.transitionSheet("study", mockDoc);
-  const rosettaContainer =
-    mockDoc.getElementById("philologyRosettaStaticHost") ||
-    mockDoc.getElementById("leipzig14ColStratumAction");
-  assert.match(rosettaContainer.innerHTML, /id="rosettaExplorerResultsRows"/);
-  const rosettaInputBefore = mockDoc.getElementById("rosettaSearchInput");
-  rosettaInputBefore.value = "H7225";
-  rosettaInputBefore.selectionStart = 3;
-  rosettaInputBefore.selectionEnd = 3;
-  await rosettaInputBefore.listeners.input({ target: { value: "H7225" } });
-  const rosettaInputAfter = mockDoc.getElementById("rosettaSearchInput");
-  assert.equal(rosettaInputAfter, rosettaInputBefore, "#rosettaSearchInput reference must not be destroyed on input");
-  assert.equal(rosettaInputAfter.selectionStart, 3);
-  assert.equal(bootedCtrl.state.rosettaQuery, "H7225");
+  assert.equal(
+    mockDoc.getElementById("leipzig14ColStratumAction").getAttribute("data-study-contextual-tabs"),
+    "2",
+    "SLICE-AHIG26A-13: Study drawer keeps 2 contextual subtabs in L1",
+  );
 
   await bootedCtrl.transitionSheet("field", mockDoc);
   const newInputBefore = mockDoc.getElementById("improveNewSurfaceInput");
@@ -1167,7 +1159,6 @@ test("D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_
     "#carouselPrevBtn": "prevSlide",
     "#carouselNextBtn": "nextSlide",
     "#evangeliosV2Host": "mountEvangeliosV2Stage",
-    "#rosettaSearchInput": "renderPhilologyRosettaResultsRowsHtml",
     "#bibleEasyDrawer": "transitionSheet:study",
     "#btnOpenPrintEditionsSheet": "transitionSheet:print",
     "#btnOpenFieldWorkshopSheet": "transitionSheet:field",
@@ -1183,7 +1174,7 @@ test("D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_
     true,
     `Triple Provenance Closure failed: missingDomIds=${JSON.stringify(closure.missingDomIds)}, unprojectedKeys=${JSON.stringify(closure.unprojectedKeys)}, scopeViolations=${JSON.stringify(closure.scopeViolations)}`,
   );
-  assert.equal(ARTIFACT_PROJECTION_SCHEMA.length, 14);
+  assert.equal(ARTIFACT_PROJECTION_SCHEMA.length, 9);
 
   // 2. D2-A+ (D72) & D8-A+ (D78) & Ola F: Restored #toggleA4, #toggleCarta, #evangeliosV2Host, and pruned dead #evangeliosLangSelect/#felicesSocraticWonderCard
   for (const id of ["toggleA4", "toggleCarta", "nameCarta", "subCarta", "nameA4", "subA4", "evangeliosSovereignSection", "evangeliosV2Host", "bibleChapterPericopesRibbon", "focalLocalizedPlateCard"]) {
@@ -1301,11 +1292,11 @@ test("D1_to_D9_B_plus_plus_GOLD_647_vpl_dom_scope_containment_and_8_artifact_exa
     true,
     `VPL DOM Scope Containment failed: ${JSON.stringify(vplCheck.violations)}`,
   );
-  assert.equal(MOSTRADOR_DOM_SCOPE_CONTRACTS.length, 7);
+  assert.equal(MOSTRADOR_DOM_SCOPE_CONTRACTS.length, 5);
 
   // Negative VPL test: detects when a selector is placed outside its declared scopeRoot
   const badVpl = verifyVplDomScopeContainment(indexHtml, [
-    { selector: "#rosettaSearchInput", scopeRoot: "#bibleFieldWorkshopSheet" },
+    { selector: "#socraticElicitorContainer", scopeRoot: "#bibleEasyDrawerPanel" },
   ]);
   assert.equal(badVpl.ok, false);
   assert.equal(badVpl.violations[0].reason, "scope_root_not_ancestor");
@@ -1345,7 +1336,7 @@ test("D1_to_D9_B_plus_plus_GOLD_647_vpl_dom_scope_containment_and_8_artifact_exa
   const wasmStatus = hydrateWasmManifestStatus(wasmManifest);
   assert.equal(wasmStatus.hasPlayerWasm, true);
   assert.equal("hasReceiverWasm" in wasmStatus, false, "HIG15-01: qr_stream_receiver_wasm purged");
-  assert.equal(ARTIFACT_PROJECTION_SCHEMA.length, 14);
+  assert.equal(ARTIFACT_PROJECTION_SCHEMA.length, 9);
 });
 
 test("D1_to_D12_R32_ARB_EKOVOZ_69_GOLD_648_eco_decoder_census_7164_crdt_wal_rosetta_5_classes_sauvola_and_zero_duplicate_strata", async () => {
@@ -1530,7 +1521,8 @@ test("D1_to_D12_R32_ARB_EKOVOZ_69_GOLD_648_eco_decoder_census_7164_crdt_wal_rose
   );
   assert.match(indexHtml, /id="workshopHarelSubtabsBar"/);
   assert.match(indexHtml, /id="bibleOfflineLibrarySheet"/);
-  assert.match(indexHtml, /id="diachronicRegisterAuditPanel"/);
+  assert.doesNotMatch(indexHtml, /id="diachronicRegisterAuditPanel"/, "SLICE-AHIG26A-13: L2 diachronicRegisterAuditPanel moved to /datos/#estudio");
+  assert.match(fs.readFileSync(path.join(WEB_DIR, "datos/validator_and_census_lab.js"), "utf8"), /id="diachronicRegisterAuditPanel"/);
   assert.doesNotMatch(indexHtml, /id="editorialGraphicsPhotocopyHost"/, "D04-HIG20: photocopy host moved to /datos/#tipografia");
 });
 
@@ -3227,11 +3219,11 @@ test("R41 (D1-R41..D10-R41 / ARB-EKOVOZ-78 / GOLD-665): Sovereign Surface & Asse
   assert.match(livePdfAscii, /\/FontFile2/);
   assert.equal(livePdfAscii.includes("/Subtype /Type3"), false);
 
-  // 4. D6-R41 & D3-R45 (SLICE-175): All 18 i18n JSON catalogs have 100% key parity (>= 220 live keys each, 0 dead keys)
+  // 4. D6-R41 & D3-R45 (SLICE-175): All 18 i18n JSON catalogs have 100% key parity (>= 205 live keys each after L2 key prune, 0 dead keys)
   const i18nDir = path.join(WEB_DIR, "i18n");
   const enCatalog = JSON.parse(fs.readFileSync(path.join(i18nDir, "en.json"), "utf8"));
   const enKeys = Object.keys(enCatalog.messages || enCatalog.strings || enCatalog).filter((k) => !k.startsWith("_")).sort();
-  assert.ok(enKeys.length >= 220, `Expected >= 220 live i18n keys in en.json, got ${enKeys.length}`);
+  assert.ok(enKeys.length >= 205, `Expected >= 205 live i18n keys in en.json, got ${enKeys.length}`);
   for (const code of ["ar", "bn", "bn-BD", "bn-IN", "en", "es", "fa", "fr", "hi", "id", "it", "ja", "ko", "pt", "ru", "tr", "ur", "zh-Hans"]) {
     const cat = JSON.parse(fs.readFileSync(path.join(i18nDir, `${code}.json`), "utf8"));
     const keys = Object.keys(cat.messages || cat.strings || cat).filter((k) => !k.startsWith("_")).sort();
@@ -3244,7 +3236,8 @@ test("R41 (D1-R41..D10-R41 / ARB-EKOVOZ-78 / GOLD-665): Sovereign Surface & Asse
   assert.match(indexHtml, /\.workspace-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*420px/);
   assert.match(indexHtml, /id="studyHarelSubtabsBar"/);
   assert.match(indexHtml, /id="sovereignCorpusLangBtn"/);
-  assert.match(indexHtml, /id="bibleAnalyticalThermometerPanel"[^>]*data-study-subtab-panel="calibrate"/);
+  const labSrc = fs.readFileSync(path.join(WEB_DIR, "datos/validator_and_census_lab.js"), "utf8");
+  assert.match(labSrc, /id="bibleAnalyticalThermometerPanel"/);
 
   const mockEls = {
     sovereignGlobalDrawersHost: { hidden: false, style: { display: "" } },
@@ -3328,11 +3321,10 @@ test("R42 (ARB-EKOVOZ-79 / GOLD-666): Zero-Orphan Closure (0 unreferenced JSONs,
   assert.ok(mockLink3.href.startsWith("data:application/pdf;base64,"), "Hydrated Dose 3 must expose real WASM PDF for pt");
   assert.equal(mockLink3.attrs["data-dose-mode"], "bimodal-tanda");
 
-  // 3. D3-R42: loadMasterCensusSummary and loadOfflinePacksCatalog exist in data_layer.js
+  // 3. D3-R42: L2 master_census_summary moved out of L1 dataLayer; loadOfflinePacksCatalog remains
   const dataLayerMod = await import("../../web/mostrador/data_layer.js");
   const dl = dataLayerMod.createDataLayer({ source: createDiskBackedSource() });
-  const censusDoc = await dl.loadMasterCensusSummary();
-  assert.ok(censusDoc && typeof censusDoc === "object", "loadMasterCensusSummary must load master_census_summary.json");
+  assert.equal("loadMasterCensusSummary" in dl, false, "L2 master_census_summary pruned from L1 dataLayer");
   const offlineCat = await dl.loadOfflinePacksCatalog();
   assert.ok(offlineCat && typeof offlineCat === "object", "loadOfflinePacksCatalog must load offline_packs_catalog.json + packs_manifest.json");
 

@@ -183,6 +183,12 @@ pub fn parse_ui_capabilities_toml(raw: &str) -> Result<UiCapabilitiesManifest, S
         }
         if let Some((k, v)) = trimmed.split_once('=') {
             let key = k.trim().to_string();
+            if fields.contains_key(&key) {
+                return Err(format!(
+                    "Duplicate key '{}' inside section '[{}]'",
+                    key, current_section
+                ));
+            }
             let val = v.trim().trim_matches(|c| c == '"' || c == '\'').to_string();
             fields.insert(key, val);
         }
@@ -810,11 +816,17 @@ mod tests {
     fn test_d1_to_d9_b_plus_plus_vpl_dom_bijection_and_8_artifact_schema_closure() {
         let root = workspace_root();
         verify_reactive_router_and_dom_bindings_contract(&root)
-            .expect("D1-B++..D9-B++ (GOLD-647): VPL DOM bijection, 8-artifact schema closure, and drawer_hydrators.js seam must pass");
-        assert!(
-            root.join("web/mostrador/drawer_hydrators.js").is_file(),
-            "D9-B++: web/mostrador/drawer_hydrators.js must exist"
-        );
+            .expect("D1-B++..D9-B++ (GOLD-647): VPL DOM bijection, 8-artifact schema closure, and drawer seam must pass");
+        for drawer_seam in [
+            "web/mostrador/drawer_study.js",
+            "web/mostrador/drawer_print.js",
+            "web/mostrador/drawer_share.js",
+        ] {
+            assert!(
+                root.join(drawer_seam).is_file(),
+                "D9-B++: {drawer_seam} must exist"
+            );
+        }
     }
 
     #[test]
@@ -874,8 +886,8 @@ mod tests {
             )
         } else {
             raw.replacen(
-                "[capability.reading_language_selector]\nsurface   = \"public-ui\"",
-                "[capability.reading_language_selector]\nsurface       = \"public-ui\"\nrelease_stage = \"draft\"",
+                "[capability.reading_language_selector]",
+                "[capability.reading_language_selector]\nrelease_stage = \"draft\"",
                 1,
             )
         };
@@ -941,5 +953,18 @@ mod tests {
         assert!(err.contains("Selector collision '#missingA'"));
         assert!(err.contains("cap_a"));
         assert!(err.contains("cap_b"));
+    }
+
+    #[test]
+    fn parse_ui_capabilities_toml_rejects_duplicate_keys() {
+        let bad = r#"
+[capability.dup_cap]
+exposure_tier = "primary-stage"
+surface = "public-ui"
+exposure_tier = "drawer-secondary"
+"#;
+        let err = parse_ui_capabilities_toml(bad)
+            .expect_err("Duplicate exposure_tier key inside section must fail");
+        assert!(err.contains("Duplicate key 'exposure_tier'"));
     }
 }

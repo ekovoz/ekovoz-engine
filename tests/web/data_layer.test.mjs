@@ -268,11 +268,7 @@ test("loads_nsm_realia_lexicon_celf250_region_shards_merkle_and_evangelios_corpu
   assert.ok(nsmLex, "nsm_realia_lexicon.json must load");
   assert.equal(Array.isArray(nsmLex.metrology_units) && nsmLex.metrology_units.length, 24);
   assert.ok(Array.isArray(nsmLex.biblical_realia) && nsmLex.biblical_realia.length >= 1800);
-
-  const ladder = await layer.loadElicitationLadder250();
-  assert.ok(ladder, "elicitation_ladder_250.json must load");
-  const items = Array.isArray(ladder) ? ladder : ladder.items || ladder.ladder || [];
-  assert.equal(items.length, 250, "CELF-250 ladder must contain 250 diagnostic items");
+  assert.equal("loadElicitationLadder250" in layer, false, "SLICE-AHIG26A-14: L2 elicitation ladder pruned from L1 dataLayer");
 
   const reg1 = await layer.loadRegionShard(1);
   assert.ok(reg1 && reg1.macro_region_id === 1);
@@ -374,10 +370,10 @@ test("d1_a_plus_artifact_projection_schema_and_localized_book_meta_nsm_subtitle"
   });
   assert.equal(closureFail.ok, false);
   assert.ok(closureFail.missingDomIds.includes("#toggleGhostA4"));
-  assert.ok(closureFail.unprojectedKeys.some((k) => k.includes("stp_vso_classifier_phrase")));
+  assert.ok(closureFail.unprojectedKeys.some((k) => k.includes("chapter_pericopes")));
 });
 
-test("R45_SLICE_177_bible_constants_and_annotation_blind_calibration_reports", async () => {
+test("R45_SLICE_177_bible_constants_and_l2_reports_isolated_from_l1_data_layer", async () => {
   const mod = await import("../../web/mostrador/data_layer.js");
   assert.ok(mod.BIBLE_CONSTANTS, "ORPHAN-R45-01: BIBLE_CONSTANTS must be re-exported from data_layer.js");
   assert.equal(mod.BIBLE_CONSTANTS.CANONICAL_VERSES_COUNT, 31102);
@@ -386,15 +382,10 @@ test("R45_SLICE_177_bible_constants_and_annotation_blind_calibration_reports", a
 
   const layer = createDataLayer({ source: diskSource() });
   assert.equal(layer.bibleConstants, mod.BIBLE_CONSTANTS);
-  const annReport = await layer.loadAnnotationIndexReport();
-  assert.ok(annReport && annReport.totals);
-  assert.ok(annReport.totals.ot_tokens + annReport.totals.nt_tokens >= 444363);
-  assert.equal(annReport.sources.length, 14);
-  assert.equal(Object.keys(annReport.residuals_by_kind).length, 5);
-
-  const blindRows = await layer.loadBlindCalibrationReport();
-  assert.ok(Array.isArray(blindRows) && blindRows.length === 48, "12 languages x 4 books = 48 rows");
-  assert.equal(ARTIFACT_PROJECTION_SCHEMA.length, 14);
+  assert.equal("loadAnnotationIndexReport" in layer, false, "L2 annotation_index_report purged from L1 dataLayer");
+  assert.equal("loadBlindCalibrationReport" in layer, false, "L2 blind_calibration_report purged from L1 dataLayer");
+  assert.equal("loadMasterCensusSummary" in layer, false, "L2 master_census_summary purged from L1 dataLayer");
+  assert.equal(ARTIFACT_PROJECTION_SCHEMA.length, 9);
 });
 
 

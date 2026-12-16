@@ -66,7 +66,7 @@
     <header id="sovereignTopBar" class="top-bar-shell site-header" data-capability="adaptive_foveal_chrome_l1_l2">
         <div class="top-bar-row">
             <span class="top-bar-brand" data-i18n-autonym="true">Ekovoz</span>
-            <nav id="sovereignWorkTabs" class="top-bar-work-tabs" role="tablist" aria-label="Editorial Works">
+            <nav id="sovereignWorkTabs" class="top-bar-work-tabs" role="tablist" aria-label="Obras editoriales">
                 <button type="button" id="tabWorkBiblia" class="uls-chip" role="tab" aria-selected="true"
                     aria-controls="bibleSovereignSection" data-work-tab="biblia"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5a2.5 2.5 0 0 0-2.5 2.5z"/></svg> <span data-i18n="mostrador.tab.bible">Bible (66)</span></button>
                 <button type="button" id="tabWorkFelices" class="uls-chip" role="tab" aria-selected="false"
@@ -76,7 +76,7 @@
                     aria-controls="evangeliosSovereignSection" data-work-tab="evangelios" data-work-i18n="evangelios"
                     data-capability="evangelios_52_weeks"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 4v2m0 12v2m-8-8h2m12 0h2"/></svg> <span data-i18n="mostrador.tab.evangelios">Gospels</span></button>
             </nav>
-            <div class="language-region-pill-group" role="group" aria-label="Language">
+            <div class="language-region-pill-group" role="group" aria-label="Idioma">
                 <button type="button" class="uls-chip" id="sovereignCorpusLangBtn" data-i18n-autonym="true"
                     data-capability="corpus_262_catalog" aria-haspopup="dialog" aria-expanded="false"
                     aria-controls="languagePickerDialog">
@@ -89,8 +89,8 @@
         <button type="button" class="uls-chip" id="btnAppearanceMenu" data-i18n-autonym="true"
             data-capability="accessibility_ui_controls" aria-expanded="false" aria-controls="appearancePopover"
             aria-label="Apariencia y tipografía">Aa</button>
-        <div id="appearancePopover" hidden role="region" aria-label="Typography and Theme">
-            <div class="appearance-group" role="group" aria-label="Theme">
+        <div id="appearancePopover" hidden role="region" aria-label="Tipografía y tema">
+            <div class="appearance-group" role="group" aria-label="Tema">
                 <button type="button" id="btnThemeLight" class="uls-chip" data-i18n="top.theme.light"
                     aria-pressed="true">Día</button>
                 <button type="button" id="btnThemeSepia" class="uls-chip" data-i18n="top.theme.sepia"
@@ -98,29 +98,29 @@
                 <button type="button" id="btnThemeDark" class="uls-chip" data-i18n="top.theme.dark"
                     aria-pressed="false">Noche</button>
             </div>
-            <div class="appearance-group" role="group" aria-label="Font and Text Size">
+            <div class="appearance-group" role="group" aria-label="Letra y tamaño de texto">
                 <button type="button" id="btnFontSerif" class="uls-chip" data-i18n-autonym="true"
                     aria-pressed="true">Serif</button>
                 <button type="button" id="btnFontSans" class="uls-chip" data-i18n-autonym="true"
                     aria-pressed="false">Sans</button>
                 <button type="button" id="btnScaleDown" class="uls-chip" data-i18n-autonym="true"
-                    aria-label="Decrease text size">A-</button>
+                    aria-label="Reducir tamaño de texto">A-</button>
                 <button type="button" id="btnScaleUp" class="uls-chip" data-i18n-autonym="true"
-                    aria-label="Increase text size">A+</button>
+                    aria-label="Aumentar tamaño de texto">A+</button>
             </div>
-            <div class="appearance-group" role="group" aria-label="Reading Mode">
+            <div class="appearance-group" role="group" aria-label="Modo de lectura">
                 <button type="button" id="toggleRollMode" class="uls-chip" data-i18n="mostrador.register.roll_toggle"
                     aria-pressed="false">Vista en página ↔ Rollo continuo</button>
             </div>
             <div id="bibleRegisterSelector" class="appearance-group register-selector-group ek-row-wrap ek-mt-xs" role="group"
-                data-register-host="appearance" aria-label="Reading Register">
+                data-register-host="appearance" aria-label="Estilo de lectura">
                 <button type="button" id="btnRegIntergeneracional" class="uls-chip"
                     data-register="intergeneracional" data-i18n="mostrador.register.intergenerational" aria-pressed="true">Lectura clara contemporánea</button>
                 <button type="button" id="btnRegClasica" class="uls-chip" data-register="clasica"
                     data-i18n="mostrador.register.classic" aria-pressed="false">Tradición clásica (1909)</button>
                 <button type="button" id="btnRegBilingue" class="uls-chip" data-register="bilingue"
-                    data-i18n="mostrador.register.bilingual" aria-pressed="false">Side-by-side bilingual (62/38)</button>
-                <select id="bibleBridgeLangSelect" aria-label="Bridge Language (62/38)">
+                    data-i18n="mostrador.register.bilingual" aria-pressed="false">Bilingüe lado a lado (62/38)</button>
+                <select id="bibleBridgeLangSelect" aria-label="Idioma puente (62/38)">
                     <option value="">Puente: Automático</option>
                     <option value="es">Puente: ES</option>
                     <option value="en">Puente: EN</option>
@@ -135,7 +135,7 @@
                 </select>
             </div>
             <div id="bibleOrthographyPills" class="chip-wrap-row ortho-pills-bar ek-mt-xs"
-                data-ortho-host="appearance" aria-label="Script Variants" hidden>
+                data-ortho-host="appearance" aria-label="Variantes de escritura" hidden>
                 <button type="button" id="btnOrthoInali" class="uls-chip" data-i18n="ortho.inali" data-ortho="INALI"
                     data-ortho-lang="stp" data-ortho-profile="INALI_2018">School orthography (INALI)</button>
                 <button type="button" id="btnOrthoTradicional" class="uls-chip" data-i18n="ortho.tradicional"
@@ -172,15 +172,15 @@
                 aria-label="Cerrar">✕</button>
         </div>
         <div id="bibleLanguageAndRegisterDrawer" class="corpus-drawer">
-            <section id="pickerOntologyUiLocale" class="picker-ontology-group appearance-group" role="group" aria-label="1. Interface Language">
+            <section id="pickerOntologyUiLocale" class="picker-ontology-group appearance-group" role="group" aria-label="1. Idioma de botones y menús">
                 <p class="ek-meta ek-m-0" data-i18n="picker.ontology.ui">1. Idioma de botones y menús</p>
                 <button type="button" class="uls-chip uls-trigger-btn ek-mt-xs" id="ulsTriggerBtn" data-capability="ui_locale_switcher" data-i18n-autonym="true"
                     aria-haspopup="listbox" aria-expanded="false" aria-controls="langSelect"
-                    aria-label="App interface language (24)">
+                    aria-label="Idioma de menús de la aplicación (24)">
                     <span id="ulsCurrentLang">Español</span>
                     <span class="uls-badge" id="ulsUiCountBadge">24</span>
                 </button>
-                <select id="langSelect" hidden aria-label="Menu language / Idioma de menús">
+                <select id="langSelect" hidden aria-label="Idioma de menús">
                     <option value="en">English</option>
                     <option value="es" selected>Español</option>
                     <option value="bn-BD">বাংলা — বাংলাদেশ (Bangladesh · ঈসা মসীহ)</option>
@@ -207,9 +207,9 @@
                     <option value="hau">Hausa</option>
                 </select>
             </section>
-            <section id="pickerOntologyReadingEdition" class="picker-ontology-group" aria-label="2. Reading Text and Edition">
+            <section id="pickerOntologyReadingEdition" class="picker-ontology-group" aria-label="2. Texto y edición para leer">
                 <p class="ek-meta ek-m-0" data-i18n="picker.ontology.edition">2. Texto y edición para leer</p>
-                <div id="corpusTabPanelBibles" class="ek-mt-xs" role="region" aria-label="262 Verified Bibles and 7,164 Languages">
+                <div id="corpusTabPanelBibles" class="ek-mt-xs" role="region" aria-label="262 Biblias listas y 7,164 lenguas">
                     <div id="corpusModeTabsBar" class="subtabs-bar" role="tablist" aria-label="Selector de idioma">
                         <button type="button" id="btnCorpusTabBibles" class="uls-chip" role="tab" aria-selected="true"
                             aria-controls="corpusPanelBibles" data-i18n-autonym="true">Biblias listas (262)</button>
@@ -234,9 +234,9 @@
                         </div>
                         <input type="search" id="verifiedBiblesFilterInput" class="field-search-input ek-mt-xs"
                             placeholder="Filtrar Biblias verificadas (idioma o región…)"
-                            aria-label="Filter verified Bibles">
+                            aria-label="Filtrar Biblias verificadas">
                         <div id="bibleVerifiedCorpusPills" class="chip-wrap-row ek-mt-xs" role="group"
-                            aria-label="262 Verified Bibles and Portions" data-ergos-paginated-grid="6">
+                            aria-label="262 Biblias y porciones listas" data-ergos-paginated-grid="6">
                             <button type="button" id="quickLangEs" class="uls-chip" data-i18n-autonym="true"
                                 data-corpus-lang="es">Español Siglo XXI (66 libros)</button>
                             <button type="button" id="quickLangEn" class="uls-chip" data-i18n-autonym="true"
@@ -249,44 +249,7 @@
                                 data-corpus-lang="stp">O'dam Tepehuano (27 NT + Taller AT)</button>
                         </div>
                         <div id="corpusWorkLanguagesBar" class="chip-wrap-row ek-mt-xs" role="group"
-                            aria-label="Edition languages for Beatitudes and Gospels" hidden>
-                            <button type="button" id="quickWorkLangEs" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="es" data-work-scope="felices" hidden>Español</button>
-                            <button type="button" id="quickWorkLangEn" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="en" data-work-scope="felices" hidden>English</button>
-                            <button type="button" id="quickWorkLangPt" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="pt" data-work-scope="felices" hidden>Português</button>
-                            <button type="button" id="quickWorkLangFr" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="fr" data-work-scope="felices" hidden>Français</button>
-                            <button type="button" id="quickWorkLangIt" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="it" data-work-scope="felices" hidden>Italiano</button>
-                            <button type="button" id="quickWorkLangId" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="id" data-work-scope="felices" hidden>Bahasa Indonesia</button>
-                            <button type="button" id="quickWorkLangTr" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="tr" data-work-scope="felices" hidden>Türkçe</button>
-                            <button type="button" id="quickWorkLangRu" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ru" data-work-scope="felices" hidden>Русский</button>
-                            <button type="button" id="quickWorkLangZhHans" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="zh-Hans" data-work-scope="felices" hidden>简体中文</button>
-                            <button type="button" id="quickWorkLangJa" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ja" data-work-scope="felices" hidden>日本語</button>
-                            <button type="button" id="quickWorkLangKo" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ko" data-work-scope="felices" hidden>한국어</button>
-                            <button type="button" id="quickWorkLangHi" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="hi" data-work-scope="felices" hidden>हिन्दी</button>
-                            <button type="button" id="quickWorkLangBn" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="bn" data-work-scope="felices" hidden>বাংলা</button>
-                            <button type="button" id="quickWorkLangBnBd" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="bn-BD" data-work-scope="felices" hidden>বাংলা বাংলাদেশ</button>
-                            <button type="button" id="quickWorkLangBnIn" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="bn-IN" data-work-scope="felices" hidden>বাংলা ভারত</button>
-                            <button type="button" id="quickWorkLangAr" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ar" data-work-scope="felices" hidden>العربية</button>
-                            <button type="button" id="quickWorkLangUr" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="ur" data-work-scope="felices" hidden>اردو</button>
-                            <button type="button" id="quickWorkLangFa" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="fa" data-work-scope="felices" hidden>فارسی</button>
-                        </div>
+                            aria-label="Idiomas de la obra" hidden></div>
                     </div>
                     <div id="corpusPanelExplorer" role="tabpanel" aria-labelledby="btnCorpusTabExplorer" hidden>
                         <p id="corpusExplorerSectionTitle" class="ek-meta ek-mt-sm" data-i18n="corpus.explorer.heading">
@@ -299,20 +262,17 @@
                         <div id="polyglotWindowCountBadge" class="ek-meta ek-mt-xs" aria-live="polite"
                             data-total-sil="7164"></div>
                         <div id="polyglotRecycledListHost" class="polyglot-recycled-window ek-mt-xs"
-                            data-polyglot-window="true" role="listbox" aria-label="Filtered languages window"></div>
-                        <div class="ek-row-wrap ek-mt-xs">
-                            <a id="linkOpenCensusFromFunnel" class="uls-chip ek-btn-link" href="datos/#censo" data-i18n="corpus.open_census">Explorar censo completo (7,164) por región y país en Datos →</a>
-                        </div>
+                            data-polyglot-window="true" role="listbox" aria-label="Lista filtrada de idiomas"></div>
                     </div>
                 </div>
             </section>
-            <section id="pickerOntologyScriptNote" class="picker-ontology-group" aria-label="3. Reading Register and Script">
+            <section id="pickerOntologyScriptNote" class="picker-ontology-group" aria-label="3. Escritura y registro de lectura">
                 <p class="ek-meta ek-m-0" data-i18n="picker.ontology.script">3. Escritura, registro clásico (1909) y lectura bilingüe: disponibles en el botón <strong>Aa</strong>.</p>
             </section>
         </div>
     </dialog>
     <nav id="sovereignWorkActions" class="inspector-doors-grid" data-capability="print_first_stage_ribbon"
-        role="toolbar" aria-label="Biblical Tools Drawers">
+        role="toolbar" aria-label="Herramientas de lectura y estudio">
         <button type="button" id="btnOpenPrintEditionsSheet" class="uls-chip" data-open="false"
             data-ergos-primary-action="true" data-capability="print_dosis_drawer" aria-expanded="false"
             aria-controls="biblePrintEditionsSheet"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="4" y="9" width="16" height="8" rx="2"/></svg> <strong data-i18n="mostrador.door.print">Imprimir</strong></button>
@@ -328,7 +288,7 @@
         <div class="more-work-actions-wrap">
             <button type="button" id="btnMoreWorkActions" class="uls-chip"
                 aria-haspopup="menu" aria-expanded="false" aria-controls="moreWorkActionsPopover"
-                aria-label="More tools and portals"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg> <span data-more-label="true" data-i18n="mostrador.door.more">Más</span></button>
+                aria-label="Más herramientas y portales"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg> <span data-more-label="true" data-i18n="mostrador.door.more">Más</span></button>
             <div id="moreWorkActionsPopover" class="more-actions-popover" hidden role="menu">
                 <button type="button" id="btnOpenFieldWorkshopSheet" class="uls-chip" data-open="false"
                     data-capability="workshop_patch_drawer"
@@ -353,13 +313,13 @@
             </div>
         </div>
         <!-- Step 1: Compact Single-Row Spatial Navigation Above the Fold (y <= 116px) -->
-        <div id="bibleSpatialNav" class="spatial-nav-bar" aria-label="Book and Chapter Navigator">
+        <div id="bibleSpatialNav" class="spatial-nav-bar" aria-label="Navegador de libro y capítulo">
             <button type="button" id="btnPrevChapter" class="spatial-nav-btn spatial-nav-arrow"
-                aria-label="Previous chapter" data-i18n-attr="aria-label:mostrador.nav.prev">◀</button>
+                aria-label="Capítulo anterior" data-i18n-attr="aria-label:mostrador.nav.prev">◀</button>
             <button type="button" id="btnOpenCompass" class="spatial-nav-btn spatial-nav-compass"
-                data-i18n-autonym="true" aria-label="Choose Book and Chapter in 2 Taps">Juan · 1:1</button>
+                data-i18n-autonym="true" aria-label="Elegir libro y capítulo en 2 toques">Juan · 1:1</button>
             <button type="button" id="btnNextChapter" class="spatial-nav-btn spatial-nav-arrow"
-                aria-label="Next chapter" data-i18n-attr="aria-label:mostrador.nav.next">▶</button>
+                aria-label="Capítulo siguiente" data-i18n-attr="aria-label:mostrador.nav.next">▶</button>
         </div>
         <!-- External Paratextual Pericopes & Synoptic Parallels Ribbon (D5-A+ / D1-A++) -->
         <nav id="bibleChapterPericopesRibbon" class="chapter-pericopes-ribbon"
@@ -384,31 +344,31 @@
             <p class="bible-verse-line" data-verse="JHN.1.14"><sup class="verse-num">14</sup> Y aquel Verbo fue hecho carne, y habitó entre nosotros (y vimos su gloria, gloria como del unigénito del Padre), lleno de gracia y de verdad.</p>
         </div>
         <div id="stage-action"></div>
-        <dialog id="bibleCoordinateCompassModal" closedby="closerequest" aria-label="Tactile 66-Book Compass">
+        <dialog id="bibleCoordinateCompassModal" closedby="closerequest" aria-label="Brújula de 66 libros">
             <div class="modal-header">
-                <h3 class="modal-title" data-i18n="mostrador.step2.title">Compass &amp; Search</h3>
+                <h3 class="modal-title" data-i18n="mostrador.step2.title">Brújula y búsqueda</h3>
                 <button type="button" class="modal-close" id="btnCloseCompassModal" data-i18n-autonym="true"
-                    aria-label="Close">✕</button>
+                    aria-label="Cerrar">✕</button>
             </div>
             <div id="compassModeTabsBar" class="subtabs-bar" role="tablist"
-                aria-label="Books, Concordance or Reading Trails">
+                aria-label="Libros, concordancia o guías de lectura">
                 <button type="button" id="btnCompassTabBooks" class="uls-chip" role="tab" aria-selected="true"
                     aria-controls="compassPanelBooks" data-i18n="compass.tab.books">66 Libros</button>
                 <button type="button" id="btnCompassTabConcordance" class="uls-chip" role="tab" aria-selected="false"
                     aria-controls="compassPanelConcordance" data-i18n="compass.tab.concordance">Concordancia</button>
                 <button type="button" id="btnCompassTabTrails" class="uls-chip" role="tab" aria-selected="false"
-                    aria-controls="compassPanelTrails" data-i18n="corpus.tab.trails">8 Reading Trails</button>
+                    aria-controls="compassPanelTrails" data-i18n="corpus.tab.trails">8 guías de lectura</button>
             </div>
             <div class="compass-search-row">
                 <input type="text" id="mostradorRefInput" data-capability="reference_resolver" class="field-search-input" aria-label="Cita o palabra"
                     data-i18n-attr="placeholder:mostrador.step2.placeholder">
                 <button type="button" id="btnGoReference" class="uls-chip"
-                    data-i18n="mostrador.step2.open_compass">Go</button>
+                    data-i18n="mostrador.step2.open_compass">Ir</button>
             </div>
             <div id="compassPanelConcordance" role="tabpanel" aria-labelledby="btnCompassTabConcordance"
                 aria-label="Búsqueda de palabras y versículos en la Biblia" hidden>
                 <div class="compass-search-row ek-mb-xs">
-                    <select id="compassConcordanceScopeSelect" aria-label="Concordance Scope">
+                    <select id="compassConcordanceScopeSelect" aria-label="Alcance de búsqueda">
                         <option value="book" selected>Libro actual</option>
                         <option value="vault">Biblias en Bóveda</option>
                     </select>
@@ -417,11 +377,11 @@
                 </div>
             </div>
             <div id="spotlightSearchResults" class="spotlight-results-list" role="listbox"
-                aria-label="Spotlight Corpus Results" hidden>
+                aria-label="Resultados de búsqueda" hidden>
             </div>
             <div id="compassPanelBooks" role="tabpanel" aria-labelledby="btnCompassTabBooks">
                 <div class="sr-only">
-                    <select id="bibleSelectBook" aria-label="Bible Book (66 Books)">
+                    <select id="bibleSelectBook" aria-label="Libro de la Biblia (66 libros)">
                         <option value="GEN">01. Genesis (GEN)</option>
                         <option value="EXO">02. Exodus (EXO)</option>
                         <option value="PSA">19. Psalms (PSA)</option>
@@ -432,7 +392,7 @@
                         <option value="ROM">45. Romans (ROM)</option>
                         <option value="REV">66. Revelation (REV)</option>
                     </select>
-                    <select id="bibleSelectChapter" aria-label="Chapter">
+                    <select id="bibleSelectChapter" aria-label="Capítulo">
                         <option value="1" selected>1</option>
                         <option value="14">14</option>
                         <option value="23">23</option>
@@ -442,7 +402,7 @@
                 </div>
             </div>
             <div id="compassPanelTrails" role="tabpanel" aria-labelledby="btnCompassTabTrails" hidden>
-                <div id="bibleLifeTrails" class="chip-wrap-row" aria-label="8 Life Trails">
+                <div id="bibleLifeTrails" class="chip-wrap-row" aria-label="8 guías de lectura">
                     <button type="button" id="btnTrailConsuelo" class="uls-chip" data-trail-id="consuelo"
                         data-i18n="trail.consuelo">Comfort (Ps 23)</button>
                     <button type="button" id="btnTrailPaz" class="uls-chip" data-trail-id="paz"
@@ -531,34 +491,32 @@
                             data-i18n="felices.zoomHint">Tap to zoom</span></span>
                 </div>
                 <div class="focal-controls">
-                    <button type="button" class="focal-btn" aria-label="Previous plate" id="btnPrevPlate"
+                    <button type="button" class="focal-btn" aria-label="Lámina anterior" id="btnPrevPlate"
                         data-i18n-autonym="true"><span class="sr-only"
-                            data-i18n="felices.prevPlate">Previous</span>◀</button>
-                    <div class="focal-plate-indicator"><span id="plateIndexText">Plate 24 / 27</span></div>
-                    <button type="button" class="focal-btn" aria-label="Next plate" id="btnNextPlate"
+                            data-i18n="felices.prevPlate">Anterior</span>◀</button>
+                    <div class="focal-plate-indicator"><span id="plateIndexText">Lámina 24 / 27</span></div>
+                    <button type="button" class="focal-btn" aria-label="Lámina siguiente" id="btnNextPlate"
                         data-i18n-autonym="true"><span class="sr-only"
-                            data-i18n="felices.nextPlate">Next</span>▶</button>
+                            data-i18n="felices.nextPlate">Siguiente</span>▶</button>
                 </div>
                 <div id="focalLocalizedPlateCard" hidden></div>
                 <div class="focal-quick-actions">
                     <button type="button" class="btn-micro-action" id="btnPrintPlate"><span id="btnPrintPlateText"
-                            data-i18n="felices.printPlateBtn">Print this plate</span></button>
+                            data-i18n="felices.printPlateBtn">Imprimir esta lámina</span></button>
                     <button type="button" class="btn-micro-action" id="btnOpenPreviewCarousel"
-                        data-i18n="felices.previewBadge">Preview sheets</button>
+                        data-i18n="felices.previewBadge">Ver muestra</button>
                 </div>
             </div>
             <!-- Paper Format Selector ISO A4 vs US Letter + 32 Official PDFs directly on Stage (D08-HIG17) -->
             <div id="felicesPdfDownloadGroup" class="felices-pdf-download-group" data-felices-pdf-group="true">
-                <div class="paper-toggle-wrapper" role="group" aria-label="Paper Format">
+                <div class="paper-toggle-wrapper" role="group" aria-label="Tamaño de papel">
                     <button type="button" class="paper-option active" id="toggleCarta" aria-pressed="true">
-                        <span class="paper-name" id="nameCarta" data-i18n="felices.paperCarta">Letter (US/MX)</span>
-                        <span class="paper-sub" id="subCarta" data-i18n="felices.paperSubCarta">8.5 × 11 in · 216 × 279
-                            mm</span>
+                        <span class="paper-name" id="nameCarta" data-i18n="felices.paperCarta">Carta (América)</span>
+                        <span class="paper-sub" id="subCarta" data-i18n="felices.paperSubCarta">216 × 279 mm · Carta</span>
                     </button>
                     <button type="button" class="paper-option" id="toggleA4" aria-pressed="false">
                         <span class="paper-name" id="nameA4" data-i18n="felices.paperA4">ISO A4</span>
-                        <span class="paper-sub" id="subA4" data-i18n="felices.paperSubA4">210 × 297 mm ·
-                            International</span>
+                        <span class="paper-sub" id="subA4" data-i18n="felices.paperSubA4">210 × 297 mm · Internacional</span>
                     </button>
                 </div>
                 <div class="actions-group">
@@ -608,96 +566,50 @@
         </div>
         <!-- Drawer 1: 15-Column Word-by-Word Study (Lazy-loaded via estudio.js) -->
         <section id="bibleEasyDrawerPanel" class="apple-sheet" data-sheet="study" data-strong-id="G3056" hidden>
-            <h3 class="sr-only" data-i18n="study.title">15-Column Word-by-Word Study
-                &amp; Biblical World</h3>
+            <h3 class="sr-only" data-i18n="study.title">Estudio palabra por palabra y contexto</h3>
             <nav id="studyHarelSubtabsBar" class="subtabs-bar" role="tablist"
-                aria-label="Word Study and Philology Subtabs">
+                aria-label="Pestañas de estudio">
                 <button type="button" id="btnStudySubtabWords" class="uls-chip" role="tab" data-study-subtab-btn="words"
                     data-i18n="study.subtab.words" aria-selected="true" aria-pressed="true">1. Palabras</button>
                 <button type="button" id="btnStudySubtabRosetta" class="uls-chip" role="tab"
                     data-study-subtab-btn="rosetta" data-i18n="study.subtab.diachronic" aria-selected="false"
                     aria-pressed="false">2. Contexto</button>
-                <button type="button" id="btnStudySubtabCalibrate" class="uls-chip" role="tab"
-                    data-study-subtab-btn="calibrate" data-i18n="study.subtab.calibrate" aria-selected="false"
-                    aria-pressed="false">3. Raíces y época</button>
             </nav>
             <div data-study-subtab-panel="words">
                 <div id="leipzig14ColStratumAction"></div>
             </div>
             <div id="studyStrataChipsBar" class="subtabs-bar study-strata-chips" role="tablist"
-                data-study-subtab-panel="rosetta" aria-label="Study Strata" hidden>
+                data-study-subtab-panel="rosetta" aria-label="Contexto del pasaje" hidden>
                 <button type="button" role="tab" class="uls-chip is-active" data-i18n-autonym="true"
                     data-stratum-target="studyTskFormulaicAccordion"
                     aria-selected="true" tabindex="0">Paralelos AT↔NT</button>
-                <button type="button" role="tab" class="uls-chip" data-i18n-autonym="true"
-                    data-stratum-target="studyOnomasticonAccordion"
-                    aria-selected="false" tabindex="-1">Nombres propios (3,657)</button>
-                <button type="button" role="tab" class="uls-chip" data-i18n-autonym="true"
-                    data-stratum-target="studyUbsAccordion"
-                    aria-selected="false" tabindex="-1">Ediciones clásicas (6)</button>
                 <button type="button" role="tab" class="uls-chip" data-i18n-autonym="true"
                     data-stratum-target="studyRealiaAccordion"
                     aria-selected="false" tabindex="-1">Cultura y medidas</button>
             </div>
             <div id="studyStrataPanelsHost" data-study-subtab-panel="rosetta" hidden>
                 <details id="studyTskFormulaicAccordion" class="r9-stratum-accordion">
-                    <summary data-i18n="study.acc.tskFormulaic">Cross-References &amp; OT↔NT Parallels
-                    </summary>
+                    <summary data-i18n="study.acc.tskFormulaic">Paralelos AT ↔ NT y referencias</summary>
                     <div id="studyFormulaicParallelsHost"></div>
                     <div id="tskCrossRefsStratumCard"></div>
                 </details>
                 <div id="nsm65StratumCard"></div>
-                <section id="studyUbsAccordion" class="r9-stratum-accordion" hidden>
-                    <h4 data-i18n="study.acc.ubs">Ediciones clásicas (6)</h4>
-                    <div id="studyUbsComparatorHost"></div>
-                </section>
-                <section id="studyOnomasticonAccordion" class="r9-stratum-accordion" hidden>
-                    <h4 data-i18n="study.acc.onomasticon">Nombres propios (3,657)</h4>
-                    <div id="studyOnomasticonExplorerHost"></div>
-                </section>
                 <section id="studyRealiaAccordion" class="r9-stratum-accordion" hidden>
                     <h4 data-i18n="study.acc.realia">Cultura, objetos y medidas (1,800)</h4>
                     <div id="realiaMetrologyStratumCard"></div>
                 </section>
             </div>
-            <div id="bibleAnalyticalThermometerPanel" data-study-subtab-panel="calibrate" hidden></div>
-            <details id="studyOrthographyAccordion" class="r9-stratum-accordion" data-study-subtab-panel="calibrate"
+            <details id="studyOrthographyAccordion" class="r9-stratum-accordion" data-study-subtab-panel="rosetta"
                 hidden>
                 <summary data-i18n="study.acc.orthography">Ortografía y escritura</summary>
                 <div id="wfstAndScriptioContinuaHost"></div>
-            </details>
-            <div id="proBovedaStudyAccordionSlot" data-study-subtab-panel="calibrate" hidden></div>
-            <div id="philologyRosettaStaticHost" data-study-subtab-panel="calibrate" hidden class="rosetta-static-slot">
-                <select id="rosettaFilterCategorySelect" aria-label="Philology Rosetta Category">
-                    <option value="all" selected data-i18n="rosetta.filter.all">All textual notes (4,036)</option>
-                    <option value="roots" data-i18n="rosetta.filter.roots">1. Semitic Consonantal Roots</option>
-                    <option value="cognates" data-i18n="rosetta.filter.cognates">2. LXX ↔ MT Cognate Bridge</option>
-                    <option value="ketiv_qere" data-i18n="rosetta.filter.ketiv">Variantes de lectura hebrea (1,318)</option>
-                    <option value="versification" data-i18n="rosetta.filter.versification">Numeración de versículos (1,842)
-                    </option>
-                    <option value="tr_supplement" data-i18n="rosetta.filter.tr">Byzantine / Traditional Supplement (512)</option>
-                    <option value="surface_variant" data-i18n="rosetta.filter.variant">Textual Variant (284)</option>
-                    <option value="unmatched" data-i18n="rosetta.filter.unmatched">Unmatched Audit (80)</option>
-                    <option value="divergence" data-i18n="rosetta.filter.divergence">8. Bicanonical Divergence Rules
-                    </option>
-                </select>
-                <input type="search" id="rosettaSearchInput" class="field-search-input"
-                    aria-label="Search Strong ID, Consonantal Root, LXX-MT Cognate, or Bicanonical Verse">
-                <div id="rosettaExplorerResultsRows" role="region" aria-live="polite"></div>
-            </div>
-            <details id="diachronicSubstitutionsDetails" data-study-subtab-panel="calibrate" hidden
-                class="diachronic-substitutions-details">
-                <summary id="diachronicSubstitutionsSummary" data-i18n="study.diachronic_summary">View 1909 → 21st
-                    Century
-                    substitutions in this chapter</summary>
-                <div id="diachronicRegisterAuditPanel"></div>
             </details>
         </section>
         <!-- Drawer 2: Print Settings & 14 Canonical PDF Editions -->
         <section id="biblePrintEditionsSheet" class="apple-sheet" data-sheet="print" hidden>
             <h3 class="sr-only" data-i18n="mostrador.door.print">2. Print &amp; 14 PDF Editions</h3>
             <nav id="printDosisHarelSubtabsBar" class="subtabs-bar" role="tablist"
-                aria-label="Print and Editions Subtabs">
+                aria-label="Opciones para imprimir">
                 <button type="button" id="btnPrintSubtabDoses" class="uls-chip" role="tab" data-print-subtab-btn="doses"
                     data-i18n="print.subtab.doses" aria-selected="true" aria-pressed="true">1. Imprimir</button>
                 <button type="button" id="btnPrintSubtabImposition" class="uls-chip" role="tab"
@@ -706,7 +618,7 @@
             </nav>
             <!-- Flujo directo Configuracion -> Vista Previa -> CTA Unico (SLICE-HIG20A-09) -->
             <div id="mostradorDoseCards" class="mostrador-dose-grid" data-print-subtab-panel="doses"
-                aria-label="Choose printable dose">
+                aria-label="Elegir qué imprimir">
                 <label class="ek-row-wrap ek-mb-sm" for="doseScopeSelect"><span class="ek-meta"
                         data-i18n="print.scope_label">Alcance:</span>
                     <select id="doseScopeSelect" class="ek-select-compact">
@@ -718,15 +630,22 @@
                         <option value="3">Biblia completa (66 libros)</option>
                     </select>
                 </label>
-                <div id="printUnified13Plus2Host" data-print-subtab-panel="doses" data-print-step="1"></div>
-                <div data-print-subtab-panel="doses" data-print-step="1" data-slot-order="3">
+                <details id="printAdvancedOptionsDetails" class="r9-stratum-accordion ek-mt-xs" data-print-subtab-panel="doses" data-slot-order="3">
+                    <summary class="ek-title-sm" data-i18n-autonym="true">Más formatos, tamaños e impresión desde el navegador</summary>
+                    <div id="printUnified13Plus2Host" data-print-subtab-panel="doses" data-print-step="1"></div>
+                    <div id="printNaturalStagesHost" data-print-subtab-panel="doses" data-slot-order="2"></div>
+                    <div data-print-subtab-panel="doses" data-print-step="1" data-slot-order="3" class="ek-mt-xs">
+                        <button type="button" id="btnPrintCssPagedMedia" class="uls-chip"
+                            data-i18n="print.btn.cssPagedMedia">Imprimir directo desde este navegador</button>
+                    </div>
+                </details>
+                <div data-print-subtab-panel="doses" data-print-step="1" data-slot-order="2">
                     <label class="hig-toggle-row">
                         <input type="checkbox" id="chkStealthPackMode" class="hig-switch">
                         <span data-i18n="print.stealthMode">Discreet copy (neutral cover &amp; filename)</span>
                     </label>
                     <div id="stealthClassCReceiptHost" class="class-c-stealth-receipt" role="status" hidden></div>
                 </div>
-                <div id="printNaturalStagesHost" data-print-subtab-panel="doses" data-slot-order="2"></div>
                 <div class="dose-card" data-dose="1">
                     <div class="dose-card-meta">
                         <strong data-i18n="dose.1.title">Dose 1 · Sheets around this verse</strong>
@@ -756,10 +675,6 @@
                 </div>
             </div>
             <div id="printFieldPdfsHost" data-print-subtab-panel="doses"></div>
-            <div data-print-subtab-panel="doses" data-print-step="1" data-slot-order="3">
-                <button type="button" id="btnPrintCssPagedMedia" class="uls-chip"
-                    data-i18n="print.btn.cssPagedMedia">Print from browser</button>
-            </div>
             <div id="tanda-offline-font-notice" class="tanda-offline-notice" role="status" hidden></div>
             <div id="tandaWorkerProgressWrap" class="ek-mt-xs" data-print-subtab-panel="doses"
                 data-worker-active="false" hidden>
@@ -770,37 +685,36 @@
                     data-i18n="print.btn.cancelJob" hidden>Cancel</button>
             </div>
             <div id="bibleKindleConfigurator" class="kindle-configurator" data-print-subtab-panel="imposition"
-                data-print-step="2" aria-label="Paper and Sheet Count Settings">
-                <label><span id="kindleFontSizeLabel" data-i18n="print.fontSizeLabel">Font size (pt):</span> <output
+                data-print-step="2" aria-label="Tamaño de papel y letra">
+                <label><span id="kindleFontSizeLabel" data-i18n="print.fontSizeLabel">Tamaño de letra (pt):</span> <output
                         id="kindleFontSizeValue" class="uls-badge" for="kindleFontSizeSlider">9.5 pt</output> <input
                         type="range" id="kindleFontSizeSlider" min="7.2" max="16" step="0.3" value="9.5"></label>
-                <select id="kindleColumnSelector" aria-label="Print Columns">
-                    <option value="1" data-i18n="print.col.1">1 Column (Portrait / Pulpit)</option>
-                    <option value="2" selected data-i18n="print.col.2">2 Columns (Pastoral / Open Booklet)
+                <select id="kindleColumnSelector" aria-label="Columnas al imprimir">
+                    <option value="1" data-i18n="print.col.1">1 columna (Púlpito)</option>
+                    <option value="2" selected data-i18n="print.col.2">2 columnas (Lectura abierta)
                     </option>
-                    <option value="3" data-i18n="print.col.3">3 Columns (Compact)</option>
+                    <option value="3" data-i18n="print.col.3">3 columnas (Compacta)</option>
                 </select>
-                <select id="kindlePaperFormatSelector" aria-label="Paper Size (A4, Letter, A3, Folio)">
-                    <option value="a4" selected data-i18n="dose.paper.a4">A4 (210×297 mm · World 94%)</option>
-                    <option value="letter" data-i18n="dose.paper.letter">Letter / Carta (216×279 mm · Americas)</option>
-                    <option value="a3" data-i18n="dose.paper.a3">A3 (297×420 mm · Mural Sheet)</option>
-                    <option value="folio" data-i18n="dose.paper.folio">Folio / Oficio (216×330 mm)</option>
+                <select id="kindlePaperFormatSelector" aria-label="Tamaño de papel (A4, Carta, A3, Folio)">
+                    <option value="a4" selected data-i18n="dose.paper.a4">A4 (210×297 mm)</option>
+                    <option value="letter" data-i18n="dose.paper.letter">Carta (216×279 mm)</option>
+                    <option value="a3" data-i18n="dose.paper.a3">A3 (297×420 mm · Mural)</option>
+                    <option value="folio" data-i18n="dose.paper.folio">Oficio (216×330 mm)</option>
                 </select>
                 <label class="hig-toggle-row"><input type="checkbox" id="kindleDuplexToggle" class="hig-switch" checked>
-                    <span id="kindleDuplexLabelText" data-i18n="dose.1.duplex_label">Double-sided printing
-                        (duplex)</span></label>
+                    <span id="kindleDuplexLabelText" data-i18n="dose.1.duplex_label">Imprimir por ambas caras</span></label>
                 <output id="kindleBudgetOutput" data-print-tool="layout">9.5pt · 2 col · Portrait · A4 (58
                     cpl)</output>
                 <button type="button" id="btnToggleImpositionAdvanced" class="uls-chip" aria-expanded="false"
                     aria-controls="impositionAdvancedControlsWrap" data-i18n-autonym="true">Orientación y
                     cuadernillo</button>
                 <div id="impositionAdvancedControlsWrap" class="ek-stack ek-mt-xs" hidden>
-                    <select id="kindleOrientationSelector" aria-label="Page Orientation">
-                        <option value="portrait" selected data-i18n="print.orient.portrait">Portrait</option>
-                        <option value="landscape" data-i18n="print.orient.landscape">Landscape (Center Fold)
+                    <select id="kindleOrientationSelector" aria-label="Orientación de página">
+                        <option value="portrait" selected data-i18n="print.orient.portrait">Vertical</option>
+                        <option value="landscape" data-i18n="print.orient.landscape">Horizontal (para doblar)
                         </option>
                     </select>
-                    <select id="bibleFoliationModeSelect" aria-label="Foliation and Binding Mode">
+                    <select id="bibleFoliationModeSelect" aria-label="Doblado y margen">
                         <option value="saddle_stitch" selected data-i18n="print.foliation.saddle">Folded Booklet (9.2 mm
                             spine)</option>
                         <option value="single_sheet_20mm" data-i18n="print.foliation.loose">Loose Sheets (20 mm margin)
@@ -852,7 +766,7 @@
                 <div id="offlinePacksCatalogPanel"></div>
             </div>
             <details id="shareFontVaultDetails" class="r9-stratum-accordion">
-                <summary class="ek-title-sm" data-i18n="share.fonts.details_title">Tipografías para leer e imprimir sin conexión (34 fuentes)</summary>
+                <summary class="ek-title-sm" data-i18n="share.fonts.details_title">Lectura en cualquier escritura sin internet</summary>
                 <div id="editorialFontPackVaultPanel"></div>
             </details>
         </section>
@@ -860,8 +774,7 @@
     </div>
     <dialog id="previewModal" closedby="closerequest">
         <div class="modal-header">
-            <h3 class="modal-title" id="previewModalTitle" data-i18n="felices.previewModalTitle">Muestra de Láminas para
-                Colorear</h3>
+            <h3 class="modal-title" id="previewModalTitle" data-i18n="felices.previewModalTitle">Muestra de hojas para colorear</h3>
             <button class="modal-close" aria-label="Cerrar" id="previewModalCloseBtn"
                 data-i18n-autonym="true">✕</button>
         </div>
@@ -901,15 +814,13 @@
         </div>
     </dialog>
     <footer id="siteGlobalFooter" class="site-footer">
-        <span class="site-footer-note" data-i18n="footer.open_license">CC0 1.0 Public Domain · Zero trackers ·
-            Offline-capable</span>
+        <span class="site-footer-note" data-i18n="footer.open_license">CC0 1.0 Libre · Sin rastreo · Sin red</span>
         <div class="ek-row-wrap">
             <button type="button" id="btnOpenAboutGuidesVerify" class="uls-chip footer-about-btn"
                 data-i18n="footer.aboutGuidesVerify">Autenticidad, Guías y Verificación</button>
             <button type="button" id="footerContactBtn" class="uls-chip footer-contact-btn"
-                data-i18n="felices.contactBtn">Contact, Collaboration &amp; Support</button>
+                data-i18n="felices.contactBtn">Contacto y ayuda</button>
             <a id="linkOpenPdfPortalFooter" class="uls-chip footer-about-btn" href="pdf/">PDFs (262)</a>
-            <a id="linkOpenDatosPortalFooter" class="uls-chip footer-about-btn" href="datos/">Datos</a>
         </div>
     </footer>
     <dialog id="authenticityAuditDialog" closedby="closerequest" role="dialog" aria-modal="true" aria-label="Certificado Editorial, Guías y Verificación">
@@ -927,7 +838,7 @@
                     <span class="ek-meta">Dominio público · CC0 1.0</span>
                     <div class="ek-row-wrap">
                         <button type="button" id="btnVerifyEd25519Signature" class="btn-modal-action"
-                            data-i18n="share.btn.verifySig">Verify Authentic Editorial Signature</button>
+                            data-i18n="share.btn.verifySig">Verificar en este dispositivo</button>
                     </div>
                 </div>
                 <div id="editorialAuditStatusPanel" class="ek-status-panel"></div>
@@ -935,10 +846,9 @@
             </section>
         </div>
     </dialog>
-    <dialog id="supportContactDialog" closedby="closerequest" aria-label="Report an Issue or Feedback">
+    <dialog id="supportContactDialog" closedby="closerequest" aria-label="Reportar un problema o comentario">
         <div class="modal-header">
-            <h3 class="modal-title" id="supportContactTitle" data-i18n="support.dialog_title">Report an Issue or
-                Feedback</h3>
+            <h3 class="modal-title" id="supportContactTitle" data-i18n="support.dialog_title">Reportar falla o mandar nota</h3>
             <button type="button" class="modal-close" id="btnCloseSupportDialog" data-i18n-autonym="true"
                 aria-label="Cerrar">✕</button>
         </div>

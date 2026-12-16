@@ -2306,4 +2306,21 @@ test("SLICE_EV2I_13_idb_v3_cached_books_v1_lru16_and_quota_recovery", async () =
     resetVaultDbCache();
   }
 });
+
+test("SLICE_AHIG26B_B3_print_linear_flow_vault_bottom_clear_and_0_probes_in_r3_r5", async () => {
+  const indexHtml = fs.readFileSync(new URL("../../web/index.html", import.meta.url), "utf8");
+  assert.match(indexHtml, /<details id="printAdvancedOptionsDetails"[^>]*>/);
+  assert.doesNotMatch(indexHtml, /34 fuentes/);
+
+  const { renderPrintActiveWorkBannerHtml, renderCompactPdfPortalsSelectHtml } = await import("../../web/mostrador/print_guide_and_imposition.js");
+  const banner = renderPrintActiveWorkBannerHtml({ activeWork: "felices", paperFormat: "a4", uiLocale: "es" });
+  assert.doesNotMatch(banner, /data-work-print-paper=|data-work-print-action="felices-/, "Felices banner avoids duplicate paper/PDF controls");
+  const portals = renderCompactPdfPortalsSelectHtml('<a class="btn-modal-action" href="pdf/es/">ES PDF</a>', "es");
+  assert.match(portals, /href="datos\/#tipografia"/);
+
+  const drawerShareSrc = fs.readFileSync(new URL("../../web/mostrador/drawer_share.js", import.meta.url), "utf8");
+  assert.match(drawerShareSrc, /!?\["R3", "R4", "R5"\]\.includes/);
+  const drawerPrintSrc = fs.readFileSync(new URL("../../web/mostrador/drawer_print.js", import.meta.url), "utf8");
+  assert.match(drawerPrintSrc, /!?\["R3", "R4", "R5"\]\.includes/);
+});
 }

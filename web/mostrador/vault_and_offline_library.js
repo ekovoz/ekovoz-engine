@@ -13,7 +13,8 @@ import {
   formatFontsSummaryLabel,
 } from "./data_layer_catalog.js";
 import { SOVEREIGN_ED25519_PUBLIC_KEY_HEX } from "./data_layer_wasm_codecs.js";
-import { mountOfflineFontNoticeWithLocalImporter, summarizeOfflineFontsVaultCatalog, resolveSignedPackReceipt } from "./drawer_share.js";
+import { mountOfflineFontNoticeWithLocalImporter, summarizeOfflineFontsVaultCatalog } from "./font_vault_codec.js";
+import { resolveSignedPackReceipt } from "./drawer_share.js";
 import { formatCopyForSurfacePlane, formatEditorialTraditionLabel, formatVaultEditionMetadata } from "./i18n.js";
 import { commitVerifiedPackToIndexedDb, listPacksFromIndexedDbAsync, triggerOptInOfflinePackDownload } from "./offline_mesh.js";
 import { renderRecycledPagerHtml, sliceRecycledWindow } from "./polyglot_picker_view.js";
@@ -778,14 +779,13 @@ export function renderVaultStorageManagerHtml({
     `<article id="vaultDeviceCard" class="ek-card ek-stack-sm" data-offline-card="device">` +
     `<header class="vault-manager-header ek-row-wrap">` +
     `<strong>${svgIcon("offline", { size: 14 })} ${isEn ? "Read without internet" : "Leer sin internet"}</strong>` +
-    `<span class="uls-badge" data-vault-quota-badge="true">${escapeHtml(summaryLabel)} · ${totalFontsCount} ${isEn ? "fonts" : "fuentes"} (<bdi dir="ltr">${formatMegabytes(tier0BundleBytes)}</bdi>)</span>` +
+    `<span class="uls-badge" data-vault-quota-badge="true">${escapeHtml(summaryLabel)} · ${isEn ? "Scripts ready offline" : "Lectura en cualquier escritura sin internet"} (<bdi dir="ltr">${formatMegabytes(tier0BundleBytes)}</bdi>)</span>` +
     `</header>` +
     `<div class="ek-row-wrap">` +
     `<button type="button" id="btnUnifiedOfflineSave" class="ek-btn-primary" data-unified-offline-cta="true">${svgIcon("offline", { size: 14 })} ${isEn ? "Save for offline reading" : "Descargar para leer sin internet"}</button>` +
     `</div>` +
     `<progress class="vault-quota-bar" max="100" value="${pct}"${pct === 0 ? " hidden" : ""}>${pct}%</progress>` +
     `<ul class="vault-pack-list vault-pack-priority-list">${priorityRowsHtml}</ul>` +
-    cachedBooksSummaryHtml +
     `</article>` +
     `<article id="vaultPortableMirrorsCard" class="ek-card ek-stack-sm ek-mt-xs" data-offline-card="portable">` +
     `<strong class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? "2. Portable copy & mirrors" : "2. Copia portátil y espejos"}</strong>` +
@@ -800,6 +800,7 @@ export function renderVaultStorageManagerHtml({
     morePacksBlockHtml +
     `</details>` +
     `</article>` +
+    cachedBooksSummaryHtml +
     `</section>`
   );
 }
@@ -830,7 +831,7 @@ export function renderPortabilityResearchCardHtml({ dlEntries = [], isEn = false
     `<section id="sharePortabilityResearchCard" class="ek-card ek-stack-sm ek-mt-sm" data-downloads-manifest-count="${manifestTotalAssets}" data-llms-dossiers="${llmsMdDossiers.length}">` +
     `<div class="ek-row-between">` +
     `<strong>${svgIcon("compass", { size: 14 })} ${isEn ? "Portability & Open Research Dossiers" : "Portabilidad e Investigación Abierta"}</strong>` +
-    `<span class="uls-badge" data-manifest-assets-badge="true">${manifestTotalAssets} ${isEn ? "assets" : "activos"} (${manifestTotalMb} MB) · ${manifestPacksCount} .ekpack · ${manifestFontsCount} ${isEn ? "fonts" : "fuentes"} (${fontsSizeLabel})</span>` +
+    `<span class="uls-badge" data-manifest-assets-badge="true">${manifestTotalAssets} ${isEn ? "assets" : "activos"} (${manifestTotalMb} MB) · ${manifestPacksCount} .ekpack · ${manifestFontsCount} ${isEn ? "scripts" : "escrituras"} (${fontsSizeLabel})</span>` +
     `</div>` +
     `<div class="ek-row-wrap">` +
     `<a id="linkLlmsFullCorpus" class="uls-chip ek-btn-link" href="llms-full.txt" data-llms-full="true">${svgIcon("book", { size: 14 })} ${isEn ? "Full AI & Research Corpus (llms-full.txt · 32 KB)" : "Texto Completo de Investigación (llms-full.txt · 32 KB)"}</a>` +

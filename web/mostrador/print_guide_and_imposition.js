@@ -17,7 +17,7 @@ import {
   extractGlyphContoursWithWorkerWasm,
 } from "./dosis.js";
 import { storeWorkerTandaPdfResult, filterBookEntriesRange, renderPrintDrawerPanelsSyncInDrawer } from "./drawer_print.js";
-import { mountOfflineFontNoticeWithLocalImporter } from "./drawer_share.js";
+import { mountOfflineFontNoticeWithLocalImporter } from "./font_vault_codec.js";
 import { isRtlLocale } from "./i18n.js";
 import { resolveActiveWorkDrawerContext } from "./state_store.js";
 import { attachRovingTabindex } from "./surface_contracts.js";
@@ -68,15 +68,10 @@ workCtx.activeWork === "felices"
 ? "Prints continuous Gospel manuals (1..N or 4N booklet) in the active paper format."
 : "Imprime los manuales continuos de Evangelios (libro 1..N o cuadernillo 4N) en el papel activo.";
 const paperNow = normalizeStandardPaperFormat(state?.paperFormat || "a4");
+const paperNote = paperNow === "letter" ? (isEn ? "Letter" : "Carta") : paperNow.toUpperCase();
 const bibleToggleBtn = `<button type="button" class="uls-chip" data-work-print-toggle-bible="true" aria-expanded="${state?.showBibleAnchorPrint ? "true" : "false"}">${svgIcon("book", { size: 14 })} ${isEn ? "Related Bible options" : "Lectura bíblica relacionada"}</button>`;
 const workQuickHtml = workCtx.activeWork === "felices"
-? `<div class="ek-row-wrap ek-mt-xs" data-work-print-controls="felices">` +
-`<button type="button" class="uls-chip" data-work-print-paper="letter" aria-pressed="${paperNow === "letter"}">${isEn ? "Letter (Carta)" : "Tamaño Carta"}</button>` +
-`<button type="button" class="uls-chip" data-work-print-paper="a4" aria-pressed="${paperNow === "a4"}">ISO A4</button>` +
-`<button type="button" class="uls-chip" data-work-print-action="felices-sheets">${isEn ? "Loose Sheets (PDF)" : "Hojas sueltas (PDF)"}</button>` +
-`<button type="button" class="uls-chip" data-work-print-action="felices-booklet">${isEn ? "Folded Booklet (PDF)" : "Cuadernillo (PDF)"}</button>` +
-bibleToggleBtn +
-`</div>`
+? `<div class="ek-row-wrap ek-mt-xs" data-work-print-controls="felices"><span class="ek-meta">${isEn ? `Paper (${paperNote}) & PDFs on main page` : `Papel (${paperNote}) y PDFs en la pantalla principal`}</span>${bibleToggleBtn}</div>`
 : `<div class="ek-row-wrap ek-mt-xs" data-work-print-controls="evangelios">` +
 `<button type="button" class="uls-chip" data-work-print-action="evangelios-1n">${isEn ? "Manual 1..N" : "Libro 1..N"}</button>` +
 `<button type="button" class="uls-chip" data-work-print-action="evangelios-4n">${isEn ? "Folded 4N" : "Cuadernillo 4N"}</button>` +
@@ -278,6 +273,7 @@ const regionalZipBtnHtml = directSimplex?.regionalZipUrl
   : "";
 return `<div class="ek-subcard ek-row-wrap"><strong class="ek-title-sm">${isEn ? `Direct PDFs & ${SEED_PACKS_FALLBACK_COUNT}-Language Library` : `PDFs Directos y Biblioteca (${SEED_PACKS_FALLBACK_COUNT} idiomas)`}</strong><a class="btn-modal-secondary" href="${primaryLinkMatch[1]}">${primaryLinkMatch[2]}</a>${simplexBtnHtml}${archiveBtnHtml}${regionalZipBtnHtml}` +
 `<a class="uls-chip ek-btn-link" href="pdf/">${svgIcon("book", { size: 14 })} ${isEn ? `All ${SEED_PACKS_FALLBACK_COUNT} languages` : `Ver ${SEED_PACKS_FALLBACK_COUNT} idiomas`}</a>` +
+`<a id="linkOpenTypoInDatos" class="uls-chip ek-btn-link" href="datos/#tipografia">${svgIcon("palette", { size: 14 })} ${isEn ? "Typography lab in Open Data →" : "Laboratorio tipográfico en Datos →"}</a>` +
 `<select id="printPdfPortalSelect" class="ek-select-compact" aria-label="${isEn ? "Open PDF portal in another language" : "Abrir portada PDF en otro idioma"}"><option value="">${isEn ? "Switch quick portal…" : "Cambiar portada rápida…"}</option>${opts}</select></div>`;
 }
 

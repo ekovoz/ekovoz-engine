@@ -1,3 +1,14 @@
+import {
+  SEED_FONTS_FALLBACK_BYTES,
+  SEED_FONTS_FALLBACK_COUNT,
+  SEED_FULL_BIBLES_COUNT,
+  SEED_NEW_TESTAMENTS_COUNT,
+  SEED_ORIGINAL_T0_COUNT,
+  SEED_PACKS_FALLBACK_COUNT,
+  SEED_PORTIONS_COUNT,
+  formatEditionBreakdownLabel,
+} from "../shared/primitives.js";
+import { hydrateOoniStateFromSnapshot } from "../shared/lang_geo_core.js";
 import { projectNsmRealiaLexicon3NF, decodeZstdFrameInPlayerWasm } from "./data_layer_wasm_codecs.js";
 import { STATUS, createFetchSource } from "./data_layer.js";
 import { decodeRfc8878RawZstdFrameJs } from "./ekpack_binary_codec.js";
@@ -5,17 +16,21 @@ import { registerDynamicVerifiedTier1Codes, SE_DIRECT_VALUE_MASK, resolveCountry
 
 // ============================================================================
 // web/mostrador/data_layer_catalog.js — Cargadores de Catálogo, Manifiestos,
-// Editorial, Métricas SSOT y Red OONI/Espejos (SLICE-HIG20B-03).
+// Editorial, Métricas SSOT y Red OONI/Espejos (SLICE-HIG20B-03 / D05).
 // ============================================================================
 
 const MAX_ONOMASTICON_BYTES = 2 * 1024 * 1024;
-export const SEED_PACKS_FALLBACK_COUNT = 262;
-export const SEED_ORIGINAL_T0_COUNT = 2;
-export const SEED_FULL_BIBLES_COUNT = 82;
-export const SEED_NEW_TESTAMENTS_COUNT = 104;
-export const SEED_PORTIONS_COUNT = 74;
-export const SEED_FONTS_FALLBACK_COUNT = 34;
-export const SEED_FONTS_FALLBACK_BYTES = 5716563;
+export {
+  SEED_PACKS_FALLBACK_COUNT,
+  SEED_ORIGINAL_T0_COUNT,
+  SEED_FULL_BIBLES_COUNT,
+  SEED_NEW_TESTAMENTS_COUNT,
+  SEED_PORTIONS_COUNT,
+  SEED_FONTS_FALLBACK_COUNT,
+  SEED_FONTS_FALLBACK_BYTES,
+  formatEditionBreakdownLabel,
+  hydrateOoniStateFromSnapshot,
+};
 const SEED_TOTAL_ASSETS_FALLBACK_MB = "18.4";
 const memCache = new Map();
 
@@ -61,13 +76,6 @@ export function formatCanonLabel(rawLabel = "", uiLocale = "es") {
 
 export function resolvePdfLandingHref(langCode = "es") {
   return `pdf/${encodeURIComponent(String(langCode || "es").trim() || "es")}/`;
-}
-
-export function formatEditionBreakdownLabel({ completeBibles = SEED_FULL_BIBLES_COUNT, newTestaments = SEED_NEW_TESTAMENTS_COUNT, portions = SEED_PORTIONS_COUNT, totalPacks = SEED_PACKS_FALLBACK_COUNT } = {}, uiLocale = "es") {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const full = Number(completeBibles) || SEED_FULL_BIBLES_COUNT, nt = Number(newTestaments) || SEED_NEW_TESTAMENTS_COUNT, part = Number(portions) || SEED_PORTIONS_COUNT;
-  const total = Number(totalPacks) || full + nt + part;
-  return isEn ? `${full} Full Bibles · ${nt} NT · ${part} Portions (${total} editions)` : `${full} Biblias completas · ${nt} NT · ${part} Porciones (${total} ediciones)`;
 }
 
 export function formatFontsSummaryLabel({ fontsCount = SEED_FONTS_FALLBACK_COUNT, fontsBytes = SEED_FONTS_FALLBACK_BYTES } = {}, uiLocale = "es") {
@@ -122,27 +130,6 @@ export function listRegionalDiasporaZips(mirrorsDoc = null) {
   return Array.isArray(mirrorsDoc?.regional_zips) ? mirrorsDoc.regional_zips : [];
 }
 
-export function hydrateOoniStateFromSnapshot(state = {}, snapshotDoc = null, countryCode = "") {
-  const iso2 = String(countryCode || state?.countryIso2 || "").trim().toUpperCase().slice(0, 2);
-  if (!state || typeof state !== "object" || !snapshotDoc || typeof snapshotDoc !== "object" || String(snapshotDoc.status || "").toLowerCase() === "no_sample") {
-    const out = { regime: state?.empiricalRegime || "R1", ooniSeStatus: "uncertain_no_sample", preferLocalMirror: true };
-    if (state && typeof state === "object") { state.empiricalRegime = out.regime; state.ooniSeStatus = out.ooniSeStatus; state.preferLocalMirror = true; }
-    return out;
-  }
-  const countries = snapshotDoc.countries && typeof snapshotDoc.countries === "object" ? snapshotDoc.countries : {};
-  const hasExplicitCountry = Boolean(iso2 && countries[iso2]);
-  const isBlocked = Boolean(iso2 && Array.isArray(snapshotDoc.blocked_countries) && snapshotDoc.blocked_countries.map((c) => String(c || "").toUpperCase()).includes(iso2));
-  const policy = resolveCountryOoniBridgePolicy(snapshotDoc, iso2);
-  const seStatus = !hasExplicitCountry && !isBlocked && (!iso2 || (policy.ooniSeStatus === "ok" && !snapshotDoc.countries?.[iso2]))
-    ? "uncertain_no_sample" : policy.ooniSeStatus;
-  const preferLocalMirror = seStatus !== "ok";
-  state.empiricalRegime = policy.regime;
-  state.ooniSeStatus = seStatus;
-  state.preferLocalMirror = preferLocalMirror;
-  state.ooniReachabilitySnapshot = snapshotDoc;
-  return { regime: policy.regime, ooniSeStatus: seStatus, preferLocalMirror };
-}
-
 export async function hydrateReactiveMirrorAndOoniContext({ state = {}, baseUrl = "", fetchImpl = globalThis.fetch, countryCode = "", userInitiated = true } = {}) {
   const regimeNow = String(state?.empiricalRegime || "R1").trim().toUpperCase();
   if (!userInitiated && /^R[345]$/i.test(regimeNow)) {
@@ -160,12 +147,12 @@ export async function hydrateReactiveMirrorAndOoniContext({ state = {}, baseUrl 
   return { mirrorsDoc, snapshotDoc, ooni: hydrateOoniStateFromSnapshot(state, snapshotDoc, countryCode) };
 }
 
-/** Creates lazy editorial, workshop, census, and onomasticon catalog loaders. */
+/** Creates lazy editorial, workshop, and onomasticon catalog loaders for L1 reader. */
 export function createEditorialDataLoaders({ getJson, loadBytes, ensurePlayerWasmLoaded, decodeZstdFrameInPlayerWasm, STATUS, LANG_RE } = {}) {
   let hydratedRosettaIndex = null, hydratedPericopesAndGlosses = null, hydratedDiachronicAudit = null;
-  let hydratedEditorialProfiles = null, hydratedFieldWorkshopData = null, hydratedMasterCensusSummary = null;
-  let hydratedOfflinePacksCatalog = null, hydratedArchiveFullEditions = null, hydratedAnnotationIndexReport = null;
-  let hydratedBlindCalibrationReport = null, hydratedOnomasticonCatalog = null;
+  let hydratedEditorialProfiles = null, hydratedFieldWorkshopData = null;
+  let hydratedOfflinePacksCatalog = null, hydratedArchiveFullEditions = null;
+  let hydratedOnomasticonCatalog = null;
 
   const cachedJsonLoader = (path, assign) => async () => {
     const val = await getJson(path);
@@ -176,9 +163,6 @@ export function createEditorialDataLoaders({ getJson, loadBytes, ensurePlayerWas
   const loadPericopesAndGlosses = cachedJsonLoader("data/pericopes_and_glosses.json", (v) => { hydratedPericopesAndGlosses = v; });
   const loadDiachronicRegisterAudit = cachedJsonLoader("data/diachronic_register_es.json", (v) => { hydratedDiachronicAudit = v; });
   const loadEditorialProfiles = cachedJsonLoader("data/editorial_profiles.json", (v) => { hydratedEditorialProfiles = v; });
-  const loadMasterCensusSummary = cachedJsonLoader("data/master_census_summary.json", (v) => { hydratedMasterCensusSummary = v; });
-  const loadAnnotationIndexReport = cachedJsonLoader("data/annotation_index_report.json", (v) => { hydratedAnnotationIndexReport = v; });
-  const loadBlindCalibrationReport = cachedJsonLoader("data/blind_calibration_report.json", (v) => { hydratedBlindCalibrationReport = v; });
   const loadEditorialProvenance = () => getJson("data/editorial_provenance.json");
 
   async function loadFieldWorkshopData(lang = "stp") {
@@ -234,19 +218,16 @@ export function createEditorialDataLoaders({ getJson, loadBytes, ensurePlayerWas
 
   return {
     loadPhilologyRosettaIndex, loadPericopesAndGlosses, loadDiachronicRegisterAudit, loadEditorialProfiles,
-    loadEditorialProvenance, loadFieldWorkshopData, loadFieldWorkshopStpLexicon, loadMasterCensusSummary,
-    loadOfflinePacksCatalog, loadArchiveFullEditions, loadAnnotationIndexReport, loadBlindCalibrationReport,
+    loadEditorialProvenance, loadFieldWorkshopData, loadFieldWorkshopStpLexicon,
+    loadOfflinePacksCatalog, loadArchiveFullEditions,
     loadOnomasticonCatalog,
     getHydratedRosettaIndex: () => hydratedRosettaIndex,
     getHydratedPericopesAndGlosses: () => hydratedPericopesAndGlosses,
     getHydratedDiachronicAudit: () => hydratedDiachronicAudit,
     getHydratedEditorialProfiles: () => hydratedEditorialProfiles,
     getHydratedFieldWorkshopData: () => hydratedFieldWorkshopData,
-    getHydratedMasterCensusSummary: () => hydratedMasterCensusSummary,
     getHydratedOfflinePacksCatalog: () => hydratedOfflinePacksCatalog,
     getHydratedArchiveFullEditions: () => hydratedArchiveFullEditions,
-    getHydratedAnnotationIndexReport: () => hydratedAnnotationIndexReport,
-    getHydratedBlindCalibrationReport: () => hydratedBlindCalibrationReport,
     getHydratedOnomasticonCatalog: () => hydratedOnomasticonCatalog,
   };
 }

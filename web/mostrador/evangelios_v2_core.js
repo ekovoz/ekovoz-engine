@@ -363,7 +363,7 @@ export function renderEvangeliosReaderHtml(st) {
  let vv;
  if (st.offlineMissing || !st.verses?.length) {
   vv = `<aside class="e2bx" data-eva-empty="offline"><p>${t("offlineNotice", "—")}</p>`
-   + `<div class="e2h">${act("retry-load", t("retryBtn", "↻"), "e2p")}${act("back-shelf", bbk)}</div></aside>`;
+   + `<div class="e2h">${act("retry-load", t("loadReadingBtn", "Cargar"))}${act("back-shelf", bbk)}</div></aside>`;
  } else if (dG && st.diglossicFallback) {
   vv = `<p class="e2t" data-eva-notice="diglossic-fallback">${t("diglossicFallbackNotice", "—")}`
    + `</p>${pb(st.verses, st.lang, sc)}`;

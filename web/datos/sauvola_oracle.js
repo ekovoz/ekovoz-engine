@@ -1,5 +1,5 @@
-import { extractGlyphContoursWithWorkerWasm } from "../mostrador/dosis.js";
-import { formatSauvolaStepLabel } from "../mostrador/i18n.js";
+import { formatSauvolaStepLabel } from "../shared/primitives.js";
+import { extractGlyphContoursWithWorkerWasm } from "../shared/ekpack_codec.js";
 
 // ============================================================================
 // web/mostrador/sauvola_canvas_oracle.js — Oráculo Óptico Real Shafait-Sauvola + Kanungo + Gray 2×2 (SLICE-V2C-14)

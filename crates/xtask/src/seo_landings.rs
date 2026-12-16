@@ -368,12 +368,25 @@ pub(crate) fn collect_active_landing_specs(workspace_root: &Path) -> Result<Vec<
         let key_for_table = if !norm_iso.is_empty() { norm_iso } else { iso_lookup };
         let table_region = editorial_core::language_iso639_3_table::classify_by_iso639_3_primary_key(key_for_table).0.clamp(1, 12);
         let reg_region = reg_entry.map(|r| r.macro_region_id).unwrap_or(0);
-        let macro_region_id = if table_region != 12 {
+        let base_region_id = if table_region != 12 {
             table_region
         } else if (1..=11).contains(&reg_region) {
             reg_region
         } else {
             editorial_core::language_iso639_3_table::classify_by_iso639_3_primary_key(&iso3).0.clamp(1, 12)
+        };
+        let macro_region_id = match lang.to_ascii_lowercase().as_str() {
+            "ydd" | "yid" | "yi" => 4,
+            "twi" | "aka" | "tw" => 7,
+            "cug" => 8,
+            "tr" | "tur" | "uig" | "sce" | "uzn" | "kaz" | "kir" | "tuk" | "tgk" | "azj" | "kat" => 5,
+            _ => match iso3.to_ascii_lowercase().as_str() {
+                "ydd" | "yid" => 4,
+                "twi" | "aka" => 7,
+                "cug" => 8,
+                "tur" | "uig" | "sce" | "uzn" | "kaz" | "kir" | "tuk" | "tgk" | "azj" | "kat" => 5,
+                _ => base_region_id,
+            },
         };
         let autonym = reg_entry
             .map(|r| r.autonym.trim().to_string())

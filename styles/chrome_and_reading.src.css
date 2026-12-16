@@ -195,11 +195,6 @@
     font-size: calc(1rem * var(--bible-font-scale, 1));
   }
 
-  #evangeliosV2Host [data-eva-action="toggle-opts"],
-  #evangeliosV2Host .e2aa {
-    display: none;
-  }
-
   #bibleSovereignSection,
   #felicesSovereignSection,
   #evangeliosSovereignSection {
@@ -213,8 +208,6 @@
     border: var(--bd1);
     line-height: 1.55;
     min-height: 200px;
-    max-height: calc(100dvh - 265px);
-    overflow-y: auto;
     font-size: calc(1.06rem * var(--bible-font-scale, 1));
     text-align: left;
   }
@@ -829,9 +822,11 @@
     }
 
     .top-bar-row {
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       overflow: visible;
-      gap: .12rem;
+      row-gap: .2rem;
+      column-gap: .15rem;
+      min-height: 48px;
     }
 
     .top-bar-brand, #bibleMainHeading { display: none; }
@@ -878,7 +873,7 @@
     #moreWorkActionsPopover:not([hidden]) { top: auto; bottom: calc(100% + 6px); z-index: 110; }
     #sovereignWorkTabs>button, .language-region-pill-group>button { padding: .12rem .22rem; font-size: .66rem; white-space: nowrap; }
     .language-region-pill-group>button { flex-shrink: 0; }
-    #sovereignCorpusLangBtn { flex: 0 1 92px; max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
+    #sovereignCorpusLangBtn { flex: 0 1 auto; max-width: 100%; overflow: visible; text-overflow: clip; }
     #felicesDichaSelect, #felicesPlateSelect, #bibleBridgeLangSelect { width: 100%; max-width: 100%; }
     .focal-plate-frame { flex-direction: column; height: auto; aspect-ratio: auto; max-height: none; }
 
@@ -893,9 +888,8 @@
     }
 
     #sovereignTopBar {
-      padding: .06rem .2rem;
+      padding: .12rem .25rem;
       min-height: 48px;
-      max-height: 52px;
       margin-bottom: .1rem;
     }
 
@@ -1022,6 +1016,10 @@
   }
 
   @media (max-width:640px) {
+    .top-bar-frame>.top-bar-shell { flex: 1 1 0; min-width: 0; }
+    #sovereignWorkTabs, .top-bar-work-tabs { flex: 1 1 100%; max-width: 100%; justify-content: space-between; }
+    .language-region-pill-group { flex: 1 1 100%; justify-content: flex-start; }
+
     [data-mobile-layout="stacked-verse-pair"] {
       display: flex;
       flex-direction: column;

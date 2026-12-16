@@ -142,7 +142,8 @@ test("D1_R44_data_i18n_bijection_index_html_vs_18_catalogs", async () => {
   const report = verifyDataI18nCatalogBijection(html, catalogs);
   assert.ok(report.keys.length >= 100, `se esperaban >= 100 claves data-i18n, hay ${report.keys.length}`);
   assert.ok(report.keys.includes("share.btn.copyLink"));
-  assert.ok(report.keys.includes("study.subtab.calibrate"));
+  assert.ok(report.keys.includes("study.subtab.words"));
+  assert.ok(!report.keys.includes("study.subtab.calibrate"));
   assert.deepEqual(report.missingByLocale, {}, `claves data-i18n huérfanas: ${JSON.stringify(report.missingByLocale)}`);
   assert.equal(report.ok, true);
 });
@@ -436,8 +437,6 @@ test("SLICE_R8B_02_03_strata_nsm65_sentence_case_and_18_catalog_guided_reading_p
         "mostrador.step2.title",
         "mostrador.step2.placeholder",
         "corpus.search.placeholder",
-        "study.acc.ubs",
-        "study.acc.onomasticon",
         "study.acc.realia",
         "study.acc.tskFormulaic",
         "study.acc.orthography",
@@ -480,8 +479,8 @@ test("SLICE_R10_02: es.json has zero unintended EN copies and #quickLangFilterIn
   assert.equal(auditSingleOwnerContract('<div id="printFirstStageRibbon"></div>').ok, false);
 
   const { formatActiveCorpusBadgeText } = await import("../../web/mostrador/bridge_and_chapter.js");
-  assert.equal(formatActiveCorpusBadgeText("bn-BD", 38, "es", { activeWork: "felices" }), "বাংলা (BD) · 18 idiomas");
-  assert.equal(formatActiveCorpusBadgeText("bn-BD", 38, "en", { activeWork: "felices" }), "বাংলা (BD) · 18 languages");
+  assert.equal(formatActiveCorpusBadgeText("bn-BD", 38, "es", { activeWork: "felices" }), "বাংলা (BD) · 225+ idiomas");
+  assert.equal(formatActiveCorpusBadgeText("bn-BD", 38, "en", { activeWork: "felices" }), "বাংলা (BD) · 225+ languages");
   assert.equal(formatActiveCorpusBadgeText("es", 262, "es", { activeWork: "evangelios" }), "Español · 253 idiomas");
   assert.equal(formatActiveCorpusBadgeText("es", 262, "en", { activeWork: "evangelios" }), "Español · 253 languages");
   assert.equal(formatActiveCorpusBadgeText("es", 38, "es", { activeWork: "biblia", register: "clasica" }), "Español (1909) · 38 Biblias");

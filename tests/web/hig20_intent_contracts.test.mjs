@@ -338,7 +338,7 @@ test("SLICE_R9_02_04: jump-pill bars purged (DEB-R9-01), no nested <details>, an
   const opens = [...studySlice.matchAll(/<details\b/g)].length;
   const closes = [...studySlice.matchAll(/<\/details>/g)].length;
   assert.equal(opens, closes);
-  assert.ok(opens >= 3 && opens <= 6, "Expected flat <details> accordions in Study drawer");
+  assert.ok(opens >= 2 && opens <= 6, "Expected flat <details> accordions in Study drawer");
   const detailsBlocks = [...studySlice.matchAll(/<details\b[\s\S]*?<\/details>/g)];
   for (const [block] of detailsBlocks) {
     assert.equal((block.match(/<details\b/g) || []).length, 1, "No nested <details> allowed (depth <= 2)");
@@ -418,7 +418,11 @@ test("SLICE_EKO_EXIT_10_authenticity_sheet_isolated_and_honest_protonmail_status
   const provHtml = renderEditorialProvenanceCardHtml(null, "es", { includeBerneForm: false });
   assert.match(provHtml, /href="#autenticidad"/);
   assert.doesNotMatch(provHtml, /placeholder="Frase de autoría"/);
-  const provFormHtml = renderEditorialProvenanceCardHtml(null, "es", { includeBerneForm: true });
+  const provPendingHtml = renderEditorialProvenanceCardHtml(null, "es", { includeBerneForm: true });
+  assert.match(provPendingHtml, /id="bernePendingSealNotice"/);
+  assert.doesNotMatch(provPendingHtml, /placeholder="Frase de autoría"/);
+  const sealedFixture = { berne_article_15_3: { status: "sealed", creator_commitment_hash: "a".repeat(64) } };
+  const provFormHtml = renderEditorialProvenanceCardHtml(sealedFixture, "es", { includeBerneForm: true });
   assert.match(provFormHtml, /placeholder="Frase de autoría"/);
   assert.doesNotMatch(provFormHtml.split("<details")[0], /Berna 15\.3/);
   const sListeners = new Map();
@@ -1070,11 +1074,11 @@ test("INV-ERG-46: SW v81 precaches workshop_live_overlay.js, support_contact_mod
   assert.match(readText("web/mostrador/dosis.js"), /ekovoz_wasm_abi_version/);
 });
 
-test("INV-ERG-47: strict L1/L2 plane disjointness (22 CLI cmds + FORBIDDEN_L1_LEAK_TOKENS)", async () => {
+test("INV-ERG-47: strict L1/L2 plane disjointness (25 CLI cmds + FORBIDDEN_L1_LEAK_TOKENS)", async () => {
   const { FORBIDDEN_L1_LEAK_TOKENS } = await import("../../web/mostrador/boot.js");
   const { CLI_BRIDGE_SURFACE_MAP, DEEP_PROJECTION_SUBKEYS, L2_LAB_ROUTES } = await import("../../web/mostrador/boot.js");
   assert.ok(FORBIDDEN_L1_LEAK_TOKENS.includes("fountain_lt_probe_packets"));
-  assert.equal(Object.keys(CLI_BRIDGE_SURFACE_MAP).length, 22);
+  assert.equal(Object.keys(CLI_BRIDGE_SURFACE_MAP).length, 25);
   assert.ok(Array.isArray(DEEP_PROJECTION_SUBKEYS["editorial_profiles.json"]));
   assert.equal(L2_LAB_ROUTES.authenticity, "datos/#autenticidad");
 });
@@ -1335,9 +1339,10 @@ test("ORACLE 2: Lente ?layer=studio enruta sin modal cargo-cult y preserva carga
   assert.equal(resolveStudioTabFromSearch("?layer=studio&tab=observatory"), "observatory");
   assert.equal(normalizeStudioTab("exegesis"), "exegesis");
   assert.equal(normalizeStudioTab("workshop"), "workshop");
-  assert.equal(Object.keys(CLI_BRIDGE_SURFACE_MAP).length, 22);
+  assert.equal(Object.keys(CLI_BRIDGE_SURFACE_MAP).length, 25);
   assert.ok(CLI_BRIDGE_SURFACE_MAP.TriageInbox);
-  assert.ok(Array.isArray(DEEP_PROJECTION_SUBKEYS["annotation_index_report.json"]));
+  assert.equal(DEEP_PROJECTION_SUBKEYS["annotation_index_report.json"], undefined);
+  assert.equal(L2_LAB_ROUTES.exegesis, "datos/#estudio");
   assert.ok(["datos/#validador", "datos/#datosCascadeLadderDetails"].includes(L2_LAB_ROUTES.validator));
 });
 
@@ -1437,9 +1442,9 @@ test("ORACLE 7 (SLICE-MA-A01 Strangler-Fig): Bridge ExportEvangeliosV2, partici�
   const html = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
   const budget = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "budget_contract.json"), "utf8"));
 
-  // 1. Subcomando ExportEvangeliosV2 y los 22 comandos reales de ekovoz-cli en CLI_BRIDGE_SURFACE_MAP + [cli_bridge]
+  // 1. Subcomando ExportEvangeliosV2 y los 25 comandos reales de ekovoz-cli en CLI_BRIDGE_SURFACE_MAP + [cli_bridge]
   const { CLI_BRIDGE_SURFACE_MAP } = await import("../../web/mostrador/boot.js");
-  assert.equal(Object.keys(CLI_BRIDGE_SURFACE_MAP).length, 22);
+  assert.equal(Object.keys(CLI_BRIDGE_SURFACE_MAP).length, 25);
   assert.match(tomlTxt, /\[cli_bridge\][\s\S]*ExportEvangeliosV2/);
 
   // 2. Partición explícita de superficie: ui_surface vs research_surface vs engine_internal
@@ -1638,8 +1643,7 @@ test("SLICE_R10_05: Rosetta search sits above collapsed audit summary and PMI/OO
     loadStudyModule: async () => await import("../../web/mostrador/estudio.js"),
     navigate: () => { },
   });
-  const lastChild = staticHost.children[staticHost.children.length - 1];
-  assert.equal(lastChild.id, "rosettaCalibrationAuditDetails");
+  // SLICE-AHIG26A-13: L1 Study drawer keeps Rosetta explorer suppressed in L1 and delegates deep search to /datos/#estudio
   assert.equal(staticHost.children[1].id, "rosettaSearchInput");
 });
 
@@ -1689,7 +1693,10 @@ test("SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots,
   assert.match(consumerHtml, /href="datos\/\?work=biblia&amp;lang=es#autenticidad"|href="datos\/#autenticidad"/);
   assert.doesNotMatch(consumerHtml, /llms\.txt|downloads_manifest\.json|10\.5281\/zenodo\.ekovoz|Berna 15\.3|Frame 0/i);
 
-  const provHtml = renderEditorialProvenanceCardHtml(null, "es", { includeBerneForm: true });
+  const provPendingHtml = renderEditorialProvenanceCardHtml(null, "es", { includeBerneForm: true });
+  assert.match(provPendingHtml, /data-berne-commitment="pending_seal"/);
+  assert.doesNotMatch(provPendingHtml, /id="bernePreimageInput"/);
+  const provHtml = renderEditorialProvenanceCardHtml({ berne_article_15_3: { status: "sealed", creator_commitment_hash: expectedHex } }, "es", { includeBerneForm: true });
   assert.doesNotMatch(provHtml.split("<details")[0], /id="bernePreimageInput"|Berna 15\.3|OpenTimestamps/);
   assert.match(provHtml, /<details[^>]*id="berneForensicDetails"[^>]*data-forensic-berne="true"[^>]*>[\s\S]*id="bernePreimageInput"[\s\S]*id="btnVerifyBerneCommitment"[\s\S]*<\/details>/);
   assert.doesNotMatch(provHtml, /<details[^>]*id="berneForensicDetails"[^>]*\bopen\b/);
@@ -1771,8 +1778,8 @@ test("SLICE_EKO_HIG3_14: single-owner capability contracts pass and cloned ribbo
   assert.doesNotMatch(html, /id="btnStageRibbonShareOffline"/);
   assert.doesNotMatch(html, /id="shareProBovedaDetails"/);
   assert.match(html, /id="shareAuthenticityUnifiedCard"[^>]*data-unified-authenticity-card="true"/);
-  assert.ok(Array.isArray(DEEP_PROJECTION_SUBKEYS["blind_calibration_report.json"]));
-  assert.equal(Object.keys(CLI_BRIDGE_SURFACE_MAP).length, 22);
+  assert.equal(DEEP_PROJECTION_SUBKEYS["blind_calibration_report.json"], undefined);
+  assert.equal(Object.keys(CLI_BRIDGE_SURFACE_MAP).length, 25);
   assert.ok(FORBIDDEN_L1_LEAK_TOKENS.includes("fountain_lt_probe_packets"));
   assert.ok(FORBIDDEN_L1_LEAK_TOKENS.includes("ubsicap"));
   assert.ok(FORBIDDEN_L1_LEAK_TOKENS.includes("13 web + 2 campo"));
@@ -1844,8 +1851,8 @@ test("SLICE_V3HIG_16: human_labels y i18n es/en libres de fugas superficiales IN
 
   const es = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "web/i18n/es.json"), "utf8")).messages;
   const en = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "web/i18n/en.json"), "utf8")).messages;
-  assert.doesNotMatch(es["rosetta.filter.all"], /\btokens?\b/i);
-  assert.doesNotMatch(en["rosetta.filter.all"], /\btokens?\b/i);
+  assert.equal(es["rosetta.filter.all"], undefined, "L2 Rosetta filter key pruned cleanly from L1 i18n");
+  assert.equal(en["rosetta.filter.all"], undefined, "L2 Rosetta filter key pruned cleanly from L1 i18n");
   assert.doesNotMatch(es["study.acc.realia"], /\bNSM-65\b/i);
   assert.doesNotMatch(en["study.acc.realia"], /\bNSM-65\b/i);
 });
@@ -1860,7 +1867,7 @@ test("SLICE_EKO_EXIT_14_15: Study contextual drawer mounts 3 subtabs without exc
     targetDoc: {},
     loadStudyModule: async () => mod,
   });
-  assert.equal(studyPanel.attrs["data-study-contextual-tabs"], "3");
+  assert.equal(studyPanel.attrs["data-study-contextual-tabs"], "2");
 });
 
 test("SLICE_EKO_HIG8_08: Spanish orthographic syllabifier respects hiatus/diphthongs without breaking CJK/Indic/Semitic", async () => {
@@ -1973,7 +1980,7 @@ test("SLICE_EKO_HIG10_16: Persecution print funnel <15s, Class-C stealth, SVG du
   assert.doesNotMatch(supportSrc, /ProtonMail/);
   assert.doesNotMatch(authLabSrc, /ProtonMail/);
   assert.doesNotMatch(authLabSrc, /OpticalABI|CoreScore|Fonts28|CRDT WAL/);
-  assert.equal((datosIndexSrc.match(/<details\b[^>]*class="[^"]*\br9-stratum-accordion\b/g) || []).length, 6, "/datos/ must have strictly 6 top-level accordions");
+  assert.equal((datosIndexSrc.match(/<details\b[^>]*class="[^"]*\br9-stratum-accordion\b/g) || []).length, 7, "/datos/ must have strictly 7 top-level accordions (including #datosEstudioDetails)");
   const catalogSrc = fs.readFileSync(path.join(REPO_ROOT, "crates/xtask/src/web_data/catalog_builder.rs"), "utf8");
   assert.match(catalogSrc, /"books_count":\s*(?:books_count|entry\.expected_books)/);
 });
@@ -2032,8 +2039,8 @@ test("SLICE_EKO_HIG12_CLOSURE_01_workspace_bidi_and_pro_boards", async () => {
   assert.equal(typeof hydrateCalibrationLabSlot, "function");
   assert.ok(diachronicJson.corpus_summary && Number(censusJson.total_living_languages) === 7164);
 
-  // 5. Study viewmodel semantic <dl> upgrade
-  const { summarizeAnnotationIndexTotals, summarizeDiachronicAndBlindCalibration } = await import("../../web/mostrador/estudio.js");
+  // 5. Study viewmodel semantic <dl> upgrade (moved cleanly to L2 validator_and_census_lab.js)
+  const { summarizeAnnotationIndexTotals, summarizeDiachronicAndBlindCalibration } = await import("../../web/datos/validator_and_census_lab.js");
   const totSummary = summarizeAnnotationIndexTotals(annotationJson, "es");
   assert.match(totSummary.html, /<dl id="studyAnnotationTotalsBox" class="ek-specs-dl/);
   const calSummary = summarizeDiachronicAndBlindCalibration({ corpusSummary: diachronicJson.corpus_summary, blindReport: blindJson, uiLocale: "es" });
@@ -2503,7 +2510,9 @@ test("SLICE_EKO_RC22_felices_cover_mobile_48px_and_hig_switch_contrast", () => {
   assert.match(ctrl, /data-work-context/);
   assert.match(css, /\.focal-plate-frame\[data-plate-cover="true"\] img\{/);
   assert.match(css, /\.language-region-pill-group>button\{[^}]*flex-shrink:0/);
-  assert.match(css, /#sovereignCorpusLangBtn\{flex:0 1 92px;max-width:96px/);
+  assert.match(css, /#sovereignCorpusLangBtn\{flex:0 1 auto;max-width:100%/);
+  assert.doesNotMatch(css, /\.bible-verse-viewport\{[^}]*max-height:calc\(100dvh - 265px\)/);
+  assert.doesNotMatch(css, /#evangeliosV2Host \.e2aa\{display:none/);
   assert.match(css, /\.hig-switch\{[^}]*padding:0;overflow:hidden/);
 });
 

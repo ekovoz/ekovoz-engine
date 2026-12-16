@@ -691,6 +691,7 @@ test("SLICE-HIG17B-06: zero-typing 3-layer funnel and no wildcard Oceania fallba
   assert.equal(funnel.requiresTyping, false);
   assert.ok(funnel.layer0LocalShelf.length >= 2);
   assert.equal(funnel.layer1MacroRegions.length, 12);
+  assert.ok(funnel.layer2WorkLanguages.length <= 12, "b in [6, 12] ceiling must cap layer2WorkLanguages");
   assert.equal(funnel.censusHref, "datos/#censo");
   assert.ok(funnel.layer2WorkLanguages.some((l) => l.code === "es" || l.code === "en"));
 });
@@ -1092,7 +1093,8 @@ test("SLICE_V3HIG_10B: contextual country Noah's Ark card lives in census_geo_ex
   assert.match(cardHtml, /datos\/\?territory=EG&amp;ui=es#cobertura/);
 
   const indexHtml = fs.readFileSync(path.join(REPO_ROOT, "web/index.html"), "utf8");
-  assert.match(indexHtml, /id="linkOpenCensusFromFunnel"[^>]*href="datos\/#censo"/);
+  assert.match(indexHtml, /id="linkMoreDataPortal"[^>]*href="datos\/"/);
+  assert.doesNotMatch(indexHtml, /id="linkOpenCensusFromFunnel"/);
   assert.doesNotMatch(indexHtml, /id="bibleGeoFunnel"/);
   assert.doesNotMatch(indexHtml, /id="corpusCountryContextCard"/);
 });

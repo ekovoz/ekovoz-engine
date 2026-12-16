@@ -799,4 +799,11 @@ test("S_C77C_08_10_multi_channel_ooni_zips_freshness_and_top20_bridge_table", ()
   assert.match(md, /Top-20 `Tier 1` Sin Suministro/);
   assert.match(md, /Ekovoz ↔ ScriptureEarth/);
 });
+
+test("SLICE_AHIG26B_B3_workshop_clean_subtab_numbering_without_jargon", async () => {
+  const { IMPROVE_I18N_FALLBACKS, IMPROVE_I18N_FALLBACKS_ES } = await import("../../web/mostrador/mejorar.js");
+  assert.notEqual(IMPROVE_I18N_FALLBACKS_ES["workshop.subtab.ladder"], IMPROVE_I18N_FALLBACKS_ES["workshop.subtab.audit"]);
+  assert.doesNotMatch(IMPROVE_I18N_FALLBACKS_ES["workshop.subtab.ladder"], /^2\./);
+  assert.doesNotMatch(IMPROVE_I18N_FALLBACKS["workshop.subtab.ladder"], /^2\./);
+});
 }

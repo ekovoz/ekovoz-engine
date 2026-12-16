@@ -700,4 +700,32 @@ test("SLICE_EKO_HIG11_02: virtual mount serves web/, /packs/, /dist/ with strict
     await dev.close();
   }
 });
+
+test("SLICE_AHIG26B_B1: mobile 360px header wrap, 0 double scroll, Delgado landmarks, lazy scroll & conditional ortho", async () => {
+  const { renderChapterPreviewHtml, syncOrthographyPillsVisibilityInDom } = await import("../../web/mostrador/bridge_and_chapter.js");
+  const cvSrc = fs.readFileSync(path.join(EKOVOZ_ROOT, "web", "mostrador", "chapter_viewport_and_bridge.js"), "utf8");
+  assert.doesNotMatch(cvSrc, /viewport\.offsetTop/, "cold offsetTop forced reflow must be replaced with lazy IntersectionObserver");
+  assert.match(cvSrc, /IntersectionObserver/);
+
+  const verses = {};
+  for (let i = 1; i <= 18; i++) verses[String(i)] = `Verso de prueba numero ${i}.`;
+  const chapterHtml = renderChapterPreviewHtml("GEN", 1, "es", { verses }, null, {
+    pericopeBreaks: [
+      { verse: 5, kind: "setumah" },
+      { verse: 10, kind: "petuhah" },
+      { verse: 14, kind: "setumah" },
+    ],
+  });
+  assert.match(chapterHtml, /data-page-landmark="p2"/, "Delgado page landmark divider rendered for long chapters");
+
+  const mkPill = () => ({ hidden: false, attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); }, removeAttribute(k) { delete this.attrs[k]; } });
+  const container = { hidden: false, attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); } };
+  const map = { bibleOrthographyPills: container, btnOrthoInali: mkPill(), btnOrthoTradicional: mkPill(), btnOrthoFonetica: mkPill(), btnOrthoBnBd: mkPill(), btnOrthoBnIn: mkPill(), btnOrthoArbTashkeel: mkPill(), btnOrthoUznCyrl: mkPill(), btnOrthoTzmTfng: mkPill() };
+  syncOrthographyPillsVisibilityInDom({ state: { lang: "es", orthographyProfile: "" }, targetDoc: map, getEl: (id) => map[id] || null });
+  assert.equal(container.hidden, true);
+  assert.equal(container.attrs["data-ortho-count"], "0");
+  syncOrthographyPillsVisibilityInDom({ state: { lang: "stp", orthographyProfile: "INALI_2018" }, targetDoc: map, getEl: (id) => map[id] || null });
+  assert.equal(container.hidden, false);
+  assert.equal(container.attrs["data-ortho-count"], "3");
+});
 }

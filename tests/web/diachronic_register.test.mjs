@@ -105,7 +105,7 @@ test("SLICE_EKO_V2E_10_drawer_share_uses_mejorar_barrel_and_projects_pericope_co
     "DEBRIS-V2E-06: drawer_share.js imports from barrel ./mejorar.js",
   );
   assert.equal(
-    provenanceSrc.includes('from "../mostrador/mejorar.js"') || provenanceSrc.includes('from "../mostrador/mejorar_locks_pda.js"'),
+    provenanceSrc.includes('from "../shared/editorial_locks.js"'),
     true,
   );
 
@@ -143,15 +143,18 @@ test("SLICE_EKO_V2F_09_10_diachronic_register_es_json_262_igc_rules_and_bicanoni
   assert.ok(diachronicJson.pericope_receipts_compact.length >= 1500);
 });
 
-test("SLICE_EKO_HIG3_07: thermometer and open WFST accordion precede Rosetta explorer above the fold", async () => {
+test("SLICE_EKO_HIG3_07: L2 analytical study panels live in /datos/#estudio and L1 Study keeps concise WFST accordion", async () => {
   const fs = await import("node:fs");
   const indexPath = new URL("../../web/index.html", import.meta.url);
   const html = fs.readFileSync(indexPath, "utf8");
-  const thermoIdx = html.indexOf('id="bibleAnalyticalThermometerPanel"');
   const wfstIdx = html.indexOf('id="studyOrthographyAccordion"');
-  const rosettaIdx = html.indexOf('id="philologyRosettaStaticHost"');
-  assert.ok(thermoIdx > 0 && wfstIdx > thermoIdx && rosettaIdx > wfstIdx);
+  assert.ok(wfstIdx > 0);
+  assert.doesNotMatch(html, /id="bibleAnalyticalThermometerPanel"/);
+  assert.doesNotMatch(html, /id="philologyRosettaStaticHost"/);
   assert.doesNotMatch(html, /id="studyOrthographyAccordion"[^>]*\bopen\b/);
+  const labSrc = fs.readFileSync(new URL("../../web/datos/validator_and_census_lab.js", import.meta.url), "utf8");
+  assert.match(labSrc, /id="bibleAnalyticalThermometerPanel"/);
+  assert.match(labSrc, /id="rosettaSearchInput"/);
 });
 }
 
@@ -250,7 +253,8 @@ test("SLICE-HIG17B-06 / OPT-B08: Passive register indicator prevents mode confus
   assert.ok(regSelIdx > appPopStart && regSelIdx < langDialogStart, "#bibleRegisterSelector debe residir dentro de #appearancePopover (Aa)");
   assert.ok(orthoIdx > appPopStart && orthoIdx < langDialogStart, "#bibleOrthographyPills debe residir dentro de #appearancePopover (Aa)");
   assert.match(html, /<span[^>]*id="activeRegisterModeBadge"[^>]*passive-register-indicator/);
-  assert.match(html, /id="linkOpenCensusFromFunnel"[^>]*href="datos\/#censo"/);
+  assert.match(html, /id="linkMoreDataPortal"[^>]*href="datos\/"/);
+  assert.doesNotMatch(html, /id="linkOpenCensusFromFunnel"/);
   assert.doesNotMatch(html, /Biblias listas \(100\)|Biblias verificadas \(100\)|"100 Verified Bibles/);
 });
 

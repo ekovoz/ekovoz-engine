@@ -973,7 +973,7 @@ test("SLICE_EKO_RC10: study pro summary hides chrF++/AoA/MDD", async () => {
 
 test("SLICE_HIG4_B02: Study drawer projects strictly 1 active stratum panel at a time (ERG-EKOVOZ-007)", async () => {
   const { hydrateStudyDrawerPanel } = await import("../../web/mostrador/drawer_print.js");
-  const stratumIds = ["studyTskFormulaicAccordion", "studyOnomasticonAccordion", "studyUbsAccordion", "studyRealiaAccordion"];
+  const stratumIds = ["studyTskFormulaicAccordion", "studyRealiaAccordion"];
   const panels = new Map(stratumIds.map((id) => [id, { id, hidden: false, open: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }]));
   const leipzigHost = { innerHTML: "", attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, querySelectorAll: () => [], addEventListener() {} };
   panels.set("leipzig14ColStratumAction", leipzigHost);
@@ -1570,5 +1570,12 @@ test("SLICE_H17A_17: bindTopLayerDialogInspector enforces Escape/backdrop & <= 8
   assert.equal(ctl.isOpen(), false);
   assert.equal(triggerFocused, true);
   assert.equal(enforceAccordionDisclosureBudget(dialogEl, 8) <= 8, true);
+});
+
+test("SLICE_AHIG26B_B3_study_drawer_2_tabs_without_calibrate_or_diachronic_sw", async () => {
+  const { HAREL_STUDY_SUBTABS } = await import("../../web/mostrador/drawer_study.js");
+  assert.deepEqual(HAREL_STUDY_SUBTABS, ["words", "rosetta"]);
+  const swCoreSrc = fs.readFileSync(path.join(REPO_ROOT, "web", "mostrador", "sw_routing_core.js"), "utf8");
+  assert.doesNotMatch(swCoreSrc, /diachronic_register_es\.json/);
 });
 }

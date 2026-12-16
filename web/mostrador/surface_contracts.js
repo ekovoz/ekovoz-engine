@@ -9,8 +9,6 @@
  * Cada selector debe existir físicamente en `web/index.html` y ser descendiente estricto de `scopeRoot`.
  */
 export const MOSTRADOR_DOM_SCOPE_CONTRACTS = [
-  { id: "rosettaSearchInput", intent: "study", selector: "#rosettaSearchInput", scopeRoot: "#bibleEasyDrawerPanel" },
-  { id: "rosettaExplorerResultsRows", intent: "study", selector: "#rosettaExplorerResultsRows", scopeRoot: "#bibleEasyDrawerPanel" },
   { id: "socraticElicitorContainer", intent: "workshop", selector: "#socraticElicitorContainer", scopeRoot: "#bibleFieldWorkshopSheet" },
   { id: "cascadeImpactPreviewList", intent: "workshop", selector: "#cascadeImpactPreviewList", scopeRoot: "#bibleFieldWorkshopSheet" },
   { id: "tallerArtifactsCatalog", intent: "workshop", selector: "#tallerArtifactsCatalog", scopeRoot: "#bibleFieldWorkshopSheet" },
@@ -19,9 +17,8 @@ export const MOSTRADOR_DOM_SCOPE_CONTRACTS = [
 ];
 
 /**
- * Esquema declarativo de Triple Clausura de Proveniencia (`D1-A+` / `D1-B++`..`D4-B++` / `ARB-EKOVOZ-61` / `GOLD-647`):
- * Asocia cada uno de los 8 artefactos compilados por `xtask build-web-data` con sus claves requeridas y los
- * selectores DOM donde deben proyectarse en la superficie activa (0 banderas `allowDynamicInCorpus`).
+ * Esquema declarativo de Triple Clausura de Proveniencia (`D1-A+` / `L1 ⊥ L2`):
+ * Asocia artefactos L1 compilados por `xtask` con sus claves requeridas y selectores DOM L1 activos.
  */
 export const ARTIFACT_PROJECTION_SCHEMA = [
   {
@@ -37,49 +34,6 @@ export const ARTIFACT_PROJECTION_SCHEMA = [
     ],
     targetSelectors: ["#bibleEasyDrawer", "#bibleChapterPericopesRibbon"],
     domSlots: ["#bibleEasyDrawer", "#bibleChapterPericopesRibbon"],
-  },
-  {
-    intent: "workshop",
-    artifact: "web/data/elicitation_ladder_250.json",
-    requiredKeys: [
-      "estimated_native_speaker_hours",
-      "floor_1_sentence_spec",
-      "items",
-      "reference_tier1",
-      "single_sentence_unlocked_floor",
-      "tier3a_continuums",
-      "total_sentences",
-    ],
-    targetSelectors: ["#bibleFieldWorkshopSheet", "#tallerArtifactsDynamicList"],
-    domSlots: ["#bibleFieldWorkshopSheet", "#tallerArtifactsDynamicList"],
-  },
-  {
-    intent: "workshop",
-    artifact: "web/data/field_workshop_stp.json",
-    requiredKeys: [
-      "canonical_5_ot_translation_waves",
-      "external_audit_8_locks",
-      "key_terms_glossary",
-      "sister_works_cascade_sync",
-      "stp_ot_lexicon_600",
-      "stp_vso_classifier_phrase",
-      "strong_concordance_counts",
-      "taller_cc0_artifacts",
-      "top_uncertainty_queue",
-      "typology_rule",
-    ],
-    targetSelectors: [
-      "#socraticElicitorContainer",
-      "#cascadeImpactPreviewList",
-      "#tallerArtifactsDynamicList",
-      "#tallerArtifactsCatalog",
-    ],
-    domSlots: [
-      "#socraticElicitorContainer",
-      "#cascadeImpactPreviewList",
-      "#tallerArtifactsDynamicList",
-      "#tallerArtifactsCatalog",
-    ],
   },
   {
     intent: "read",
@@ -117,8 +71,8 @@ export const ARTIFACT_PROJECTION_SCHEMA = [
       "verse_specific_tsk_echoes",
       "versification_eng_org",
     ],
-    targetSelectors: ["#rosettaSearchInput", "#rosettaExplorerResultsRows", "#bibleEasyDrawer"],
-    domSlots: ["#rosettaSearchInput", "#rosettaExplorerResultsRows", "#bibleEasyDrawer"],
+    targetSelectors: ["#bibleEasyDrawer"],
+    domSlots: ["#bibleEasyDrawer"],
   },
   {
     intent: "study",
@@ -133,8 +87,8 @@ export const ARTIFACT_PROJECTION_SCHEMA = [
       "tier3_postverbal_enclitics",
       "total_verses_audited",
     ],
-    targetSelectors: ["#bibleAnalyticalThermometerPanel", "#diachronicSubstitutionsDetails"],
-    domSlots: ["#bibleAnalyticalThermometerPanel", "#diachronicSubstitutionsDetails"],
+    targetSelectors: ["#bibleEasyDrawer"],
+    domSlots: ["#bibleEasyDrawer"],
   },
   {
     intent: "share",
@@ -142,38 +96,6 @@ export const ARTIFACT_PROJECTION_SCHEMA = [
     requiredKeys: ["modules"],
     targetSelectors: ["#editorialAuditStatusPanel"],
     domSlots: ["#editorialAuditStatusPanel"],
-  },
-  {
-    intent: "study",
-    artifact: "web/data/annotation_index_report.json",
-    requiredKeys: [
-      "index_sha256",
-      "ratios",
-      "residuals_by_kind",
-      "residuals_sha256",
-      "sources",
-      "thresholds",
-      "totals",
-    ],
-    targetSelectors: ["#bibleAnalyticalThermometerPanel", "#wfstAndScriptioContinuaHost"],
-    domSlots: ["#bibleAnalyticalThermometerPanel", "#wfstAndScriptioContinuaHost"],
-  },
-  {
-    intent: "study",
-    artifact: "web/data/blind_calibration_report.json",
-    requiredKeys: [
-      "book_usfm",
-      "char_f2",
-      "chrf_plus_plus",
-      "lang_code",
-      "length_ratio_gale_church",
-      "macro_family",
-      "mattr_50",
-      "passes_release_gate",
-      "word_f2",
-    ],
-    targetSelectors: ["#bibleAnalyticalThermometerPanel", "#wfstAndScriptioContinuaHost"],
-    domSlots: ["#bibleAnalyticalThermometerPanel", "#wfstAndScriptioContinuaHost"],
   },
   {
     intent: "read",
@@ -188,21 +110,6 @@ export const ARTIFACT_PROJECTION_SCHEMA = [
     ],
     targetSelectors: ["#bibleSelectBook", "#bibleVerifiedCorpusPills"],
     domSlots: ["#bibleSelectBook", "#bibleVerifiedCorpusPills"],
-  },
-  {
-    intent: "share",
-    artifact: "web/data/master_census_summary.json",
-    requiredKeys: [
-      "canonical_books",
-      "canonical_chapters",
-      "canonical_verses",
-      "canonical_blocks",
-      "macro_regions_12",
-      "stp_ledger_summary",
-      "total_living_languages",
-    ],
-    targetSelectors: ["#bibleShareAndAuditSheet", "#editorialAuditStatusPanel"],
-    domSlots: ["#bibleShareAndAuditSheet", "#editorialAuditStatusPanel"],
   },
   {
     intent: "share",
@@ -388,7 +295,7 @@ export const SINGLE_OWNER_CAPABILITY_CONTRACTS = Object.freeze({
   study_philology_roots: {
     canonicalOwner: "#bibleEasyDrawerPanel",
     forbiddenDuplicateSelectors: [],
-    requiredSurfaceIds: ["#wfstAndScriptioContinuaHost", "#bibleAnalyticalThermometerPanel"],
+    requiredSurfaceIds: ["#wfstAndScriptioContinuaHost"],
   },
   share_portability_research: {
     canonicalOwner: "#vaultStorageManagerHost",

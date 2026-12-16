@@ -717,7 +717,7 @@ export function bindCorpusPolyglotAndUiPreferences({
     const tierBar = getEl("corpusTierFilterBar", targetDoc);
     const verifiedInput = getEl("verifiedBiblesFilterInput", targetDoc);
     if (tierBar) tierBar.hidden = isSisterWork;
-    if (verifiedInput) verifiedInput.hidden = isSisterWork;
+    if (verifiedInput) verifiedInput.hidden = false;
     if (isSisterWork && typeof targetDoc?.createElement === "function") {
       const existing = new Set(
         Array.from(bar.querySelectorAll?.(`[data-work-scope="${w}"]`) || [])
@@ -726,7 +726,7 @@ export function bindCorpusPolyglotAndUiPreferences({
       );
       if (existing.size === 0) {
         const dynamicLangs = Array.isArray(hydratedPacksCache) && hydratedPacksCache.length > 0
-          ? hydratedPacksCache.slice(0, w === "evangelios" ? 24 : 18).map((p) => [p.lang, resolveVerifiedPackLabel(p).label])
+          ? hydratedPacksCache.slice(0, 12).map((p) => [p.lang, resolveVerifiedPackLabel(p).label])
           : [["es", "Español"], ["en", "English"], ["fr", "Français"], ["pt", "Português"]];
         for (const [code, label] of dynamicLangs) {
           if (!code || existing.has(code)) continue;

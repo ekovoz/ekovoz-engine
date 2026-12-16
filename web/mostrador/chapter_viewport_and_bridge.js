@@ -659,6 +659,35 @@ export function computeViewportRenderSignature(state, effectiveLang) {
 // Pórtico Oral WASM) y dispensación de Dosis 1/2/3 extraída de web/mostrador.js (GOLD-696).
 // ============================================================================
 
+function scrollSelectedVerseIntoViewLazy(selectedEl) {
+  if (!selectedEl || typeof selectedEl.scrollIntoView !== "function") return;
+  const scrollSafe = () => {
+    try {
+      selectedEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+    } catch {
+      selectedEl.scrollIntoView();
+    }
+  };
+  if (typeof globalThis.IntersectionObserver === "function") {
+    try {
+      const io = new globalThis.IntersectionObserver(
+        (entries) => {
+          io.disconnect();
+          if (entries.some((e) => !e.isIntersecting)) {
+            scrollSafe();
+          }
+        },
+        { rootMargin: "-64px 0px -60px 0px", threshold: 0.1 },
+      );
+      io.observe(selectedEl);
+      return;
+    } catch {
+      // Fallback for synthetic DOM elements unsupported by native IntersectionObserver
+    }
+  }
+  scrollSafe();
+}
+
 export function renderMostradorViewportFromState({
   state,
   dataLayer,
@@ -801,16 +830,7 @@ export function renderMostradorViewportFromState({
   if (typeof viewport.querySelector === "function") {
     const selectedEl = viewport.querySelector(".mostrador-verse.is-selected");
     if (selectedEl) {
-      if (typeof selectedEl.offsetTop === "number" && typeof viewport.offsetTop === "number") {
-        const relTop = Math.max(0, selectedEl.offsetTop - viewport.offsetTop - 48);
-        viewport.scrollTop = relTop;
-      } else if (typeof selectedEl.scrollIntoView === "function") {
-        try {
-          selectedEl.scrollIntoView({ block: "nearest", inline: "nearest" });
-        } catch {
-          selectedEl.scrollIntoView();
-        }
-      }
+      scrollSelectedVerseIntoViewLazy(selectedEl);
     }
   }
 

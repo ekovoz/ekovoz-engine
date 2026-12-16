@@ -1,14 +1,14 @@
-import { escapeHtml } from "../mostrador/bridge_and_chapter.js";
-import { hydrateOoniStateFromSnapshot, loadOoniReachabilitySnapshot } from "../mostrador/data_layer_catalog.js";
+import { escapeHtml } from "../shared/primitives.js";
 import {
   GEOGRAPHIC_MACRO_REGIONS,
   buildZeroTyping3LayerFunnel,
+  hydrateOoniStateFromSnapshot,
   indexRegionShards,
   listCountriesInRegion,
   listLanguagesInCountry,
   listLanguagesWindow,
   resolveMacroRegionId,
-} from "../mostrador/lang_funnel.js";
+} from "../shared/lang_geo_core.js";
 
 // ============================================================================
 // web/datos/census_geo_explorer.js — Explorador Geográfico SIL (7,164 Lenguas)
@@ -190,7 +190,12 @@ export function mountCensusGeoExplorer({
       state._countryContextPromise = Promise.all([
         loadJsonSafe("data/country_noahs_ark.json"),
         loadJsonSafe("data/open_licensing_targets.json"),
-        state.ooniReachabilitySnapshot ? Promise.resolve(state.ooniReachabilitySnapshot) : loadOoniReachabilitySnapshot().catch(() => null),
+        state.ooniReachabilitySnapshot
+          ? Promise.resolve(state.ooniReachabilitySnapshot)
+          : (typeof dataLayer?.loadOoniReachability === "function"
+              ? dataLayer.loadOoniReachability()
+              : loadJsonSafe("data/ooni_reachability_snapshot.json")
+            ).catch(() => null),
       ]).then(([noahsDoc, ndDoc, ooniSnap]) => {
         state._countryContextCache = {
           countries: Array.isArray(noahsDoc?.countries) ? noahsDoc.countries : [],

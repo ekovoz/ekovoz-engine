@@ -1,4 +1,5 @@
 pub mod build_annotation_index;
+pub mod cmd_verify_and_clean;
 pub mod compile_evangelios_v2;
 pub mod dag_pipeline;
 pub mod direct_pdfs_and_og;
@@ -22,6 +23,7 @@ pub mod seo_origin;
 pub mod seo_portal_theme;
 pub mod seo_work_landings_html;
 pub mod sitemap;
+pub mod surface_ssot;
 pub mod traceability;
 pub mod traceability_ast_checks;
 pub mod traffic;

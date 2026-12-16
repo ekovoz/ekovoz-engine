@@ -100,11 +100,45 @@ export function createEkovozDevServer({ projectRoot, port = 8080 } = {}) {
     const ext = path.extname(filePath).toLowerCase();
     const mime = MIME_BY_EXT[ext] || "application/octet-stream";
     const stat = fs.statSync(filePath);
-    res.writeHead(200, {
+    const total = stat.size;
+    const baseHeaders = {
       "Content-Type": mime,
-      "Content-Length": stat.size,
+      "Accept-Ranges": "bytes",
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
+    };
+    const rangeHeader = typeof req.headers?.range === "string" ? req.headers.range.trim() : "";
+    if (rangeHeader && total > 0) {
+      const m = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader);
+      if (!m || (!m[1] && !m[2])) {
+        res.writeHead(416, { ...baseHeaders, "Content-Range": `bytes */${total}`, "Content-Length": 0 });
+        res.end();
+        return;
+      }
+      let start = m[1] ? Number.parseInt(m[1], 10) : Math.max(0, total - Number.parseInt(m[2], 10));
+      let end = m[1] && m[2] ? Number.parseInt(m[2], 10) : total - 1;
+      if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= total || end < start) {
+        res.writeHead(416, { ...baseHeaders, "Content-Range": `bytes */${total}`, "Content-Length": 0 });
+        res.end();
+        return;
+      }
+      end = Math.min(end, total - 1);
+      const chunkLen = end - start + 1;
+      res.writeHead(206, {
+        ...baseHeaders,
+        "Content-Range": `bytes ${start}-${end}/${total}`,
+        "Content-Length": chunkLen,
+      });
+      if (req.method === "HEAD") {
+        res.end();
+        return;
+      }
+      fs.createReadStream(filePath, { start, end }).pipe(res);
+      return;
+    }
+    res.writeHead(200, {
+      ...baseHeaders,
+      "Content-Length": total,
     });
     if (req.method === "HEAD") {
       res.end();

@@ -1,7 +1,6 @@
-import { escapeHtml, svgIcon } from "../mostrador/bridge_and_chapter.js";
-import { renderBranchAndTypologyInspectorHtml } from "../mostrador/dosis_editions_catalog.js";
-import { formatSauvolaStepLabel } from "../mostrador/i18n.js";
-import { dispatchGlyphContoursWorkerRpc } from "../mostrador/print_guide_and_imposition.js";
+import { escapeHtml, formatSauvolaStepLabel, svgIcon } from "../shared/primitives.js";
+import { dispatchGlyphContoursWorkerRpc } from "../shared/ekpack_codec.js";
+import { renderBranchAndTypologyInspectorHtml } from "../shared/typology_inspector.js";
 import {
   evaluateOpticalSauvolaPhotocopyOracle,
   filterEphemeralSubpixelIslands1px,
