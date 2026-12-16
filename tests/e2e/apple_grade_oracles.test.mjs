@@ -86,6 +86,12 @@ test("Oracle 2 (Aislamiento L1/L2 & Proveedor Limpio): 0 fugas datos->mostrador 
   const l2Html = readUtf8("web/datos/index.html");
   assert.doesNotMatch(l1Html, /inputVerifyLocalEkpack|verifyEkpackOutput/);
   assert.match(l2Html, /id="datosEstudioDetails"/);
+
+  const deployPs1 = readUtf8("deploy_web.ps1");
+  assert.match(deployPs1, /"shared"/, "deploy_web.ps1 debe espejar web/shared/ en portal publico");
+  for (const dir of ["mostrador", "shared", "datos", "i18n", "data", "wasm", "assets"]) {
+    assert.match(deployPs1, new RegExp(`"${dir}"`), `deploy_web.ps1 debe incluir carpeta /${dir}/ de SHELL_CORE_ASSETS`);
+  }
 });
 
 test("Oracle 3 (Felices 225+ & Embudo <= 12 & Evangelios sin Reintentar en frio)", () => {
