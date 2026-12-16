@@ -3152,8 +3152,8 @@ test("R41 (D1-R41..D10-R41 / ARB-EKOVOZ-78 / GOLD-665): Sovereign Surface & Asse
   const drawerWorkshopMod = await import("../../web/mostrador/mejorar.js");
   const drawerShareMod = await import("../../web/mostrador/drawer_share.js");
 
-  // 1. D1-R41 & D3-R41: Clean-seam 4-drawer modules + Study Harel 3-subtab partition without duplicate Rosetta Inspector
-  assert.deepEqual(hydratorsMod.HAREL_STUDY_SUBTABS, ["words", "rosetta", "calibrate"]);
+  // 1. D1-R41 & D3-R41 & SLICE-AHIG26B-09: Clean-seam 4-drawer modules + Study Harel 2-subtab partition without duplicate Rosetta Inspector
+  assert.deepEqual(hydratorsMod.HAREL_STUDY_SUBTABS, ["words", "rosetta"]);
   assert.equal(typeof drawerStudyMod.hydrateStudyDrawerPanel, "function");
   assert.equal(typeof drawerPrintMod.renderPrintDrawerPanelsSyncInDrawer, "function");
   assert.equal(typeof drawerWorkshopMod.hydrateImproveDrawerPanel, "function");

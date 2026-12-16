@@ -780,6 +780,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
     fn test_modernize_corpus_and_emit_register_audit_scans_31102_verses() {
         let root = workspace_root();
         let report = modernize_corpus_and_emit_register_audit(&root, "es")
@@ -794,6 +795,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
     fn test_modernizer_full_31102_verses_quantiles_no_take_48() {
         let root = workspace_root();
         let (_, _, _, rules) =

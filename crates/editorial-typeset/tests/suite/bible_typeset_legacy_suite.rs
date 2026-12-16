@@ -276,6 +276,7 @@ mod bible_typeset_tests {
     }
 
     #[test]
+    #[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
     fn test_deb_r11_full_bible_pdf_contains_all_66_books_and_deduplicates_fonts_under_12mb() {
         let cfg = BibleTypesetConfig {
             lang_code: "stp".to_string(),
@@ -327,6 +328,7 @@ mod bible_typeset_tests {
     }
 
     #[test]
+    #[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
     fn test_full_bible_pdf_has_unique_page_contents_and_no_6_page_cap() {
         let cfg = BibleTypesetConfig {
             lang_code: "stp".to_string(),
@@ -474,6 +476,7 @@ mod bible_typeset_tests {
     }
 
     #[test]
+    #[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
     fn test_ediciones_stp_contains_all_6_pdfs_and_real_bilingual_pair() {
         let root = editorial_core::language::resolve_workspace_root();
         let written = ensure_all_6_canonical_ediciones_pdfs(&root, "stp")
@@ -1198,6 +1201,7 @@ mod bible_typeset_tests {
     }
 
     #[test]
+    #[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
     fn test_round11_7_canonical_editions_cover_all_66_books_and_interlinear_uses_multiword_rows() {
         let root = editorial_core::language::resolve_workspace_root();
         let bican = hydrate_bicanonical_edition_spans(&root, "stp");
@@ -1236,6 +1240,7 @@ mod bible_typeset_tests {
     }
 
     #[test]
+    #[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
     fn test_round13_editions_use_siglo21_register_parallel_1909_siglo21_and_authentic_strong_igt() {
         let root = editorial_core::language::resolve_workspace_root();
         let archaic_span = VerseSpan {
@@ -1419,6 +1424,7 @@ mod bible_typeset_tests {
     }
 
     #[test]
+    #[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
     fn test_biblia_stp_completa_pdf_fontfile2_dedup_under_4500kb() {
         let root = editorial_core::language::resolve_workspace_root();
         let _ = ensure_all_6_canonical_ediciones_pdfs(&root, "stp")

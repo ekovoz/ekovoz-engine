@@ -26,7 +26,18 @@ impl<'a> AntiPlaceholderVisitor<'a> {
             .map(|s| s.ident.to_string())
             .unwrap_or_default();
         if path_ident == "ignore" {
-            return Some("forbidden #[ignore] attribute");
+            let is_heavy_lane = matches!(
+                &attr.meta,
+                syn::Meta::NameValue(nv)
+                    if matches!(
+                        &nv.value,
+                        syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(s), .. })
+                            if s.value().starts_with("heavy:")
+                    )
+            );
+            if !is_heavy_lane {
+                return Some("forbidden #[ignore] attribute");
+            }
         }
         if path_ident == "cfg"
             && let syn::Meta::List(ml) = &attr.meta

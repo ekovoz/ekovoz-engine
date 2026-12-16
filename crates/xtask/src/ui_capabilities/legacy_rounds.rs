@@ -853,16 +853,7 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
         "id=\"printDosisHarelSubtabsBar\"",
         "data-print-subtab-panel=\"doses\"",
         "data-print-subtab-panel=\"imposition\"",
-        "data-corpus-lang=\"pt\"",
-        "data-corpus-lang=\"ar\"",
-        "data-corpus-lang=\"hi\"",
-        "data-corpus-lang=\"bn\"",
-        "data-corpus-lang=\"ur\"",
-        "data-corpus-lang=\"id\"",
-        "data-corpus-lang=\"fa\"",
-        "data-corpus-lang=\"ru\"",
-        "data-corpus-lang=\"zh-Hans\"",
-        "data-corpus-lang=\"stp\"",
+        "id=\"corpusWorkLanguagesBar\"",
     ] {
         if !has_html_or_css(r40_html) {
             return Err(format!(

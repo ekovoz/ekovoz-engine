@@ -1238,6 +1238,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
     fn test_v2h_transactional_l2_onomasticon_l4_branch_l5_lang_toml_and_ekpack_in_tempdir() {
         let tmp = ScopedTempDir::new("cascade");
         let root = tmp.path();

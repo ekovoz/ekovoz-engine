@@ -378,7 +378,7 @@ test("SLICE_EKO_V3UX_05_06_07_native_dialog_opener_focus_restore_backdrop_and_no
   assert.ok(html.includes('data-intent="read"'));
   assert.ok(!html.includes('data-surface-mode="'));
   assert.ok(html.includes('data-theme="light"'));
-  assert.ok(html.includes("bilingual (62/38)"), "HTML bilingual label must reflect 62/38 SSOT");
+  assert.ok(html.includes("(62/38)") && html.includes("Bilingüe lado a lado (62/38)"), "HTML bilingual label must reflect localized 62/38 SSOT");
   assert.equal(html.includes("58/42"), false, "HTML must not carry legacy 58/42 copy");
 
   let focusedEl = null;

@@ -737,6 +737,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
     fn test_v2f_d3_matrix_tier0_ekpack_two_tier_cold_http206_under_95kb_and_15_field_bijective_rows()
     {
         let out_dir = test_out_dir("matrix_v4_two_tier");

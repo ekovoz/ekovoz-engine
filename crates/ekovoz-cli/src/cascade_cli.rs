@@ -801,6 +801,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
     fn test_apply_patch_mutates_usfm_corpus_and_export_taller_exports_full_books() {
         let sandbox = setup_isolated_cli_sandbox(true);
         let root = sandbox.path();

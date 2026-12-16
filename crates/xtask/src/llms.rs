@@ -650,13 +650,13 @@ mod tests {
         assert!(!temp_dir.join("llms/evangelios").exists());
 
         let root = editorial_core::language::resolve_workspace_root();
-        let contract = fs::read_to_string(root.join("web/mostrador/projection_contract.js")).unwrap();
-        let eva_slice = contract.split("evangelios: Object.freeze(").nth(1).unwrap_or("");
-        let is_draft_js = eva_slice.contains("releaseStage: \"draft\"");
+        let contract = fs::read_to_string(root.join("web/mostrador/stage_dom_bindings.js")).unwrap();
+        let has_eva_plugin = contract.contains("createEvangeliosWorkPlugin");
+        let is_draft_js = !has_eva_plugin || contract.contains("releaseStage: \"draft\"");
         assert_eq!(
             !is_public_work_for_llms("evangelios"),
             is_draft_js,
-            "D-H01: DRAFT_WORK_IDS en llms.rs debe coincidir con releaseStage en projection_contract.js"
+            "D-H01: DRAFT_WORK_IDS en llms.rs debe coincidir con releaseStage en stage_dom_bindings.js"
         );
         assert!(is_public_work_for_llms("evangelios"));
         assert!(!is_draft_js);

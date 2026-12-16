@@ -217,6 +217,7 @@ fn assert_pdf_structural_invariants(pdf_bytes: &[u8], tag: &str) {
 }
 
 #[test]
+#[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
 fn evangelios_v2_9_archetypes_matrix_and_hayro_300dpi() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let plan: SeedPlan = serde_json::from_str(

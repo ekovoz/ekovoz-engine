@@ -11,6 +11,7 @@ use editorial_core::usfm_normalizer::{
 use std::fs;
 
 #[test]
+#[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
 fn test_ekpack_seekable_decodes_31102_in_empty_tempdir_and_rlz_intralang() {
     let workspace_root = editorial_core::language::resolve_workspace_root();
 

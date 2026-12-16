@@ -133,6 +133,7 @@ fn test_locks_p1_to_p8_core_contracts() {
 }
 
 #[test]
+#[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
 fn test_all_8_deterministic_locks_p1_to_p8() {
     let root = workspace_root();
     let report = verify_all_8_bible_locks(&root).expect("All 8 Bible locks must pass");

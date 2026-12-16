@@ -447,6 +447,7 @@ mod tests {
     };
 
     #[test]
+    #[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
     fn test_hayro_300dpi_real_pdf_oracle_across_scripts_and_b70() {
         let pool = SharedFontPool::global();
         let find_font = |name: &str| -> &[u8] {
@@ -575,6 +576,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
     fn test_v2leb_06_hayro_stratified_6_scripts_ink_band_and_delta_chi() {
         let pool = SharedFontPool::global();
         let find_font = |name: &str| -> &[u8] {

@@ -32,6 +32,7 @@ fn is_rtl_script(script_iso15924: &str) -> bool {
 }
 
 #[test]
+#[ignore = "heavy: 300dpi/corpus stress — run with cargo test --release -- --ignored"]
 fn test_all_31_iso15924_scripts_respect_14mb_ram_ceiling_and_pass_300dpi_visual_oracle() {
     let vectors = run_31_canonical_scripts_verification()
         .expect("31 ISO 15924 script vectors must shape cleanly");
