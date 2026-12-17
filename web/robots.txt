@@ -1,4 +1,5 @@
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 # Motores de Búsqueda Regionales y Globales
@@ -45,5 +46,14 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
+# Crawlers SEO parásitos / throttling
+User-agent: PetalBot
+Disallow: /
+
+User-agent: AhrefsBot
+Crawl-delay: 10
+
+User-agent: dotbot
+Crawl-delay: 10
+
 Sitemap: https://ekovoz.github.io/sitemap_index.xml
-Sitemap: https://ekovoz.github.io/sitemap.xml
