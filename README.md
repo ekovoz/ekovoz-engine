@@ -4,9 +4,10 @@ Plataforma editorial abierta y sin conexión (**Rust + WebAssembly**, **\$0/mes*
 
 ### Enlaces Oficiales / Official Links
 - **Portal Web Vivo (Live Portal):** https://ekovoz.github.io/
-- **Directorio de Biblias PDF para Imprimir (262 Lenguas / 262-Language Printable Bible PDF Directory):** https://ekovoz.github.io/pdf/
-- **Los 4 Evangelios (4 Gospels):** https://ekovoz.github.io/evangelios/
-- **Los Felices del Señor Jesús (Beatitudes Coloring Booklet):** https://ekovoz.github.io/felices/
+- **Directorio de Biblias PDF para Imprimir (262 Lenguas / 262-Language Printable Bible PDF Directory):** https://ekovoz.github.io/pdf/ · [Español](https://ekovoz.github.io/pdf/es/) · [English](https://ekovoz.github.io/pdf/en/)
+- **Los 4 Evangelios (4 Gospels):** https://ekovoz.github.io/evangelios/ · [ES](https://ekovoz.github.io/evangelios/es/) · [EN](https://ekovoz.github.io/evangelios/en/)
+- **Los Felices del Señor Jesús (Beatitudes Coloring Booklet):** https://ekovoz.github.io/felices/ · [ES](https://ekovoz.github.io/felices/es/) · [EN](https://ekovoz.github.io/felices/en/)
+- **Datos Abiertos y Censo (7,164 Lenguas Vivas, CC0-1.0):** https://ekovoz.github.io/datos/
 - **Preservación Permanente (CERN Zenodo DOIs):**
   - https://doi.org/10.5281/zenodo.25166961
   - https://doi.org/10.5281/zenodo.25166718

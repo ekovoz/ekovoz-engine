@@ -962,9 +962,9 @@ pub fn verify_seo_parity(workspace_root: &Path) -> Result<SeoParityReport, Strin
         "pdf_total_bytes": pdf_total_bytes,
         "web_total_bytes": web_total_bytes,
         "consoles": [
-            { "name": "Google Search Console", "submit": format!("{}/sitemap_index.xml", origin), "url": "https://search.google.com/search-console" },
-            { "name": "Bing Webmaster Tools", "submit": format!("{}/sitemap_index.xml", origin), "url": "https://www.bing.com/webmasters" },
-            { "name": "Yandex Webmaster", "submit": format!("{}/sitemap_index.xml", origin), "url": "https://webmaster.yandex.com/" },
+            { "name": "Google Search Console", "submit": format!("{}/sitemap.xml", origin), "url": "https://search.google.com/search-console" },
+            { "name": "Bing Webmaster Tools", "submit": format!("{}/sitemap.xml", origin), "url": "https://www.bing.com/webmasters" },
+            { "name": "Yandex Webmaster", "submit": format!("{}/sitemap.xml", origin), "url": "https://webmaster.yandex.com/" },
             { "name": "IndexNow API", "command": "scripts/run_xtask.ps1 push-index", "endpoint": "https://api.indexnow.org/indexnow" }
         ]
     });

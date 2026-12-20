@@ -3,7 +3,7 @@
 //! preservación idempotente de `indexing_health_snapshot.json` y sondas HTTP opcionales en vivo.
 
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -47,6 +47,86 @@ pub struct SeoAuditReport {
     pub simhash_near_duplicate_pairs: usize,
     pub web_total_bytes: u64,
     pub web_orphan_ortho_present: bool,
+    pub max_pillar_click_depth: usize,
+    pub jsonld_same_origin_404_urls: Vec<String>,
+}
+
+pub const PILLAR_ROUTES: &[&str] = &["", "pdf/", "evangelios/es/", "felices/es/", "datos/"];
+
+/// Pure BFS shortest click-depth map from `root` over a directed adjacency list.
+pub fn compute_min_click_depths(
+    adj: &BTreeMap<String, Vec<String>>,
+    root: &str,
+) -> BTreeMap<String, usize> {
+    let mut depths: BTreeMap<String, usize> = BTreeMap::new();
+    let mut queue: VecDeque<String> = VecDeque::new();
+    depths.insert(root.to_string(), 0);
+    queue.push_back(root.to_string());
+    while let Some(node) = queue.pop_front() {
+        let next_d = depths[&node] + 1;
+        if let Some(neighbors) = adj.get(&node) {
+            for nbr in neighbors {
+                if !depths.contains_key(nbr) {
+                    depths.insert(nbr.clone(), next_d);
+                    queue.push_back(nbr.clone());
+                }
+            }
+        }
+    }
+    depths
+}
+
+fn extract_jsonld_blocks(html: &str) -> Vec<&str> {
+    let lower = html.to_ascii_lowercase();
+    let mut blocks = Vec::new();
+    let mut cursor = 0usize;
+    while let Some(rel) = lower[cursor..].find("application/ld+json") {
+        let hit = cursor + rel;
+        let Some(gt_rel) = lower[hit..].find('>') else { break };
+        let body_start = hit + gt_rel + 1;
+        let Some(end_rel) = lower[body_start..].find("</script") else { break };
+        blocks.push(&html[body_start..body_start + end_rel]);
+        cursor = body_start + end_rel;
+    }
+    blocks
+}
+
+/// Scans `<script type="application/ld+json">` blocks in `rel_pages` for same-origin
+/// URLs (without `?` or `#` fragments) that lack a backing file in `web_dir`.
+pub fn find_jsonld_same_origin_404_urls(
+    web_dir: &Path,
+    origin: &str,
+    rel_pages: &[&str],
+) -> Vec<String> {
+    let prefix = format!("{}/", origin.trim_end_matches('/'));
+    let mut missing: BTreeSet<String> = BTreeSet::new();
+    for rel_page in rel_pages {
+        let page_path = disk_path_for_rel(web_dir, rel_page);
+        let Ok(html) = fs::read_to_string(&page_path) else {
+            continue;
+        };
+        for block in extract_jsonld_blocks(&html) {
+            let mut rest = block;
+            while let Some(pos) = rest.find(&prefix) {
+                let tail = &rest[pos..];
+                let end = tail
+                    .find(|c: char| matches!(c, '"' | '\'' | '\\' | ' ' | '\n' | '\r' | '\t' | ',' | '}' | ']'))
+                    .unwrap_or(tail.len());
+                let raw_url = &tail[..end];
+                rest = &tail[end..];
+                if raw_url.contains('?') || raw_url.contains('#') {
+                    continue;
+                }
+                let Some(rel_target) = raw_url.strip_prefix(&prefix) else {
+                    continue;
+                };
+                if !disk_path_for_rel(web_dir, rel_target).is_file() {
+                    missing.insert(raw_url.to_string());
+                }
+            }
+        }
+    }
+    missing.into_iter().collect()
 }
 
 fn extract_anchor_hrefs(html: &str) -> Vec<String> {
@@ -175,6 +255,7 @@ pub fn run_seo_audit(workspace_root: &Path, offline: bool) -> Result<SeoAuditRep
 
     let mut visited: BTreeSet<String> = BTreeSet::new();
     let mut queue: VecDeque<String> = VecDeque::new();
+    let mut adj: BTreeMap<String, Vec<String>> = BTreeMap::new();
     visited.insert(String::new());
     queue.push_back(String::new());
 
@@ -184,15 +265,44 @@ pub fn run_seo_audit(workspace_root: &Path, offline: bool) -> Result<SeoAuditRep
             continue;
         };
         let base_dir = rel.trim_matches('/');
+        let mut neighbors = Vec::new();
         for href in extract_anchor_hrefs(&html) {
             if let Some(target) = resolve_rel_web_path(base_dir, &href)
                 && disk_path_for_rel(&web_dir, &target).is_file()
-                && visited.insert(target.clone())
             {
-                queue.push_back(target);
+                neighbors.push(target.clone());
+                if visited.insert(target.clone()) {
+                    queue.push_back(target);
+                }
+            }
+        }
+        adj.insert(rel, neighbors);
+    }
+
+    let depths = compute_min_click_depths(&adj, "");
+    let mut max_pillar_click_depth = 0usize;
+    for pillar in PILLAR_ROUTES {
+        if disk_path_for_rel(&web_dir, pillar).is_file() {
+            let d = depths.get(*pillar).copied().unwrap_or(usize::MAX);
+            if d > max_pillar_click_depth {
+                max_pillar_click_depth = d;
             }
         }
     }
+
+    let jsonld_pages = [
+        "",
+        "datos/",
+        "pdf/",
+        "evangelios/",
+        "evangelios/es/",
+        "evangelios/en/",
+        "felices/",
+        "felices/es/",
+        "felices/en/",
+    ];
+    let jsonld_same_origin_404_urls =
+        find_jsonld_same_origin_404_urls(&web_dir, &origin, &jsonld_pages);
 
     let mut orphan_urls = Vec::new();
     for u in &sitemap_urls {
@@ -239,7 +349,7 @@ pub fn run_seo_audit(workspace_root: &Path, offline: bool) -> Result<SeoAuditRep
             .map_err(|e| e.to_string())?;
         for rel in [
             "robots.txt",
-            "sitemap_index.xml",
+            "sitemap.xml",
             "4a7b9c1d2e3f4a5b6c7d8e9f0a1b2c3d.txt",
             "",
             "pdf/",
@@ -273,6 +383,8 @@ pub fn run_seo_audit(workspace_root: &Path, offline: bool) -> Result<SeoAuditRep
         simhash_near_duplicate_pairs,
         web_total_bytes,
         web_orphan_ortho_present,
+        max_pillar_click_depth,
+        jsonld_same_origin_404_urls,
     })
 }
 
@@ -565,5 +677,36 @@ mod tests {
 
         let err = run_seo_audit(root, true).unwrap_err();
         assert!(err.contains("Non-reciprocal") || err.contains("OSIS") || err.contains("RTL"));
+    }
+
+    #[test]
+    fn pillar_click_depth_rejects_depth_3() {
+        let mut adj = BTreeMap::new();
+        adj.insert(String::new(), vec!["pdf/".to_string()]);
+        adj.insert("pdf/".to_string(), vec!["a/".to_string()]);
+        adj.insert("a/".to_string(), vec!["felices/es/".to_string()]);
+        let depths = compute_min_click_depths(&adj, "");
+        assert_eq!(depths.get("").copied(), Some(0));
+        assert_eq!(depths.get("pdf/").copied(), Some(1));
+        assert_eq!(depths.get("felices/es/").copied(), Some(3));
+        assert!(depths["felices/es/"] > 2);
+    }
+
+    #[test]
+    fn jsonld_same_origin_404_detector() {
+        let tmp = tempfile::tempdir().unwrap();
+        let web = tmp.path();
+        fs::create_dir_all(web.join("felices/es")).unwrap();
+        fs::write(web.join("felices/es/index.html"), "<html>ok</html>").unwrap();
+        fs::write(
+            web.join("index.html"),
+            r#"<script type="application/ld+json">{"@graph":[{"url":"https://ekovoz.github.io/"},{"target":"https://ekovoz.github.io/?work=biblia"},{"target":"https://ekovoz.github.io/felices/es/"},{"target":"https://ekovoz.github.io/dist/es/v1/mostrador/felices-es-v1-sheets.pdf"}]}</script>"#,
+        )
+        .unwrap();
+        let missing = find_jsonld_same_origin_404_urls(web, "https://ekovoz.github.io", &[""]);
+        assert_eq!(
+            missing,
+            vec!["https://ekovoz.github.io/dist/es/v1/mostrador/felices-es-v1-sheets.pdf".to_string()]
+        );
     }
 }

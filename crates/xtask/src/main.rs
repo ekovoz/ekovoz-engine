@@ -264,12 +264,19 @@ fn main() {
             match xtask::seo_audit::run_seo_audit(&root, offline) {
                 Ok(rep) => {
                     println!(
-                        "  [SEO-AUDIT] sitemap_urls={} | orphans={} | broken_root_hreflang={} | missing_pdf_hub_hreflang={} | overdue={} | snapshot={}",
-                        rep.total_sitemap_urls, rep.orphan_urls.len(), rep.broken_root_hreflang, rep.missing_pdf_hub_hreflang, rep.audit_overdue, rep.snapshot_path
+                        "  [SEO-AUDIT] sitemap_urls={} | orphans={} | max_pillar_depth={} | jsonld_404={} | broken_root_hreflang={} | missing_pdf_hub_hreflang={} | overdue={} | snapshot={}",
+                        rep.total_sitemap_urls, rep.orphan_urls.len(), rep.max_pillar_click_depth, rep.jsonld_same_origin_404_urls.len(), rep.broken_root_hreflang, rep.missing_pdf_hub_hreflang, rep.audit_overdue, rep.snapshot_path
                     );
                     for o in &rep.orphan_urls { println!("    ORPHAN: {}", o); }
+                    for m in &rep.jsonld_same_origin_404_urls { println!("    JSONLD-404: {}", m); }
                     for f in &rep.live_failures { println!("    LIVE-FAIL: {}", f); }
-                    if !rep.orphan_urls.is_empty() || rep.broken_root_hreflang || rep.missing_pdf_hub_hreflang || !rep.live_failures.is_empty() {
+                    if !rep.orphan_urls.is_empty()
+                        || rep.max_pillar_click_depth > 2
+                        || !rep.jsonld_same_origin_404_urls.is_empty()
+                        || rep.broken_root_hreflang
+                        || rep.missing_pdf_hub_hreflang
+                        || !rep.live_failures.is_empty()
+                    {
                         std::process::exit(1);
                     }
                 }

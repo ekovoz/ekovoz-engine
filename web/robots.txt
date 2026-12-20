@@ -56,4 +56,4 @@ Crawl-delay: 10
 User-agent: dotbot
 Crawl-delay: 10
 
-Sitemap: https://ekovoz.github.io/sitemap_index.xml
+Sitemap: https://ekovoz.github.io/sitemap.xml

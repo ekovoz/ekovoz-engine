@@ -347,9 +347,6 @@ pub fn render_capsule_html_with_evangelios(
         ui_hint, spec.lang, spec.first_book, spec.first_chapter
     );
     let print_shop_href = format!("{}&intent=print&dose=1&edition=01_1col_lectura", app_href);
-    let stage2 = format!("{}&intent=print&dose=2", app_href);
-    let stage3 = format!("{}&intent=print&dose=3", app_href);
-    let vault = format!("{}&intent=vault", app_href);
 
     let mut alt_candidates: Vec<String> = Vec::with_capacity(8);
     let mut push_alt = |s: &str| {
@@ -512,7 +509,7 @@ pub fn render_capsule_html_with_evangelios(
     let mut secondary_btns = String::new();
     let read_link_primary = format!(
         "<a class=\"btn\" href=\"{}\">{} <bdi dir=\"auto\">{} {}</bdi></a>",
-        escape_html(&app_href),
+        escape_html(&print_shop_href),
         escape_html(ui_s.open_reader_prefix),
         escape_html(first_book_label),
         spec.first_chapter,
@@ -577,20 +574,13 @@ pub fn render_capsule_html_with_evangelios(
     }
     if primary_pdf_taken {
         primary_btns.push_str(&read_link_primary);
-        secondary_btns.push_str(&format!(
-            "<a class=\"btn\" href=\"{}\">{}</a>",
-            escape_html(&print_shop_href),
-            escape_html(seo_meta.print_shop_label),
-        ));
     } else {
         primary_btns.push_str(&format!(
-            "<a class=\"btn p\" href=\"{}\">{} <bdi dir=\"auto\">{} {}</bdi></a><a class=\"btn\" href=\"{}\">{}</a>",
-            escape_html(&app_href),
+            "<a class=\"btn p\" href=\"{}\">{} <bdi dir=\"auto\">{} {}</bdi></a>",
+            escape_html(&print_shop_href),
             escape_html(ui_s.open_reader_prefix),
             escape_html(first_book_label),
             spec.first_chapter,
-            escape_html(&print_shop_href),
-            escape_html(seo_meta.print_shop_label),
         ));
     }
     let has_any_pdf = archive_full.is_some()
@@ -619,29 +609,18 @@ pub fn render_capsule_html_with_evangelios(
             fel_lbl,
         ));
     }
-    secondary_btns.push_str(&format!(
-        "<a class=\"btn\" href=\"{}\">{}</a><a class=\"btn\" href=\"{}\">{}</a>{}<a class=\"btn\" href=\"{}\">{} <bdi dir=\"ltr\">({})</bdi></a>",
-        escape_html(&stage2),
-        escape_html(ui_s.stage2_booklet),
-        escape_html(&stage3),
-        escape_html(ui_s.stage3_full),
-        extra_bridge_btn,
-        escape_html(&vault),
-        escape_html(ui_s.offline_pack),
-        escape_html(&spec.sha256_prefix),
-    ));
+    if !extra_bridge_btn.is_empty() {
+        secondary_btns.push_str(&extra_bridge_btn);
+    }
+    let _ = &spec.sha256_prefix;
     let more_prints_lbl = ui_s.more_pdf_formats;
     let _ = has_any_pdf;
     let core_note_html = String::new();
-    let l_contact_btn = match ui_hint.split(['-', '_']).next().unwrap_or("") {
-        "es" => "Contacto / Reportar",
-        "ar" => "تواصل / إبلاغ",
-        "fa" => "تماس / گزارش",
-        "ur" => "رابطہ / رپورٹ",
-        "he" => "יצירת קשר / דיווח",
-        "fr" => "Contact / Signaler",
-        "pt" => "Contato / Reportar",
-        _ => "Contact / Report",
+    let l_datos_btn = match ui_hint.split(['-', '_']).next().unwrap_or("") {
+        "es" => "Datos abiertos",
+        "fr" => "Données ouvertes",
+        "pt" => "Dados abertos",
+        _ => "Open Data",
     };
 
     let mut desc_html = escape_html(&seo_meta.description);
@@ -748,10 +727,10 @@ pub fn render_capsule_html_with_evangelios(
     };
     let hub_spokes_html = render_spokes_block(&hub_spokes_list);
 
+    let pillar_enrichment = crate::seo_pillar_enrichment::render_bible_pillar_enrichment(&spec.lang);
     let html_out = format!(
-        "<!DOCTYPE html>\n<html lang=\"{lang}\" dir=\"{dir}\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n{sec}<title>{title}</title>\n<meta name=\"description\" content=\"{desc}\">\n<link rel=\"canonical\" href=\"{can}\">\n{hreflangs}<meta property=\"og:type\" content=\"book\">\n<meta property=\"og:title\" content=\"{og_title}\">\n<meta property=\"og:description\" content=\"{og_desc}\">\n<meta property=\"og:url\" content=\"{can}\">\n<meta property=\"og:image\" content=\"{og_img}\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<script type=\"application/ld+json\">{ld}</script>\n<style>{css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a class=\"btn\" href=\"../\">← Ekovoz · {total} {bnoun}</a><span class=\"bdg\"><bdi dir=\"ltr\">{iso} · {kb} KB</bdi></span></header>\n<section class=\"hero\"><h1>{clir}</h1>\n<p class=\"meta\"{veh_attr}>{desc_html}</p>\n{core_note}<nav class=\"grid\" aria-label=\"Primary PDF & Reader Actions\">{pbtns}</nav></section>\n<details class=\"reg-group\"><summary>{more_lbl}</summary><div class=\"grid\">{sbtns}</div></details>\n<h2>{autonym_lbl} — {l_sample}</h2>\n{quotes}\n<h2>{autonym_lbl} — {l_books} ({bcount}) · <bdi dir=\"ltr\">{lic}</bdi></h2>\n<p class=\"meta\"><bdi dir=\"auto\">{books}</bdi></p>\n<h2>{l_reg}</h2>\n<footer class=\"tags\"{veh_attr} aria-label=\"Regional neighbors\"><a href=\"../\">{l_idx} ({total})</a>{nbrs}<a href=\"../../?work=biblia&amp;lang={raw_lang}&amp;modal=support\">{l_contact}</a></footer>\n{hub_spokes}</main>\n</body>\n</html>\n",
+        "<!DOCTYPE html>\n<html lang=\"{lang}\" dir=\"{dir}\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n{sec}<title>{title}</title>\n<meta name=\"description\" content=\"{desc}\">\n<link rel=\"canonical\" href=\"{can}\">\n{hreflangs}<meta property=\"og:type\" content=\"book\">\n<meta property=\"og:title\" content=\"{og_title}\">\n<meta property=\"og:description\" content=\"{og_desc}\">\n<meta property=\"og:url\" content=\"{can}\">\n<meta property=\"og:image\" content=\"{og_img}\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<script type=\"application/ld+json\">{ld}</script>\n<style>{css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a class=\"btn\" href=\"../\">← Ekovoz · {total} {bnoun}</a><span class=\"bdg\"><bdi dir=\"ltr\">{iso} · {kb} KB</bdi></span></header>\n<section class=\"hero\"><h1>{clir}</h1>\n<p class=\"meta\"{veh_attr}>{desc_html}</p>\n{core_note}<nav class=\"grid\" aria-label=\"Primary PDF & Reader Actions\">{pbtns}</nav></section>\n<details class=\"reg-group\"><summary>{more_lbl}</summary><div class=\"grid\">{sbtns}</div></details>\n{pillar_enrichment}\n<h2>{autonym_lbl} — {l_sample}</h2>\n{quotes}\n<h2>{autonym_lbl} — {l_books} ({bcount}) · <bdi dir=\"ltr\">{lic}</bdi></h2>\n<p class=\"meta\"><bdi dir=\"auto\">{books}</bdi></p>\n<h2>{l_reg}</h2>\n<footer class=\"tags\"{veh_attr} aria-label=\"Regional neighbors\"><a href=\"../\">{l_idx} ({total})</a>{nbrs}<a href=\"../../datos/\">{l_datos}</a></footer>\n{hub_spokes}</main>\n</body>\n</html>\n",
         lang = escape_html(&clir_profile.root_html_lang),
-        raw_lang = escape_html(&spec.lang),
         dir = dir_attr,
         sec = render_static_security_meta_tags(),
         title = escape_html(&seo_meta.title),
@@ -774,6 +753,7 @@ pub fn render_capsule_html_with_evangelios(
         pbtns = primary_btns,
         more_lbl = escape_html(more_prints_lbl),
         sbtns = secondary_btns,
+        pillar_enrichment = pillar_enrichment,
         l_sample = escape_html(ui_s.scripture_sample),
         quotes = quotes_html,
         l_books = escape_html(ui_s.books_included),
@@ -783,7 +763,7 @@ pub fn render_capsule_html_with_evangelios(
         l_reg = escape_html(ui_s.regional_editions),
         l_idx = escape_html(ui_s.index_label),
         nbrs = nbr_html,
-        l_contact = escape_html(l_contact_btn),
+        l_datos = escape_html(l_datos_btn),
         total = total_editions,
         hub_spokes = hub_spokes_html,
     );
@@ -910,26 +890,7 @@ pub fn render_hub_html(
         sections_html.push_str("</ul></details>");
     }
 
-    let featured_slugs = [
-        "es", "en", "fr", "pt", "it", "de", "id", "tr", "ru", "zh-Hans", "zh-Hant", "ja", "ko",
-        "hi", "bn", "ar", "ur", "fa", "vie", "mya", "npi", "lao", "sw", "hau", "stp", "quc",
-        "ztp", "hat",
-    ];
-    let featured_picks: Vec<&LandingSpec> = featured_slugs
-        .iter()
-        .filter_map(|slug| specs.iter().find(|s| s.lang == *slug))
-        .collect();
-    let featured_links_html = featured_picks
-        .iter()
-        .map(|s| {
-            format!(
-                "<li><a href=\"./{}/\"><bdi dir=\"auto\">{}</bdi> <bdi dir=\"ltr\">({})</bdi></a></li>",
-                escape_html(&s.lang),
-                escape_html(&canonical_native_autonym(&s.lang, &s.autonym)),
-                escape_html(&s.lang)
-            )
-        })
-        .collect::<String>();
+    let top24_bar_html = crate::seo_pillar_enrichment::render_top24_languages_bar(specs);
 
     let offline_zips_html = if regional_zips.is_empty() {
         String::new()
@@ -962,7 +923,7 @@ pub fn render_hub_html(
     );
 
     format!(
-        "<!DOCTYPE html>\n<html lang=\"es\" dir=\"ltr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'none';\">\n<meta name=\"referrer\" content=\"no-referrer\">\n<title>Biblia PDF para imprimir · Printable Bible PDF ({count} Biblias) — Ekovoz</title>\n<meta name=\"description\" content=\"Índice abierto de {count} Biblias gratuitas listas para imprimir en papel y leer sin internet.\">\n<link rel=\"canonical\" href=\"{can}\">\n{hub_hreflangs}<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:title\" content=\"Printable Bible PDF & Offline Catalog ({count} Bibles) — Ekovoz\">\n<meta property=\"og:url\" content=\"{can}\">\n<meta property=\"og:image\" content=\"{ori}/og.png\">\n<script type=\"application/ld+json\">{ld}</script>\n<style>{hub_css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a id=\"homeLink\" href=\"../\">← Ekovoz</a><span id=\"langBadge\" class=\"bdg\">{count} Biblias · PDF</span></header>\n<h1 id=\"pageTitle\">Biblia PDF para imprimir / Printable Bible PDF</h1>\n<p id=\"introCopy\">Ediciones abiertas verificadas listas para imprimir en cualquier papelería y leer sin conexión ({count} idiomas).</p>\n<input id=\"pdfIndexSearchInput\" class=\"srch\" type=\"search\" placeholder=\"Buscar idioma o ISO ({count} Biblias)…\" aria-label=\"Buscar entre {count} Biblias PDF\">\n<nav class=\"ft\" aria-label=\"Acciones rápidas PDF\"><a id=\"openApp\" class=\"p\" href=\"../?work=biblia&intent=print\">Abrir generador PDF en Ekovoz</a><a href=\"../evangelios/es/\">Los 4 Evangelios para imprimir</a></nav>\n<div role=\"region\" aria-label=\"Directorio de {count} Biblias\">\n<section id=\"pdfFeaturedAccess\" class=\"feat-box\" aria-label=\"Idiomas principales y obras\">\n<h2>Idiomas principales ({featured_n}) y cuadernos</h2>\n<ul class=\"hub\">{featured}<li><a href=\"../felices/es/\">Los Felices (Mateo 5 para colorear)</a></li></ul>\n</section>\n<div id=\"pdfAllRegionsDirectory\" class=\"feat-box\" aria-label=\"12 macrorregiones ISO 639-3\">\n<h2>Explorar todas las 12 macrorregiones ISO 639-3 ({count} ediciones)</h2>\n{sections}\n</div>\n{zips}\n<details id=\"pdfQuickModesDetails\" class=\"reg-group\"><summary>Formatos rápidos de impresión y soporte (1 capítulo, cuadernillo, offline)</summary>\n<ul>\n<li><a id=\"dose1\" href=\"../?work=biblia&intent=print&dose=1\">1. PDF de un capítulo o pasaje (&lt;= 12 págs.)</a></li>\n<li><a id=\"dose2\" href=\"../?work=biblia&intent=print&dose=2\">2. Cuadernillo de estudio (doble cara)</a></li>\n<li><a id=\"dose3\" href=\"../?work=biblia&intent=print&dose=3\">3. Biblia completa por etapas</a></li>\n<li><a id=\"packVault\" href=\"../?work=biblia&intent=vault\">Paquete completo sin conexión</a></li>\n<li><a id=\"contactLink\" href=\"../?work=biblia&modal=support\">Contacto / Reportar</a></li>\n</ul>\n</details>\n</div>\n</main>\n<script>\n(() => {{\n  const searchEl = document.getElementById(\"pdfIndexSearchInput\");\n  const dirWrap = document.getElementById(\"pdfAllRegionsDirectory\");\n  if (searchEl && dirWrap) {{\n    const groups = Array.from(dirWrap.querySelectorAll(\"details.reg-group\"));\n    searchEl.addEventListener(\"input\", () => {{\n      const term = String(searchEl.value || \"\").trim().toLowerCase();\n      if (term && \"open\" in dirWrap) {{ dirWrap.open = true; }}\n      for (const g of groups) {{\n        let matches = 0;\n        for (const li of g.querySelectorAll(\"li\")) {{\n          const show = !term || li.textContent.toLowerCase().includes(term);\n          li.hidden = !show;\n          if (show) matches += 1;\n        }}\n        g.hidden = Boolean(term) && matches === 0;\n        g.open = Boolean(term) && matches > 0;\n      }}\n    }});\n  }}\n  const q = new URLSearchParams(location.search);\n  const rawLang = q.get(\"lang\") || \"\";\n  if (!rawLang) return;\n  const lang = /^[a-zA-Z]{{2,3}}(?:-[A-Za-z0-9]{{2,8}})*$/.test(rawLang) ? rawLang : \"es\";\n  const ui = (q.get(\"ui\") || (lang === \"en\" ? \"en\" : \"es\")).toLowerCase();\n  const isEn = ui.startsWith(\"en\");\n  document.documentElement.lang = lang;\n  document.documentElement.dir = /^(ar|fa|ur|he)$/i.test(lang) ? \"rtl\" : \"ltr\";\n  const base = `../?work=biblia&ui=${{encodeURIComponent(isEn ? \"en\" : \"es\")}}&lang=${{encodeURIComponent(lang)}}`;\n  document.getElementById(\"langBadge\").textContent = `${{lang}} · PDF`;\n  document.getElementById(\"pageTitle\").textContent = isEn ? `Printable Bible PDF (${{lang}})` : `Biblia PDF para imprimir (${{lang}})`;\n  if (isEn) {{\n    document.getElementById(\"introCopy\").textContent = \"Verified offline scripture edition ready for staged two-sided home printing.\";\n    document.getElementById(\"dose1\").textContent = \"1. Chapter or Passage PDF (<= 12 pp.)\";\n    document.getElementById(\"dose2\").textContent = \"2. Printable Study Booklet PDF\";\n    document.getElementById(\"dose3\").textContent = \"3. Full Bible PDF Stages & Formats\";\n    document.getElementById(\"openApp\").textContent = \"Open Live Print Preview\";\n    document.getElementById(\"packVault\").textContent = \"Verified Offline Bible Pack\";\n  }}\n  document.getElementById(\"homeLink\").href = base;\n  document.getElementById(\"dose1\").href = `${{base}}&intent=print&dose=1`;\n  document.getElementById(\"dose2\").href = `${{base}}&intent=print&dose=2`;\n  document.getElementById(\"dose3\").href = `${{base}}&intent=print&dose=3`;\n  document.getElementById(\"openApp\").href = base;\n  document.getElementById(\"packVault\").href = `${{base}}&intent=vault`;\n}})();\n</script>\n</body>\n</html>\n",
+        "<!DOCTYPE html>\n<html lang=\"es\" dir=\"ltr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'none';\">\n<meta name=\"referrer\" content=\"no-referrer\">\n<title>Biblia PDF para imprimir · Printable Bible PDF ({count} Biblias) — Ekovoz</title>\n<meta name=\"description\" content=\"Índice abierto de {count} Biblias gratuitas listas para imprimir en papel y leer sin internet.\">\n<link rel=\"canonical\" href=\"{can}\">\n{hub_hreflangs}<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:title\" content=\"Printable Bible PDF & Offline Catalog ({count} Bibles) — Ekovoz\">\n<meta property=\"og:url\" content=\"{can}\">\n<meta property=\"og:image\" content=\"{ori}/og.png\">\n<script type=\"application/ld+json\">{ld}</script>\n<style>{hub_css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a id=\"homeLink\" href=\"../\">← Ekovoz</a><span id=\"langBadge\" class=\"bdg\">{count} Biblias · PDF</span></header>\n<h1 id=\"pageTitle\">Biblia PDF para imprimir / Printable Bible PDF</h1>\n<p id=\"introCopy\">Ediciones abiertas verificadas listas para imprimir en cualquier papelería y leer sin conexión ({count} idiomas).</p>\n<input id=\"pdfIndexSearchInput\" class=\"srch\" type=\"search\" placeholder=\"Buscar idioma o ISO ({count} Biblias)…\" aria-label=\"Buscar entre {count} Biblias PDF\">\n<nav class=\"ft\" aria-label=\"Acciones rápidas PDF\"><a id=\"openApp\" class=\"p\" href=\"../?work=biblia&intent=print\">Abrir generador PDF en Ekovoz</a><a href=\"../evangelios/es/\">Los 4 Evangelios para imprimir</a></nav>\n<div role=\"region\" aria-label=\"Directorio de {count} Biblias\">\n{top24_bar}\n<div id=\"pdfAllRegionsDirectory\" class=\"feat-box\" aria-label=\"12 macrorregiones ISO 639-3\">\n<h2>Explorar todas las 12 macrorregiones ISO 639-3 ({count} ediciones)</h2>\n{sections}\n</div>\n{zips}\n<details id=\"pdfQuickModesDetails\" class=\"reg-group\"><summary>Formatos rápidos de impresión y soporte (1 capítulo, cuadernillo, offline)</summary>\n<ul>\n<li><a id=\"dose1\" href=\"../?work=biblia&intent=print&dose=1\">1. PDF de un capítulo o pasaje (&lt;= 12 págs.)</a></li>\n<li><a id=\"dose2\" href=\"../?work=biblia&intent=print&dose=2\">2. Cuadernillo de estudio (doble cara)</a></li>\n<li><a id=\"dose3\" href=\"../?work=biblia&intent=print&dose=3\">3. Biblia completa por etapas</a></li>\n<li><a id=\"packVault\" href=\"../?work=biblia&intent=vault\">Paquete completo sin conexión</a></li>\n<li><a id=\"contactLink\" href=\"../?work=biblia&modal=support\">Contacto / Reportar</a></li>\n</ul>\n</details>\n</div>\n</main>\n<script>\n(() => {{\n  const searchEl = document.getElementById(\"pdfIndexSearchInput\");\n  const dirWrap = document.getElementById(\"pdfAllRegionsDirectory\");\n  if (searchEl && dirWrap) {{\n    const groups = Array.from(dirWrap.querySelectorAll(\"details.reg-group\"));\n    searchEl.addEventListener(\"input\", () => {{\n      const term = String(searchEl.value || \"\").trim().toLowerCase();\n      if (term && \"open\" in dirWrap) {{ dirWrap.open = true; }}\n      for (const g of groups) {{\n        let matches = 0;\n        for (const li of g.querySelectorAll(\"li\")) {{\n          const show = !term || li.textContent.toLowerCase().includes(term);\n          li.hidden = !show;\n          if (show) matches += 1;\n        }}\n        g.hidden = Boolean(term) && matches === 0;\n        g.open = Boolean(term) && matches > 0;\n      }}\n    }});\n  }}\n  const q = new URLSearchParams(location.search);\n  const rawLang = q.get(\"lang\") || \"\";\n  if (!rawLang) return;\n  const lang = /^[a-zA-Z]{{2,3}}(?:-[A-Za-z0-9]{{2,8}})*$/.test(rawLang) ? rawLang : \"es\";\n  const ui = (q.get(\"ui\") || (lang === \"en\" ? \"en\" : \"es\")).toLowerCase();\n  const isEn = ui.startsWith(\"en\");\n  document.documentElement.lang = lang;\n  document.documentElement.dir = /^(ar|fa|ur|he)$/i.test(lang) ? \"rtl\" : \"ltr\";\n  const base = `../?work=biblia&ui=${{encodeURIComponent(isEn ? \"en\" : \"es\")}}&lang=${{encodeURIComponent(lang)}}`;\n  document.getElementById(\"langBadge\").textContent = `${{lang}} · PDF`;\n  document.getElementById(\"pageTitle\").textContent = isEn ? `Printable Bible PDF (${{lang}})` : `Biblia PDF para imprimir (${{lang}})`;\n  if (isEn) {{\n    document.getElementById(\"introCopy\").textContent = \"Verified offline scripture edition ready for staged two-sided home printing.\";\n    document.getElementById(\"dose1\").textContent = \"1. Chapter or Passage PDF (<= 12 pp.)\";\n    document.getElementById(\"dose2\").textContent = \"2. Printable Study Booklet PDF\";\n    document.getElementById(\"dose3\").textContent = \"3. Full Bible PDF Stages & Formats\";\n    document.getElementById(\"openApp\").textContent = \"Open Live Print Preview\";\n    document.getElementById(\"packVault\").textContent = \"Verified Offline Bible Pack\";\n  }}\n  document.getElementById(\"homeLink\").href = base;\n  document.getElementById(\"dose1\").href = `${{base}}&intent=print&dose=1`;\n  document.getElementById(\"dose2\").href = `${{base}}&intent=print&dose=2`;\n  document.getElementById(\"dose3\").href = `${{base}}&intent=print&dose=3`;\n  document.getElementById(\"openApp\").href = base;\n  document.getElementById(\"packVault\").href = `${{base}}&intent=vault`;\n}})();\n</script>\n</body>\n</html>\n",
         count = specs.len(),
         hub_css = crate::seo_portal_theme::PDF_HUB_CSS,
         can = escape_html(&canonical),
@@ -971,8 +932,7 @@ pub fn render_hub_html(
         ld = ld_json,
         zips = offline_zips_html,
         sections = sections_html,
-        featured = featured_links_html,
-        featured_n = featured_picks.len(),
+        top24_bar = top24_bar_html,
     )
 }
 
@@ -1038,6 +998,14 @@ mod tests {
         assert!(html.contains("<bdi dir=\"ltr\">PDF (394p · 39.5 MB · CC-BY-SA-4.0)</bdi>"));
         assert!(!html.contains("</bdi>)"), "RTL output must not leave dangling closing paren outside </bdi>");
         assert!(html.contains("<span class=\"bdg\"><bdi dir=\"ltr\">ar ·"));
+        assert!(html.matches("?work=").count() <= 2, "Bridge capsule must emit <= 2 ?work= links (primary + optional bridge)");
+
+        let es = sample_spec_for_test("es", "spa", "Español", "Spanish");
+        let es_html = render_capsule_html_with_evangelios(&es, "https://ekovoz.github.io", &[], 262, None, None, None, None);
+        assert!(es_html.contains("Cuántas hojas necesitas"), "Spanish pillar must include duplex sheet table");
+        assert!(es_html.contains("Cuadernillo Dúplex"), "Spanish pillar must include Cuadernillo Dúplex");
+        assert!(es_html.len() <= 12_288, "/pdf/es/ exceeded 12 KB raw: {}", es_html.len());
+        assert_eq!(es_html.matches("?work=").count(), 1, "/pdf/es/ must keep exactly 1 ?work= app link");
     }
 
     fn sample_spec_for_test(lang: &str, iso3: &str, autonym: &str, english: &str) -> LandingSpec {

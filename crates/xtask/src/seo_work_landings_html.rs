@@ -46,37 +46,34 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
         hub_path: "/evangelios/",
         work_id: "evangelios",
         lang: "es",
-        title: "Los 4 Evangelios para Imprimir en Papel (Marcos, Mateo, Lucas, Juan) — Ekovoz",
-        meta_desc: "Descarga e imprime cuadernillos y manuales continuos de Marcos, Mateo, Lucas y Juan en 253 lenguas para leer en mesa sin internet ni cuentas.",
-        badge: "Evangelios · 253 lenguas · Imprenta PDF",
-        h1: "Los 4 Evangelios listos para imprimir en papel",
-        lead: "Marcos, Mateo, Lucas y Juan completos en cuadernillos Carta/A4 de letra serena y lectura continua para compartir en familia, escuela o mesa comunitaria sin depender de internet.",
-        cta_primary_label: "Abrir e imprimir Evangelios",
-        cta_primary_href: "../?work=evangelios&ui=es",
-        cta_secondary_label: "Directorio de Biblias PDF (262)",
-        cta_secondary_href: "../pdf/es/",
-        sister_work_label: "Cuaderno para colorear Mateo 5",
-        sister_work_href: "../felices/es/",
-        facts_heading: "Diseño pensado para papel y fotocopias",
+        title: "Four Gospels & Los 4 Evangelios — Bilingual Print Hub (ES / EN) — Ekovoz",
+        meta_desc: "Bilingual selector hub (Español / English) for printable Mark, Matthew, Luke, and John booklets in Letter/A4 across 253 languages. Choose your language edition.",
+        badge: "ES / EN · Hub Bilingüe · 253 Languages",
+        h1: "Los 4 Evangelios · The Four Gospels (ES / EN)",
+        lead: "Elige tu idioma para imprimir Marcos, Mateo, Lucas y Juan en cuadernillos Carta o A4. / Choose Español or English to print Mark, Matthew, Luke, and John booklets offline with zero accounts.",
+        cta_primary_label: "Ir a la edición en Español (/es/)",
+        cta_primary_href: "./es/",
+        cta_secondary_label: "Go to English Edition (/en/)",
+        cta_secondary_href: "./en/",
+        sister_work_label: "Directorio de Biblias PDF (262)",
+        sister_work_href: "../pdf/",
+        facts_heading: "Language Editions / Ediciones por idioma",
         facts: &[
-            "104 encuentros continuos sin capítulos saltados (ritmo de 1 año en 52 semanas o 2 años en 104) sobre los cuatro Evangelios completos.",
-            "Tipografía en negro puro sobre blanco (0 grises débiles) diseñada para resistir hasta tercera generación de fotocopias económicas en Carta o A4.",
-            "Disponible en 253 lenguas con vista bilingüe paralela para comunidades rurales, familias y lectores sin conexión permanente.",
-            "Funciona directo en el navegador sin cuentas, sin publicidad y sin rastreadores; puedes guardar la copia offline o imprimir una sola lección en 2 a 4 hojas.",
+            "Español (/evangelios/es/): 104 encuentros continuos, cuadernillos engrapables Carta o A4, letra grande y guía paso a paso para papelería.",
+            "English (/evangelios/en/): 104 continuous weekly encounters across Mark, Matthew, Luke, and John in US Letter or ISO A4 for home or print-shop stapling.",
+            "253 living languages available offline in the Ekovoz Bible printer, dedicated to free reading and community photocopying with zero ads or tracking.",
         ],
-        sample_heading: "Pasajes incluidos en los manuales de los 4 Evangelios",
+        sample_heading: "Bilingual Anchor Passages / Pasajes ancla (ES / EN)",
         sample_quotes: &[
-            ("Marcos 1:1", "Principio del evangelio de Jesucristo, Hijo de Dios."),
-            ("Juan 1:1–5", "En el principio ya existía el Verbo, y el Verbo estaba con Dios, y el Verbo era Dios. Todas las cosas por medio de él fueron hechas; en él estaba la vida, y la vida era la luz de los hombres. La luz resplandece en las tinieblas, y las tinieblas no prevalecieron contra ella."),
-            ("Lucas 4:18", "El Espíritu del Señor está sobre mí, por cuanto me ha ungido para dar buenas nuevas a los pobres."),
+            ("Marcos 1:1 / Mark 1:1", "Principio del evangelio de Jesucristo, Hijo de Dios. / The beginning of the gospel of Jesus Christ, the Son of God."),
+            ("Juan 1:1 / John 1:1", "En el principio ya existía el Verbo. / In the beginning was the Word, and the Word was with God."),
         ],
-        print_guide_heading: "Cómo imprimir en cualquier papelería en menos de un minuto",
+        print_guide_heading: "Quick Format Overview / Resumen de formatos",
         print_guide_steps: &[
-            "Elige el Evangelio (Marcos, Mateo, Lucas o Juan), tu idioma y el tamaño de papel de tu región: Carta en América o A4 en el resto del mundo.",
-            "Selecciona entre cuadernillo engrapado doblado a la mitad o hojas sueltas por encuentro para repartir en mesa.",
-            "Descarga el PDF terminado desde tu dispositivo o llévalo en memoria USB a cualquier centro de copiado local sin requerir internet.",
+            "Choose Español (/es/) or English (/en/) above to view the full Gospel sheet calculator and folding instructions.",
+            "Pick Letter (Americas) or A4 (worldwide) and save the printable PDF locally for any copy shop.",
         ],
-        alt_links_label: "Idiomas y portales relacionados",
+        alt_links_label: "Idiomas y portales / Languages",
         switch_es_href: "./es/",
         switch_en_href: "./en/",
         switch_hub_href: "../",
@@ -172,36 +169,34 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
         hub_path: "/felices/",
         work_id: "felices",
         lang: "es",
-        title: "Los Felices del Señor Jesús — Cuaderno de Mateo 5 para Imprimir y Colorear — Ekovoz",
-        meta_desc: "Descarga e imprime 27 láminas ilustradas y cuadernillo gratis sobre las Bienaventuranzas (Mateo 5) para colorear y fotocopiar en Carta o A4.",
-        badge: "Los Felices · 27 láminas · Dominio Público",
-        h1: "Los Felices: cuaderno de las Bienaventuranzas para imprimir",
-        lead: "Veintisiete láminas en trazo limpio listas para imprimir en hojas sueltas o cuadernillo Carta y A4, en 225+ idiomas y dominio público.",
-        cta_primary_label: "Abrir e imprimir láminas",
-        cta_primary_href: "../?work=felices&ui=es",
-        cta_secondary_label: "Explorar Biblias PDF (262)",
-        cta_secondary_href: "../pdf/es/",
-        sister_work_label: "Imprimir los 4 Evangelios",
+        title: "Los Felices · The Blessed (Matthew 5) — Bilingual Coloring Hub (ES / EN) — Ekovoz",
+        meta_desc: "Bilingual selector hub (Español / English) for the 27-plate Beatitudes (Matthew 5) printable coloring booklet in Letter or A4 (Public Domain CC0 1.0).",
+        badge: "ES / EN · Hub Bilingüe · 27 Plates",
+        h1: "Los Felices · The Blessed — Matthew 5 (ES / EN)",
+        lead: "Elige Español o English para imprimir las 27 láminas de Mateo 5 en hojas sueltas o cuadernillo doblado Carta/A4. / Choose your language to print the free CC0 Beatitudes coloring booklet.",
+        cta_primary_label: "Ir a la edición en Español (/es/)",
+        cta_primary_href: "./es/",
+        cta_secondary_label: "Go to English Edition (/en/)",
+        cta_secondary_href: "./en/",
+        sister_work_label: "Los 4 Evangelios (ES)",
         sister_work_href: "../evangelios/es/",
-        facts_heading: "Cuaderno de las Bienaventuranzas (Mateo 5:1–12)",
+        facts_heading: "Language Editions / Ediciones disponibles",
         facts: &[
-            "27 láminas basadas en el Sermón del Monte (Mateo 5:1–12) diseñadas con líneas nítidas de alto contraste y amplias zonas blancas para colorear con lápices, crayones o marcadores sin traspasar el papel.",
-            "Dos modos de salida inmediata: 27 hojas sueltas para repartir en aula o un cuadernillo impuesto listo para doblar por la mitad y engrapar.",
-            "Disponible en 225+ idiomas compilados listos para leer e imprimir en hoja Carta o A4 sin depender de internet.",
-            "Recurso 100% libre en Dominio Público (CC0 1.0): escuelas, familias, iglesias y papelerías pueden imprimirlo y fotocopiarlo sin restricciones ni pagos.",
+            "Español (/felices/es/): 27 láminas de línea limpia (Mateo 5:1–12), opción hojas sueltas (27) o cuadernillo doblado (7 hojas Carta/A4) en Dominio Público CC0.",
+            "English (/felices/en/): 27 clean-line coloring plates pairing readable Matthew 5 verses with photocopy-safe outlines for classrooms, families, and copy shops.",
+            "Zero accounts, zero watermarks, zero ads: print freely in 225+ living languages from the offline browser app.",
         ],
-        sample_heading: "Versículos base incluidos en el cuaderno",
+        sample_heading: "Bilingual Beatitudes Preview / Bienaventuranzas (ES / EN)",
         sample_quotes: &[
-            ("Mateo 5:3–6", "Dichosos los pobres en espíritu, porque de ellos es el reino de los cielos. Dichosos los que lloran, porque ellos serán consolados. Dichosos los mansos, porque ellos recibirán la tierra por heredad. Dichosos los que tienen hambre y sed de justicia, porque ellos serán saciados."),
-            ("Mateo 5:7–9", "Dichosos los misericordiosos, porque ellos alcanzarán misericordia. Dichosos los de limpio corazón, porque ellos verán a Dios. Dichosos los pacificadores, porque ellos serán llamados hijos de Dios."),
+            ("Mateo 5:3 / Matt 5:3", "Bienaventurados los pobres en espíritu, porque de ellos es el reino de los cielos. / Blessed are the poor in spirit, for theirs is the kingdom of heaven."),
+            ("Mateo 5:9 / Matt 5:9", "Bienaventurados los pacificadores, porque ellos serán llamados hijos de Dios. / Blessed are the peacemakers, for they shall be called sons of God."),
         ],
-        print_guide_heading: "Opciones recomendadas para aula y hogar",
+        print_guide_heading: "Choose Your Classroom Format / Elige tu formato",
         print_guide_steps: &[
-            "Descarga la edición de hojas sueltas si deseas imprimir en una cara para niños pequeños o fotocopiar por lote en papelería.",
-            "Elige el formato cuadernillo doblado si deseas entregar el libro completo de 27 láminas engrapado en papel Carta o A4.",
-            "También puedes abrir cada lámina en pantalla para imprimir una sola escena específica antes de clase.",
+            "Open Español (/es/) or English (/en/) above for the full 27-plate index, paper weight guide, and copy-shop FAQs.",
+            "Select 27 single-sided loose sheets (75–90 gsm) or 7 double-sided folded sheets stapled at the center.",
         ],
-        alt_links_label: "Idiomas y obras hermanas",
+        alt_links_label: "Idiomas y obras / Languages",
         switch_es_href: "./es/",
         switch_en_href: "./en/",
         switch_hub_href: "../",
@@ -360,26 +355,32 @@ fn render_work_extra_html(spec: &WorkLandingPageSpec) -> String {
             ));
         }
     } else if is_en {
+        let mrk_sh = crate::seo_pillar_enrichment::compute_duplex_sheet_budget(20, true);
+        let mat_sh = crate::seo_pillar_enrichment::compute_duplex_sheet_budget(32, true);
+        let luk_sh = crate::seo_pillar_enrichment::compute_duplex_sheet_budget(30, true);
+        let jhn_sh = crate::seo_pillar_enrichment::compute_duplex_sheet_budget(24, true);
         out.push_str(&format!(
-            "<h2>The Four Gospels Included for Printing</h2>\
-             <table class=\"gtbl\"><thead><tr><th>Gospel</th><th>Chapters</th><th>Key Focus</th><th>Open / Print</th></tr></thead><tbody>\
-             <tr><td>Mark</td><td>16</td><td>Fast-paced action &amp; service</td><td><a href=\"{r}?work=evangelios&amp;ui=en&amp;lang=en&amp;ref=MRK.1.1\">Open Mark</a></td></tr>\
-             <tr><td>Matthew</td><td>28</td><td>Sermon on the Mount &amp; Kingdom</td><td><a href=\"{r}?work=evangelios&amp;ui=en&amp;lang=en&amp;ref=MAT.1.1\">Open Matthew</a></td></tr>\
-             <tr><td>Luke</td><td>24</td><td>Parables, compassion &amp; prayer</td><td><a href=\"{r}?work=evangelios&amp;ui=en&amp;lang=en&amp;ref=LUK.1.1\">Open Luke</a></td></tr>\
-             <tr><td>John</td><td>21</td><td>Signs, Light &amp; Word of Life</td><td><a href=\"{r}?work=evangelios&amp;ui=en&amp;lang=en&amp;ref=JHN.1.1\">Open John</a></td></tr>\
-             </tbody></table>",
-            r = escape_html(spec.rel_root)
+            "<h2>The Four Gospels Included for Printing (Letter / A4)</h2>\
+             <table class=\"gtbl\"><thead><tr><th>Gospel</th><th>Chapters</th><th>Key Focus</th><th>Folded booklet</th></tr></thead><tbody>\
+             <tr><td>Mark</td><td>16</td><td>Fast-paced action &amp; service</td><td>{mrk_sh} sheets</td></tr>\
+             <tr><td>Matthew</td><td>28</td><td>Sermon on the Mount &amp; Kingdom</td><td>{mat_sh} sheets</td></tr>\
+             <tr><td>Luke</td><td>24</td><td>Parables, compassion &amp; prayer</td><td>{luk_sh} sheets</td></tr>\
+             <tr><td>John</td><td>21</td><td>Signs, Light &amp; Word of Life</td><td>{jhn_sh} sheets</td></tr>\
+             </tbody></table>"
         ));
     } else {
+        let mrk_sh = crate::seo_pillar_enrichment::compute_duplex_sheet_budget(20, true);
+        let mat_sh = crate::seo_pillar_enrichment::compute_duplex_sheet_budget(32, true);
+        let luk_sh = crate::seo_pillar_enrichment::compute_duplex_sheet_budget(30, true);
+        let jhn_sh = crate::seo_pillar_enrichment::compute_duplex_sheet_budget(24, true);
         out.push_str(&format!(
-            "<h2>Los cuatro Evangelios incluidos para imprimir</h2>\
-             <table class=\"gtbl\"><thead><tr><th>Evangelio</th><th>Capítulos</th><th>Enfoque principal</th><th>Abrir / Imprimir</th></tr></thead><tbody>\
-             <tr><td>Marcos</td><td>16</td><td>Servicio, acción y camino de Jesús</td><td><a href=\"{r}?work=evangelios&amp;ui=es&amp;lang=es&amp;ref=MRK.1.1\">Abrir Marcos</a></td></tr>\
-             <tr><td>Mateo</td><td>28</td><td>Sermón del Monte y Reino</td><td><a href=\"{r}?work=evangelios&amp;ui=es&amp;lang=es&amp;ref=MAT.1.1\">Abrir Mateo</a></td></tr>\
-             <tr><td>Lucas</td><td>24</td><td>Parábolas, compasión y oración</td><td><a href=\"{r}?work=evangelios&amp;ui=es&amp;lang=es&amp;ref=LUK.1.1\">Abrir Lucas</a></td></tr>\
-             <tr><td>Juan</td><td>21</td><td>Señales, Luz y Palabra de Vida</td><td><a href=\"{r}?work=evangelios&amp;ui=es&amp;lang=es&amp;ref=JHN.1.1\">Abrir Juan</a></td></tr>\
-             </tbody></table>",
-            r = escape_html(spec.rel_root)
+            "<h2>Los cuatro Evangelios incluidos para imprimir (Carta / A4)</h2>\
+             <table class=\"gtbl\"><thead><tr><th>Evangelio</th><th>Capítulos</th><th>Enfoque principal</th><th>Cuadernillo dúplex</th></tr></thead><tbody>\
+             <tr><td>Marcos</td><td>16</td><td>Servicio, acción y camino de Jesús</td><td>{mrk_sh} hojas</td></tr>\
+             <tr><td>Mateo</td><td>28</td><td>Sermón del Monte y Reino</td><td>{mat_sh} hojas</td></tr>\
+             <tr><td>Lucas</td><td>24</td><td>Parábolas, compasión y oración</td><td>{luk_sh} hojas</td></tr>\
+             <tr><td>Juan</td><td>21</td><td>Señales, Luz y Palabra de Vida</td><td>{jhn_sh} hojas</td></tr>\
+             </tbody></table>"
         ));
     }
     let faq_heading = if is_en { "Frequently Asked Questions" } else { "Preguntas frecuentes" };
@@ -556,6 +557,22 @@ mod tests {
                 spec.rel_dir,
                 words
             );
+            assert!(
+                html.matches("?work=").count() <= 1,
+                "{} must emit <= 1 ?work= app link (got {})",
+                spec.rel_dir,
+                html.matches("?work=").count()
+            );
         }
+        let fel_hub = render_work_landing_html(
+            WORK_LANDING_SPECS.iter().find(|s| s.rel_dir == "felices").unwrap(),
+            "https://ekovoz.github.io",
+        );
+        let fel_es = render_work_landing_html(
+            WORK_LANDING_SPECS.iter().find(|s| s.rel_dir == "felices/es").unwrap(),
+            "https://ekovoz.github.io",
+        );
+        assert!(fel_hub.contains("Bilingual") || fel_hub.contains("ES / EN"), "Root hub must be bilingual bridge");
+        assert_ne!(fel_hub, fel_es);
     }
 }

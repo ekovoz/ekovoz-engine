@@ -2308,14 +2308,13 @@ test("D5-E+ & D6-E+: Unique DOM IDs in web/index.html, Clean Canonical Root (zer
   }
   assert.deepEqual(duplicateIds, [], `Duplicate DOM IDs found in web/index.html: ${duplicateIds.join(", ")}`);
 
-  // Verify zero broken ?lang= hreflang tags (canonical URLs live under /pdf/<lang>/) and x-default + sitemap_index.xml
+  // Verify zero broken ?lang= hreflang tags (canonical URLs live under /pdf/<lang>/) and x-default + sitemap.xml
   assert.equal(/<link\b[^>]*rel="alternate"[^>]*hreflang=[^>]*\?lang=/i.test(html), false, "web/index.html must not emit ?lang= hreflang alternates");
   assert.ok(html.includes('<link rel="alternate" hreflang="x-default" href="https://ekovoz.github.io/">'), "Missing x-default hreflang on root");
-  assert.ok(html.includes('href="sitemap_index.xml"'), "Root must reference sitemap_index.xml");
-  for (const href of ['href="pdf/"', 'href="datos/"']) {
+  assert.ok(html.includes('href="sitemap.xml"'), "Root must reference sitemap.xml");
+  for (const href of ['href="pdf/"', 'href="evangelios/es/"', 'href="felices/es/"', 'href="datos/"']) {
     assert.ok(html.includes(href), `web/index.html footer must expose static crawlable link ${href}`);
   }
-  assert.doesNotMatch(html, /id="linkOpen(?:Evangelios|Felices)PortalFooter"/, "Footer must not duplicate sister work portal links");
   assert.match(html, /<h1[^>]*id="bibleMainHeading"/);
   assert.ok(html.includes("En el principio era el Verbo"), "web/index.html must pre-render John 1:1 in Spanish for zero-JS crawlers");
   assert.ok(!html.includes("ekovoz.html"), "web/index.html must not reference legacy ekovoz.html");

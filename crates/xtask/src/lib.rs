@@ -20,6 +20,7 @@ pub mod seo_landings_html;
 pub mod seo_landings_i18n;
 pub mod seo_landings_meta;
 pub mod seo_origin;
+pub mod seo_pillar_enrichment;
 pub mod seo_portal_theme;
 pub mod seo_work_landings_html;
 pub mod sitemap;

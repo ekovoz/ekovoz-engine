@@ -978,7 +978,7 @@ test("S_C77B_08_zero_spanish_exonyms_zero_4n_8_og_cards_41_bridges_and_24_direct
   }
 
   const robots = fs.readFileSync(path.join(webDir, "robots.txt"), "utf8");
-  assert.match(robots, /Sitemap:\s*https:\/\/ekovoz\.github\.io\/sitemap_index\.xml/);
+  assert.match(robots, /Sitemap:\s*https:\/\/ekovoz\.github\.io\/sitemap\.xml/);
   const sitemap = fs.readFileSync(path.join(webDir, "sitemap.xml"), "utf8");
   assert.match(sitemap, /xhtml:link rel="alternate" hreflang="ar"/);
 });
@@ -1056,7 +1056,7 @@ test("S_SEO2_hub_hreflang_clean_sitemap_hat_vehicular_and_uncut_verses", () => {
     const plain = raw.replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
     const words = plain.trim().split(/\s+/).filter(Boolean);
     assert.ok(words.length >= 200, `${workPath} must have >= 200 words of crawlable prose, got ${words.length}`);
-    assert.match(raw, /\/pdf\//);
+    assert.match(raw, /\/(?:pdf|evangelios)\//);
   }
 });
 
