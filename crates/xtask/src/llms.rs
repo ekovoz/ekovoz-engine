@@ -459,11 +459,15 @@ pub fn emit_polyglot_bible_llms_files(
     }
     llms_txt.push_str(&format!("- [Open Licensing & Provenance Observatory]({}/datos/): SPDX 0-ND audit and archival bundle manifests.\n", origin));
     llms_txt.push_str(&format!("- [Canonical Sitemap]({}/sitemap.xml): Zero-404 verified URLs.\n\n", origin));
+    let mut archive_md = String::new();
+    archive_md.push_str("# Ekovoz Archival Catalog — Direct PDFs, Manuals & Regional Packs\n\n");
+    archive_md.push_str(&format!("- Canonical Origin: {origin}\n- License: CC0 / Open 0-NC/0-ND\n\n"));
+
     let direct_pdfs = crate::direct_pdfs_and_og::load_direct_pdf_entries(workspace_root);
     if !direct_pdfs.is_empty() {
-        llms_txt.push_str("## Direct Printable John (Bible) PDFs (Zero JS)\n\n");
+        archive_md.push_str("## Direct Printable John (Bible) PDFs (Zero JS)\n\n");
         for entry in direct_pdfs.values() {
-            llms_txt.push_str(&format!(
+            archive_md.push_str(&format!(
                 "- [{} (`JHN` · {} KB)]({}): sha256 `{}` · [Archive mirror]({})\n",
                 entry.lang,
                 entry.bytes / 1024,
@@ -472,15 +476,17 @@ pub fn emit_polyglot_bible_llms_files(
                 entry.archive_url
             ));
         }
-        llms_txt.push('\n');
+        archive_md.push('\n');
     }
-    if is_public_work_for_llms("evangelios") {
+    let eva_v2_count = if is_public_work_for_llms("evangelios") {
         let eva_v2 = crate::seo_landings::load_archive_evangelios_v2(workspace_root);
+        let mut count = 0usize;
         if !eva_v2.is_empty() {
-            llms_txt.push_str("## Evangelios V2 Continuous Discipleship Manuals (1..N A4, Archive.org)\n\n");
+            archive_md.push_str("## Evangelios V2 Continuous Discipleship Manuals (1..N A4, Archive.org)\n\n");
             for (lang, books) in &eva_v2 {
                 for (bk, ev) in books {
-                    llms_txt.push_str(&format!(
+                    count += 1;
+                    archive_md.push_str(&format!(
                         "- [{} · {} ({}p · {} KB)]({}): sha256 `{}` · [Item]({})\n",
                         lang,
                         bk,
@@ -492,14 +498,17 @@ pub fn emit_polyglot_bible_llms_files(
                     ));
                 }
             }
-            llms_txt.push('\n');
+            archive_md.push('\n');
         }
-    }
+        count
+    } else {
+        0
+    };
     let regional_zips = crate::regional_zips::load_regional_zip_entries(workspace_root);
     if !regional_zips.is_empty() {
-        llms_txt.push_str("## Portable Offline Regional ZIP Packs (<= 2.5 MiB, 0-NC/0-ND)\n\n");
+        archive_md.push_str("## Portable Offline Regional ZIP Packs (<= 2.5 MiB, 0-NC/0-ND)\n\n");
         for z in &regional_zips {
-            llms_txt.push_str(&format!(
+            archive_md.push_str(&format!(
                 "- [{} ({} KB · `{}`)]({}): sha256 `{}` · [Archive mirror]({})\n",
                 z.title,
                 (z.bytes / 1024).max(1),
@@ -509,11 +518,52 @@ pub fn emit_polyglot_bible_llms_files(
                 z.archive_url
             ));
         }
-        llms_txt.push('\n');
+        archive_md.push('\n');
     }
+    fs::write(llms_dir.join("archive_catalog.md"), &archive_md).map_err(|e| e.to_string())?;
+
+    llms_txt.push_str("## Partitioned Archival Catalogs (Full Listings)\n\n");
+    llms_txt.push_str(&format!(
+        "- [Full Archival Catalog ({} Direct John PDFs · {} Gospel V2 Manuals · {} Regional ZIPs)]({}/llms/archive_catalog.md)\n",
+        direct_pdfs.len(),
+        eva_v2_count,
+        regional_zips.len(),
+        origin
+    ));
+    llms_txt.push_str(&format!(
+        "- [Full Extended Reference]({}/llms-full.txt)\n",
+        origin
+    ));
+    llms_txt.push_str(&format!(
+        "- [Agentic Discovery Guide]({}/agents.md)\n\n",
+        origin
+    ));
     llms_txt.push_str(&generate_hierarchical_bible_llms_index_with_origin(12, 7164, &origin));
 
-    fs::write(web_dir.join("llms.txt"), llms_txt).map_err(|e| e.to_string())?;
+    let agents_md = format!(
+        "# Ekovoz — Agentic Discovery Guide (agents.md)\n\n\
+Canonical origin: `{origin}`\n\
+Mode: **Read-only open scripture & offline printable PDF catalog** (CC0 / 0-NC/0-ND; zero trackers, zero commercial feeds, zero transactional MCP/UCP).\n\n\
+## Discovery Endpoints\n\
+- Concise LLMs Index (<= 20 KB): `{origin}/llms.txt`\n\
+- Full LLMs Reference: `{origin}/llms-full.txt`\n\
+- Polyglot Bible Index ({bible_count} editions): `{origin}/llms/biblia.md`\n\
+- Archival Catalog ({pdf_count} direct PDFs, {eva_count} Gospel V2 manuals, {zip_count} regional ZIPs): `{origin}/llms/archive_catalog.md`\n\
+- Catalog JSON: `{origin}/data/catalog.json`\n\
+- Offline Packs Catalog JSON: `{origin}/data/offline_packs_catalog.json`\n\
+- Sitemap: `{origin}/sitemap.xml` | `{origin}/sitemap_index.xml`\n\n\
+## Verification\n\
+- Cryptographic Provenance Observatory: `{origin}/datos/` (Ed25519 + SHA-256 Merkle root)\n\
+- Zero commercial marketplace feeds (`google-merchant.xml`, `meta-catalog.csv`, `ucp`) by design.\n",
+        origin = origin,
+        bible_count = rows.len(),
+        pdf_count = direct_pdfs.len(),
+        eva_count = eva_v2_count,
+        zip_count = regional_zips.len(),
+    );
+
+    fs::write(web_dir.join("llms.txt"), &llms_txt).map_err(|e| e.to_string())?;
+    fs::write(web_dir.join("agents.md"), &agents_md).map_err(|e| e.to_string())?;
     Ok(rows.len())
 }
 
@@ -690,6 +740,9 @@ mod tests {
         let biblia_md = fs::read_to_string(web_dir.join("llms/biblia.md")).unwrap();
         let llms_txt = fs::read_to_string(web_dir.join("llms.txt")).unwrap();
         assert!(biblia_md.len() <= 120 * 1024);
+        assert!(llms_txt.len() <= 20 * 1024, "llms.txt debe pesar <= 20 KB, pesa {} B", llms_txt.len());
+        assert!(web_dir.join("llms/archive_catalog.md").exists());
+        assert!(web_dir.join("agents.md").exists());
         assert!(biblia_md.contains("https://ekovoz.github.io/pdf/zh-Hans/"));
         assert!(llms_txt.contains("https://ekovoz.github.io/llms/biblia.md"));
         assert!(!biblia_md.contains("ekovoz.org/"));
