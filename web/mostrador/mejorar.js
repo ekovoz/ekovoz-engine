@@ -307,88 +307,6 @@ const CELF_RUNG_HUMAN_LABELS = {
   Rung4AutomatedPropagationAnd8Locks: { es: "Revisión final", en: "Final review" },
 };
 
-export function renderCascadeAndLadderHtml({
-  ladderItems = [],
-  lang = "es",
-  currentRef = "",
-  osis = "",
-  activeRung = "ALL",
-  limit = 18,
-  uiLocale = "es",
-  topUncertaintyQueue = [],
-} = {}) {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const cleanLang = sanitizePipeField(lang || "es").toLowerCase() || "es";
-  const resolvedRef = sanitizePipeField(currentRef || osis || "JHN.1.1").toUpperCase();
-  const isUnderConstruction = cleanLang === "stp";
-  const rawList = Array.isArray(ladderItems)
-    ? ladderItems
-    : Array.isArray(ladderItems?.items)
-      ? ladderItems.items
-      : [];
-
-  if (isUnderConstruction && rawList.length > 0) {
-    const filtered = activeRung && activeRung !== "ALL"
-      ? rawList.filter((it) => it?.rung === activeRung)
-      : rawList;
-    const shown = (filtered.length > 0 ? filtered : rawList).slice(0, Math.max(3, Number(limit) || 18));
-    const filterButtons = Object.entries(CELF_RUNG_HUMAN_LABELS)
-      .map(([rungKey, lbl]) =>
-        `<button type="button" class="uls-chip workshop-chip-btn" data-celf-rung-filter="${esc(rungKey)}" aria-pressed="${activeRung === rungKey ? "true" : "false"}">${esc(isEn ? lbl.en : lbl.es)}</button>`,
-      )
-      .join(" ");
-    const verseBtns = shown
-      .map((item, idx) => {
-        const refStr = sanitizePipeField(item?.verse_id || item?.ref || "GEN.1.1").toUpperCase();
-        const rankNum = Number(item?.rank) || idx + 1;
-        return `<button type="button" class="uls-chip workshop-chip-btn" data-ladder-ref="${esc(refStr)}">#${rankNum} · ${esc(refStr)}</button>`;
-      })
-      .join(" ");
-    return (
-      `<section class="ek-stack" data-workshop-queue-lang="${esc(cleanLang)}">` +
-      `<p class="ek-meta ek-m-0">${isEn ? `Key passages needing speaker review in ${cleanLang.toUpperCase()}. Tap any passage to review it.` : `Pasajes clave que necesitan revisión en ${cleanLang.toUpperCase()}. Pulsa cualquiera para revisarlo.`}</p>` +
-      `<div class="ek-row-wrap">${filterButtons}</div>` +
-      `<div class="ek-row-wrap">${verseBtns}</div>` +
-      `</section>`
-    );
-  }
-
-  const queueSource =
-    Array.isArray(topUncertaintyQueue) && topUncertaintyQueue.length > 0
-      ? topUncertaintyQueue
-      : cleanLang === "stp" && UNCERTAINTY_QUEUE_60.length > 0
-        ? UNCERTAINTY_QUEUE_60.slice(0, 6).map((item, idx) => ({
-          rank: idx + 1,
-          verse_id: item.ref || "GEN.1.1",
-          note_es: item.reason_es || "Pasaje prioritario",
-          note_en: item.reason_en || "Priority passage",
-        }))
-        : MATURE_LANG_PRIORITY_VERSES;
-
-  const cardsHtml = queueSource
-    .slice(0, 8)
-    .map((item, idx) => {
-      const refStr = sanitizePipeField(item?.verse_id || item?.ref || "JHN.1.1").toUpperCase();
-      const note = isEn ? (item?.note_en || item?.note_es || "") : (item?.note_es || item?.note_en || "");
-      const activeTag = refStr === resolvedRef ? ` · ${isEn ? "Open" : "Actual"}` : "";
-      return (
-        `<button type="button" class="uls-chip workshop-chip-btn" data-ladder-ref="${esc(refStr)}">` +
-        `#${Number(item?.rank) || idx + 1} · ${esc(refStr)}${note ? ` (${esc(note)})` : ""}${activeTag}` +
-        `</button>`
-      );
-    })
-    .join(" ");
-
-  return (
-    `<section class="ek-stack" data-workshop-queue-lang="${esc(cleanLang)}">` +
-    `<p class="ek-meta ek-m-0">${isEn
-      ? `Priority passages for ${cleanLang.toUpperCase()}. Tap any reference to open it and suggest a clearer wording or confirm it reads well.`
-      : `Pasajes prioritarios para revisar en ${cleanLang.toUpperCase()}. Pulsa cualquiera para abrirlo, confirmarlo o sugerir una mejora.`}</p>` +
-    `<div class="ek-row-wrap">${cardsHtml}</div>` +
-    `</section>`
-  );
-}
-
 export function renderWorkshopSubmitTrayHtml({
   lang = "es",
   uiLocale = "es",
@@ -692,37 +610,6 @@ export function buildWorkshopCldfCsvAndJson({
     csvHref: `data:text/csv;charset=utf-8,${encodeURIComponent(csvText)}`,
     jsonHref: `data:application/json;charset=utf-8,${encodeURIComponent(jsonText)}`,
   };
-}
-
-export function renderWorkshopElicitAndCldfSectionHtml({
-  lang = "es",
-  book = "GEN",
-  chapter = 1,
-  ladderItems = [],
-  masterCensusSummary = null,
-  elicitSessionIndex = 0,
-  previewWorks = [],
-  activeStrongId = "H0430",
-  osis = "GEN.1.1",
-  uiLocale = "es",
-} = {}) {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const cldfBundle = buildWorkshopCldfCsvAndJson({ lang, book, chapter, ladderItems });
-  const cascadeSpec = computeSisterWorksCascade({ strongId: activeStrongId, ref: osis, level: "L3", previewWorks });
-  const elicitCardHtml = renderElicitSessionCardHtml(ladderItems, uiLocale, {
-    index: elicitSessionIndex,
-    lang,
-    activeBook: book,
-  });
-  const stpProgressHtml = renderStpLedgerProgressHtml(masterCensusSummary, uiLocale);
-  const cldfHref = `data:text/csv;charset=utf-8,${encodeURIComponent(cldfBundle.csv || "")}`;
-  return (
-    `<details id="workshopElicitCldfSection" class="r9-stratum-accordion ek-mt-xs" data-cascade-works="${cascadeSpec?.works?.length || 0}">` +
-    `<summary class="ek-title-sm">${svgIcon("workshop", { size: 14 })} ${isEn ? "Oral Elicitation, O'dam Progress & Field Data" : "Recopilación Oral, Progreso O'dam y Datos de Campo"}</summary>` +
-    `<div class="ek-mt-xs">${elicitCardHtml}${stpProgressHtml}` +
-    `<div class="ek-row-wrap ek-mt-xs"><a class="uls-chip" href="${cldfHref}" download="ekovoz_${escElicit(lang)}_field.csv">${svgIcon("download", { size: 14 })} ${isEn ? "Download Open Wordlist (CSV)" : "Descargar Glosario (CSV)"}</a></div>` +
-    `</div></details>`
-  );
 }
 
 // --- [workshop_live_overlay.js] ---

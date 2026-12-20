@@ -181,7 +181,7 @@ function renderCc0Links(langCode, uiLocale = activeDatosUiLocale) {
   });
   if (TALLER_PACK_ZST_32_LANGS.includes(cleanLang)) {
     baseLinks.unshift(
-      `<a class="uls-chip workshop-chip-btn" href="../packs/taller/${esc(cleanLang)}.json.zst" download="${esc(cleanLang)}.json.zst">${svgIcon("download", { size: 14 })} ${isEn ? `Workshop pack (${cleanLang.toUpperCase()})` : `Paquete de taller (${cleanLang.toUpperCase()})`}</a>`,
+      `<span class="uls-chip workshop-chip-btn" title="ekovoz-cli export-taller --lang ${esc(cleanLang)}">${svgIcon("workshop", { size: 14 })} ${isEn ? `Workshop CLI (${cleanLang.toUpperCase()})` : `Taller local CLI (${cleanLang.toUpperCase()})`}</span>`,
     );
   }
   host.innerHTML = baseLinks.join(" ");

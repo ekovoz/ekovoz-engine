@@ -280,14 +280,14 @@
         <button type="button" id="btnOpenOfflineLibrarySheet" class="uls-chip" data-open="false"
             data-ergos-primary-action="true" data-capability="offline_library_drawer" aria-expanded="false"
             aria-controls="bibleOfflineLibrarySheet"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v10m0 0-4-4m4 4 4-4"/><path d="M4 18h16"/></svg> <strong data-i18n="mostrador.door.offline">Sin conexión</strong></button>
-        <button type="button" id="btnOpenShareAndAuditSheet" class="uls-chip" data-open="false"
-            data-ergos-primary-action="true" data-capability="share_airgap_drawer" aria-expanded="false"
-            aria-controls="bibleShareAndAuditSheet"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 15V4m0 0-4 4m4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg> <strong data-i18n="mostrador.door.share">Compartir</strong></button>
         <div class="more-work-actions-wrap">
             <button type="button" id="btnMoreWorkActions" class="uls-chip"
                 aria-haspopup="menu" aria-expanded="false" aria-controls="moreWorkActionsPopover"
                 aria-label="Más herramientas y portales"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg> <span data-more-label="true" data-i18n="mostrador.door.more">Más</span></button>
             <div id="moreWorkActionsPopover" class="more-actions-popover" hidden role="menu">
+                <button type="button" id="btnOpenShareAndAuditSheet" class="uls-chip" data-open="false"
+                    data-capability="share_airgap_drawer" aria-expanded="false"
+                    aria-controls="bibleShareAndAuditSheet"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 15V4m0 0-4 4m4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg> <strong data-i18n="mostrador.door.share">Compartir</strong></button>
                 <button type="button" id="btnOpenFieldWorkshopSheet" class="uls-chip" data-open="false"
                     data-capability="workshop_patch_drawer"
                     aria-expanded="false" aria-controls="bibleFieldWorkshopSheet"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 20h4L19 9a2 2 0 0 0-4-4L4 16v4z"/></svg> <strong
@@ -500,8 +500,6 @@
                 <div class="focal-quick-actions">
                     <button type="button" class="btn-micro-action" id="btnPrintPlate"><span id="btnPrintPlateText"
                             data-i18n="felices.printPlateBtn">Imprimir esta lámina</span></button>
-                    <button type="button" class="btn-micro-action" id="btnOpenPreviewCarousel"
-                        data-i18n="felices.previewBadge">Ver muestra</button>
                 </div>
             </div>
             <!-- Paper Format Selector ISO A4 vs US Letter + 32 Official PDFs directly on Stage (D08-HIG17) -->
@@ -818,15 +816,15 @@
     <footer id="siteGlobalFooter" class="site-footer">
         <span class="site-footer-note" data-i18n="footer.open_license">CC0 1.0 Libre · Sin rastreo · Sin red</span>
         <div class="ek-row-wrap">
-            <button type="button" id="btnOpenAboutGuidesVerify" class="uls-chip footer-about-btn"
+            <button type="button" id="btnOpenAboutGuidesVerify" class="ek-btn-link footer-about-btn"
                 data-i18n="footer.aboutGuidesVerify">Autenticidad, Guías y Verificación</button>
-            <button type="button" id="footerContactBtn" class="uls-chip footer-contact-btn"
+            <button type="button" id="footerContactBtn" class="ek-btn-link footer-contact-btn"
                 data-i18n="felices.contactBtn">Contacto y ayuda</button>
-            <a id="linkOpenPdfPortalFooter" class="uls-chip footer-about-btn" href="pdf/">PDFs (262)</a>
-            <a id="linkOpenImprimirPortalFooter" class="uls-chip footer-about-btn" href="imprimir/es/">Pasajes para imprimir (ES)</a>
-            <a id="linkOpenEvangeliosPortalFooter" class="uls-chip footer-about-btn" href="evangelios/es/">Evangelios</a>
-            <a id="linkOpenFelicesPortalFooter" class="uls-chip footer-about-btn" href="felices/es/">Los Felices</a>
-            <a id="linkOpenDatosPortalFooter" class="uls-chip footer-about-btn" href="datos/">Datos abiertos</a>
+            <a id="linkOpenPdfPortalFooter" class="ek-btn-link footer-about-btn" href="pdf/">PDFs (262)</a>
+            <a id="linkOpenImprimirPortalFooter" class="ek-btn-link footer-about-btn" href="imprimir/es/">Pasajes para imprimir (ES)</a>
+            <a id="linkOpenEvangeliosPortalFooter" class="ek-btn-link footer-about-btn" href="evangelios/es/">Evangelios</a>
+            <a id="linkOpenFelicesPortalFooter" class="ek-btn-link footer-about-btn" href="felices/es/">Los Felices</a>
+            <a id="linkOpenDatosPortalFooter" class="ek-btn-link footer-about-btn" href="datos/">Datos abiertos</a>
         </div>
     </footer>
     <dialog id="authenticityAuditDialog" closedby="closerequest" role="dialog" aria-modal="true" aria-label="Certificado Editorial, Guías y Verificación">

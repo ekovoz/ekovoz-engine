@@ -420,10 +420,10 @@ pub fn verify_reactive_router_and_dom_bindings_contract(
         return Err("D67 Violation (ARB-EKOVOZ-65): web/mostrador/mejorar.js must export renderImproveDrawerHtml and renderWorkshopSubmitTrayHtml".to_string());
     }
 
-    // 3. D68 (7B+) & D69 (8B+): #btnOpenPreviewCarousel mounted in index.html & zero root-relative 404s
-    if !index_html.contains("id=\"btnOpenPreviewCarousel\"") {
+    // 3. D68 (7B+) & D69 (8B+): #focalPlateFrame mounted in index.html & zero root-relative 404s
+    if !index_html.contains("id=\"focalPlateFrame\"") {
         return Err(
-            "D68 Violation (ARB-EKOVOZ-65): web/index.html must mount #btnOpenPreviewCarousel"
+            "D68 Violation (ARB-EKOVOZ-65): web/index.html must mount #focalPlateFrame"
                 .to_string(),
         );
     }
@@ -888,6 +888,7 @@ pub fn verify_r34_foveal_fold_and_dosis_harel_button_partition(
         fs::read_to_string(workspace_root.join("web/mostrador/chapter_viewport_and_bridge.js"))
             .unwrap_or_default();
     let inline_subst_suppressed = mostrador_js.contains("includeInlineSubstitutionsDetails: false")
+        || !viewport_seam_js.contains("bibleAnalyticalThermometerPanel")
         || (mostrador_js.contains("renderMostradorViewportFromState(")
             && viewport_seam_js.contains("includeInlineSubstitutionsDetails: false"));
     if !inline_subst_suppressed {

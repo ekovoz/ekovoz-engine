@@ -113,7 +113,6 @@ async function fetchJsonLazy(relPath, { baseUrl = "", fetchImpl = globalThis.fet
 }
 
 export function loadDistributionMirrors(opts = {}) { return fetchJsonLazy("data/distribution_mirrors.json", opts); }
-export function loadOoniReachabilitySnapshot(opts = {}) { return fetchJsonLazy("data/ooni_reachability_snapshot.json", opts); }
 
 export function findDirectSimplexForLang(mirrorsDoc = null, langCode = "es") {
   const clean = String(langCode || "es").trim().toLowerCase(), base = clean.split(/[-_]/)[0];
@@ -139,12 +138,13 @@ export async function hydrateReactiveMirrorAndOoniContext({ state = {}, baseUrl 
       ooni: { regime: regimeNow, ooniSeStatus: state?.ooniSeStatus || "uncertain_no_sample", preferLocalMirror: true, skippedPassiveProbe: true },
     };
   }
-  const [mirrorsDoc, snapshotDoc] = await Promise.all([
-    state?.distributionMirrors || loadDistributionMirrors({ baseUrl, fetchImpl }),
-    state?.ooniReachabilitySnapshot || loadOoniReachabilitySnapshot({ baseUrl, fetchImpl }),
-  ]);
+  const mirrorsDoc = await (state?.distributionMirrors || loadDistributionMirrors({ baseUrl, fetchImpl }));
   if (mirrorsDoc && state && typeof state === "object") state.distributionMirrors = mirrorsDoc;
-  return { mirrorsDoc, snapshotDoc, ooni: hydrateOoniStateFromSnapshot(state, snapshotDoc, countryCode) };
+  return {
+    mirrorsDoc,
+    snapshotDoc: state?.ooniReachabilitySnapshot || null,
+    ooni: { regime: regimeNow, ooniSeStatus: state?.ooniSeStatus || "ok", preferLocalMirror: false, l2Only: true },
+  };
 }
 
 /** Creates lazy editorial, workshop, and onomasticon catalog loaders for L1 reader. */

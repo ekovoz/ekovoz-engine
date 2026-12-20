@@ -2045,7 +2045,7 @@ test("SLICE_R2_B05_B06_B08_vault_delete_quota_chunk_progress_and_24_pack_manager
 
     const panelHtml = renderVaultStorageManagerHtml({ storedPacks: rows, quota, activeLang: "es", uiLocale: "es" });
     assert.match(panelHtml, /data-vault-pack="de"[^>]*data-vault-installed="true"/);
-    assert.match(panelHtml, /Biblias completas: 1 · Capítulos en caché: 0 · En catálogo: 38/);
+    assert.match(panelHtml, /Biblias completas: 1 · Libros en caché: 0 · En catálogo: 38/);
     assert.doesNotMatch(panelHtml, /Bajar matriz/);
     assert.doesNotMatch(panelHtml, /Canon:\s*Canon/i, "D3-HIG15: cero duplicación Canon: Canon");
     assert.match(panelHtml, /<strong>Español/);

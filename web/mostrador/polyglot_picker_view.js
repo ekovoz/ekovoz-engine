@@ -1,5 +1,5 @@
 import { formatSeBridgeRecommendationChipHtml, escapeHtml } from "./bridge_and_chapter.js";
-import { SEED_PACKS_FALLBACK_COUNT, hydrateOoniStateFromSnapshot, loadOoniReachabilitySnapshot } from "./data_layer_catalog.js";
+import { SEED_PACKS_FALLBACK_COUNT } from "./data_layer_catalog.js";
 import { resolveEvangeliosRehydrateTarget } from "./evangelios.js";
 import {
   resolveSeBridgeRecommendation,
@@ -402,7 +402,7 @@ function resolveCorpusPackTier(pack = {}) {
 
 export function renderVerifiedCorpusPillsHtml(
   packs = [],
-  { activeLang = "es", activeTier = "all", query = "", uiLocale = "es", limit = 6 } = {},
+  { activeLang = "es", activeTier = "all", query = "", uiLocale = "es", limit = 4, page = 1 } = {},
 ) {
   const isEnUi = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const cleanTier = String(activeTier || "all").trim();
@@ -427,9 +427,16 @@ export function renderVerifiedCorpusPillsHtml(
 
   const FEATURED_LANGS = new Set([cleanActive, "es", "en", "pt", "fr", "ar", "hi", "zh-hans", "sw", "ru", "he", "grc", "stp"]);
   const maxItems = Number.isFinite(limit) && limit > 0 ? Math.trunc(limit) : list.length;
-  const visiblePacks = (limit > 0 && !cleanQ && cleanTier === "all" && list.length > maxItems)
-    ? list.filter((p) => FEATURED_LANGS.has(String(p?.lang || "").trim().toLowerCase())).slice(0, maxItems)
-    : list.slice(0, maxItems);
+  const orderedList = (limit > 0 && !cleanQ && cleanTier === "all" && list.length > maxItems)
+    ? [
+        ...list.filter((p) => FEATURED_LANGS.has(String(p?.lang || "").trim().toLowerCase())),
+        ...list.filter((p) => !FEATURED_LANGS.has(String(p?.lang || "").trim().toLowerCase())),
+      ]
+    : list;
+  const totalPages = Math.max(1, Math.ceil(orderedList.length / Math.max(1, maxItems)));
+  const safePage = Math.max(1, Math.min(totalPages, Number(page) || 1));
+  const startIdx = (safePage - 1) * maxItems;
+  const visiblePacks = orderedList.slice(startIdx, startIdx + maxItems);
   const pillsHtml = visiblePacks
     .map((p) => {
       const tier = resolveCorpusPackTier(p);
@@ -461,8 +468,12 @@ export function renderVerifiedCorpusPillsHtml(
       );
     })
     .join("\n");
-  const overflowNote = list.length > visiblePacks.length
-    ? `<span class="ek-meta ek-mt-xs">${isEnUi ? `Showing ${visiblePacks.length} of ${list.length} · type above to filter` : `Mostrando ${visiblePacks.length} de ${list.length} · escribe para filtrar`}</span>`
+  const overflowNote = totalPages > 1
+    ? `<div class="ek-row-between ek-mt-xs" data-verified-pager="true">` +
+      `<button type="button" class="uls-chip" data-verified-page="prev" data-target-page="${Math.max(1, safePage - 1)}"${safePage <= 1 ? " disabled" : ""}>←</button>` +
+      `<span class="ek-meta">${isEnUi ? `Page ${safePage} / ${totalPages} (${list.length})` : `Pág. ${safePage} / ${totalPages} (${list.length})`}</span>` +
+      `<button type="button" class="uls-chip" data-verified-page="next" data-target-page="${Math.min(totalPages, safePage + 1)}"${safePage >= totalPages ? " disabled" : ""}>→</button>` +
+      `</div>`
     : "";
   return overflowNote ? `${pillsHtml}\n${overflowNote}` : pillsHtml;
 }
@@ -569,14 +580,8 @@ export function bindCorpusPolyglotAndUiPreferences({
     if (!windowHost || !candidateEntry) return;
     const rawCode = String(candidateEntry.iso639_3 || candidateEntry.code || "").trim().toLowerCase();
     if (!rawCode || isHostedCorpusLanguage(rawCode, getCapSources())) return;
-    const [seIdx, ooniSnap] = await Promise.all([
-      loadSeBridgeIndexSingleFlight(),
-      state.ooniReachabilitySnapshot ? Promise.resolve(state.ooniReachabilitySnapshot) : loadOoniReachabilitySnapshot().catch(() => null),
-    ]);
+    const seIdx = await loadSeBridgeIndexSingleFlight();
     state.seBridgeIndex = seIdx;
-    if (ooniSnap) {
-      hydrateOoniStateFromSnapshot(state, ooniSnap, state.countryIso2 || "");
-    }
     const match = lookupSeBridgeForIso(seIdx, rawCode, {
       uiLocale: state.uiLocale || "es",
       regime: state.empiricalRegime || "R1",
@@ -841,6 +846,7 @@ export function bindCorpusPolyglotAndUiPreferences({
   const verifiedHeading = getEl("corpusVerifiedSectionTitle", targetDoc);
   let activeVerifiedTier = "all";
   let verifiedFilterQuery = "";
+  let verifiedPage = 1;
 
   const renderVerifiedPills = () => {
     if (!pillsHost || hydratedPacksCache.length === 0) return;
@@ -850,6 +856,7 @@ export function bindCorpusPolyglotAndUiPreferences({
       activeTier: activeVerifiedTier,
       query: verifiedFilterQuery,
       uiLocale: state.uiLocale || "es",
+      page: verifiedPage,
     });
   };
 
@@ -859,6 +866,7 @@ export function bindCorpusPolyglotAndUiPreferences({
       const nextTier = btn?.getAttribute?.("data-corpus-tier");
       if (!nextTier) return;
       activeVerifiedTier = nextTier;
+      verifiedPage = 1;
       for (const chip of Array.from(tierFilterBar.querySelectorAll?.("[data-corpus-tier]") || [])) {
         const isSel = chip.getAttribute?.("data-corpus-tier") === nextTier;
         chip.setAttribute?.("aria-pressed", isSel ? "true" : "false");
@@ -871,6 +879,7 @@ export function bindCorpusPolyglotAndUiPreferences({
   if (verifiedFilterInput && typeof verifiedFilterInput.addEventListener === "function") {
     verifiedFilterInput.addEventListener("input", (e) => {
       verifiedFilterQuery = String(e?.target?.value ?? verifiedFilterInput.value ?? "").trim();
+      verifiedPage = 1;
       renderVerifiedPills();
     });
   }
@@ -879,6 +888,12 @@ export function bindCorpusPolyglotAndUiPreferences({
     const pillsEl = getEl(hostId, targetDoc);
     if (pillsEl && typeof pillsEl.addEventListener === "function") {
       pillsEl.addEventListener("click", async (e) => {
+        const pagerBtn = typeof e?.target?.closest === "function" ? e.target.closest("[data-verified-page]") : null;
+        if (pagerBtn && !pagerBtn.disabled) {
+          verifiedPage = Math.max(1, Number(pagerBtn.getAttribute?.("data-target-page")) || 1);
+          renderVerifiedPills();
+          return;
+        }
         const btn = typeof e?.target?.closest === "function" ? e.target.closest("[data-corpus-lang]") : e?.target;
         if (btn?.id && boundQuickIds.has(btn.id)) return;
         const targetLang = btn?.getAttribute?.("data-corpus-lang");

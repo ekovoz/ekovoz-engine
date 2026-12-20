@@ -89,7 +89,8 @@ export function renderCountryContextCardHtml({
   const bridgeText = bridgeIso
     ? ` · ${isEn ? "Bridge/Pack" : "Pack/Puente"}: ${escapeHtml(String(bridgeIso).toUpperCase())}`
     : "";
-  const l1Text = l1List.length > 0 ? ` · L1: ${escapeHtml(l1List.slice(0, 3).map((x) => String(x).toUpperCase()).join(", "))}` : "";
+  const ISO_HUMAN_LABELS = { PNB: "Punjabi occidental (pnb)", URD: "اردو / Urdu (urd)", ARB: "العربية (arb)", PES: "فارسی (pes)", HIN: "हिन्दी (hin)", BEN: "বাংলা (ben)", NPI: "नेपाली (npi)", SPA: "Español (spa)", ENG: "English (eng)" };
+  const l1Text = l1List.length > 0 ? ` · ${isEn ? "Primary language" : "Idioma principal"}: ${escapeHtml(l1List.slice(0, 3).map((x) => { const k = String(x).toUpperCase(); return ISO_HUMAN_LABELS[k] || k; }).join(", "))}` : "";
   const inDatosPortal = String(globalThis.location?.pathname || "").includes("/datos");
   const datosBase = inDatosPortal ? "?" : "datos/?";
   const datosHref = `${datosBase}${new URLSearchParams({ ...(iso2 ? { territory: iso2 } : {}), ui: cleanUi })}#cobertura`;

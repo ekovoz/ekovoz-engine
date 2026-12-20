@@ -663,7 +663,7 @@ function scrollSelectedVerseIntoViewLazy(selectedEl) {
   if (!selectedEl || typeof selectedEl.scrollIntoView !== "function") return;
   const scrollSafe = () => {
     try {
-      selectedEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+      selectedEl.scrollIntoView({ block: "center", inline: "nearest", behavior: "auto" });
     } catch {
       selectedEl.scrollIntoView();
     }
@@ -832,17 +832,6 @@ export function renderMostradorViewportFromState({
     if (selectedEl) {
       scrollSelectedVerseIntoViewLazy(selectedEl);
     }
-  }
-
-  const thermoPanel = getEl("bibleAnalyticalThermometerPanel", targetDoc);
-  if (thermoPanel) {
-    thermoPanel.innerHTML = renderAnalyticalThermometerHtml({
-      verses: res.status === STATUS.READY ? res.chapter?.verses || {} : {},
-      bookCode: state.book,
-      osisRef: `${state.book}.${state.chapter}.${state.verse}`,
-      includeInlineSubstitutionsDetails: false,
-      uiLocale: state.uiLocale || state.lang || "es",
-    });
   }
 }
 

@@ -689,7 +689,9 @@ export function renderVaultStorageManagerHtml({
       `</div>` +
       `<div class="vault-pack-actions">` +
       (!downloaded
-        ? `<button type="button" class="uls-chip vault-download-btn" data-vault-download="${escapeHtml(langCode)}" data-vault-url="${escapeHtml(url)}" aria-label="${escapeHtml(isEn ? `Download ${langCode}` : `Descargar ${langCode}`)}">${svgIcon("download", { size: 14 })} ${isEn ? (isMatrix ? "Download source texts" : `Download ${escapeHtml(langCode.toUpperCase())}`) : (isMatrix ? "Descargar textos originales" : `Descargar ${escapeHtml(langCode.toUpperCase())}`)}</button>`
+        ? (priorityTag === "active_lang"
+          ? `<span class="ek-meta">${isEn ? "Use button above" : "Usa el botón superior"}</span>`
+          : `<button type="button" class="uls-chip vault-download-btn" data-vault-download="${escapeHtml(langCode)}" data-vault-url="${escapeHtml(url)}" aria-label="${escapeHtml(isEn ? `Download ${langCode}` : `Descargar ${langCode}`)}">${svgIcon("download", { size: 14 })} ${isEn ? (isMatrix ? "Download source texts" : `Download ${escapeHtml(langCode.toUpperCase())}`) : (isMatrix ? "Descargar textos originales" : `Descargar ${escapeHtml(langCode.toUpperCase())}`)}</button>`)
         : `<button type="button" class="uls-chip vault-delete-btn" data-vault-delete="${escapeHtml(langCode)}" aria-label="${escapeHtml(isEn ? `Free ${langCode}` : `Liberar ${langCode}`)}">${isEn ? (isMatrix ? "Remove source texts" : `Remove ${escapeHtml(langCode.toUpperCase())}`) : (isMatrix ? "Quitar textos originales" : `Quitar ${escapeHtml(langCode.toUpperCase())}`)}</button>`) +
       `</div>` +
       `</li>`
@@ -729,8 +731,8 @@ export function renderVaultStorageManagerHtml({
   const showQuotaCap = totalQuota > 0 && totalQuota <= 512 * 1024 * 1024;
   const quotaSuffix = showQuotaCap ? ` / ${formatMegabytes(totalQuota)} (${pct}%)` : "";
   const summaryLabel = isEn
-    ? `Complete Bibles: ${installedBiblesCount} · Cached chapters: ${cachedBooksCount} · In catalog: ${mergedLangs.length} · ${formatMegabytes(usedBytes)}${quotaSuffix}`
-    : `Biblias completas: ${installedBiblesCount} · Capítulos en caché: ${cachedBooksCount} · En catálogo: ${mergedLangs.length} · ${formatMegabytes(usedBytes)}${quotaSuffix}`;
+    ? `Complete Bibles: ${installedBiblesCount} · Cached books: ${cachedBooksCount} · In catalog: ${mergedLangs.length} · ${formatMegabytes(usedBytes)}${quotaSuffix}`
+    : `Biblias completas: ${installedBiblesCount} · Libros en caché: ${cachedBooksCount} · En catálogo: ${mergedLangs.length} · ${formatMegabytes(usedBytes)}${quotaSuffix}`;
   const standaloneReadersHtml = [
     ["es", "Español"],
     ["en", "English"],

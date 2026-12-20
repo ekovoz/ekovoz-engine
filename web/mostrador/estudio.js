@@ -60,7 +60,7 @@ export function renderStudyWordPagerHtml({
   const prevDisabled = page <= 1 ? " disabled" : "";
   const nextDisabled = page >= totalPages ? " disabled" : "";
   const stepN = Math.max(5, Math.min(18, Number(pageSize) || 18));
-  const rangeText = `${startIndex + 1}–${endIndex} / ${totalItems} · 5–18`;
+  const rangeText = `${startIndex + 1}–${endIndex} / ${totalItems}`;
   return (
     `<nav id="studyWordPagerBar" class="ek-row-between ek-mt-xs" data-study-pager-window="5-18" aria-label="${isEn ? "Word list pagination" : "Paginación de palabras"}">` +
     `<button type="button" class="uls-chip" data-study-word-page="prev" data-target-page="${Math.max(1, page - 1)}"${prevDisabled}>← ${isEn ? `Prev ${stepN}` : `${stepN} anteriores`}</button>` +

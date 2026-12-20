@@ -272,4 +272,11 @@ test("SLICE-OPT-B08: Critical JS module LOC ceilings stay strictly bounded", () 
   assert.ok(workPluginsLoc <= 1400, `stage_dom_bindings.js LOC=${workPluginsLoc} must be <= 1400`);
   assert.ok(regViewLoc <= 1400, `polyglot_picker_view.js LOC=${regViewLoc} must be <= 1400`);
 });
+
+test("Stage 0 modernization cleanly diverges intergeneracional from 1909 clasica", async () => {
+  const { modernizeVerseDiachronic } = await import("../../web/mostrador/diachronic_register.js");
+  assert.match(modernizeVerseDiachronic("Y HABÍA un hombre de los Fariseos, que se llamaba Nicodemo, príncipe de los Judíos.").modernizedText, /Y había.*fariseos.*judíos/);
+  assert.match(modernizeVerseDiachronic("De cierto, de cierto te digo, Rabbí.").modernizedText, /Te digo con toda certeza, Rabí\./);
+  assert.match(modernizeVerseDiachronic("ALEPH. Bienaventurados los perfectos de camino.").modernizedText, /^Alef · /);
+});
 }

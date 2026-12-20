@@ -169,7 +169,7 @@ export function renderCascadeAndLadderHtml({
   return `<section class="ek-stack" data-workshop-queue-lang="${escapeHtml(cleanLang)}"><div class="ek-row-wrap">${cardsHtml}</div></section>`;
 }
 
-export function renderWorkshopElicitAndCldfSectionHtml({
+function renderWorkshopElicitAndCldfSectionHtml({
   lang = "es",
   book = "GEN",
   chapter = 1,
@@ -575,11 +575,11 @@ export function renderAnnotationAndBlindCalibrationCardHtml({
       `<dd>${Number(cs.mean_aoa_years || 0).toFixed(2)}y · ${Number(cs.mean_eipen_l || 0).toFixed(2)}</dd>` +
       `<dt title="MATTR-50 / MDD">${isEn ? "Vocabulary richness / Sentence depth" : "Riqueza léxica / Complejidad sintáctica"}</dt>` +
       `<dd>${Number(cs.mean_mattr_50 || 0).toFixed(3)} · ${Number(cs.mean_mdd || 0).toFixed(2)}</dd>` +
-      `<dt>${isEn ? "Corpus Tiers (T1 / T2 / T3)" : "Niveles Corpus (T1 / T2 / T3)"}</dt>` +
+      `<dt>${isEn ? "Vocabulary Levels (Common / Mid / Deep)" : "Niveles de vocabulario (Común / Medio / Avanzado)"}</dt>` +
       `<dd>${Number(cs.tier1_count || 0).toLocaleString("en-US")} / ${Number(cs.tier2_count || 0).toLocaleString("en-US")} / ${Number(cs.tier3_count || 0).toLocaleString("en-US")} (${cs.eight_locks_all_passed ? "8/8" : "Check"})</dd>` +
       (bv
         ? `<dt>${escHtml(normBook)} (${Number(bv.audited_verses || 0)} vv.)</dt>` +
-        `<dd title="AoA ${Number(bv.mean_aoa_years || 0).toFixed(2)}y · MDD ${Number(bv.mean_mdd || 0).toFixed(2)}">${Number(bv.mean_aoa_years || 0).toFixed(2)}y · ${Number(bv.mean_mdd || 0).toFixed(2)} · ${Number(bv.mean_tokens || 0).toFixed(1)} tok/v · T1:${Number(bv.tier1_count || 0)} T2:${Number(bv.tier2_count || 0)} T3:${Number(bv.tier3_count || 0)}</dd>`
+        `<dd title="AoA ${Number(bv.mean_aoa_years || 0).toFixed(2)}y · MDD ${Number(bv.mean_mdd || 0).toFixed(2)}">${Number(bv.mean_aoa_years || 0).toFixed(2)}y · ${Number(bv.mean_mdd || 0).toFixed(2)} · ${Number(bv.mean_tokens || 0).toFixed(1)} tok/v · ${isEn ? "Common" : "Común"}:${Number(bv.tier1_count || 0)} ${isEn ? "Mid" : "Medio"}:${Number(bv.tier2_count || 0)} ${isEn ? "Deep" : "Avanzado"}:${Number(bv.tier3_count || 0)}</dd>`
         : "") +
       `</dl></section>`,
     );

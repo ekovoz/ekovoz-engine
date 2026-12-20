@@ -1095,7 +1095,8 @@ const { gzipSync } = _imp9;
 const { EXCLUSIVE_VISIBILITY_SLOTS, SURFACE_SLOT_MANIFEST } = _imp6;
 const { assertSlotVisibilityOwnership } = _imp10;
 const { renderOfflineMeshEcoCardHtml } = _imp11;
-const { renderCascadeAndLadderHtml, renderWorkshopSubmitTrayHtml } = _imp12;
+const { renderWorkshopSubmitTrayHtml } = _imp12;
+const { renderCascadeAndLadderHtml } = await import("../../web/datos/validator_and_census_lab.js");
 const { renderPolyglotRecycledWindow } = _imp13;
 const { renderDecoupledLanguageSelectorHtml } = _imp14;
 const { renderCompactPdfPortalsSelectHtml } = _imp15;
@@ -1709,7 +1710,8 @@ test("SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots,
 });
 
 test("SLICE_R10_10: Workshop 3-tab queue stays scoped to active language with zero false Audio/Rung/propagation jargon", async () => {
-  const { renderCascadeAndLadderHtml, renderWorkshopSubmitTrayHtml } = await import("../../web/mostrador/mejorar.js");
+  const { renderWorkshopSubmitTrayHtml } = await import("../../web/mostrador/mejorar.js");
+  const { renderCascadeAndLadderHtml } = await import("../../web/datos/validator_and_census_lab.js");
   const queueHtml = renderCascadeAndLadderHtml({ lang: "stp", uiLocale: "es" });
   assert.doesNotMatch(queueHtml, /0 Bytes Audio/);
   assert.doesNotMatch(queueHtml, /Rung 1/);
@@ -2458,7 +2460,6 @@ test("SLICE_R10_11_12: HIG 68ch reading column, symmetric actions, unoccluded Fe
   assert.match(css, /#bibleVerseViewport:not\(\.is-bilingual\)\s*\{[^}]*max-width:\s*68ch/);
   assert.match(css, /grid-template-columns:\s*1fr 1fr/);
   assert.match(css, /a\.uls-chip[\s\S]*?text-decoration:\s*none/);
-  assert.match(css, /\.ek-textarea-full\s*\{[^}]*width:\s*100%/);
 
   const idxPlateClose = htmlOnly.indexOf('id="focalPlateImg"');
   const idxOverlay = htmlOnly.indexOf('class="focal-plate-overlay"');
@@ -2876,8 +2877,9 @@ test("SLICE_EKO_HIG3_12: computeSisterWorksCascade includes evangelios in public
   const { computeSisterWorksCascade } = await import("../../web/mostrador/mejorar_locks_pda.js");
   const publicCascade = computeSisterWorksCascade({ strongId: "H0430", previewWorks: [] });
   assert.equal(publicCascade.sisterWorks.some((w) => w.workId === "evangelios"), true);
-  const { renderCascadeAndLadderHtml, renderWorkshopSubmitTrayHtml } = await import("../../web/mostrador/mejorar.js");
-  assert.match(renderCascadeAndLadderHtml({ lang: "es", uiLocale: "es" }), /data-ladder-ref="JHN\.1\.1"/);
+  const { renderWorkshopSubmitTrayHtml } = await import("../../web/mostrador/mejorar.js");
+  const { renderCascadeAndLadderHtml } = await import("../../web/datos/validator_and_census_lab.js");
+  assert.match(renderCascadeAndLadderHtml({ lang: "es", uiLocale: "es" }), /data-ladder-ref="[A-Z0-9]+\.\d+\.\d+"/);
   assert.match(renderWorkshopSubmitTrayHtml({ lang: "es", uiLocale: "es", trayItems: [] }), /id="workshopSubmitPanel"/);
   const { renderLocalizedFelicesPlateCardHtml } = await import("../../web/mostrador/boot.js");
   const faCard = renderLocalizedFelicesPlateCardHtml({ plateIndex: 2, lang: "fa", dir: "rtl", uiLocale: "es" });

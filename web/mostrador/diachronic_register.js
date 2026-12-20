@@ -345,9 +345,26 @@ export function modernizeVerseDiachronic(
   let lexicalReplacementsCount = 0;
   let morphologicalRewritesCount = 0;
 
-  // Etapa 0 (D2-V2E / 2B+): Apertura en doble mayúscula 1909, ortografía RAE-1959 y giros hase / de con
+  // Etapa 0 (D2-V2E / 2B+ / Apple HIG): Apertura en doble mayúscula 1909, ortografía RAE-1959 y giros clásicos
   const preNormalized = out
+    .replace(/^\s*(ALEPH|BETH|GIMEL|DALETH|HE|VAU|ZAIN|HETH|TETH|JOD|CAPH|LAMED|MEM|NUN|SAMECH|AIN|PE|TSADDI|COPH|RES|SIN|SCHIN|TAU)\.\s*/gu, (_, h) => {
+      const ACR = { ALEPH: "Alef", BETH: "Bet", GIMEL: "Guímel", DALETH: "Dálet", HE: "He", VAU: "Vav", ZAIN: "Zayin", HETH: "Jet", TETH: "Tet", JOD: "Yod", CAPH: "Kaf", LAMED: "Lámed", MEM: "Mem", NUN: "Nun", SAMECH: "Sámej", AIN: "Ayin", PE: "Pe", TSADDI: "Tsadi", COPH: "Qof", RES: "Resh", SIN: "Sin", SCHIN: "Shin", TAU: "Tav" };
+      return `${ACR[h] || h} · `;
+    })
+    .replace(/(?<![\p{L}\p{N}])(Y|EN|DE|AL|EL|LA|NO|SI|POR|MAS|AUN)\s+([A-ZÁÉÍÓÚÑ]{2,})(?![\p{L}\p{N}])/gu, (m, a, b) => {
+      if (b === "DIOS" || b === "SEÑOR" || b === "JEHOVÁ" || b === "YO" || b === "ÉL" || b === "SÍ" || b === "SOY") return m;
+      const aNorm = a === "Y" ? "Y" : a[0] + a.slice(1).toLowerCase();
+      return `${aNorm} ${b.toLowerCase()}`;
+    })
     .replace(/(?<![\p{L}\p{N}])EN el principio(?![\p{L}\p{N}])/gu, "En el principio")
+    .replace(/(?<![\p{L}\p{N}])De cierto,\s*de cierto os digo(?![\p{L}\p{N}])/gu, "Les digo con toda certeza")
+    .replace(/(?<![\p{L}\p{N}])De cierto,\s*de cierto te digo(?![\p{L}\p{N}])/gu, "Te digo con toda certeza")
+    .replace(/(?<![\p{L}\p{N}])de cierto,\s*de cierto os digo(?![\p{L}\p{N}])/gu, "les digo con toda certeza")
+    .replace(/(?<![\p{L}\p{N}])de cierto,\s*de cierto te digo(?![\p{L}\p{N}])/gu, "te digo con toda certeza")
+    .replace(/(?<![\p{L}\p{N}])Rabbí(?![\p{L}\p{N}])/gu, "Rabí")
+    .replace(/(?<![\p{L}\p{N}])rabbí(?![\p{L}\p{N}])/gu, "rabí")
+    .replace(/([,;:\s])Fariseos(?![\p{L}\p{N}])/gu, "$1fariseos")
+    .replace(/([,;:\s])Judíos(?![\p{L}\p{N}])/gu, "$1judíos")
     .replace(/(?<![\p{L}\p{N}])mas las tinieblas(?![\p{L}\p{N}])/gu, "pero las tinieblas")
     .replace(/(?<![\p{L}\p{N}])Y HE AQUÍ que(?![\p{L}\p{N}])/gu, "Y miren que")
     .replace(/(?<![\p{L}\p{N}])Y HE AQUÍ(?![\p{L}\p{N}])/gu, "Y miren,")

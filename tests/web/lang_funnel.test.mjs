@@ -1415,7 +1415,7 @@ test("SLICE_MA_B05: drawer_study <= 1400 LOC, visible 5..18 word pager, native S
   const { renderStudyWordPagerHtml } = await import("../../web/mostrador/estudio.js");
   const pagerHtml = renderStudyWordPagerHtml({ page: 1, totalPages: 1, totalItems: 6, startIndex: 0, endIndex: 6, pageSize: 18, uiLocale: "es" });
   assert.match(pagerHtml, /id="studyWordPagerBar"/);
-  assert.match(pagerHtml, /5–18/);
+  assert.match(pagerHtml, /data-study-pager-window="5-18"/);
 
   const { renderScriptureEarthBridgeBannerHtml } = await import("../../web/mostrador/polyglot_picker_view.js");
   const seCard = renderScriptureEarthBridgeBannerHtml(

@@ -209,7 +209,7 @@ test_name = "renders_three_semantic_strata_cards_nsm65_realia_and_tsk"
 exposure_tier = "drawer-secondary"
 surface   = "public-ui"
 selector  = "#cascadeImpactPreviewList"
-module    = "mostrador/mejorar.js"
+module    = "datos/validator_and_census_lab.js"
 handler   = "renderCascadeAndLadderHtml"
 test_file = "../tests/web/work_plugins_polymorphic.test.mjs"
 test_name = "renders_cascade_preview_and_6_taller_cc0_artifacts_without_raw_i18n_keys"
@@ -245,7 +245,7 @@ test_name       = "foliation_layout_20mm_punch_marks_rtl_inversion_and_sauvola_3
 [capability.bicanonical_wlc_occidental_alignment]
 exposure_tier = "drawer-secondary"
 surface         = "public-ui"
-surface_target  = "L2"
+surface_target  = "L1"
 canonical_owner = "#bibleEasyDrawer"
 selector        = '[data-capability="bicanonical_wlc_occidental_alignment"]'
 module    = "mostrador/estudio.js"
@@ -256,7 +256,7 @@ test_name = "resolves_bicanonical_wlc_occidental_divergence_and_enforces_48px_ta
 [capability.lock8_jespersen_macula_and_entropy_queue]
 exposure_tier = "drawer-secondary"
 surface         = "public-ui"
-surface_target  = "L2"
+surface_target  = "L1"
 canonical_owner = "#btnOpenFieldWorkshopSheet"
 selector        = '[data-capability="lock8_jespersen_macula_and_entropy_queue"]'
 module    = "mostrador/mejorar.js"
@@ -422,7 +422,7 @@ test_name = "D52_to_D59_ARB_EKOVOZ_64_stage3_apple_hig_and_rosetta_explorer_u7"
 [capability.felices_preview_carousel_modal]
 exposure_tier = "drawer-secondary"
 surface   = "public-ui"
-selector  = "#btnOpenPreviewCarousel"
+selector  = "#plateModal"
 module    = "i18n_ui.js"
 handler   = "openModal"
 test_file = "../tests/web/tribunal.test.mjs"

@@ -1013,7 +1013,8 @@ const { fileURLToPath } = _imp4;
 const { highlightSearchMatchHtml, normalizeSearchFold, parseExternalUsfmSnippet, runClientExternalAudit8Locks, searchBookVersesConcordance } = _imp11;
 const { renderChapterPreviewHtml } = _imp7;
 const { CRDT_WAL_SEMILATTICE, UNCERTAINTY_QUEUE_60, hydrateFieldWorkshopData, validateAllEightLocksPda } = _imp12;
-const { renderCascadeAndLadderHtml, renderWorkshopSubmitTrayHtml } = _imp12;
+const { renderWorkshopSubmitTrayHtml } = _imp12;
+const { renderCascadeAndLadderHtml } = await import("../../web/datos/validator_and_census_lab.js");
 const { bindStageDomEvents } = _imp13;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");

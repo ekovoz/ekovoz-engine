@@ -367,22 +367,6 @@ function buildDiachronic1909VsActualCardHtml({
   );
 }
 
-export function renderStudyBicanonicalAndDiachronicPanelHtml({
-  book = "GEN",
-  chapter = 1,
-  verse = 1,
-  verseText = "",
-  uiLocale = "es",
-} = {}) {
-  const bicanonHtml = buildBicanonicalLxxMtCardHtml({ book, chapter, verse, uiLocale });
-  const diachronicHtml = buildDiachronic1909VsActualCardHtml({ verseText, book, chapter, verse, uiLocale });
-  return (
-    `<section id="studyBicanonicalDiachronicPanel" class="ek-stack-sm ek-mt-xs" data-technical-plane="true">` +
-    `${bicanonHtml}${diachronicHtml}` +
-    `</section>`
-  );
-}
-
 // --- [bridge_and_chapter.js] ---
 // ============================================================================
 // web/mostrador/bridge_and_chapter.js — Pure Cross-Work Coordinate Bridge,

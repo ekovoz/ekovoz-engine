@@ -46,11 +46,11 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
         hub_path: "/evangelios/",
         work_id: "evangelios",
         lang: "es",
-        title: "Four Gospels & Los 4 Evangelios — Bilingual Print Hub (ES / EN) — Ekovoz",
-        meta_desc: "Bilingual selector hub (Español / English) for printable Mark, Matthew, Luke, and John booklets in Letter/A4 across 253 languages. Choose your language edition.",
-        badge: "ES / EN · Hub Bilingüe · 253 Languages",
-        h1: "Los 4 Evangelios · The Four Gospels (ES / EN)",
-        lead: "Elige tu idioma para imprimir Marcos, Mateo, Lucas y Juan en cuadernillos Carta o A4. / Choose Español or English to print Mark, Matthew, Luke, and John booklets offline with zero accounts.",
+        title: "Los 4 Evangelios para imprimir — Ekovoz",
+        meta_desc: "Elige Español o English para imprimir cuadernillos de Marcos, Mateo, Lucas y Juan en Carta o A4 (253 idiomas disponibles sin conexión).",
+        badge: "ES / EN · 253 idiomas",
+        h1: "Los 4 Evangelios para imprimir",
+        lead: "Cuadernillos de Marcos, Mateo, Lucas y Juan listos para Carta o A4 en 253 idiomas, sin cuenta y gratis.",
         cta_primary_label: "Ir a la edición en Español",
         cta_primary_href: "./es/",
         cta_secondary_label: "Go to English Edition",
@@ -169,11 +169,11 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
         hub_path: "/felices/",
         work_id: "felices",
         lang: "es",
-        title: "Los Felices · The Blessed (Matthew 5) — Bilingual Coloring Hub (ES / EN) — Ekovoz",
-        meta_desc: "Bilingual selector hub (Español / English) for the 27-plate Beatitudes (Matthew 5) printable coloring booklet in Letter or A4 (Public Domain CC0 1.0).",
-        badge: "ES / EN · Hub Bilingüe · 27 Plates",
-        h1: "Los Felices · The Blessed — Matthew 5 (ES / EN)",
-        lead: "Elige Español o English para imprimir las 27 láminas de Mateo 5 en hojas sueltas o cuadernillo doblado Carta/A4. / Choose your language to print the free CC0 Beatitudes coloring booklet.",
+        title: "Los Felices (Mateo 5) para colorear — Ekovoz",
+        meta_desc: "Elige Español o English para imprimir las 27 láminas de Mateo 5 en hojas sueltas o cuadernillo doblado Carta/A4 (Dominio Público CC0 1.0).",
+        badge: "ES / EN · 27 láminas",
+        h1: "Los Felices — Mateo 5 para colorear",
+        lead: "27 láminas de línea limpia sobre las Bienaventuranzas (Mateo 5:1–12), listas para imprimir en Carta o A4 sin anuncios ni registro.",
         cta_primary_label: "Ir a la edición en Español",
         cta_primary_href: "./es/",
         cta_secondary_label: "Go to English Edition",
@@ -182,9 +182,9 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
         sister_work_href: "../evangelios/es/",
         facts_heading: "Language Editions / Ediciones disponibles",
         facts: &[
-            "Español (/felices/es/): 27 láminas de línea limpia (Mateo 5:1–12), opción hojas sueltas (27) o cuadernillo doblado (7 hojas Carta/A4) en Dominio Público CC0.",
-            "English (/felices/en/): 27 clean-line coloring plates pairing readable Matthew 5 verses with photocopy-safe outlines for classrooms, families, and copy shops.",
-            "Zero accounts, zero watermarks, zero ads: print freely in 225+ living languages from the offline browser app.",
+            "Español (/felices/es/): 27 láminas para colorear (Mateo 5:1–12), sueltas o en cuadernillo de 7 hojas Carta/A4. Uso libre CC0.",
+            "English (/felices/en/): 27 coloring pages pairing Matthew 5 with crisp black lines for home, school, and print shops.",
+            "Sin cuenta, sin marcas ni anuncios. Imprime en 225 idiomas desde la app web.",
         ],
         sample_heading: "Bilingual Beatitudes Preview / Bienaventuranzas (ES / EN)",
         sample_quotes: &[
@@ -286,9 +286,9 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
 
 fn render_folding_diagram_svg(is_en: bool) -> &'static str {
     if is_en {
-        "<svg class=\"fold-svg\" viewBox=\"0 0 660 112\" role=\"img\" aria-label=\"3-step paper folding guide: print double-sided short edge, fold center, staple spine\"><g fill=\"none\" stroke=\"#1c1917\" stroke-width=\"1.6\" font-family=\"system-ui,sans-serif\"><rect x=\"12\" y=\"14\" width=\"190\" height=\"84\" rx=\"6\" fill=\"#f8f5f0\"/><line x1=\"107\" y1=\"14\" x2=\"107\" y2=\"98\" stroke-dasharray=\"4 3\"/><rect x=\"235\" y=\"14\" width=\"190\" height=\"84\" rx=\"6\" fill=\"#f8f5f0\"/><path d=\"M330 22 L330 90 M312 56 L348 56\"/><rect x=\"458\" y=\"14\" width=\"190\" height=\"84\" rx=\"6\" fill=\"#f8f5f0\"/><line x1=\"553\" y1=\"14\" x2=\"553\" y2=\"98\"/><line x1=\"550\" y1=\"34\" x2=\"556\" y2=\"34\" stroke-width=\"3\"/><line x1=\"550\" y1=\"78\" x2=\"556\" y2=\"78\" stroke-width=\"3\"/></g><g fill=\"#1c1917\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\"><text x=\"107\" y=\"52\">1. Print 2-sided</text><text x=\"107\" y=\"68\" font-weight=\"400\" font-size=\"11\">Short-edge flip (Letter/A4)</text><text x=\"330\" y=\"46\">2. Fold in half</text><text x=\"330\" y=\"74\" font-weight=\"400\" font-size=\"11\">Align edges flat</text><text x=\"553\" y=\"52\">3. Staple spine</text><text x=\"553\" y=\"68\" font-weight=\"400\" font-size=\"11\">Ready for table &amp; class</text></g></svg>"
+        "<svg class=\"fold-svg\" viewBox=\"0 0 660 124\" role=\"img\" aria-label=\"3-step paper folding guide: print double-sided short edge, fold center, staple spine\"><g fill=\"none\" stroke=\"#1c1917\" stroke-width=\"1.5\"><rect x=\"12\" y=\"8\" width=\"190\" height=\"108\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"84\" y=\"18\" width=\"46\" height=\"34\" rx=\"3\" fill=\"#fff\"/><line x1=\"107\" y1=\"18\" x2=\"107\" y2=\"52\" stroke-dasharray=\"3 2\"/><rect x=\"235\" y=\"8\" width=\"190\" height=\"108\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"307\" y=\"18\" width=\"46\" height=\"34\" rx=\"3\" fill=\"#fff\"/><path d=\"M330 22 L330 48 M316 35 L344 35\"/><rect x=\"458\" y=\"8\" width=\"190\" height=\"108\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"530\" y=\"18\" width=\"46\" height=\"34\" rx=\"3\" fill=\"#fff\"/><line x1=\"553\" y1=\"18\" x2=\"553\" y2=\"52\"/><line x1=\"550\" y1=\"27\" x2=\"556\" y2=\"27\" stroke-width=\"2.5\"/><line x1=\"550\" y1=\"43\" x2=\"556\" y2=\"43\" stroke-width=\"2.5\"/></g><g fill=\"#1c1917\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\"><text x=\"107\" y=\"79\">1. Print 2-sided</text><text x=\"107\" y=\"97\" font-weight=\"400\" font-size=\"11\">Short-edge flip (Letter/A4)</text><text x=\"330\" y=\"79\">2. Fold in half</text><text x=\"330\" y=\"97\" font-weight=\"400\" font-size=\"11\">Align edges flat</text><text x=\"553\" y=\"79\">3. Staple spine</text><text x=\"553\" y=\"97\" font-weight=\"400\" font-size=\"11\">Ready for table &amp; class</text></g></svg>"
     } else {
-        "<svg class=\"fold-svg\" viewBox=\"0 0 660 112\" role=\"img\" aria-label=\"Guía visual en 3 pasos: imprimir doble cara borde corto, doblar al centro y engrapar lomo\"><g fill=\"none\" stroke=\"#1c1917\" stroke-width=\"1.6\" font-family=\"system-ui,sans-serif\"><rect x=\"12\" y=\"14\" width=\"190\" height=\"84\" rx=\"6\" fill=\"#f8f5f0\"/><line x1=\"107\" y1=\"14\" x2=\"107\" y2=\"98\" stroke-dasharray=\"4 3\"/><rect x=\"235\" y=\"14\" width=\"190\" height=\"84\" rx=\"6\" fill=\"#f8f5f0\"/><path d=\"M330 22 L330 90 M312 56 L348 56\"/><rect x=\"458\" y=\"14\" width=\"190\" height=\"84\" rx=\"6\" fill=\"#f8f5f0\"/><line x1=\"553\" y1=\"14\" x2=\"553\" y2=\"98\"/><line x1=\"550\" y1=\"34\" x2=\"556\" y2=\"34\" stroke-width=\"3\"/><line x1=\"550\" y1=\"78\" x2=\"556\" y2=\"78\" stroke-width=\"3\"/></g><g fill=\"#1c1917\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\"><text x=\"107\" y=\"52\">1. Imprime doble cara</text><text x=\"107\" y=\"68\" font-weight=\"400\" font-size=\"11\">Volteo borde corto (Carta/A4)</text><text x=\"330\" y=\"46\">2. Dobla por mitad</text><text x=\"330\" y=\"74\" font-weight=\"400\" font-size=\"11\">Alinea las hojas</text><text x=\"553\" y=\"52\">3. Engrapa el lomo</text><text x=\"553\" y=\"68\" font-weight=\"400\" font-size=\"11\">Cuadernillo listo</text></g></svg>"
+        "<svg class=\"fold-svg\" viewBox=\"0 0 660 124\" role=\"img\" aria-label=\"Guía visual en 3 pasos: imprimir doble cara borde corto, doblar al centro y engrapar lomo\"><g fill=\"none\" stroke=\"#1c1917\" stroke-width=\"1.5\"><rect x=\"12\" y=\"8\" width=\"190\" height=\"108\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"84\" y=\"18\" width=\"46\" height=\"34\" rx=\"3\" fill=\"#fff\"/><line x1=\"107\" y1=\"18\" x2=\"107\" y2=\"52\" stroke-dasharray=\"3 2\"/><rect x=\"235\" y=\"8\" width=\"190\" height=\"108\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"307\" y=\"18\" width=\"46\" height=\"34\" rx=\"3\" fill=\"#fff\"/><path d=\"M330 22 L330 48 M316 35 L344 35\"/><rect x=\"458\" y=\"8\" width=\"190\" height=\"108\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"530\" y=\"18\" width=\"46\" height=\"34\" rx=\"3\" fill=\"#fff\"/><line x1=\"553\" y1=\"18\" x2=\"553\" y2=\"52\"/><line x1=\"550\" y1=\"27\" x2=\"556\" y2=\"27\" stroke-width=\"2.5\"/><line x1=\"550\" y1=\"43\" x2=\"556\" y2=\"43\" stroke-width=\"2.5\"/></g><g fill=\"#1c1917\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\"><text x=\"107\" y=\"79\">1. Imprime doble cara</text><text x=\"107\" y=\"97\" font-weight=\"400\" font-size=\"11\">Volteo borde corto (Carta/A4)</text><text x=\"330\" y=\"79\">2. Dobla por mitad</text><text x=\"330\" y=\"97\" font-weight=\"400\" font-size=\"11\">Alinea las hojas</text><text x=\"553\" y=\"79\">3. Engrapa el lomo</text><text x=\"553\" y=\"97\" font-weight=\"400\" font-size=\"11\">Cuadernillo listo</text></g></svg>"
     }
 }
 

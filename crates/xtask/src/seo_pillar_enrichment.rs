@@ -60,8 +60,8 @@ pub fn render_top24_languages_bar(specs: &[LandingSpec]) -> String {
         })
         .collect();
     format!(
-        "<section id=\"pdfFeaturedAccess\" class=\"feat-box\" aria-label=\"24 idiomas principales y cuadernos\">\n\
-         <h2>24 idiomas principales ({n}) y cuadernos</h2>\n\
+        "<section id=\"pdfFeaturedAccess\" class=\"feat-box\" aria-label=\"Idiomas principales y cuadernos\">\n\
+         <h2>Idiomas principales ({n}) y cuadernos</h2>\n\
          <ul class=\"hub\">{items}<li><a href=\"../evangelios/es/\">Los 4 Evangelios (ES)</a></li><li><a href=\"../felices/es/\">Los Felices · Mateo 5 (ES)</a></li><li><a href=\"../imprimir/es/\">12 pasajes para imprimir (ES)</a></li></ul>\n\
          </section>",
         n = picks.len(),

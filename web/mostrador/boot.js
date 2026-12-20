@@ -541,7 +541,7 @@ export function parseInitialRouteAndLocale({
   };
 }
 
-export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 24) {
+export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 1) {
   const previewWorks = Array.isArray(st.previewWorks)
     ? st.previewWorks
     : parsePreviewWorksParam(st.preview || st.previewParam || "");
@@ -561,7 +561,7 @@ export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 24) {
     q.set("preview", trimStr(st.previewParam, previewWorks.length === 1 ? previewWorks[0] : "1"));
   }
   if (work === "felices") {
-    q.set("plate", String(clampNum(st.plate ?? st.activePlateIndex ?? fallbackPlate, FELICES_N, 24)));
+    q.set("plate", String(clampNum(st.plate ?? st.activePlateIndex ?? fallbackPlate, FELICES_N, 1)));
     const d = Number(st.dicha ?? st.activeDichaIndex ?? st.felicesDicha);
     if (d >= 1 && d <= 12) q.set("dicha", String(Math.round(d)));
   } else if (work === "evangelios") {
@@ -934,7 +934,7 @@ export function bindFelicesStageEvents(ctx = {}) {
   if (felPlateSel && typeof felPlateSel.addEventListener === "function") {
     felPlateSel.addEventListener("change", (e) => {
       const maxPlates = Number(BIBLE_CONSTANTS?.FELICES_PLATES_COUNT) || 27;
-      const pIdx = Math.max(1, Math.min(maxPlates, Number(e?.target?.value || felPlateSel.value) || 24));
+      const pIdx = Math.max(1, Math.min(maxPlates, Number(e?.target?.value || felPlateSel.value) || 1));
       setActivePlateIndex(pIdx, targetDoc);
       if (felDichaSel && felDichaSel.value) state.activeDichaIndex = Number(felDichaSel.value) || state.activeDichaIndex || 1;
     });

@@ -723,7 +723,7 @@ pub fn emit_field_pdf_documents(workspace_root: &Path) -> Result<Value, String> 
                 "en" => (
                     "Portable Offline Installer & Pack",
                     "Verified offline scripture pack (66 books · 1,189 chapters · 31,102 verses · CC0 1.0).",
-                    "Open the Offline Device Vault below to save your portable single-file HTML reader or download the verified pack.",
+                    "Open the Offline Device Vault below to save this edition on your device or download the verified pack.",
                     format!("{} Open Offline Vault & Portable Copy", vault_ico),
                     "← Read in Ekovoz".to_string(),
                     format!("{} Download portable pack", dl_ico),
@@ -739,7 +739,7 @@ pub fn emit_field_pdf_documents(workspace_root: &Path) -> Result<Value, String> 
                 "he" => (
                     "מאגר מקרא לא־מקוון · עותק נייד",
                     "חבילת מקרא מאומתת (66 ספרים · 1,189 פרקים · 31,102 פסוקים · CC0 1.0).",
-                    "פתח את הכספת הלא־מקוונת לשמירת קורא HTML נייד בקובץ יחיד או להורדת החבילה.",
+                    "פתח את הכספת הלא־מקוונת לשמירת המהדורה במכשירך או להורדת החבילה המאומתת.",
                     format!("{} פתח כספת לא־מקוונת", vault_ico),
                     "→ קריאה ב־Ekovoz".to_string(),
                     format!("{} הורד חבילה ניידת", dl_ico),
@@ -755,7 +755,7 @@ pub fn emit_field_pdf_documents(workspace_root: &Path) -> Result<Value, String> 
                 _ => (
                     "Instalador y paquete portátil sin conexión",
                     "Paquete bíblico verificado sin conexión (66 libros · 1,189 capítulos · 31,102 versículos · CC0 1.0).",
-                    "Desde aquí puedes abrir la bóveda sin conexión para guardar o generar tu lector HTML portátil de un solo archivo, o descargar el paquete bíblico verificado.",
+                    "Desde aquí puedes abrir la bóveda sin conexión para guardar esta edición en tu dispositivo o descargar el paquete bíblico verificado.",
                     format!("{} Abrir Bóveda sin conexión y Lector portátil", vault_ico),
                     "← Leer en Ekovoz".to_string(),
                     format!("{} Descargar paquete portátil", dl_ico),

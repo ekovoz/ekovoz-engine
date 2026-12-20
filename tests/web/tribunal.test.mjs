@@ -1098,9 +1098,6 @@ test("D62_to_D69_ARB_EKOVOZ_65_reactive_router_quotient_lens_focus_preservation_
   assert.equal(bootedCtrl.state.paperFormat, "letter");
   assert.equal(mockDoc.getElementById("kindlePaperFormatSelector").value, "letter");
 
-  const btnPreview = mockDoc.getElementById("btnOpenPreviewCarousel");
-  assert.ok(btnPreview.listeners.click, "#btnOpenPreviewCarousel must have click listener bound");
-
   // 4. D67 (6B+): L1 Study drawer stays focused on words & context while Rosetta L2 search lives in /datos/#estudio
   await bootedCtrl.transitionSheet("study", mockDoc);
   assert.equal(
@@ -1123,7 +1120,7 @@ test("D62_to_D69_ARB_EKOVOZ_65_reactive_router_quotient_lens_focus_preservation_
   assert.equal(readIndexHtmlAndCss().includes('id="btnShareQuine"'), false, "DEB-HIG20-03: btnShareQuine purged from DOM");
   const indexHtml = readIndexHtmlAndCss();
   assert.doesNotMatch(indexHtml, /href="\/(dist|llms\.txt|sitemap\.xml)/);
-  assert.match(indexHtml, /id="btnOpenPreviewCarousel"/);
+  assert.match(indexHtml, /id="focalPlateFrame"/);
 });
 
 test("D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_ui_parity", async () => {
@@ -1153,7 +1150,6 @@ test("D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_
     "#bibleChapterPericopesRibbon": "selectVerse:pericope",
     "#toggleA4": "setPaperFormat:a4",
     "#toggleCarta": "setPaperFormat:letter",
-    "#btnOpenPreviewCarousel": "openModal:previewModal",
     "#previewModalCloseBtn": "closeModal:previewModal",
     "#btnPreviewClose": "closeModal:previewModal",
     "#carouselPrevBtn": "prevSlide",
@@ -1345,7 +1341,8 @@ test("D1_to_D12_R32_ARB_EKOVOZ_69_GOLD_648_eco_decoder_census_7164_crdt_wal_rose
   const { renderCensusCard } = await import("../../web/datos/datos.js");
   const { renderWorkshopSubmitTrayHtml } = await import("../../web/mostrador/mejorar.js");
   const { hydratePhilologyRosettaIndex, renderStudy14ColDrawerHtml, renderStudyStrataCards } = await import("../../web/mostrador/estudio.js");
-  const { hydrateFieldWorkshopData, renderCascadeAndLadderHtml } = await import("../../web/mostrador/mejorar.js");
+  const { hydrateFieldWorkshopData } = await import("../../web/mostrador/mejorar.js");
+  const { renderCascadeAndLadderHtml } = await import("../../web/datos/validator_and_census_lab.js");
 
   // 1. D1-R32 & DEBRIS-V2K-01: offline_mesh.js fail-closed (no fake 4B/receipt fallbacks)
   const crc = computeEcoPackCrc32Hex(new Uint8Array([0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39]));
@@ -3330,6 +3327,7 @@ test("R42 (ARB-EKOVOZ-79 / GOLD-666): Zero-Orphan Closure (0 unreferenced JSONs,
 
   // 4. D4-R42 / SLICE-FEL229A-13: updateDownloadLinks binds #linkSheets and #linkBooklet to local WASM engine (no static dist/ PDFs in GH Pages)
   const i18nUiMod = await import("../../web/i18n_ui.js");
+  i18nUiMod.setPaperFormat("a4", null);
   const mockFelEls = { linkSheets: { href: "", setAttribute() {}, removeAttribute() {} }, linkBooklet: { href: "", setAttribute() {}, removeAttribute() {} }, langSelect: { value: "pt" } };
   const felLinks = i18nUiMod.updateDownloadLinks(
     { getElementById: (id) => mockFelEls[id] || null },
@@ -3379,7 +3377,6 @@ test("R42 (ARB-EKOVOZ-79 / GOLD-666): Zero-Orphan Closure (0 unreferenced JSONs,
     "formatSourceCorpusLabel",
     "resolveCliSurfaceKind",
     "verifyAndStoreEcoPack",
-    "renderStudyBicanonicalAndDiachronicPanelHtml",
     "summarizeAnnotationIndexTotals",
     "summarizeDiachronicAndBlindCalibration",
     "findForbiddenL1Leaks",
@@ -3975,7 +3972,7 @@ test("SLICE_EKO_RC18_RC19: Contour preview reserved[0] flags, WASM contours, and
   const { packEditionRenderSpecExtFlags } = await import("../../web/mostrador/drawer_print.js");
   const { renderGlyphContourSampleToCanvas, renderPrintContourPreviewSectionHtml } = await import("../../web/datos/typography_lab.js");
   const { buildEditionRenderSpecBytes16 } = await import("../../web/mostrador/dosis_editions_catalog.js");
-  const { renderStudyBicanonicalAndDiachronicPanelHtml } = await import("../../web/mostrador/bridge_and_chapter.js");
+  const { renderStudyBicanonicalAndDiachronicPanelHtml } = await import("../../web/datos/validator_and_census_lab.js");
   const { hydrateStudyDrawerPanel } = await import("../../web/mostrador/drawer_print.js");
 
   const extMask = packEditionRenderSpecExtFlags({ outlineBookmarks: true, knuthPlassStrict: true });

@@ -104,7 +104,7 @@ export const ARTIFACT_PROJECTION_SCHEMA = [
       "book_order",
       "languages",
       "verse_counts",
-      "ekpack_languages_21",
+      "ekpack_languages",
       "workshop_langs",
       "tier3_portion_languages",
     ],
@@ -112,18 +112,18 @@ export const ARTIFACT_PROJECTION_SCHEMA = [
     domSlots: ["#bibleSelectBook", "#bibleVerifiedCorpusPills"],
   },
   {
-    intent: "share",
+    intent: "offline",
     artifact: "web/data/offline_packs_catalog.json",
     requiredKeys: [
       "available_pack_langs",
       "pack_mounts",
       "packs",
     ],
-    targetSelectors: ["#bibleShareAndAuditSheet", "#offlinePacksCatalogPanel"],
-    domSlots: ["#bibleShareAndAuditSheet", "#offlinePacksCatalogPanel"],
+    targetSelectors: ["#bibleOfflineLibrarySheet", "#offlinePacksCatalogPanel"],
+    domSlots: ["#bibleOfflineLibrarySheet", "#offlinePacksCatalogPanel"],
   },
   {
-    intent: "share",
+    intent: "offline",
     artifact: "web/data/fonts_zst_manifest.json",
     requiredKeys: [
       "bundleBytes",
@@ -131,8 +131,8 @@ export const ARTIFACT_PROJECTION_SCHEMA = [
       "fonts",
       "mount",
     ],
-    targetSelectors: ["#bibleShareAndAuditSheet", "#tanda-offline-font-notice"],
-    domSlots: ["#bibleShareAndAuditSheet", "#tanda-offline-font-notice"],
+    targetSelectors: ["#bibleOfflineLibrarySheet", "#tanda-offline-font-notice"],
+    domSlots: ["#bibleOfflineLibrarySheet", "#tanda-offline-font-notice"],
   },
 ];
 

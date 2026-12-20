@@ -91,6 +91,8 @@ fn canonical_native_autonym(lang: &str, raw_autonym: &str) -> String {
         "hrv" => "Hrvatski".to_string(),
         "slk" => "Slovenčina".to_string(),
         "srp" => "Српски".to_string(),
+        "ur" | "urd" => "اردو".to_string(),
+        "npi" | "ne" => "नेपाली".to_string(),
         _ => strip_iso_qualifier(raw_autonym),
     }
 }
@@ -700,9 +702,11 @@ pub fn render_capsule_html_with_evangelios(
     };
     let hub_spokes_html = render_spokes_block(&hub_spokes_list);
 
+    let back_arrow = if dir_attr == "rtl" { "→" } else { "←" };
     let pillar_enrichment = crate::seo_pillar_enrichment::render_bible_pillar_enrichment(&spec.lang);
     let html_out = format!(
-        "<!DOCTYPE html>\n<html lang=\"{lang}\" dir=\"{dir}\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n{sec}<title>{title}</title>\n<meta name=\"description\" content=\"{desc}\">\n<link rel=\"canonical\" href=\"{can}\">\n{hreflangs}<meta property=\"og:type\" content=\"book\">\n<meta property=\"og:title\" content=\"{og_title}\">\n<meta property=\"og:description\" content=\"{og_desc}\">\n<meta property=\"og:url\" content=\"{can}\">\n<meta property=\"og:image\" content=\"{og_img}\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<script type=\"application/ld+json\">{ld}</script>\n<style>{css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a class=\"btn\" href=\"../\">← Ekovoz · {total} {bnoun}</a><span class=\"bdg\"><bdi dir=\"ltr\">{iso} · {kb} KB</bdi></span></header>\n<section class=\"hero\"><h1>{clir}</h1>\n<p class=\"meta\"{veh_attr}>{desc_html}</p>\n{core_note}<nav class=\"grid\" aria-label=\"Primary PDF & Reader Actions\">{pbtns}</nav></section>\n<details class=\"reg-group\"><summary>{more_lbl}</summary><div class=\"grid\">{sbtns}</div></details>\n{pillar_enrichment}\n<h2>{autonym_lbl} — {l_sample}</h2>\n{quotes}\n<h2>{autonym_lbl} — {l_books} ({bcount}) · <bdi dir=\"ltr\">{lic}</bdi></h2>\n<p class=\"meta\"><bdi dir=\"auto\">{books}</bdi></p>\n<h2>{l_reg}</h2>\n<footer class=\"tags\"{veh_attr} aria-label=\"Regional neighbors\"><a href=\"../\">{l_idx} ({total})</a>{nbrs}<a href=\"../../datos/\">{l_datos}</a></footer>\n{hub_spokes}</main>\n</body>\n</html>\n",
+        "<!DOCTYPE html>\n<html lang=\"{lang}\" dir=\"{dir}\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n{sec}<title>{title}</title>\n<meta name=\"description\" content=\"{desc}\">\n<link rel=\"canonical\" href=\"{can}\">\n{hreflangs}<meta property=\"og:type\" content=\"book\">\n<meta property=\"og:title\" content=\"{og_title}\">\n<meta property=\"og:description\" content=\"{og_desc}\">\n<meta property=\"og:url\" content=\"{can}\">\n<meta property=\"og:image\" content=\"{og_img}\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<script type=\"application/ld+json\">{ld}</script>\n<style>{css}</style>\n</head>\n<body>\n<main>\n<header class=\"hd\"><a class=\"btn\" href=\"../\">{back_arrow} Ekovoz · {total} {bnoun}</a><span class=\"bdg\"><bdi dir=\"ltr\">{iso} · pack {kb} KB</bdi></span></header>\n<section class=\"hero\"><h1>{clir}</h1>\n<p class=\"meta\"{veh_attr}>{desc_html}</p>\n{core_note}<nav class=\"grid\" aria-label=\"Primary PDF & Reader Actions\">{pbtns}</nav></section>\n<details class=\"reg-group\"><summary>{more_lbl}</summary><div class=\"grid\">{sbtns}</div></details>\n{pillar_enrichment}\n<h2>{autonym_lbl} — {l_sample}</h2>\n{quotes}\n<h2>{autonym_lbl} — {l_books} ({bcount}) · <bdi dir=\"ltr\">{lic}</bdi></h2>\n<p class=\"meta\"><bdi dir=\"auto\">{books}</bdi></p>\n<h2>{l_reg}</h2>\n<footer class=\"tags\"{veh_attr} aria-label=\"Regional neighbors\"><a href=\"../\">{l_idx} ({total})</a>{nbrs}<a href=\"../../datos/\">{l_datos}</a></footer>\n{hub_spokes}</main>\n</body>\n</html>\n",
+        back_arrow = back_arrow,
         lang = escape_html(&clir_profile.root_html_lang),
         dir = dir_attr,
         sec = render_static_security_meta_tags(),

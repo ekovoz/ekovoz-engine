@@ -646,7 +646,8 @@ test("SLICE_R12_06: tallerArtifactsCatalog delegates [data-remove-tray-id] / cle
 });
 
 test("SLICE_EKO_EXIT_12: Workshop 3-tab UI avoids obsolete WAL/L1-L3/stp jargon and keeps drawer compact", async () => {
-  const { renderImproveDrawerHtml, renderCascadeAndLadderHtml, renderWorkshopSubmitTrayHtml } = await import("../../web/mostrador/mejorar.js");
+  const { renderImproveDrawerHtml, renderWorkshopSubmitTrayHtml } = await import("../../web/mostrador/mejorar.js");
+  const { renderCascadeAndLadderHtml } = await import("../../web/datos/validator_and_census_lab.js");
   const esForm = renderImproveDrawerHtml({ lang: "es", locale: "es", ref: "JHN.1.1", currentVerseText: "En el principio..." });
   const esQueue = renderCascadeAndLadderHtml({ lang: "es", uiLocale: "es" });
   const esTray = renderWorkshopSubmitTrayHtml({ lang: "es", uiLocale: "es", trayItems: [] });

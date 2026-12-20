@@ -688,8 +688,6 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
   const profilesSync = listOrthographyProfilesForLang(state.lang);
   const wfstHostSync = getEl("wfstAndScriptioContinuaHost", targetDoc);
   if (wfstHostSync) wfstHostSync.innerHTML = renderWfstAndScriptioContinuaInspectorHtml({ lang: state.lang, profileId: state.orthographyProfile || profilesSync[0]?.id || "INALI_PRACTICAL", sampleText: state.lastNavResult?.chapter?.verses?.[String(state.verse)] || undefined, uiLocale: state.uiLocale || "es" });
-  const thermoPanelSync = getEl("bibleAnalyticalThermometerPanel", targetDoc);
-  if (thermoPanelSync) thermoPanelSync.innerHTML = renderAnalyticalThermometerHtml({ verses: state.lastNavResult?.chapter?.verses || {}, bookCode: state.book, osisRef: `${state.book}.${state.chapter}.${state.verse}`, includeInlineSubstitutionsDetails: false, uiLocale: state.uiLocale || state.lang || "es" });
   const [mod, matrixChapter, nsmLexicon, rosettaIndex] = await Promise.all([
     loadStudyModule(),
     dataLayer.loadMatrixChapter(state.book, state.chapter),
@@ -923,7 +921,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
     if (tskCard) tskCard.innerHTML = strata.tskHtml;
   }
 
-  await hydrateOnomasticonAndUbsPanels({ state, dataLayer, targetDoc, getEl, navigate, hydrateBookAndChapterSelectors, parseBiblicalCoordinateReference });
+  // Onomasticon & UBS 6-tradition comparator live exclusively in L2 (/datos/#estudio).
   const formulaicHost = getEl("studyFormulaicParallelsHost", targetDoc);
   if (formulaicHost) {
     if (!state.formulaicIndexData && typeof dataLayer?.loadJson === "function") {

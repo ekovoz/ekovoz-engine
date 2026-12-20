@@ -5025,7 +5025,8 @@ const test = _imp3.default ?? _imp3;
 const { fileURLToPath } = _imp4;
 const { CROSS_WORK_BRIDGE_TABLE, projectCrossWorkCoordinate } = _imp18;
 const { computeSisterWorksCascade } = _imp19;
-const { CANONICAL_5_OT_TRANSLATION_WAVES, FIELD_WORKSHOP_STP_LEXICON, buildElicitationSeedPayload, buildPatchPayload, detectLlmMetatextLeak, hydrateFieldWorkshopData, renderBeforeAfterDiffHtml, renderCascadeAndLadderHtml, renderImproveDrawerHtml, renderWorkshopReviewContextCardHtml, renderWorkshopSubmitTrayHtml, selectTopEntropyVerseQueue, validateAllEightLocksPda, validateQuoteBalancePda, verifyLock8PredicativeAndNegation } = _imp20;
+const { CANONICAL_5_OT_TRANSLATION_WAVES, FIELD_WORKSHOP_STP_LEXICON, buildElicitationSeedPayload, buildPatchPayload, detectLlmMetatextLeak, hydrateFieldWorkshopData, renderBeforeAfterDiffHtml, renderImproveDrawerHtml, renderWorkshopReviewContextCardHtml, renderWorkshopSubmitTrayHtml, selectTopEntropyVerseQueue, validateAllEightLocksPda, validateQuoteBalancePda, verifyLock8PredicativeAndNegation } = _imp20;
+const { renderCascadeAndLadderHtml } = await import("../../web/datos/validator_and_census_lab.js");
 const { runModuleWithoutProcess } = _imp21;
 
 const WEB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web");

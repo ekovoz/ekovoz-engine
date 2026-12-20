@@ -120,20 +120,54 @@ export function isolateRtlReference(text = "", dir = "ltr") {
  * aplicando `ARB-EKOVOZ-165`: corte poético `a/b` solo en `es`; en el resto de idiomas,
  * versículo íntegro en lámina `a` y referencia numérica limpia en lámina `b`.
  */
+const MAT_BOOK_NAME_BY_LANG = Object.freeze({
+  es: "Mateo", "es-1909": "Mateo", en: "Matthew", fr: "Matthieu", pt: "Mateus", it: "Matteo",
+  de: "Matthäus", tr: "Matta", id: "Matius", ru: "Матфея", ar: "متى", arb: "متى",
+  fa: "متی", pes: "متی", ur: "متی", urd: "متی", he: "מתי", hi: "मत्ती", bn: "মথি",
+  "bn-bd": "মথি", "bn-in": "মথি", npi: "मत्ती", ja: "マタイ", ko: "마태복음",
+  "zh-hans": "马太福音", "zh-hant": "馬太福音", sw: "Mathayo", hau: "Matiyu",
+});
+
+const COLOPHON_FREE_COPY_BY_LANG = Object.freeze({
+  es: "Copia libre sin anuncios", en: "Free ad-free copy", fr: "Copie libre sans publicité",
+  pt: "Cópia livre sem anúncios", it: "Copia libera senza pubblicità",
+  ar: "نسخة مجانية بدون إعلانات", arb: "نسخة مجانية بدون إعلانات",
+  fa: "نسخه رایگان بدون تبلیغات", pes: "نسخه رایگان بدون تبلیغات",
+  ur: "اشتہار کے بغیر مفت نسخہ", urd: "اشتہار کے بغیر مفت نسخہ",
+  he: "עותק חופשי ללא פרסומות", ru: "Бесплатная копия без рекламы",
+  hi: "विज्ञापन-मुक्त निःशुल्क प्रति", bn: "বিজ্ঞাপনমুক্ত বিনামূল্যে কপি",
+});
+
+function resolveLocalizedMatBookName(lang = "es", bookNames = null) {
+  const fromPack = String(bookNames?.MAT || bookNames?.names?.MAT || "").trim();
+  if (fromPack && !/^MAT$/i.test(fromPack)) return fromPack;
+  const clean = normalizeLangCode(lang).toLowerCase();
+  const base = clean.split("-")[0];
+  return MAT_BOOK_NAME_BY_LANG[clean] || MAT_BOOK_NAME_BY_LANG[base] || "Matthew";
+}
+
+function buildLocalizedColophonText(lang, translationName, license) {
+  const clean = normalizeLangCode(lang).toLowerCase();
+  const base = clean.split("-")[0];
+  const prefix = COLOPHON_FREE_COPY_BY_LANG[clean] || COLOPHON_FREE_COPY_BY_LANG[base] || "Free ad-free copy";
+  return `${prefix} · ekovoz.github.io/felices/ · ${translationName || lang} · ${license || "CC-BY-SA-4.0"}`;
+}
+
 export function projectFelicesPlatesFromMat5({
   lang = "es",
   mat5Verses = [],
-  matName = "Matthew",
+  matName = "",
   translationName = "",
   license = "CC-BY-SA-4.0",
   colophonMode = "public_share",
 } = {}) {
   const cleanLang = normalizeLangCode(lang);
+  const resolvedMat = String(matName || "").trim() || resolveLocalizedMatBookName(cleanLang);
   const isStealthZero = colophonMode === "stealth_zero";
   if (cleanLang === "es" || cleanLang === "es-1909") {
     const plates = cleanLang === "es"
       ? { ...FELICES_CANONICAL_ES_PLATES }
-      : projectVersesMap(cleanLang, mat5Verses, matName || "Mateo", translationName, license, colophonMode);
+      : projectVersesMap(cleanLang, mat5Verses, resolvedMat, translationName, license, colophonMode);
     if (isStealthZero) {
       plates[27] = "";
     }
@@ -152,18 +186,19 @@ export function projectFelicesPlatesFromMat5({
   return {
     lang: cleanLang,
     source: "ekpack_mat5",
-    coverTitle: `${String(matName || "Matthew").trim()} 5:1–12`,
+    coverTitle: `${resolvedMat} 5:1–12`,
     coverSubtitle: "",
     colophonMode: isStealthZero ? "stealth_zero" : "public_share",
     colophonText: isStealthZero
       ? ""
-      : `Free ad-free copy · ekovoz.github.io/felices/ · ${translationName || cleanLang} · ${license || "CC-BY-SA-4.0"}`,
-    plates: projectVersesMap(cleanLang, mat5Verses, matName, translationName, license, colophonMode),
+      : buildLocalizedColophonText(cleanLang, translationName, license),
+    plates: projectVersesMap(cleanLang, mat5Verses, resolvedMat, translationName, license, colophonMode),
   };
 }
 
 function projectVersesMap(lang, verses, matName, translationName, license, colophonMode = "public_share") {
   const isStealthZero = colophonMode === "stealth_zero";
+  const resolvedMat = String(matName || "").trim() || resolveLocalizedMatBookName(lang);
   const byVerse = new Map();
   for (const row of Array.isArray(verses) ? verses : []) {
     const st = Number(row?.start);
@@ -175,13 +210,13 @@ function projectVersesMap(lang, verses, matName, translationName, license, colop
     }
   }
   const plates = {
-    1: `${String(matName || "Matthew").trim()} 5:1–12`,
+    1: `${resolvedMat} 5:1–12`,
     2: "",
     3: "",
     4: "",
     27: isStealthZero
       ? ""
-      : `Free ad-free copy · ekovoz.github.io/felices/ · ${translationName || lang} · ${license || "CC-BY-SA-4.0"}`,
+      : buildLocalizedColophonText(lang, translationName, license),
   };
   for (const [pKey, meta] of Object.entries(FELICES_PLATE_TO_MAT5_MAP)) {
     const pIdx = Number(pKey);
@@ -224,7 +259,7 @@ export async function hydrateFelicesMat5ForLang(lang = "es", { dataLayer = null,
       if (!chapRes || chapRes.status !== "ready" || !Array.isArray(chapRes.verses)) return null;
       const packsList = Array.isArray(catalog?.packs) ? catalog.packs : [];
       const meta = packsList.find((p) => String(p?.lang || "").toLowerCase() === cleanLang.toLowerCase()) || null;
-      const matName = bookNames?.MAT || bookNames?.names?.MAT || "Matthew";
+      const matName = resolveLocalizedMatBookName(cleanLang, bookNames);
       const proj = projectFelicesPlatesFromMat5({
         lang: cleanLang,
         mat5Verses: chapRes.verses,

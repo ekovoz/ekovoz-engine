@@ -687,8 +687,6 @@ export const SURFACE_SLOT_MANIFEST = Object.freeze({
   "study:rosetta": Object.freeze({
     primary: "nsm65StratumCard",
     collapsibles: Object.freeze([
-      "studyUbsComparatorHost",
-      "studyOnomasticonExplorerHost",
       "realiaMetrologyStratumCard",
       "tskCrossRefsStratumCard",
       "studyFormulaicParallelsHost",
@@ -696,20 +694,16 @@ export const SURFACE_SLOT_MANIFEST = Object.freeze({
     slotOrder: Object.freeze([
       "studyTskFormulaicAccordion",
       "nsm65StratumCard",
-      "studyUbsAccordion",
-      "studyOnomasticonAccordion",
       "studyRealiaAccordion",
     ]),
   }),
   "study:calibrate": Object.freeze({
-    primary: "bibleAnalyticalThermometerPanel",
+    primary: "wfstAndScriptioContinuaHost",
     collapsibles: Object.freeze([
-      "wfstAndScriptioContinuaHost",
       "rosettaCalibrationAuditDetails",
       "diachronicSubstitutionsDetails",
     ]),
     slotOrder: Object.freeze([
-      "bibleAnalyticalThermometerPanel",
       "studyOrthographyAccordion",
       "philologyRosettaStaticHost",
       "diachronicSubstitutionsDetails",
@@ -857,7 +851,7 @@ export function resolveActiveWorkDrawerContext(state = {}) {
   const localizedName = String(locBook?.name || "").trim();
   const displayPassage = localizedName ? `${localizedName} ${chapter}:${verse}` : anchorOsis;
   if (activeWork === "felices") {
-    const plateNum = Math.min(27, Math.max(1, Number(state.activePlateIndex) || 24));
+    const plateNum = Math.min(27, Math.max(1, Number(state.activePlateIndex) || 1));
     const workLabel = isEn
       ? `Beatitudes · Plate ${plateNum}/27`
       : `Los Felices · Lám. ${plateNum}/27`;
