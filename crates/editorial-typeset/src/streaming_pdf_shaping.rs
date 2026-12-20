@@ -169,7 +169,7 @@ impl StreamingFontSubsetState {
              12 dict begin\n\
              begincmap\n\
              /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> def\n\
-             /CMapName /EkovozTandaUTF16 def\n\
+             /CMapName /Identity-UTF16 def\n\
              /CMapType 2 def\n\
              1 begincodespacerange\n\
              <0000> <FFFF>\n\
