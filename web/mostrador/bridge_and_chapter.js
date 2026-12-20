@@ -1113,10 +1113,6 @@ export function renderChapterPreviewHtml(
         );
       }
       const masoreticSymbol = currentBlockKind === "petuhah" ? "פ" : "ס";
-      const pageNum = blocks.length + 1;
-      if (pageNum > 1 && pageNum % 2 === 0) {
-        blocks.push(`<div class="mostrador-page-landmark" data-page-landmark="p${pageNum}" aria-hidden="true"><span>§ ${pageNum}</span></div>`);
-      }
       blocks.push(
         `<div class="mostrador-pericope-block${isPoetic ? " mostrador-poetic-stichometry" : ""
         }" data-break-kind="${escapeHtml(currentBlockKind)}" data-masoretic-marker="${masoreticSymbol}">${currentSpans.join(" ")}</div>`

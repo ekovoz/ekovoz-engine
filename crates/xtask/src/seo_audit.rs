@@ -26,6 +26,8 @@ pub struct IndexingHealthSnapshot {
     pub institutional_nodes: InstitutionalNodesStatus,
     pub last_operator_audit_at: Option<String>,
     pub note: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub external_distribution: Option<serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -51,7 +53,7 @@ pub struct SeoAuditReport {
     pub jsonld_same_origin_404_urls: Vec<String>,
 }
 
-pub const PILLAR_ROUTES: &[&str] = &["", "pdf/", "evangelios/es/", "felices/es/", "datos/"];
+pub const PILLAR_ROUTES: &[&str] = &["", "pdf/", "imprimir/es/", "evangelios/es/", "felices/es/", "datos/"];
 
 /// Pure BFS shortest click-depth map from `root` over a directed adjacency list.
 pub fn compute_min_click_depths(
@@ -240,6 +242,7 @@ pub fn ensure_indexing_health_snapshot(
         },
         last_operator_audit_at: None,
         note: "Actualizar manualmente con cifras reales de GSC y Bing Webmaster a T+14 y T+30 dias (anti-Goodhart).".to_string(),
+        external_distribution: None,
     };
     let bytes = serde_json::to_vec_pretty(&snap).map_err(|e| e.to_string())?;
     fs::write(&snapshot_path, bytes).map_err(|e| e.to_string())?;

@@ -281,19 +281,10 @@ export function renderEditorialPreviewsAndEngineTelemetryHtml({
 uiLocale = "es",
 } = {}) {
 const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
-const previewFiles = ["0001.png", "0006.png", "0007.png", "0008.png", "0016.png", "0018.png"];
-const thumbsHtml = previewFiles
-.map(
-(fn) =>
-`<a class="uls-chip ek-btn-link" href="preview/${fn}" target="_blank" rel="noopener">` +
-`<img src="preview/${fn}" alt="${escapeHtml(`${isEn ? "Print specimen" : "Muestra impresa"} ${fn}`)}" loading="lazy" width="64" height="86"> ` +
-`<span>${escapeHtml(fn.replace(/\.png$/, ""))}</span></a>`,
-)
-.join(" ");
+// web/preview/ was purged in favor of zero-legacy WASM/PDF portals (SLICE-EKO-B08): link to live portals instead of 404 images.
 return (
-`<section id="printEditorialPreviewsDetails" class="ek-card-muted ek-mt-xs" data-preview-plates="6">` +
-`<strong class="ek-title-sm">${svgIcon("palette", { size: 14 })} ${isEn ? "Editorial Print Samples (6 plates)" : "Muestras reales de impresión (6 láminas)"}</strong>` +
-`<div class="ek-row-wrap ek-mt-xs">${thumbsHtml}</div>` +
+`<section id="printEditorialPreviewsDetails" class="ek-card-muted ek-mt-xs" data-preview-plates="0">` +
+`<a class="uls-chip ek-btn-link" href="pdf/">${svgIcon("book", { size: 14 })} ${isEn ? "Open verified PDF editions" : "Abrir ediciones PDF verificadas"}</a>` +
 `</section>`
 );
 }

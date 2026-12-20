@@ -225,7 +225,8 @@ test("SLICE_EKO_HIG8_16_17_18: CPL real sin *0.42, stp GEN honesto, 6 previews p
   const previewsHtml = renderEditorialPreviewsAndEngineTelemetryHtml({ uiLocale: "es" });
   assert.doesNotMatch(previewsHtml, /<details\b/);
   assert.doesNotMatch(previewsHtml, /printTypesettingTelemetryDetails|raw_preview|core_surface_score|fountain_lt_probe_packets|camouflaged_title_len/);
-  assert.equal((previewsHtml.match(/src="preview\/\d+\.png"/g) || []).length, 6);
+  assert.equal((previewsHtml.match(/src="preview\/\d+\.png"/g) || []).length, 0, "Zero broken preview/*.png 404 refs (SLICE-EKO-B08)");
+  assert.match(previewsHtml, /data-preview-plates="0"/);
   const vaultHtml = renderVaultStorageManagerHtml({ state: { lang: "es", uiLocale: "es" } });
   assert.doesNotMatch(vaultHtml, /sin conexiónCanon:/i);
 

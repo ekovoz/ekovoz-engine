@@ -716,7 +716,7 @@ test("SLICE_AHIG26B_B1: mobile 360px header wrap, 0 double scroll, Delgado landm
       { verse: 14, kind: "setumah" },
     ],
   });
-  assert.match(chapterHtml, /data-page-landmark="p2"/, "Delgado page landmark divider rendered for long chapters");
+  assert.doesNotMatch(chapterHtml, /data-page-landmark="p2"/, "SLICE-EKO-B15: sacred canvas must not inject § page landmark dividers");
 
   const mkPill = () => ({ hidden: false, attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); }, removeAttribute(k) { delete this.attrs[k]; } });
   const container = { hidden: false, attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); } };

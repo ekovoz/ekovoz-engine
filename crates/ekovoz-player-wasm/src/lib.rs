@@ -131,6 +131,9 @@ pub mod streaming_pdf_serializer;
 #[path = "../../editorial-typeset/src/streaming_pdf_shaping.rs"]
 pub mod streaming_pdf_shaping;
 #[cfg(any(not(target_arch = "wasm32"), feature = "typeset-worker"))]
+#[path = "../../editorial-typeset/src/colophon_policy.rs"]
+pub mod colophon_policy;
+#[cfg(any(not(target_arch = "wasm32"), feature = "typeset-worker"))]
 #[path = "../../editorial-typeset/src/felices_plate_pdf.rs"]
 pub mod felices_plate_pdf;
 #[cfg(any(not(target_arch = "wasm32"), feature = "typeset-worker"))]

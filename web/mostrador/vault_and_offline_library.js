@@ -778,7 +778,7 @@ export function renderVaultStorageManagerHtml({
     `<section id="vaultStorageManagerPanel" class="vault-manager-card" data-standalone-offline-library="true" data-offline-cards="2" data-vault-langs-count="${mergedLangs.length}" data-installed-packs="${packMap.size}" data-installed-fonts="${(storedFonts || []).length}" data-cached-books="${cachedBooksCount}" data-tier0-offline-bundle-bytes="${tier0BundleBytes}" data-total-fonts="${totalFontsCount}" data-deep-projection-keys="${Array.isArray(DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"]) ? DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"].length : 5}" data-tech-key="ekovoz_vault_v2">` +
     `<article id="vaultDeviceCard" class="ek-card ek-stack-sm" data-offline-card="device">` +
     `<header class="vault-manager-header ek-row-wrap">` +
-    `<strong>${svgIcon("offline", { size: 14 })} ${isEn ? "Read without internet" : "Leer sin internet"}</strong>` +
+    `<strong>${svgIcon("offline", { size: 14 })} ${isEn ? "1. Read without internet" : "1. Leer sin internet"}</strong>` +
     `<span class="uls-badge" data-vault-quota-badge="true">${escapeHtml(summaryLabel)} · ${isEn ? "Scripts ready offline" : "Lectura en cualquier escritura sin internet"} (<bdi dir="ltr">${formatMegabytes(tier0BundleBytes)}</bdi>)</span>` +
     `</header>` +
     `<div class="ek-row-wrap">` +

@@ -85,6 +85,15 @@ pub fn generate_canonical_sitemap_from_disk(
     if web_dir.join("datos/index.html").is_file() {
         urls.push(format!("{}/datos/", origin));
     }
+    if web_dir.join("imprimir/es/index.html").is_file() {
+        urls.push(format!("{}/imprimir/es/", origin));
+    }
+    for spec in crate::seo_sniper_passages::SNIPER_PASSAGES_ES {
+        let rel = format!("imprimir/es/{}/", spec.slug);
+        if web_dir.join(&rel).join("index.html").is_file() {
+            urls.push(format!("{}/{}", origin, rel));
+        }
+    }
 
     let mut pdf_langs: Vec<String> = Vec::new();
     let pdf_root = web_dir.join("pdf");

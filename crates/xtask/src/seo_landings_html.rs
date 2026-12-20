@@ -95,40 +95,6 @@ fn canonical_native_autonym(lang: &str, raw_autonym: &str) -> String {
     }
 }
 
-pub fn is_rtl_language(lang: &str, script: &str) -> bool {
-    let base = lang
-        .split(['-', '_'])
-        .next()
-        .unwrap_or(lang)
-        .to_ascii_lowercase();
-    matches!(
-        script,
-        "Arab" | "Hebr" | "Syrc" | "Thaa" | "Nkoo" | "Adlm"
-    ) || matches!(
-        base.as_str(),
-        "ar" | "arb"
-            | "fa"
-            | "pes"
-            | "ur"
-            | "urd"
-            | "he"
-            | "heb"
-            | "ps"
-            | "pus"
-            | "sd"
-            | "snd"
-            | "ug"
-            | "uig"
-            | "yi"
-            | "yid"
-            | "syr"
-            | "dv"
-            | "ckb"
-            | "azb"
-            | "pnb"
-    )
-}
-
 pub fn macro_region_title(region_id: u8) -> &'static str {
     match region_id {
         1 => "Mesoamérica, Andes y Amazonía · Americas Indigenous",
@@ -620,6 +586,13 @@ pub fn render_capsule_html_with_evangelios(
         "es" => "Datos abiertos",
         "fr" => "Données ouvertes",
         "pt" => "Dados abertos",
+        "ar" | "arb" => "بيانات مفتوحة",
+        "fa" | "pes" => "داده‌های باز",
+        "ur" | "urd" => "کھلا ڈیٹا",
+        "hi" | "hin" => "खुला डेटा",
+        "bn" | "ben" => "উন্মুক্ত ডেটা",
+        "ru" | "rus" => "Открытые данные",
+        "zh" | "cmn" => "开放数据",
         _ => "Open Data",
     };
 

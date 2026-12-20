@@ -2526,7 +2526,8 @@ test("SLICE_H17A_15_18: CSS Gzip-9 <= 12288 B (IW10), unified Aa appearance acro
 
 test("SLICE_MA_A09: WeakMap ref-counted inert guard protects nested overlays and mobile dock clears >= 76px", async () => {
   const css = fs.readFileSync(path.join(WEB_DIR, "mostrador.css"), "utf8");
-  assert.match(css, /@media \(max-width:1023px\)\{body\[data-mobile-sheet-open="true"\] #sovereignWorkActions,body\[data-overlay-open="true"\] #sovereignWorkActions\{display:none;?\}/);
+  assert.match(css, /body\[data-overlay-open="true"\] #sovereignWorkActions\{visibility:hidden;pointer-events:none;?\}/);
+  assert.match(css, /@media \(max-width:1023px\)\{body\[data-mobile-sheet-open="true"\] #sovereignWorkActions\{visibility:hidden;pointer-events:none;?\}/);
   assert.match(css, /padding:\.15rem \.3rem calc\(92px \+ env\(safe-area-inset-bottom,\s*0px\)\)/);
 
   const { acquireInertRegion, releaseInertRegion, getInertRegionRefCount } = await import("../../web/mostrador/surface_contracts.js");

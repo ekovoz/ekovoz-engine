@@ -553,6 +553,7 @@ pub fn emit_verified_pdf_landing_pages(
     }
 
     let _ = crate::seo_work_landings_html::emit_verified_work_landing_pages(workspace_root, web_dir)?;
+    let _ = crate::seo_sniper_passages::emit_sniper_passage_landings(workspace_root, web_dir, &origin)?;
 
     Ok(emitted_langs)
 }

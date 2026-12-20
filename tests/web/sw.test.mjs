@@ -120,7 +120,7 @@ test("zero_legacy_eco_zst_slicing", () => {
 
 test("R45_SLICE_187_shell_core_assets_includes_bible_constants_and_r45_seams", () => {
   assert.match(CACHE_NAME, /^ekovoz-mostrador-v\d+-[0-9a-f]{8}$/);
-  assert.equal(CACHE_NAME, deriveDeterministicCacheName("ekovoz-mostrador-v85", SHELL_CORE_ASSETS));
+  assert.equal(CACHE_NAME, deriveDeterministicCacheName("ekovoz-mostrador-v86", SHELL_CORE_ASSETS));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/boot.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/stage_dom_bindings.js"));
   assert.ok(SHELL_CORE_ASSETS.includes("/mostrador/surface_contracts.js"));
@@ -413,7 +413,7 @@ test("SLICE_EV2I_01_sw_cache_parity_and_dynamic_imports_precached", () => {
   assert.match(realSw.CACHE_NAME, /^ekovoz-mostrador-v\d+-[0-9a-f]{8}$/);
   assert.equal(
     CACHE_NAME,
-    deriveDeterministicCacheName("ekovoz-mostrador-v85", SHELL_CORE_ASSETS),
+    deriveDeterministicCacheName("ekovoz-mostrador-v86", SHELL_CORE_ASSETS),
     "CACHE_NAME debe derivarse determinísticamente de SHELL_CORE_ASSETS",
   );
   for (const evShellUrl of [

@@ -36,10 +36,12 @@ test("FEL229A-12: es preserves canonical a/b while non-es languages project verb
   });
   assert.equal(ztpProj.source, "ekpack_mat5");
   assert.equal(ztpProj.coverTitle, "Mateo (ztp) 5:1–12");
+  assert.equal(ztpProj.coverSubtitle, "", "Non-ES cover must stay free of URL branding");
   assert.ok(ztpProj.plates[6].includes("Text v3 for ztp"));
   assert.equal(ztpProj.plates[7], "5:3", "Plate b holds clean numeric reference (OV/VO safety)");
   assert.ok(ztpProj.colophonText.includes("CC-BY-SA-4.0"));
-  assert.ok(ztpProj.colophonText.includes("ekovoz.github.io"));
+  assert.ok(ztpProj.colophonText.includes("ekovoz.github.io/felices/"));
+  assert.ok(!ztpProj.colophonText.includes("archive.org"), "Public colophon uses canonical single return link");
 });
 
 test("FEL229A-12: RTL direction, Unicode BiDi isolation, and mask overlay work beyond D16 languages", () => {

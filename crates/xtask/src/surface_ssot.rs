@@ -23,6 +23,14 @@ pub struct SurfaceManifest {
     pub allows: Vec<SurfaceManifestAllow>,
 }
 
+/// Pure canonical surface count projection (`SLICE-EKO-B02`).
+pub fn compute_canonical_surface_counts(
+    verified_editions: usize,
+    main_packs: usize,
+) -> (usize, usize) {
+    (verified_editions, main_packs.min(verified_editions))
+}
+
 #[derive(Debug, Clone)]
 pub struct SurfaceSsotReport {
     pub l1_modules_checked: usize,
@@ -276,6 +284,45 @@ pub fn verify_surface_ssot(workspace_root: &Path) -> Result<SurfaceSsotReport, S
         ));
     }
 
+    // 5. Gate build-time 0-404 para referencias `preview/*.png` y `packs/taller/*.json.zst` (SLICE-EKO-B02)
+    let preview_dir_exists = workspace_root.join("web/preview").is_dir();
+    if !preview_dir_exists && mostrador_dir.is_dir() {
+        for entry in fs::read_dir(&mostrador_dir).map_err(|e| e.to_string())?.flatten() {
+            let p = entry.path();
+            if p.is_file()
+                && let Some(name) = p.file_name().and_then(|s| s.to_str())
+                && name.ends_with(".js")
+                && !name.ends_with(".test.js")
+                && !name.ends_with(".test.mjs")
+                && let Ok(src) = fs::read_to_string(&p)
+                && (src.contains("\"preview/") || src.contains("'preview/") || src.contains("`preview/"))
+            {
+                errors.push(format!(
+                    "404_PREVIEW_REF: web/mostrador/{} references preview/ while web/preview/ does not exist",
+                    name
+                ));
+            }
+        }
+    }
+    let taller_dir = workspace_root.join("packs/taller");
+    if taller_dir.is_dir()
+        && let Ok(datos_src) = fs::read_to_string(workspace_root.join("web/datos/datos.js"))
+        && let Some(arr_start) = datos_src.find("TALLER_PACK_ZST_32_LANGS")
+        && let Some(open_b) = datos_src[arr_start..].find('[')
+        && let Some(close_b) = datos_src[arr_start + open_b..].find(']')
+    {
+        let arr_body = &datos_src[arr_start + open_b..arr_start + open_b + close_b + 1];
+        for lang in parse_toml_string_array(arr_body) {
+            let pack_file = taller_dir.join(format!("{}.json.zst", lang));
+            if !pack_file.is_file() {
+                errors.push(format!(
+                    "404_TALLER_PACK: packs/taller/{}.json.zst referenced by web/datos/datos.js is missing",
+                    lang
+                ));
+            }
+        }
+    }
+
     if !errors.is_empty() {
         return Err(format!(
             "Surface SSOT verification failed ({} violation(s)):\n  - {}",
@@ -284,10 +331,12 @@ pub fn verify_surface_ssot(workspace_root: &Path) -> Result<SurfaceSsotReport, S
         ));
     }
 
+    let (cli_verified, _) =
+        compute_canonical_surface_counts(manifest.expected_cli_commands.len(), l1_modules_checked);
     Ok(SurfaceSsotReport {
         l1_modules_checked,
         l2_modules_checked,
-        cli_commands_verified: manifest.expected_cli_commands.len(),
+        cli_commands_verified: cli_verified,
         sw_cache_version: manifest.sw_cache_version,
     })
 }
@@ -386,5 +435,11 @@ expected_commands = ["FetchSources", "CompileFelicesPack"]
         .unwrap();
         assert!(verify_surface_ssot(&root).is_err());
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn canonical_surface_counts_and_preview_404_gate() {
+        assert_eq!(compute_canonical_surface_counts(262, 24), (262, 24));
+        assert_eq!(compute_canonical_surface_counts(10, 24), (10, 10));
     }
 }

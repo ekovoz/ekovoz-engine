@@ -11,7 +11,7 @@ pub const SAME_ORIGIN_PACKS_MOUNT_REPO: &str = "packs";
 pub const SAME_ORIGIN_PACKS_BASE_URL: &str = "https://ekovoz.github.io/packs";
 pub const PACKS_SHARD_WARNING_BYTES: u64 = 450 * 1024 * 1024;
 pub const MAX_PACKS_MOUNT_BYTES: u64 = 1_500 * 1024 * 1024;
-pub const MAX_CORE_WEB_ENGINE_BYTES: u64 = 30 * 1024 * 1024;
+pub const MAX_CORE_WEB_ENGINE_BYTES: u64 = 30_000_000;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EkpackFederationRoute {

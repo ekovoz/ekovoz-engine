@@ -12,9 +12,39 @@ test("SLICE-SEO-01: root index.html uses direct sitemap.xml, valid JSON-LD targe
     !html.includes("dist/es/v1/mostrador/felices-es-v1-sheets.pdf"),
     "JSON-LD must not reference purged legacy PDF path (HTTP 404)"
   );
-  for (const href of ['href="pdf/"', 'href="evangelios/es/"', 'href="felices/es/"', 'href="datos/"']) {
+  for (const href of ['href="pdf/"', 'href="imprimir/es/"', 'href="evangelios/es/"', 'href="felices/es/"', 'href="datos/"']) {
     assert.ok(html.includes(href), `Root index.html must expose ${href} at click_depth=1`);
   }
+});
+
+test("SLICE-B09: Sniper Set /imprimir/es/ ships 13 SSR pages in sitemap.xml and keeps hubSpokes in /pdf/es/", () => {
+  const slugs = [
+    "salmo-23", "salmo-91", "mateo-5", "mateo-6", "juan-3", "1-corintios-13",
+    "romanos-8", "proverbios-31", "salmo-121", "isaias-41", "filipenses-4", "salmo-1",
+  ];
+  const hubPath = path.join(WEB_DIR, "imprimir", "es", "index.html");
+  assert.ok(fs.existsSync(hubPath), "missing web/imprimir/es/index.html");
+  const sitemap = fs.readFileSync(path.join(WEB_DIR, "sitemap.xml"), "utf8");
+  assert.ok(sitemap.includes("https://ekovoz.github.io/imprimir/es/"), "sitemap missing hub /imprimir/es/");
+
+  let totalBytes = fs.statSync(hubPath).size;
+  for (const slug of slugs) {
+    const p = path.join(WEB_DIR, "imprimir", "es", slug, "index.html");
+    assert.ok(fs.existsSync(p), `missing web/imprimir/es/${slug}/index.html`);
+    const sz = fs.statSync(p).size;
+    assert.ok(sz <= 4800, `${slug} exceeds 4,800 B (${sz} B)`);
+    totalBytes += sz;
+    assert.ok(
+      sitemap.includes(`https://ekovoz.github.io/imprimir/es/${slug}/`),
+      `sitemap missing /imprimir/es/${slug}/`,
+    );
+  }
+  assert.ok(totalBytes <= 65000, `Sniper Set total ${totalBytes} B > 65,000 B`);
+
+  const pdfEs = fs.readFileSync(path.join(WEB_DIR, "pdf", "es", "index.html"), "utf8");
+  assert.ok(Buffer.byteLength(pdfEs, "utf8") <= 12288, "pdf/es/index.html exceeds 12,288 B");
+  assert.ok(pdfEs.includes('id="hubSpokes"'), "pdf/es/index.html lost hubSpokes");
+  assert.ok(pdfEs.includes("imprimir/es/"), "pdf/es/index.html must link to imprimir/es/");
 });
 
 test("SLICE-SEO-02: robots.txt advertises direct sitemap.xml", () => {
@@ -33,3 +63,4 @@ test("SLICE-SEO-03: datos/index.html ships canonical, Dataset JSON-LD and static
     assert.ok(html.includes(href), `datos/index.html must link back to ${href}`);
   }
 });
+

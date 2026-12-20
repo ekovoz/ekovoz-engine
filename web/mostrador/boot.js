@@ -75,12 +75,6 @@ export const DEEP_PROJECTION_SUBKEYS = Object.freeze({
     "life_trails[].icon_svg_id",
   ]),
   "static_assets": Object.freeze([
-    "preview/0001.png",
-    "preview/0006.png",
-    "preview/0007.png",
-    "preview/0008.png",
-    "preview/0016.png",
-    "preview/0018.png",
     "obras/biblia/packs/en/lector_offline_en.html",
     "obras/biblia/packs/es/lector_offline_es.html",
     "obras/biblia/packs/grc/lector_offline_grc.html",
@@ -473,13 +467,13 @@ export function parseInitialRouteAndLocale({
     ? macroThreads[degradedWeek].anchorOsis
     : null;
   const rR = g("ref");
-  const bookParamRef = rR ? "" : buildCoordinateFromQueryParts(g("book"), g("chapter"), g("verse"));
+  const bookParamRef = rR ? "" : buildCoordinateFromQueryParts(g("book"), g("chapter") || g("ch"), g("verse"));
   const resolvedRef = rR || bookParamRef;
   const rawUi = g("ui");
   const normUi = rawUi ? (UI_CATALOG_LANGUAGE_ALIASES[rawUi.toLowerCase()] || rawUi) : "";
   const ui = normUi || defaultUi || "en";
   const lang = g("lang") || defaultLang || resolveDefaultCorpusLangForUi(ui);
-  const rawIntentParam = g("intent").toLowerCase();
+  const rawIntentParam = (g("intent") || g("action")).toLowerCase();
   const rawLayerParam = g("layer").toLowerCase();
   const rawModeParam = g("mode").toLowerCase();
   const studioTab = g("tab").toLowerCase() || (rawLayerParam === "studio" ? resolveStudioTabFromSearch(search) : "");
@@ -809,11 +803,48 @@ export function bindFelicesStageEvents(ctx = {}) {
   if (btnPrintP && typeof btnPrintP.addEventListener === "function") {
     btnPrintP.addEventListener("click", () => printActivePlate());
   }
+  const stealthToggle = getEl("printStealthZeroToggle", targetDoc);
+  const stealthStatus = getEl("printStealthZeroStatus", targetDoc);
+  const stealthLabel = getEl("printStealthZeroLabel", targetDoc);
+  const syncStealthToggleUi = () => {
+    const isStealth = Boolean(stealthToggle?.checked);
+    const modeVal = isStealth ? "stealth_zero" : "public_share";
+    stealthToggle?.setAttribute?.("data-colophon-mode", modeVal);
+    const uiLc = String(state?.uiLocale || state?.lang || targetDoc?.documentElement?.lang || "es").toLowerCase();
+    const isFa = uiLc.startsWith("fa") || uiLc.startsWith("pes");
+    const isEnUi = uiLc.startsWith("en");
+    if (stealthLabel) {
+      stealthLabel.textContent = isFa
+        ? "حذف پیوند پشت جلد (نسخه بدون نشان)"
+        : isEnUi
+          ? "Omit back-cover link (unbranded copy)"
+          : "Omitir enlace en contraportada (copia sin marca)";
+    }
+    if (stealthStatus) {
+      stealthStatus.textContent = isStealth
+        ? (isFa ? "حالت بدون نشان فعال است: PDF بدون پیوند" : isEnUi ? "Unbranded mode active: PDF without links" : "Modo sin marca activo: PDF sin enlaces ni metadatos de Ekovoz")
+        : (isFa ? "حالت عمومی: شامل پیوند بازگشت در پشت جلد" : isEnUi ? "Public mode: includes back-cover link" : "Modo público: incluye enlace de retorno en la contraportada");
+    }
+    const imprimirFooterLink = getEl("linkOpenImprimirPortalFooter", targetDoc);
+    if (imprimirFooterLink) {
+      imprimirFooterLink.textContent = isFa
+        ? "گزیده‌های چاپی (ES)"
+        : isEnUi
+          ? "Printable passages (ES)"
+          : "Pasajes para imprimir (ES)";
+    }
+    return modeVal;
+  };
+  syncStealthToggleUi();
+  if (stealthToggle && typeof stealthToggle.addEventListener === "function") {
+    stealthToggle.addEventListener("change", syncStealthToggleUi);
+  }
   for (const dlId of ["linkSheets", "linkBooklet"]) {
     const dlLink = getEl(dlId, targetDoc);
     if (dlLink && typeof dlLink.addEventListener === "function") {
       dlLink.addEventListener("click", async (e) => {
         const mode = dlId === "linkBooklet" ? "booklet" : "sheets";
+        const colophonMode = syncStealthToggleUi();
         const paper = String(state?.paperFormat || "a4").toLowerCase() === "letter" ? "letter" : "a4";
         const curLang = String(state?.lang || dlLink.getAttribute?.("data-felices-lang") || "es").trim() || "es";
         const dl = state?.dataLayer || globalThis.window?.EkovozMostrador?.dataLayer || null;
@@ -831,6 +862,7 @@ export function bindFelicesStageEvents(ctx = {}) {
             uiLocale: state?.uiLocale || "es",
             paperFormat: paper,
             mode,
+            colophonMode,
             dataLayer: dl,
             catalog: state?.catalog || null,
             workerRunner,

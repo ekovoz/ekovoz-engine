@@ -249,9 +249,10 @@ test("SLICE-HIG17B-06 / OPT-B08: Passive register indicator prevents mode confus
   const langDialogStart = html.indexOf('id="languagePickerDialog"');
   const regSelIdx = html.indexOf('id="bibleRegisterSelector"');
   const orthoIdx = html.indexOf('id="bibleOrthographyPills"');
+  const langDialogEnd = html.indexOf('</dialog>', langDialogStart);
   assert.ok(langDialogStart > appPopStart, "#languagePickerDialog debe situarse fuera de <header> y después de #appearancePopover");
-  assert.ok(regSelIdx > appPopStart && regSelIdx < langDialogStart, "#bibleRegisterSelector debe residir dentro de #appearancePopover (Aa)");
-  assert.ok(orthoIdx > appPopStart && orthoIdx < langDialogStart, "#bibleOrthographyPills debe residir dentro de #appearancePopover (Aa)");
+  assert.ok(regSelIdx > langDialogStart && regSelIdx < langDialogEnd, "#bibleRegisterSelector debe residir dentro de #languagePickerDialog (SLICE-EKO-B13)");
+  assert.ok(orthoIdx > langDialogStart && orthoIdx < langDialogEnd, "#bibleOrthographyPills debe residir dentro de #languagePickerDialog (SLICE-EKO-B13)");
   assert.match(html, /<span[^>]*id="activeRegisterModeBadge"[^>]*passive-register-indicator/);
   assert.match(html, /id="linkMoreDataPortal"[^>]*href="datos\/"/);
   assert.doesNotMatch(html, /id="linkOpenCensusFromFunnel"/);

@@ -1,4 +1,5 @@
 pub mod bible_typeset;
+pub mod colophon_policy;
 pub mod edition_render_spec;
 pub mod editorial_pdf_spec;
 pub mod evangelios_v2;

@@ -126,29 +126,44 @@ export function projectFelicesPlatesFromMat5({
   matName = "Matthew",
   translationName = "",
   license = "CC-BY-SA-4.0",
+  colophonMode = "public_share",
 } = {}) {
   const cleanLang = normalizeLangCode(lang);
+  const isStealthZero = colophonMode === "stealth_zero";
   if (cleanLang === "es" || cleanLang === "es-1909") {
+    const plates = cleanLang === "es"
+      ? { ...FELICES_CANONICAL_ES_PLATES }
+      : projectVersesMap(cleanLang, mat5Verses, matName || "Mateo", translationName, license, colophonMode);
+    if (isStealthZero) {
+      plates[27] = "";
+    }
     return {
       lang: cleanLang,
       source: cleanLang === "es" ? "canonical_es" : "ekpack_mat5",
       coverTitle: FELICES_CANONICAL_ES_PLATES[1],
       coverSubtitle: "Mateo 5:1–12",
-      colophonText: `${FELICES_CANONICAL_ES_PLATES[27]} · ekovoz.github.io · archive.org/details/ekovoz · CC0-1.0`,
-      plates: cleanLang === "es" ? { ...FELICES_CANONICAL_ES_PLATES } : projectVersesMap(cleanLang, mat5Verses, matName || "Mateo", translationName, license),
+      colophonMode: isStealthZero ? "stealth_zero" : "public_share",
+      colophonText: isStealthZero
+        ? ""
+        : `${FELICES_CANONICAL_ES_PLATES[27]} · Copia libre sin anuncios · ekovoz.github.io/felices/es/`,
+      plates,
     };
   }
   return {
     lang: cleanLang,
     source: "ekpack_mat5",
     coverTitle: `${String(matName || "Matthew").trim()} 5:1–12`,
-    coverSubtitle: "ekovoz.github.io",
-    colophonText: `ekovoz.github.io · archive.org/details/ekovoz · ${translationName || cleanLang} · ${license || "CC-BY-SA-4.0"}`,
-    plates: projectVersesMap(cleanLang, mat5Verses, matName, translationName, license),
+    coverSubtitle: "",
+    colophonMode: isStealthZero ? "stealth_zero" : "public_share",
+    colophonText: isStealthZero
+      ? ""
+      : `Free ad-free copy · ekovoz.github.io/felices/ · ${translationName || cleanLang} · ${license || "CC-BY-SA-4.0"}`,
+    plates: projectVersesMap(cleanLang, mat5Verses, matName, translationName, license, colophonMode),
   };
 }
 
-function projectVersesMap(lang, verses, matName, translationName, license) {
+function projectVersesMap(lang, verses, matName, translationName, license, colophonMode = "public_share") {
+  const isStealthZero = colophonMode === "stealth_zero";
   const byVerse = new Map();
   for (const row of Array.isArray(verses) ? verses : []) {
     const st = Number(row?.start);
@@ -164,7 +179,9 @@ function projectVersesMap(lang, verses, matName, translationName, license) {
     2: "",
     3: "",
     4: "",
-    27: `ekovoz.github.io · archive.org/details/ekovoz · ${translationName || lang} · ${license || "CC-BY-SA-4.0"}`,
+    27: isStealthZero
+      ? ""
+      : `Free ad-free copy · ekovoz.github.io/felices/ · ${translationName || lang} · ${license || "CC-BY-SA-4.0"}`,
   };
   for (const [pKey, meta] of Object.entries(FELICES_PLATE_TO_MAT5_MAP)) {
     const pIdx = Number(pKey);
@@ -397,10 +414,16 @@ export function encodeEkflBinaryPayload({
   isCursive = false,
   coverTitle = "Mateo 5:1–12",
   coverSubtitle = "Los Felices",
-  colophonText = "ekovoz.github.io",
+  colophonMode = "public_share",
+  colophonText = "Copia libre sin anuncios · ekovoz.github.io/felices/es/",
   plates = [],
   secondaryFontBytes = null,
 } = {}) {
+  const isStealthZero = colophonMode === "stealth_zero";
+  const effectiveCoverSubtitle = isStealthZero && /ekovoz|github\.io|archive\.org/i.test(String(coverSubtitle || ""))
+    ? ""
+    : String(coverSubtitle || "");
+  const effectiveColophonText = isStealthZero ? "" : String(colophonText || "");
   const enc = new TextEncoder();
   const strChunks = [];
   const pushU16Str = (arr, s) => {
@@ -412,10 +435,10 @@ export function encodeEkflBinaryPayload({
   const head = new Uint8Array(8);
   head.set([0x45, 0x4b, 0x46, 0x4c], 0); // "EKFL"
   head[4] = paperFormat === "letter" ? 1 : 0;
-  head[5] = (isBooklet ? 1 : 0) | (isRtl ? 2 : 0) | (isNastaliq ? 4 : 0) | (isCursive ? 8 : 0);
+  head[5] = (isBooklet ? 1 : 0) | (isRtl ? 2 : 0) | (isNastaliq ? 4 : 0) | (isCursive ? 8 : 0) | (isStealthZero ? 16 : 0);
   new DataView(head.buffer).setUint16(6, plates.length, true);
   strChunks.push(head);
-  for (const s of [lang, uiLocale, coverTitle, coverSubtitle, colophonText]) pushU16Str(strChunks, s);
+  for (const s of [lang, uiLocale, coverTitle, effectiveCoverSubtitle, effectiveColophonText]) pushU16Str(strChunks, s);
 
   for (const pl of plates) {
     pushU16Str(strChunks, pl.plateId || "0001");
@@ -462,17 +485,19 @@ export async function compileFelicesPdfInBrowser({
   uiLocale = "es",
   paperFormat = "a4",
   mode = "sheets",
+  colophonMode = "public_share",
   dataLayer = null,
   catalog = null,
   fetchImpl = typeof fetch === "function" ? fetch : null,
   workerRunner = null,
 } = {}) {
   const cleanLang = normalizeLangCode(lang);
+  const isStealthZero = colophonMode === "stealth_zero";
   const [proj, masks] = await Promise.all([
     hydrateFelicesMat5ForLang(cleanLang, { dataLayer, catalog }),
     loadFelicesMasksOnce(fetchImpl),
   ]);
-  const activeProj = proj || projectFelicesPlatesFromMat5({ lang: cleanLang });
+  const activeProj = proj || projectFelicesPlatesFromMat5({ lang: cleanLang, colophonMode });
   const dirMeta = activeProj.dirMeta || resolveFelicesDirectionAndScript(cleanLang, null);
 
   const plateJpegs = await Promise.all(
@@ -513,9 +538,12 @@ export async function compileFelicesPdfInBrowser({
     isCursive: dirMeta.isCursive,
     script: dirMeta.script,
     coverTitle: activeProj.coverTitle,
-    coverSubtitle: activeProj.coverSubtitle,
-    colophonText: activeProj.colophonText,
-    plates,
+    coverSubtitle: isStealthZero ? "" : activeProj.coverSubtitle,
+    colophonMode: isStealthZero ? "stealth_zero" : "public_share",
+    colophonText: isStealthZero ? "" : activeProj.colophonText,
+    plates: isStealthZero
+      ? plates.map((pl, idx) => (idx === plates.length - 1 && /ekovoz|github\.io|archive\.org/i.test(pl.text) ? { ...pl, text: "" } : pl))
+      : plates,
   };
 
   if (typeof workerRunner === "function") return workerRunner(jobPayload);

@@ -8,12 +8,19 @@ export function assertRegisterSelectorContract(html) {
   assert.match(chromeSlice, /id="bibleRegisterSelector"/, "Reading register control missing");
   assert.match(chromeSlice, /id="btnRegClasica"/, "Classic 1909 register trigger missing");
   assert.match(chromeSlice, /id="bibleBridgeLangSelect"/, "Bridge language selector missing");
+  const pickerStart = chromeSlice.indexOf('id="languagePickerDialog"');
+  const pickerEnd = chromeSlice.indexOf('</dialog>', pickerStart);
+  assert.match(
+    chromeSlice.slice(pickerStart, pickerEnd),
+    /id="bibleRegisterSelector"/,
+    "Reading register & orthography controls belong inside #languagePickerDialog (SLICE-EKO-B13)",
+  );
   const appearanceStart = chromeSlice.indexOf('id="appearancePopover"');
   const appearanceEnd = chromeSlice.indexOf('id="languagePickerDialog"', appearanceStart);
-  assert.match(
+  assert.doesNotMatch(
     chromeSlice.slice(appearanceStart, appearanceEnd),
     /id="bibleRegisterSelector"/,
-    "Reading register & orthography controls belong inside Aa (#appearancePopover)",
+    "Aa (#appearancePopover) must remain visual-only (SLICE-EKO-B13)",
   );
   assert.doesNotMatch(
     chromeSlice.slice(appearanceStart, appearanceEnd),

@@ -114,9 +114,9 @@ export function renderPrintContourPreviewSectionHtml({ uiLocale = "es", outlineB
   return (
     `<section id="printContourPreviewSection" class="ek-card-muted ek-stack-xs ek-mt-xs" data-technical-plane="true" data-ext-flags="${extFlags}">` +
     `<strong class="ek-title-sm">${svgIcon("print", { size: 14 })} ${isEn ? "Typesetting Preview & PDF Precision" : "Vista Previa de Plana y Precisión PDF"}</strong>` +
-    `<details id="printContourAdvancedDetails" class="ek-mt-xs"><summary class="uls-chip">${isEn ? "PDF layout options (/Outlines & Knuth-Plass)" : "Opciones PDF (/Outlines y Knuth-Plass)"}</summary><div class="ek-stack-xs ek-mt-xs">` +
-    `<label class="hig-toggle-row"><input type="checkbox" id="chkPrintOutlineBookmarks" class="hig-switch"${outlineBookmarks ? " checked" : ""} /><span>${isEn ? "Include PDF navigation bookmarks (/Outlines)" : "Incluir marcadores PDF de capítulos (/Outlines)"}</span></label>` +
-    `<label class="hig-toggle-row"><input type="checkbox" id="chkPrintKnuthPlassStrict" class="hig-switch"${knuthPlassStrict ? " checked" : ""} /><span>${isEn ? "Strict Knuth-Plass paragraph balancing" : "Partición estricta Knuth-Plass por columna"}</span></label>` +
+    `<details id="printContourAdvancedDetails" class="ek-mt-xs"><summary class="uls-chip">${isEn ? "PDF layout options (bookmarks and spacing)" : "Opciones avanzadas de diseño PDF"}</summary><div class="ek-stack-xs ek-mt-xs">` +
+    `<label class="hig-toggle-row"><input type="checkbox" id="chkPrintOutlineBookmarks" class="hig-switch"${outlineBookmarks ? " checked" : ""} /><span>${isEn ? "Include PDF chapter bookmarks" : "Incluir índice y marcadores por capítulo"}</span></label>` +
+    `<label class="hig-toggle-row"><input type="checkbox" id="chkPrintKnuthPlassStrict" class="hig-switch"${knuthPlassStrict ? " checked" : ""} /><span>${isEn ? "Balanced line spacing per column" : "Ajuste equilibrado de renglones por columna"}</span></label>` +
     `</div></details>` +
     `<div class="ek-row-wrap"><button type="button" id="btnRenderPrintContourPreview" class="uls-chip">${svgIcon("search", { size: 14 })} ${isEn ? "Preview 1-Page Layout" : "Previsualizar 1 página"}</button>` +
     `<output id="printContourPreviewStatus" class="ek-meta">${Number(fontPt).toFixed(1)} pt · ${Math.max(1, Math.min(3, Number(columns) || 2))} col</output></div>` +

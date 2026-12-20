@@ -303,8 +303,31 @@ export function mountValidatorAndCensusLab({
   const ladderContentHtml =
     renderCascadeAndLadderHtml({ lang: "stp", uiLocale: isEnUi ? "en" : "es" }) +
     renderWorkshopElicitAndCldfSectionHtml({ lang: "stp", uiLocale: isEnUi ? "en" : "es" });
+  const hydrateLadderFromJson = (slotEl) => {
+    const detEl = doc.getElementById("datosCascadeLadderDetails");
+    if (!detEl || detEl._ladderFetchBound || typeof detEl.addEventListener !== "function") return;
+    detEl._ladderFetchBound = true;
+    detEl.addEventListener("toggle", async () => {
+      if (!detEl.open || detEl._ladderLoaded) return;
+      try {
+        const res = await globalThis.fetch?.("../data/elicitation_ladder_250.json");
+        if (!res || !res.ok) return;
+        const json = await res.json();
+        const items = Array.isArray(json) ? json : (Array.isArray(json?.items) ? json.items : []);
+        if (items.length > 0) {
+          detEl._ladderLoaded = true;
+          slotEl.innerHTML =
+            renderCascadeAndLadderHtml({ lang: "stp", ladderItems: items, uiLocale: isEnUi ? "en" : "es" }) +
+            renderWorkshopElicitAndCldfSectionHtml({ lang: "stp", ladderItems: items, uiLocale: isEnUi ? "en" : "es" });
+        }
+      } catch {
+        // Fallback static summary remains visible offline
+      }
+    });
+  };
   if (existingLadderSlot) {
     existingLadderSlot.innerHTML = ladderContentHtml;
+    hydrateLadderFromJson(existingLadderSlot);
   } else {
     const validatorHost = doc.getElementById("datosExternalValidatorHost");
     if (validatorHost && typeof doc.createElement === "function") {

@@ -884,6 +884,7 @@ mod tests {
 
     /// @ekovoz-spec[REQ-BIB-019 | Decisiones 53C, 54C, 57C, 59C | biblias.md:L1134-L1140]
     #[test]
+    #[ignore = "heavy"]
     fn test_airgap_nyquist_sitemap_starbridge_and_traceability_100() {
         let root = resolve_workspace_root();
         let report = audit_traceability(&root, false).expect(

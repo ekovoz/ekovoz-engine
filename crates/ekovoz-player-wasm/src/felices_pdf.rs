@@ -97,6 +97,7 @@ pub fn decode_felices_payload(
     let is_rtl = (flags & 0x02) != 0;
     let is_nastaliq = (flags & 0x04) != 0;
     let is_cursive = (flags & 0x08) != 0;
+    let is_stealth_zero = (flags & 0x10) != 0;
     let plate_count = cur.read_u16()? as usize;
     if plate_count == 0 || plate_count > 64 {
         return Err("invalid_plate_count".to_string());
@@ -175,6 +176,7 @@ pub fn decode_felices_payload(
         cover_title,
         cover_subtitle,
         colophon_text,
+        colophon_mode: crate::colophon_policy::colophon_mode_from_flag(is_stealth_zero),
         primary_font_bytes: font_bytes.to_vec(),
         secondary_font_bytes,
         plates,
@@ -328,5 +330,33 @@ mod tests {
         assert_eq!(desc.magic, PDF_SESSION_DESC_MAGIC);
         assert_eq!(desc.total_pages, 28);
         assert!(out_buf[..written].starts_with(b"%PDF-1.7"));
+    }
+
+    #[test]
+    fn test_decode_ekfl_stealth_zero_flag_bit_0x10() {
+        let mut p = Vec::new();
+        p.extend_from_slice(b"EKFL");
+        p.push(0); // A4
+        p.push(0x10); // flags: StealthZero
+        p.extend_from_slice(&1u16.to_le_bytes());
+        for s in ["es", "es", "Mateo 5", "ekovoz.github.io", "ekovoz.github.io"] {
+            let b = s.as_bytes();
+            p.extend_from_slice(&(b.len() as u16).to_le_bytes());
+            p.extend_from_slice(b);
+        }
+        for s in ["0001", "", ""] {
+            let b = s.as_bytes();
+            p.extend_from_slice(&(b.len() as u16).to_le_bytes());
+            p.extend_from_slice(b);
+        }
+        p.push(0xFF); // paired_b_index
+        p.push(0); // no mask
+        p.extend_from_slice(&0u32.to_le_bytes()); // no jpeg
+        let req = decode_felices_payload(&p, &vec![0u8; 64]).expect("decode stealth");
+        assert_eq!(req.colophon_mode, crate::colophon_policy::ColophonMode::StealthZero);
+        let mut p_pub = p.clone();
+        p_pub[5] = 0x00;
+        let req_pub = decode_felices_payload(&p_pub, &vec![0u8; 64]).expect("decode public");
+        assert_eq!(req_pub.colophon_mode, crate::colophon_policy::ColophonMode::PublicShare);
     }
 }

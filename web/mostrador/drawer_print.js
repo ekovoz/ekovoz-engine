@@ -847,7 +847,7 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
       ? `Complete editions (${totalArchiveEditions}) & 80-booklet print tracker`
       : `Ediciones completas (${totalArchiveEditions}) y avance por 80 cuadernillos`);
     const archiveInnerHtml = renderArchiveFullEditionsSummaryHtml(state.archiveFullEditions || null, activeCorpusCode, state.uiLocale || "es", { unwrapDetails: true });
-    const fieldKitsInnerHtml = `${archiveInnerHtml}${portalsCleanHtml}${renderFieldRefugeAndChecklistHtml(state.editorialProfiles || null, state.uiLocale || "es", { surfacePlane: resolveSurfacePlane(state) })}${renderEditorialPreviewsAndEngineTelemetryHtml({ editorialProfiles: state.editorialProfiles || null, uiLocale: state.uiLocale || "es" })}`;
+    const fieldKitsInnerHtml = `${archiveInnerHtml}${portalsCleanHtml}${renderFieldRefugeAndChecklistHtml(state.editorialProfiles || null, state.uiLocale || "es", { surfacePlane: resolveSurfacePlane(state) })}${renderEditorialPreviewsAndEngineTelemetryHtml({ uiLocale: state.uiLocale || "es" })}`;
     const kitsDisclosureHtml = `<details id="printFieldKitsAndSamplesDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${kitsAndSamplesSummary}</summary>${fieldKitsInnerHtml}</details>`;
     const delgadoStepNote = `<p id="printDelgadoPassageAnchor" class="ek-meta ek-m-0" data-print-step="1">${isEn
       ? "Current passage ready to print (1–3 sheets) or full Bible by booklets."

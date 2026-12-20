@@ -62,7 +62,7 @@ pub fn render_top24_languages_bar(specs: &[LandingSpec]) -> String {
     format!(
         "<section id=\"pdfFeaturedAccess\" class=\"feat-box\" aria-label=\"24 idiomas principales y cuadernos\">\n\
          <h2>24 idiomas principales ({n}) y cuadernos</h2>\n\
-         <ul class=\"hub\">{items}<li><a href=\"../evangelios/es/\">Los 4 Evangelios (ES)</a></li><li><a href=\"../felices/es/\">Los Felices · Mateo 5 (ES)</a></li></ul>\n\
+         <ul class=\"hub\">{items}<li><a href=\"../evangelios/es/\">Los 4 Evangelios (ES)</a></li><li><a href=\"../felices/es/\">Los Felices · Mateo 5 (ES)</a></li><li><a href=\"../imprimir/es/\">12 pasajes para imprimir (ES)</a></li></ul>\n\
          </section>",
         n = picks.len(),
         items = items
@@ -87,7 +87,7 @@ const BIBLE_PILLAR_ES: &str = "\
 <tr><td>NT (27)</td><td>56 h</td><td>28 h</td></tr>\
 <tr><td>Evangelio (Juan)</td><td>12 h</td><td>6 h</td></tr>\
 </tbody></table>\
-<p class=\"meta\">Papelería: bond blanco 75 g/m², negro, Carta/A4; folleto doble cara volteo borde corto (PD/CC0 libre).</p></section>";
+<p class=\"meta\">Papelería: bond blanco 75 g/m², negro, Carta/A4; folleto doble cara volteo borde corto (PD/CC0 libre). <a href=\"../../imprimir/es/\">12 pasajes para imprimir</a>.</p></section>";
 
 const BIBLE_PILLAR_EN: &str = "\
 <section class=\"feat-box\" aria-label=\"Print guide\"><h2>Sheet Calculator</h2>\

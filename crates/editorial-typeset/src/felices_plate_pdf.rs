@@ -266,6 +266,7 @@ pub struct FelicesPdfRequest {
     pub cover_title: String,
     pub cover_subtitle: String,
     pub colophon_text: String,
+    pub colophon_mode: crate::colophon_policy::ColophonMode,
     pub primary_font_bytes: Vec<u8>,
     pub secondary_font_bytes: Option<Vec<u8>>,
     pub plates: Vec<FelicesPlateInput>,
@@ -550,8 +551,12 @@ pub fn compose_felices_pdf(req: &FelicesPdfRequest) -> Result<FelicesPdfOutput, 
                     };
                     emit_line(line, fit.font_pt, lx, box_w_txt, start_y - (li as f64) * line_h, req.is_rtl, req.is_rtl, &mut ops);
                 }
-                if !req.cover_subtitle.trim().is_empty() {
-                    let sub = req.cover_subtitle.trim();
+                let effective_subtitle = crate::colophon_policy::resolve_cover_subtitle(
+                    req.colophon_mode,
+                    &req.cover_subtitle,
+                );
+                if !effective_subtitle.is_empty() {
+                    let sub = effective_subtitle.as_str();
                     let sub_pt = (14.0 * scale).max(if req.is_booklet { 8.5 } else { 11.0 });
                     let sub_w = shape_measure_pt(&f1_rb, f1_upem, sub, sub_pt);
                     let sub_x = if req.is_rtl {
@@ -572,8 +577,24 @@ pub fn compose_felices_pdf(req: &FelicesPdfRequest) -> Result<FelicesPdfOutput, 
                 ));
             }
 
-            let effective_text = if plate_idx + 1 == req.plates.len() && !req.colophon_text.trim().is_empty() {
-                req.colophon_text.trim().to_string()
+            let effective_text = if plate_idx + 1 == req.plates.len() {
+                match req.colophon_mode {
+                    crate::colophon_policy::ColophonMode::StealthZero => {
+                        let raw_last = pl.text.trim();
+                        if crate::colophon_policy::contains_ekovoz_brand_marker(raw_last) {
+                            String::new()
+                        } else {
+                            raw_last.to_string()
+                        }
+                    }
+                    crate::colophon_policy::ColophonMode::PublicShare => {
+                        crate::colophon_policy::resolve_felices_colophon(
+                            req.colophon_mode,
+                            &req.lang,
+                            &req.colophon_text,
+                        )
+                    }
+                }
             } else if let Some(spilled) = extra_text_by_plate.get(&plate_idx) {
                 let base_b = pl.text.trim();
                 if base_b.is_empty() { spilled.clone() } else { format!("{} ({})", spilled, base_b) }
@@ -887,15 +908,20 @@ pub fn compose_felices_pdf(req: &FelicesPdfRequest) -> Result<FelicesPdfOutput, 
         write_pdf_flate_stream_obj(&mut out, &mut offs, cid, "", &compressed_streams[phys_start_idx + k].0);
     }
 
-    let doc_title = if req.cover_title.trim().is_empty() {
+    let raw_doc_title = if req.cover_title.trim().is_empty() {
         format!("Felices ({})", req.lang)
     } else {
         format!("{} — {} ({})", req.cover_title.trim(), req.cover_subtitle.trim(), req.lang)
     };
-    let doc_subject = format!(
+    let raw_doc_subject = format!(
         "Ekovoz Felices ({}) | {} | CC-BY-SA-4.0",
         req.lang,
         if req.is_booklet { "Booklet 2-up" } else { "Sheets 1-up" }
+    );
+    let (doc_title, doc_subject) = crate::colophon_policy::resolve_pdf_info_metadata(
+        req.colophon_mode,
+        &raw_doc_title,
+        &raw_doc_subject,
     );
     let title_hex = encode_pdf_utf16be_hex(&doc_title);
     let subject_hex = encode_pdf_utf16be_hex(&doc_subject);
@@ -1053,6 +1079,7 @@ mod tests {
             cover_title: "Mateo 5:1-12".to_string(),
             cover_subtitle: "Los Felices".to_string(),
             colophon_text: "ekovoz.github.io · CC-BY-SA-4.0".to_string(),
+            colophon_mode: crate::colophon_policy::ColophonMode::PublicShare,
             primary_font_bytes: font.clone(),
             secondary_font_bytes: None,
             plates: plates.clone(),
@@ -1077,5 +1104,17 @@ mod tests {
         assert!(out_booklet.min_font_pt_used >= 8.0);
         let b_str = String::from_utf8_lossy(&out_booklet.pdf_bytes);
         assert!(b_str.contains("/F2 8 0 R"));
+
+        // Verifica candado forense byte-a-byte en StealthZero (0 rastros en raw, UTF-16BE y FlateDecode)
+        let mut req_stealth = req_booklet;
+        req_stealth.cover_subtitle = "ekovoz.github.io".to_string();
+        req_stealth.colophon_text = "ekovoz.github.io · archive.org/details/ekovoz".to_string();
+        req_stealth.colophon_mode = crate::colophon_policy::ColophonMode::StealthZero;
+        if let Some(last) = req_stealth.plates.last_mut() {
+            last.text = "ekovoz.github.io".to_string();
+        }
+        let out_stealth = compose_felices_pdf(&req_stealth).expect("stealth pdf");
+        crate::colophon_policy::audit_stealth_zero_pdf_bytes(&out_stealth.pdf_bytes)
+            .expect("StealthZero PDF must contain 0 brand/URL markers in raw, UTF-16BE, or FlateDecode streams");
     }
 }

@@ -1,7 +1,7 @@
-// Ekovoz Service Worker clásico (ekovoz-mostrador-v85-2e1ee389 · generado determinísticamente desde web/mostrador/sw_routing_core.js).
+// Ekovoz Service Worker clásico (ekovoz-mostrador-v86-2e1ee389 · generado determinísticamente desde web/mostrador/sw_routing_core.js).
 // Cero sentencias ESM `export`/`import` para registro clásico universal; editar `sw_routing_core.js` y correr `node scripts/build_evangelios_v2_web.mjs`.
 // Opt-in persistido en CacheStorage para sobrevivir la suspensión efímera de 30s; fallback HTML restringido a `mode === "navigate"`.
-const CACHE_NAME = "ekovoz-mostrador-v85-2e1ee389";
+const CACHE_NAME = "ekovoz-mostrador-v86-2e1ee389";
 const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 function deriveDeterministicCacheName(basePrefix, assets = []) {

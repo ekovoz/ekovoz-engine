@@ -328,6 +328,16 @@ impl EditorialPdfMeta {
         }
     }
 
+    pub fn canonical_portal_url_for_mode(
+        &self,
+        mode: crate::colophon_policy::ColophonMode,
+    ) -> Option<&str> {
+        match mode {
+            crate::colophon_policy::ColophonMode::StealthZero => None,
+            crate::colophon_policy::ColophonMode::PublicShare => Some(&self.canonical_portal_url),
+        }
+    }
+
     pub fn pdf_title(&self) -> String {
         if self.english_name.is_empty() || self.autonym.eq_ignore_ascii_case(&self.english_name) {
             format!("{} — {} ({})", self.autonym, self.scope.label_en(), self.lang_code)

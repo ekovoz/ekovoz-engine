@@ -29,7 +29,7 @@ wait_selector = "#bibleShareAndAuditSheet"
 [[acts]]
 id            = "ms04_felices_plate_modal"
 name          = "Los Felices · Lightbox Lamina y cierre con Escape"
-path_or_hash  = "/index.html?work=felices&lang=es&ui=es&plate=24"
+path_or_hash  = "/index.html?work=felices&lang=es&ui=es&plate=1"
 action_js     = "(() => { const img = document.getElementById('focalPlateFrame') || document.querySelector('.focal-plate-frame, [data-open-plate-modal]'); if (img) img.click(); const dlg = document.getElementById('plateModal'); return Boolean(dlg && dlg.open); })()"
 wait_selector = "#plateModal"
 

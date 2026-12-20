@@ -389,6 +389,7 @@ pub fn run_compile_felices_pack(
         cover_title: cover_title.clone(),
         cover_subtitle: cover_subtitle.clone(),
         colophon_text: colophon_text.clone(),
+        colophon_mode: editorial_typeset::colophon_policy::ColophonMode::PublicShare,
         primary_font_bytes: primary_font_bytes.clone(),
         secondary_font_bytes: secondary_font_bytes.clone(),
         plates: plates.clone(),
