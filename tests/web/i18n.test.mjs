@@ -605,6 +605,8 @@ test("SLICE-OPT-B12 & B14: Non-contradictory vault counter & 24-locale i18n pari
       assert.doesNotMatch(doc.messages[k], emojiLead, `${file}:${k} still has leading emoji`);
     }
     assert.doesNotMatch(doc.messages["improve.level.L1"], /^L[1-5]\s*·|VerbInit/i, `${file}:improve.level.L1 must be human prose`);
+    assert.ok(String(doc.messages["support.fallback_notice"] || "").length <= 90, `${file}:support.fallback_notice > 90 chars`);
+    assert.ok(String(doc.messages["about.guides.summary"] || "").length <= 90, `${file}:about.guides.summary > 90 chars`);
   }
   assert.doesNotMatch(esJson.messages["dose.1.title"], /Dosis 1/i);
   assert.match(esJson.messages["dose.1.title"], /Opción 1/i);

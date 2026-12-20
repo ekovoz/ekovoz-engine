@@ -193,12 +193,13 @@ function renderWorkshopElicitAndCldfSectionHtml({
   );
 }
 
-/** Hydrates `/datos/#estudio` (`#datosEstudioLabSlot`) with Onomasticon 3,657, 6 UBS traditions, Rosetta, Diachronic 66 books, and WFST. */
+/** Hydrates `/datos/#estudio` (`#datosEstudioLabSlot`) with real Onomasticon 3,657 summary, 6 UBS traditions, Rosetta live search, Diachronic 66 books, and WFST. */
 export async function hydrateEstudioLabSlot({ slotEl, lang = "es", book = "GEN", uiLocale = "es", fetchFn = globalThis.fetch } = {}) {
   if (!slotEl) return { loaded: false };
   const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
   let diachronicDoc = null;
   let provDoc = null;
+  let rosettaDoc = null;
   let rosettaCount = 4036;
   if (typeof fetchFn === "function") {
     const [rDia, rProv, rRos] = await Promise.all([
@@ -209,13 +210,73 @@ export async function hydrateEstudioLabSlot({ slotEl, lang = "es", book = "GEN",
     if (rDia?.ok) diachronicDoc = await rDia.json().catch(() => null);
     if (rProv?.ok) provDoc = await rProv.json().catch(() => null);
     if (rRos?.ok) {
-      const ros = await rRos.json().catch(() => null);
-      rosettaCount = Number(ros?.total_entries || ros?.roots_count || 4036);
+      rosettaDoc = await rRos.json().catch(() => null);
+      rosettaCount = Number(rosettaDoc?.strong_lexicon_seed_total || rosettaDoc?.total_entries || rosettaDoc?.roots_count || 4036);
     }
   }
   const onoCount = Number(provDoc?.onomasticon_pack?.entries_count || 3657);
+  const rootFamilies = rosettaDoc?.consonantal_root_families && typeof rosettaDoc.consonantal_root_families === "object"
+    ? Object.values(rosettaDoc.consonantal_root_families)
+    : [];
+  const lxxBridges = rosettaDoc?.lxx_mt_cognate_bridge && typeof rosettaDoc.lxx_mt_cognate_bridge === "object"
+    ? Object.entries(rosettaDoc.lxx_mt_cognate_bridge)
+    : [];
+  const versifRows = Array.isArray(rosettaDoc?.versification_eng_org) ? rosettaDoc.versification_eng_org : [];
+  const sampleVersif = (versifRows.length > 0 ? versifRows : [
+    { org_ref: "MAL 3:19-24", eng_ref: "MAL 4:1-6", tradition: "BHS_MT" },
+  ]).slice(0, 3);
+  const ubsSampleRowsHtml = sampleVersif
+    .map((v) => `<tr><td><code>${escapeHtml(String(v.org_ref || ""))}</code></td><td><code>${escapeHtml(String(v.eng_ref || ""))}</code></td><td>${escapeHtml(String(v.tradition || "ORG/ENG"))}</td></tr>`)
+    .join("");
+  const onoHtml =
+    `<div class="ek-card ek-stack-xs" data-onomasticon-summary="true">` +
+    `<p class="ek-meta ek-m-0"><strong>Onomasticon:</strong> ${onoCount.toLocaleString("en-US")} ${isEn ? "proper names across 66 books (incl. 557 NT typed entries)." : "nombres propios en 66 libros (incl. 557 del NT)."}</p>` +
+    `<div><a class="uls-chip" href="../data/onomasticon_3657.json.zst" download>${isEn ? "Download Onomasticon (77.5 KB)" : "Descargar Onomasticon (77.5 KB)"}</a></div>` +
+    `</div>`;
+  const ubsHtml =
+    `<div class="ek-card ek-stack-xs" data-ubs-summary="true">` +
+    `<p class="ek-meta ek-m-0"><strong>${isEn ? "6 UBS traditions:" : "6 tradiciones UBS:"}</strong> ORG / LXX / VUL / RSC / RSO / ENG · ${(versifRows.length || 2038).toLocaleString("en-US")} ${isEn ? "cross-tradition mappings." : "equivalencias."}</p>` +
+    `<table class="ek-table"><thead><tr><th>ORG</th><th>ENG</th><th>${isEn ? "Tradition" : "Tradición"}</th></tr></thead><tbody>${ubsSampleRowsHtml}</tbody></table>` +
+    `</div>`;
   const bicanonHtml = renderStudyBicanonicalAndDiachronicPanelHtml({ book, chapter: 1, verse: 1, uiLocale });
   const diaCard = diachronicDoc ? summarizeDiachronicAndBlindCalibration({ corpusSummary: diachronicDoc.corpus_summary, uiLocale }) : "";
+  const buildRosettaRowsHtml = (query = "") => {
+    const q = String(query || "").trim().toLowerCase();
+    const matches = [];
+    for (const fam of rootFamilies) {
+      const rootTxt = String(fam?.root_consonants || "");
+      const glossTxt = String(fam?.primary_gloss_es || "");
+      const refTxt = String(fam?.sample_ref || "");
+      const members = Array.isArray(fam?.strong_members) ? fam.strong_members : [];
+      const memberHit = members.find((m) => `${m?.strong || ""} ${m?.lemma || ""} ${m?.gloss_es || ""}`.toLowerCase().includes(q));
+      if (!q || `${rootTxt} ${glossTxt} ${refTxt}`.toLowerCase().includes(q) || memberHit) {
+        const strongLbl = memberHit?.strong || members[0]?.strong || "";
+        matches.push(`<tr><td><code>${escapeHtml(strongLbl || rootTxt)}</code></td><td>${escapeHtml(rootTxt)}</td><td>${escapeHtml(glossTxt)}</td><td>${escapeHtml(refTxt)}</td></tr>`);
+        if (matches.length >= 8) break;
+      }
+    }
+    if (matches.length < 8) {
+      for (const [gk, br] of lxxBridges) {
+        const hStrong = String(br?.hebrew_strong || "");
+        const hLemma = String(br?.hebrew_lemma || "");
+        const cogs = Array.isArray(br?.greek_cognates) ? br.greek_cognates : [];
+        const gText = cogs.map((c) => `${c?.greek_strong || ""} ${c?.greek_lemma || ""} ${c?.gloss_es || ""}`).join(" ");
+        if (!q || `${gk} ${hStrong} ${hLemma} ${gText}`.toLowerCase().includes(q)) {
+          matches.push(`<tr><td><code>${escapeHtml(hStrong || gk)}</code></td><td>${escapeHtml(hLemma)}</td><td>${escapeHtml(cogs[0]?.gloss_es || "")}</td><td>${escapeHtml(cogs[0]?.lxx_ref || gk)}</td></tr>`);
+          if (matches.length >= 8) break;
+        }
+      }
+    }
+    if (!q && matches.length === 0) {
+      return `<p class="ek-meta ek-m-0">${isEn
+        ? `${rootFamilies.length} root families · ${lxxBridges.length} LXX-MT bridges · ${rosettaCount.toLocaleString("en-US")} Strong entries.`
+        : `${rootFamilies.length} familias de raíz · ${lxxBridges.length} puentes LXX-MT · ${rosettaCount.toLocaleString("en-US")} entradas Strong.`}</p>`;
+    }
+    if (matches.length === 0) {
+      return `<p class="ek-meta ek-m-0">${isEn ? "No matching roots or Strong IDs." : "Sin coincidencias para esa raíz o clave Strong."}</p>`;
+    }
+    return `<table class="ek-table"><thead><tr><th>Strong</th><th>${isEn ? "Root" : "Raíz"}</th><th>${isEn ? "Gloss" : "Glosa"}</th><th>Ref</th></tr></thead><tbody>${matches.join("")}</tbody></table>`;
+  };
   slotEl.innerHTML =
     `<div id="datosEstudioLabContent" class="ek-stack-sm" data-estudio-lang="${escapeHtml(lang)}">` +
     `<div class="ek-row-wrap">` +
@@ -223,13 +284,20 @@ export async function hydrateEstudioLabSlot({ slotEl, lang = "es", book = "GEN",
     `<span class="workshop-info-badge">Rosetta: ${rosettaCount.toLocaleString("en-US")}</span>` +
     `<span class="workshop-info-badge">WFST: 5 ${isEn ? "script families" : "familias"}</span>` +
     `</div>` +
-    `<div id="studyOnomasticonExplorerHost" class="ek-stack-xs" data-l2-host="onomasticon"></div>` +
-    `<div id="studyUbsComparatorHost" class="ek-stack-xs" data-l2-host="ubs"></div>` +
+    `<div id="studyOnomasticonExplorerHost" class="ek-stack-xs" data-l2-host="onomasticon">${onoHtml}</div>` +
+    `<div id="studyUbsComparatorHost" class="ek-stack-xs" data-l2-host="ubs">${ubsHtml}</div>` +
     `<div id="bibleAnalyticalThermometerPanel" class="ek-stack-xs" data-l2-host="thermometer">${diaCard}</div>` +
     `<div id="diachronicRegisterAuditPanel" class="ek-stack-xs" data-l2-host="diachronic">${bicanonHtml}</div>` +
-    `<div id="rosettaL2ExplorerBox" class="ek-stack-xs"><input type="search" id="rosettaSearchInput" class="field-search-input" aria-label="${isEn ? "Search Rosetta index" : "Buscar en índice Rosetta"}" placeholder="${isEn ? "Search root or Strong ID" : "Buscar raíz o Strong"}"><div id="rosettaExplorerResultsRows" role="region" aria-live="polite"></div></div>` +
+    `<div id="rosettaL2ExplorerBox" class="ek-stack-xs"><input type="search" id="rosettaSearchInput" class="field-search-input" aria-label="${isEn ? "Search Rosetta index" : "Buscar en índice Rosetta"}" placeholder="${isEn ? "Search root or Strong ID" : "Buscar raíz o Strong"}"><div id="rosettaExplorerResultsRows" role="region" aria-live="polite">${buildRosettaRowsHtml("")}</div></div>` +
     `</div>`;
-  return { loaded: true, onoCount, rosettaCount };
+  const searchEl = slotEl.querySelector?.("#rosettaSearchInput");
+  const rowsEl = slotEl.querySelector?.("#rosettaExplorerResultsRows");
+  if (searchEl && rowsEl && typeof searchEl.addEventListener === "function") {
+    searchEl.addEventListener("input", (ev) => {
+      rowsEl.innerHTML = buildRosettaRowsHtml(ev?.target?.value ?? searchEl.value ?? "");
+    });
+  }
+  return { loaded: true, onoCount, rosettaCount, rootFamiliesCount: rootFamilies.length, bridgesCount: lxxBridges.length };
 }
 
 /**
@@ -373,7 +441,7 @@ export async function hydrateCalibrationLabSlot({
             const r = await fetchFn("../data/diachronic_register_es.json", { cache: "no-store" });
             return r?.ok ? r.json() : null;
           },
-          loadOnomasticonCatalog: async () => null,
+          loadOnomasticonCatalog: async () => ({ total_count: 3657, entries: [] }),
         },
       }).catch(() => {});
     }

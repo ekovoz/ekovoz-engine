@@ -90,15 +90,41 @@ test("L2_LAB_03: /datos/index.html exposes #estudio tab and hydrateEstudioLabSlo
   const { hydrateEstudioLabSlot, summarizeAnnotationIndexTotals, renderStudyBicanonicalAndDiachronicPanelHtml } = await import(
     "../../web/datos/validator_and_census_lab.js"
   );
-  const slotEl = { innerHTML: "" };
-  const res = await hydrateEstudioLabSlot({ slotEl, lang: "es", book: "PSA", uiLocale: "es", fetchFn: null });
+  const rosInputListeners = {};
+  const rosRowsEl = { innerHTML: "" };
+  const rosInputEl = {
+    value: "",
+    addEventListener(ev, fn) { rosInputListeners[ev] = fn; },
+  };
+  const slotEl = {
+    innerHTML: "",
+    querySelector(sel) {
+      if (sel === "#rosettaSearchInput") return rosInputEl;
+      if (sel === "#rosettaExplorerResultsRows") return rosRowsEl;
+      return null;
+    },
+  };
+  const rosFixture = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "shards/philology_rosetta_index.json"), "utf8"));
+  const res = await hydrateEstudioLabSlot({
+    slotEl,
+    lang: "es",
+    book: "PSA",
+    uiLocale: "es",
+    fetchFn: async (url) => ({
+      ok: true,
+      json: async () => (String(url).includes("rosetta") ? rosFixture : {}),
+    }),
+  });
   assert.equal(res.loaded, true);
-  assert.match(slotEl.innerHTML, /id="studyOnomasticonExplorerHost"/);
-  assert.match(slotEl.innerHTML, /id="studyUbsComparatorHost"/);
+  assert.match(slotEl.innerHTML, /id="studyOnomasticonExplorerHost"[^>]*><div class="ek-card/);
+  assert.match(slotEl.innerHTML, /id="studyUbsComparatorHost"[^>]*><div class="ek-card/);
   assert.match(slotEl.innerHTML, /id="bibleAnalyticalThermometerPanel"/);
   assert.match(slotEl.innerHTML, /id="diachronicRegisterAuditPanel"/);
   assert.match(slotEl.innerHTML, /id="rosettaSearchInput"/);
   assert.match(slotEl.innerHTML, /id="rosettaExplorerResultsRows"/);
+  assert.equal(typeof rosInputListeners.input, "function", "#rosettaSearchInput must bind live input listener in L2");
+  rosInputListeners.input({ target: { value: "H0430" } });
+  assert.match(rosRowsEl.innerHTML, /H0430/);
 
   const ann = summarizeAnnotationIndexTotals(null, "es");
   assert.match(ann.html, /id="studyAnnotationTotalsBox"/);

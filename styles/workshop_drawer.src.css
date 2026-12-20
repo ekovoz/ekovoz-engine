@@ -114,6 +114,7 @@
 
   .plate-modal-caption {
     font-size: .9rem;
+    line-height: 1.35;
     color: var(--ts);
     margin-top: 1rem;
     text-align: center;

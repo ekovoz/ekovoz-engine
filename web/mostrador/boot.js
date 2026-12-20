@@ -38,7 +38,7 @@ import { resolveCapabilityIntentLayer } from "./surface_contracts.js";
 // --- [lab_and_cli_contract.js] ---
 // ============================================================================
 // @ekovoz-spec[REQ-BIB-012 | D04-HIG17 | lab_and_cli_contract.js]
-// Contrato de Capa 2 (L2 `/datos/`) y paridad exacta de los 22 subcomandos `ekovoz-cli`.
+// Contrato de Capa 2 (L2 `/datos/`) y paridad exacta de los 25 subcomandos `ekovoz-cli`.
 // Aislado estricto respecto de L1 (`L1 ∩ L2 == ∅`).
 // ============================================================================
 

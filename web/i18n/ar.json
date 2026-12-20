@@ -278,7 +278,7 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "support.fallback_notice": "Offline or blocked relay. Your note is kept below: tap 'Copy report'.",
     "evangelios.seriesTitle": "السلسلة الكاملة (4 أدلة)",
     "evangelios.manualsTitle": "أدلة الأناجيل",
     "evangelios.cadenceFull": "52 / 104 أحدًا",

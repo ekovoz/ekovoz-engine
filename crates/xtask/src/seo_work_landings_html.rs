@@ -325,15 +325,15 @@ fn render_work_extra_html(spec: &WorkLandingPageSpec) -> String {
             out.push_str(&format!(
                 "<h2>Preview of Printable Coloring Plates</h2>\
                  <div class=\"pv-grid\">\
-                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/01.jpg\" alt=\"Matthew 5:3 Beatitudes coloring page Blessed are the poor in spirit printable PDF\"><figcaption>Plate 1 · Blessed are the poor in spirit (Matt 5:3)</figcaption></figure>\
-                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/02.jpg\" alt=\"Matthew 5:4 coloring sheet Blessed are those who mourn free printable PDF\"><figcaption>Plate 2 · Those who mourn shall be comforted (Matt 5:4)</figcaption></figure>\
-                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/03.jpg\" alt=\"Matthew 5:5 coloring plate Blessed are the meek printable PDF\"><figcaption>Plate 3 · The meek shall inherit the earth (Matt 5:5)</figcaption></figure>\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/06.jpg\" alt=\"Plate 6 Matthew 5:3a Beatitudes coloring page Blessed are the poor in spirit printable PDF\"><figcaption>Plate 6 · Blessed are the poor in spirit (Matt 5:3a)</figcaption></figure>\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/08.jpg\" alt=\"Plate 8 Matthew 5:4a coloring sheet Blessed are those who mourn free printable PDF\"><figcaption>Plate 8 · Those who mourn shall be comforted (Matt 5:4a)</figcaption></figure>\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/10.jpg\" alt=\"Plate 10 Matthew 5:5a coloring plate Blessed are the meek printable PDF\"><figcaption>Plate 10 · The meek shall inherit the earth (Matt 5:5a)</figcaption></figure>\
                  </div>\
                  <h2>Complete Matthew 5:1–12 Beatitudes Guide (27 Plates)</h2>\
                  <ul class=\"facts\">\
-                 <li><strong>Plates 1–9 (Matt 5:1–5):</strong> Mountain setting, poor in spirit, comfort for those who mourn, and meekness.</li>\
-                 <li><strong>Plates 10–18 (Matt 5:6–8):</strong> Hunger for righteousness, mercy shown to others, and purity of heart.</li>\
-                 <li><strong>Plates 19–27 (Matt 5:9–12):</strong> Peacemakers, endurance under trial, joy, and closing verse summary.</li>\
+                 <li><strong>Plates 1–11 (Cover &amp; Matt 5:2–5):</strong> Title, guards, divider, opening, poor in spirit, comfort, and meekness.</li>\
+                 <li><strong>Plates 12–19 (Matt 5:6–9):</strong> Hunger for righteousness, mercy, purity of heart, and peacemakers.</li>\
+                 <li><strong>Plates 20–27 (Matt 5:10–12, 5:1 &amp; colophon):</strong> Endurance, joy, mountain setting, and closing colophon.</li>\
                  </ul>",
                 r = escape_html(spec.rel_root)
             ));
@@ -341,15 +341,15 @@ fn render_work_extra_html(spec: &WorkLandingPageSpec) -> String {
             out.push_str(&format!(
                 "<h2>Vista previa de las láminas para colorear</h2>\
                  <div class=\"pv-grid\">\
-                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/01.jpg\" alt=\"Lámina 1 para colorear Mateo 5:3 Bienaventurados los pobres en espíritu PDF\"><figcaption>Lámina 1 · Pobres en espíritu (Mateo 5:3)</figcaption></figure>\
-                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/02.jpg\" alt=\"Lámina 2 para colorear Mateo 5:4 Los que lloran serán consolados PDF\"><figcaption>Lámina 2 · Los que lloran (Mateo 5:4)</figcaption></figure>\
-                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/03.jpg\" alt=\"Lámina 3 para colorear Mateo 5:5 Bienaventurados los mansos PDF\"><figcaption>Lámina 3 · Los mansos (Mateo 5:5)</figcaption></figure>\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/06.jpg\" alt=\"Lámina 6 para colorear Mateo 5:3a Bienaventurados los pobres en espíritu PDF\"><figcaption>Lámina 6 · Pobres en espíritu (Mateo 5:3a)</figcaption></figure>\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/08.jpg\" alt=\"Lámina 8 para colorear Mateo 5:4a Los que lloran serán consolados PDF\"><figcaption>Lámina 8 · Los que lloran (Mateo 5:4a)</figcaption></figure>\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/10.jpg\" alt=\"Lámina 10 para colorear Mateo 5:5a Bienaventurados los mansos PDF\"><figcaption>Lámina 10 · Los mansos (Mateo 5:5a)</figcaption></figure>\
                  </div>\
                  <h2>Guía completa de las 27 láminas (Mateo 5:1–12)</h2>\
                  <ul class=\"facts\">\
-                 <li><strong>Láminas 1–9 (Mateo 5:1–5):</strong> Subida al monte, pobres en espíritu, consuelo a los que lloran y mansedumbre.</li>\
-                 <li><strong>Láminas 10–18 (Mateo 5:6–8):</strong> Hambre de justicia, misericordia práctica y limpieza de corazón.</li>\
-                 <li><strong>Láminas 19–27 (Mateo 5:9–12):</strong> Pacificadores, firmeza ante pruebas, gozo y resumen de Mateo 5.</li>\
+                 <li><strong>Láminas 1–11 (Portada y Mateo 5:2–5):</strong> Portada, guardas, separador, apertura, pobres en espíritu, consuelo y mansedumbre.</li>\
+                 <li><strong>Láminas 12–19 (Mateo 5:6–9):</strong> Hambre de justicia, misericordia, limpieza de corazón y pacificadores.</li>\
+                 <li><strong>Láminas 20–27 (Mateo 5:10–12, 5:1 y colofón):</strong> Firmeza, gozo, subida al monte y colofón final.</li>\
                  </ul>",
                 r = escape_html(spec.rel_root)
             ));
