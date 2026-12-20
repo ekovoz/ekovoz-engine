@@ -578,9 +578,9 @@ test("SLICE-OPT-B12 & B14: Non-contradictory vault counter & 24-locale i18n pari
   const { renderVaultStorageManagerHtml } = await import("../../web/mostrador/vault_and_offline_library.js");
   const esVaultHtml = renderVaultStorageManagerHtml({ storedPacks: [], quota: { usageBytes: 0, quotaBytes: 0, usagePct: 0 }, activeLang: "es", uiLocale: "es" });
   const enVaultHtml = renderVaultStorageManagerHtml({ storedPacks: [], quota: { usageBytes: 0, quotaBytes: 0, usagePct: 0 }, activeLang: "en", uiLocale: "en" });
-  assert.match(esVaultHtml, /Biblias completas: 0 · Capítulos en caché: 0 · En catálogo: 38/);
+  assert.match(esVaultHtml, /Biblias completas: 0 · Libros en caché: 0 · En catálogo: 38/);
   assert.doesNotMatch(esVaultHtml, /0 de \d+ Biblias listas|En este dispositivo: 0/);
-  assert.match(enVaultHtml, /Complete Bibles: 0 · Cached chapters: 0 · In catalog: 38/);
+  assert.match(enVaultHtml, /Complete Bibles: 0 · Cached books: 0 · In catalog: 38/);
 
   const i18nDir = path.join(REPO_ROOT, "web/i18n");
   const files = fs.readdirSync(i18nDir).filter((f) => f.endsWith(".json") && f !== "index.json");
@@ -604,6 +604,7 @@ test("SLICE-OPT-B12 & B14: Non-contradictory vault counter & 24-locale i18n pari
     for (const k of cleanKeys) {
       assert.doesNotMatch(doc.messages[k], emojiLead, `${file}:${k} still has leading emoji`);
     }
+    assert.doesNotMatch(doc.messages["improve.level.L1"], /^L[1-5]\s*·|VerbInit/i, `${file}:improve.level.L1 must be human prose`);
   }
   assert.doesNotMatch(esJson.messages["dose.1.title"], /Dosis 1/i);
   assert.match(esJson.messages["dose.1.title"], /Opción 1/i);

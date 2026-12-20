@@ -4,11 +4,13 @@ members = [
     "crates/editorial-graphics",
     "crates/editorial-typeset",
     "crates/ekovoz-cli",
-    "crates/qr-stream-core",
-    "crates/qr-stream-transmitter",
-    "crates/qr-stream-receiver-wasm",
     "crates/xtask",
     "crates/ekovoz-player-wasm"
+]
+exclude = [
+    "crates/qr-stream-core",
+    "crates/qr-stream-transmitter",
+    "crates/qr-stream-receiver-wasm"
 ]
 resolver = "2"
 

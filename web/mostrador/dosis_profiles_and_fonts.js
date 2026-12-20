@@ -270,24 +270,7 @@ export const POCKET_REFUGE_4_SHEETS_SPEC = {
   ],
 };
 
-export const CANONICAL_16_TYPOLOGY_PROFILES = [
-  { id: "ar_typology", lang_code: "ar", word_order: "Vso", family_subclade: "Classical::VSO-VerbInitial", is_head_final_postpositional: false },
-  { id: "de_typology", lang_code: "de", word_order: "Svo", family_subclade: "Indo-European::Germanic-West", is_head_final_postpositional: false },
-  { id: "en_typology", lang_code: "en", word_order: "Svo", family_subclade: "CLADE_008::eng", is_head_final_postpositional: false },
-  { id: "es_typology", lang_code: "es", word_order: "Svo", family_subclade: "Indo-European::Romance-Iberian", is_head_final_postpositional: false, copula_affirmative: "es", negation_preverbal: "no" },
-  { id: "fr_typology", lang_code: "fr", word_order: "Svo", family_subclade: "CLADE_001::fra", is_head_final_postpositional: false },
-  { id: "grc_typology", lang_code: "grc", word_order: "Vso", family_subclade: "Classical::VSO-VerbInitial", is_head_final_postpositional: false },
-  { id: "he_typology", lang_code: "he", word_order: "Vso", family_subclade: "Classical::VSO-VerbInitial", is_head_final_postpositional: false },
-  { id: "hi_typology", lang_code: "hi", word_order: "Sov", family_subclade: "HeadFinal::SOV-Macro", is_head_final_postpositional: true },
-  { id: "id_typology", lang_code: "id", word_order: "Svo", family_subclade: "CLADE_031::ind", is_head_final_postpositional: false },
-  { id: "nah_typology", lang_code: "nah", word_order: "Vso", family_subclade: "Uto-Aztecan::Aztecan", is_head_final_postpositional: false, copula_affirmative: "ca", negation_preverbal: "amo" },
-  { id: "pt_typology", lang_code: "pt", word_order: "Svo", family_subclade: "Indo-European::Romance-Lusophone", is_head_final_postpositional: false },
-  { id: "quy_typology", lang_code: "quy", word_order: "Sov", family_subclade: "Quechuan::Southern-Quechua", is_head_final_postpositional: true, copula_affirmative: "kan", negation_preverbal: "mana" },
-  { id: "quz_typology", lang_code: "quz", word_order: "Sov", family_subclade: "Quechuan::Southern-Quechua", is_head_final_postpositional: true, copula_affirmative: "kan", negation_preverbal: "mana" },
-  { id: "stp_typology", lang_code: "stp", word_order: "Vso", family_subclade: "Uto-Aztecan::Tepiman", is_head_final_postpositional: false, copula_affirmative: "jir", negation_preverbal: "cham" },
-  { id: "sw_typology", lang_code: "sw", word_order: "Svo", family_subclade: "CLADE_021::swa", is_head_final_postpositional: false },
-  { id: "tr_typology", lang_code: "tr", word_order: "Sov", family_subclade: "HeadFinal::SOV-Macro", is_head_final_postpositional: true },
-];
+export { CANONICAL_16_TYPOLOGY_PROFILES } from "../shared/typology_inspector.js";
 
 export function resolveCanonicalBlockForPassage(book = "GEN", chapter = 1) {
   const rawBook = String(book || "GEN").trim().toUpperCase();
@@ -391,7 +374,7 @@ const WS = new Set([0x00, 0x09, 0x0a, 0x0c, 0x0d, 0x20]);
 const DELIM = new Set(["(", ")", "<", ">", "[", "]", "{", "}", "/", "%"]);
 const INHERITABLE = ["Resources", "MediaBox", "CropBox", "Rotate"];
 
-export class PdfRef {
+class PdfRef {
   constructor(num, gen) {
     this.num = num;
     this.gen = gen;
@@ -571,7 +554,7 @@ function collectRefs(value, out) {
  * Analiza un PDF con xref clásico. Devuelve `{ text, objects, trailer }`; cada objeto trae su
  * valor (`value`), y si es un flujo, el rango de bytes de su contenido.
  */
-export function parsePdf(bytes) {
+function parsePdf(bytes) {
   const text = bytesToLatin1(bytes);
   if (!text.startsWith("%PDF-")) throw new Error("No es un PDF");
   if (text.includes("/ObjStm")) throw new Error("PDF con flujos de objetos (/ObjStm): no admitido");
@@ -644,7 +627,7 @@ function resolve(pdf, value) {
 }
 
 /** Referencias de las páginas hoja en orden de lectura. */
-export function pageRefs(pdf) {
+function pageRefs(pdf) {
   const catalog = resolve(pdf, pdf.trailer.get("Root"));
   const out = [];
   const seen = new Set();

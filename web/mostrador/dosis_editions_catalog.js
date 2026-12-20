@@ -727,7 +727,7 @@ export function renderArchiveFullEditionsSummaryHtml(archiveDoc = null, activeLa
   const summaryTitle = isEn ? `Archive Full Editions (${totalCount ? `${totalCount} PDFs · 262 catalog` : "Catalog"})` : `Ediciones Completas en Archivo (${totalCount ? `${totalCount} PDFs · 262 catálogo` : "Catálogo"})`;
   const portalLabel = isEn ? `Open ${cleanLang.toUpperCase()} PDF archive (${totalCount ? `${totalCount} Archive editions · 262 catalog` : "portal"})` : `Abrir archivo PDF de ${cleanLang.toUpperCase()} (${totalCount ? `${totalCount} en Archive · 262 catálogo` : "portal"})`;
   const innerHost = `<div id="printArchiveFullEditionsHost" class="ek-mt-xs"><a class="ek-btn-link" href="${portalUrl}">${escArchiveHtml(portalLabel)}</a>${linksHtml}</div>`;
-  return unwrapDetails ? innerHost : `<details id="printArchiveFullEditionsDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${summaryTitle}</summary>${innerHost}</details>`;
+  return innerHost;
 }
 
 // --- [stealth_filename.js] ---

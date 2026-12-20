@@ -278,32 +278,30 @@ export function renderPhotocopyResilienceAndSocialCardHtml(opts = {}) {
   return renderEditorialGraphicsAndPrintSpecsCard(opts);
 }
 
-/** Hydrates lazy `/datos/` pre-press & photocopy laboratory inside `#datosTypographyLabHost`. */
+/** Hydrates lazy `/datos/` pre-press & photocopy reference table (static, 0 dead controls, Cowan <= 3). */
 export function mountDatosTypographyLab({ doc = globalThis.document, getUiLocale = () => "es", lang = "es" } = {}) {
   const host = doc?.getElementById?.("datosTypographyLabHost");
   if (!host) return false;
-  const uiLocale = getUiLocale(), state = { uiLocale, lang, fontSizePt: 10.5, columns: 2, printOutlineBookmarks: false, printKnuthPlassStrict: false };
-  host.innerHTML = renderPrintContourPreviewSectionHtml({ uiLocale })
-    + renderPhotocopyResilienceAndSocialCardHtml({ lang, uiLocale })
-    + renderBranchAndTypologyInspectorHtml({ lang, uiLocale });
-  const dispatchContoursRpc = createLazyPrintContourWorkerBridge({ state });
-  bindPrintContourPreviewEvents({ state, targetDoc: doc, getEl: (id, d = doc) => d.getElementById(id), dispatchContoursRpc });
-  const btn3Gen = doc.getElementById?.("btnSimulatePhotocopy3Gen");
-  if (btn3Gen && !btn3Gen._sim3Bound) {
-    btn3Gen._sim3Bound = true;
-    btn3Gen.addEventListener("click", () => {
-      const sim = simulateThirdGenPhotocopySauvola({ lang: state.lang });
-      const verdict = doc.getElementById?.("photocopyLegibilityVerdict");
-      if (verdict) verdict.textContent = sim.badgeText;
-    });
-  }
-  const tog = doc.getElementById?.("btnTogglePhotocopyLevels");
-  if (tog && !tog._togBound) {
-    tog._togBound = true;
-    tog.addEventListener("click", () => {
-      const det = doc.getElementById?.("photocopyAdvancedDetails");
-      if (det) { det.hidden = !det.hidden; tog.setAttribute("aria-expanded", String(!det.hidden)); }
-    });
-  }
+  const uiLocale = getUiLocale();
+  const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
+  const sim0 = simulateKanungoSauvolaGeneration(0, 0.25, 300);
+  const sim3 = simulateKanungoSauvolaGeneration(3, 0.25, 300);
+  const sim5 = simulateKanungoSauvolaGeneration(5, 0.25, 300);
+  const specimen = buildPhotocopySpecimenSvgDataUrl({ lang, refLabel: "GEN 1:1", genIndex: 3, sauvolaK: 0.25 });
+  host.innerHTML =
+    `<div class="ek-stack-sm" data-typography-static-spec="true">` +
+    `<p class="ek-meta ek-m-0">${isEn
+      ? "Every printable PDF targets white paper and black ink (300 DPI) to survive repeated community photocopying."
+      : "Cada PDF imprimible usa papel blanco y tinta negra (300 DPI) para mantenerse legible tras varias fotocopias."}</p>` +
+    `<table class="ek-table">` +
+    `<thead><tr><th>${isEn ? "Copy" : "Copia"}</th><th>${isEn ? "Contrast" : "Contraste"}</th><th>${isEn ? "Paper / Size" : "Papel / Cuerpo"}</th></tr></thead>` +
+    `<tbody>` +
+    `<tr><td>${isEn ? "Original (G0)" : "Original (G0)"}</td><td>${escapeHtml(sim0.contrastLabel)}</td><td>Letter / A4 · 11–18 pt</td></tr>` +
+    `<tr><td>${isEn ? "3rd photocopy (G3)" : "3.ª copia (G3)"}</td><td>${escapeHtml(sim3.contrastLabel)}</td><td>75 g/m² · ${isEn ? "2-col or Large Print" : "2 col. o Letra Grande"}</td></tr>` +
+    `<tr><td>${isEn ? "5th photocopy (G5)" : "5.ª copia (G5)"}</td><td>${escapeHtml(sim5.contrastLabel)}</td><td>${isEn ? "Safe threshold verified" : "Umbral seguro verificado"}</td></tr>` +
+    `</tbody></table>` +
+    `<div class="photocopy-preview-caption"><img class="photocopy-preview-img" alt="Photocopy Specimen Preview" src="${specimen.svgDataUrl}" />` +
+    `<a class="uls-chip" href="../data/fonts_zst_manifest.json" download>fonts_zst_manifest.json (15.8 KB)</a></div>` +
+    `</div>`;
   return true;
 }

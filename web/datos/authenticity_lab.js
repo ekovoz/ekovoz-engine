@@ -1,5 +1,11 @@
 import { escapeHtml, resolveCliSurfaceKind, svgIcon } from "../shared/primitives.js";
-import { parseEkpackPreamble32Js, sha256BytesSyncPureJs } from "../shared/ekpack_codec.js";
+import {
+  SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
+  parseEkpackPreamble32Js,
+  parseEv3HeaderAndSigningPayload219,
+  sha256BytesSyncPureJs,
+  verifyEd25519ViaWasmCompact,
+} from "../shared/ekpack_codec.js";
 import { validateAllEightLocksPda } from "../shared/editorial_locks.js";
 
 // ============================================================================
@@ -181,7 +187,10 @@ export function renderEditorialAuditAttestationHtml({
   );
 }
 
-function verifyLocalEkpackFileBuffer(bytes, { wasmMod = null, uiLocale = "es" } = {}) {
+export function verifyLocalEkpackFileBuffer(
+  bytes,
+  { wasmMod = null, publicKeyHex = SOVEREIGN_ED25519_PUBLIC_KEY_HEX, uiLocale = "es" } = {},
+) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
   const preamble = parseEkpackPreamble32Js(u8);
@@ -191,16 +200,56 @@ function verifyLocalEkpackFileBuffer(bytes, { wasmMod = null, uiLocale = "es" } 
         .map((b) => b.toString(16).padStart(2, "0"))
         .join("")
       : "";
-  const valid = Boolean(preamble && preamble.frame0Offset + preamble.frame0ByteLen <= u8.byteLength);
-  const hasWasm = Boolean(wasmMod?.exports);
+  const ev3 = preamble ? parseEv3HeaderAndSigningPayload219(u8, preamble) : { ok: false, reason: "invalid-preamble" };
+  const hasWasm = Boolean(wasmMod?.exports?.verify_ed25519_compact_in_place);
+  let sigOk = false;
+  let reason = ev3.ok ? "wasm-unavailable" : ev3.reason;
+  if (ev3.ok && hasWasm) {
+    const pinnedPk = String(publicKeyHex || SOVEREIGN_ED25519_PUBLIC_KEY_HEX).trim();
+    const rc = verifyEd25519ViaWasmCompact(pinnedPk, ev3.signingPayload219, ev3.signature64, wasmMod);
+    sigOk = rc === true;
+    reason = sigOk ? "ed25519-wasm-verified" : "ed25519-signature-rejected";
+  }
+  const valid = Boolean(preamble && ev3.ok && sigOk);
   const summary = valid
     ? isEn
-      ? `Valid local package (${preamble.bookCount} books · ${preamble.totalVerses} vv.) · SHA-256 ${sha256Hex.slice(0, 16)}…`
-      : `Paquete local válido (${preamble.bookCount} libros · ${preamble.totalVerses} vv.) · SHA-256 ${sha256Hex.slice(0, 16)}…`
-    : isEn
-      ? "Invalid or truncated local package file."
-      : "Archivo de paquete local inválido o truncado.";
-  return { valid, preamble, sha256Hex, wasmRuntimeReady: hasWasm, summary };
+      ? `Verified Ed25519 package (${preamble.bookCount} books · ${preamble.totalVerses} vv.) · SHA-256 ${sha256Hex.slice(0, 16)}…`
+      : `Paquete Ed25519 verificado (${preamble.bookCount} libros · ${preamble.totalVerses} vv.) · SHA-256 ${sha256Hex.slice(0, 16)}…`
+    : !preamble || !ev3.ok
+      ? isEn
+        ? `Invalid or truncated local package file (${reason}).`
+        : `Archivo de paquete local inválido o truncado (${reason}).`
+      : reason === "wasm-unavailable"
+        ? isEn
+          ? "Offline Ed25519 verifier module (WASM) not loaded — cannot certify signature."
+          : "Verificador Ed25519 local (WASM) no disponible — no se puede certificar la firma."
+        : isEn
+          ? "REJECTED: Ed25519 signature mismatch (file or header modified)."
+          : "RECHAZADO: la firma Ed25519 no coincide (archivo o cabecera alterados).";
+  return { valid, ed25519Verified: sigOk, reason, preamble, sha256Hex, wasmRuntimeReady: hasWasm, summary };
+}
+
+let cachedLocalPlayerWasm = null;
+async function ensureLocalPlayerWasmMod(dl) {
+  const existing = dl?.getHydratedWasmModule?.("ekovoz_player_wasm");
+  if (existing?.exports?.verify_ed25519_compact_in_place) return existing;
+  if (typeof dl?.loadWasmModule === "function") {
+    const loaded = await dl.loadWasmModule("ekovoz_player_wasm").catch(() => null);
+    if (loaded?.exports?.verify_ed25519_compact_in_place) return loaded;
+  }
+  if (cachedLocalPlayerWasm?.exports?.verify_ed25519_compact_in_place) return cachedLocalPlayerWasm;
+  if (typeof fetch === "function" && typeof WebAssembly?.instantiate === "function") {
+    try {
+      const resp = await fetch("../wasm/ekovoz_player_wasm.wasm", { cache: "force-cache" });
+      if (resp?.ok) {
+        const ab = await resp.arrayBuffer();
+        const { instance } = await WebAssembly.instantiate(ab, {});
+        cachedLocalPlayerWasm = { exports: instance.exports };
+        return cachedLocalPlayerWasm;
+      }
+    } catch { /* fail closed */ }
+  }
+  return null;
 }
 
 export function renderMasterCensusBoardSectionHtml(masterCensus = null, uiLocale = "es") {
@@ -375,11 +424,13 @@ export function bindProvenanceVerifierEvents(containerEl, provenance = null, uiL
       containerEl.querySelector?.('[data-local-ekpack-status="true"], #localEkpackVerifyStatus') ||
       ownerDoc?.getElementById?.("localEkpackVerifyStatus");
     const dl = opts?.dataLayer;
-    const wasmMod = dl?.getHydratedWasmModule?.("ekovoz_player_wasm") || (typeof dl?.loadWasmModule === "function" ? await dl.loadWasmModule("ekovoz_player_wasm").catch(() => null) : null);
+    const wasmMod = await ensureLocalPlayerWasmMod(dl);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const res = verifyLocalEkpackFileBuffer(bytes, { wasmMod, uiLocale });
     if (out) {
       out.setAttribute?.("data-local-ekpack-valid", String(res.valid));
+      out.setAttribute?.("data-local-ekpack-ed25519", String(res.ed25519Verified));
+      out.setAttribute?.("data-local-ekpack-reason", String(res.reason || ""));
       out.setAttribute?.("data-local-ekpack-sha256", res.sha256Hex);
       out.textContent = res.summary;
     }

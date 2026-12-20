@@ -1003,20 +1003,6 @@ handler         = "hydrateEstudioLabSlot"
 test_file       = "tests/web/l2_lab_contracts.test.mjs"
 test_name       = "L2_LAB_03"
 
-[capability.editorial_print_previews_and_standalone_readers]
-surface         = "public-ui"
-surface_target  = "L1"
-exposure_tier   = "drawer-secondary"
-release_stage   = "public"
-intent          = "print"
-canonical_owner = "#printFieldPdfsHost"
-selector        = "#printEditorialPreviewsDetails"
-template_module = "mostrador/print_guide_and_imposition.js"
-module          = "mostrador/print_guide_and_imposition.js"
-handler         = "renderEditorialPreviewsAndEngineTelemetryHtml"
-test_file       = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name       = "SLICE_R9_06_07: drawer_print < 1000 LOC, SSOT A4/Letter, Sauvola unified, B70 excluded"
-
 [capability.intent_layer_contract]
 surface         = "public-ui"
 surface_target  = "L1"
@@ -1062,7 +1048,7 @@ release_stage   = "public"
 intent          = "print"
 canonical_owner = "#biblePrintEditionsSheet"
 template_module = "mostrador/dosis_editions_catalog.js"
-selector        = "#printArchiveFullEditionsDetails"
+selector        = "#printArchiveFullEditionsHost"
 module          = "mostrador/dosis_editions_catalog.js"
 handler         = "renderArchiveFullEditionsSummaryHtml"
 test_file       = "../tests/web/print_unified_and_vault_v3.test.mjs"
@@ -1158,8 +1144,7 @@ draft_work_gate = ""
 editorial_audit_unblocked = "#editorialAuditStatusPanel"
 felices_compiled_languages = 225
 workshop_scope_toggle = "#workshopHarelSubtabsBar"
-sw_cache_version = "ekovoz-mostrador-v85-2e1ee389"
-pro_boveda_study_accordion_slot = "#proBovedaStudyAccordionSlot"
+sw_cache_version = "ekovoz-mostrador-v86-2e1ee389"
 master_census_board_helper = "renderCensusCard"
 declarative_visibility_slots = "EXCLUSIVE_VISIBILITY_SLOTS"
 r11_draft_works = []
@@ -1167,7 +1152,6 @@ wave_b_root_remediation = [
   "SLICE-EKO-RC17_pdf_outlines_and_knuth_plass",
   "SLICE-EKO-RC18_print_page_contour_preview",
   "SLICE-EKO-RC19_study_bicanonical_and_diachronic",
-  "SLICE-EKO-RC20_oral_audio_crc_and_qrbeam_progress",
   "SLICE-EKO-RC21_social_framing_and_cli_ci_reference",
   "SLICE-EKO-RC22_felices_cover_and_48px_ergos_fixes",
   "SLICE-EKO-RC23_quine_progressive_idb_vault",

@@ -297,56 +297,21 @@ export function mountValidatorAndCensusLab({
   const cascadeTitleEl = doc.getElementById("datosCascadeTitle");
   if (cascadeTitleEl) {
     cascadeTitleEl.textContent = isEnUi
-      ? "Community Cascade (L1–L5) & 250-Verse Elicitation Ladder"
-      : "Cascada Comunitaria (L1–L5) y Escalera de 250 Versículos";
+      ? "250-Verse Core Review Guide (CC0)"
+      : "Guía de 250 versículos clave para revisar (CC0)";
   }
-  const ladderContentHtml =
-    renderCascadeAndLadderHtml({ lang: "stp", uiLocale: isEnUi ? "en" : "es" }) +
-    renderWorkshopElicitAndCldfSectionHtml({ lang: "stp", uiLocale: isEnUi ? "en" : "es" });
-  const hydrateLadderFromJson = (slotEl) => {
-    const detEl = doc.getElementById("datosCascadeLadderDetails");
-    if (!detEl || detEl._ladderFetchBound || typeof detEl.addEventListener !== "function") return;
-    detEl._ladderFetchBound = true;
-    detEl.addEventListener("toggle", async () => {
-      if (!detEl.open || detEl._ladderLoaded) return;
-      try {
-        const res = await globalThis.fetch?.("../data/elicitation_ladder_250.json");
-        if (!res || !res.ok) return;
-        const json = await res.json();
-        const items = Array.isArray(json) ? json : (Array.isArray(json?.items) ? json.items : []);
-        if (items.length > 0) {
-          detEl._ladderLoaded = true;
-          slotEl.innerHTML =
-            renderCascadeAndLadderHtml({ lang: "stp", ladderItems: items, uiLocale: isEnUi ? "en" : "es" }) +
-            renderWorkshopElicitAndCldfSectionHtml({ lang: "stp", ladderItems: items, uiLocale: isEnUi ? "en" : "es" });
-        }
-      } catch {
-        // Fallback static summary remains visible offline
-      }
-    });
-  };
+  const staticLadderHtml =
+    `<div class="ek-stack-xs" data-cascade-static-table="true">` +
+    `<p class="ek-meta ek-m-0">${isEnUi
+      ? "Static list of 250 key verses for community review. Download the open JSON or run the local tool."
+      : "Lista fija de 250 versículos clave para revisar tu lengua. Baja el archivo abierto o corre la herramienta local."}</p>` +
+    `<table class="ek-table"><thead><tr><th>${isEnUi ? "Layer" : "Capa"}</th><th>${isEnUi ? "Scope" : "Alcance"}</th><th>${isEnUi ? "Command / File" : "Comando / Archivo"}</th></tr></thead><tbody>` +
+    `<tr><td>L1</td><td>${isEnUi ? "Spelling & punctuation" : "Ortografía y puntuación"}</td><td><code>ekovoz-cli apply-patch</code></td></tr>` +
+    `<tr><td>L2–L3</td><td>${isEnUi ? "Lexical & clause review" : "Revisión léxica y clausal"}</td><td><code>ekovoz-cli apply-cascade</code></td></tr>` +
+    `<tr><td>L4–L5</td><td>${isEnUi ? "250 core verses dataset" : "Guía de 250 versículos"}</td><td><a href="../data/elicitation_ladder_250.json" download>${isEnUi ? "Download 250-verse JSON" : "Descargar JSON (250 versículos)"}</a> (140.5 KB · <code>aa1618f6e699</code>)</td></tr>` +
+    `</tbody></table></div>`;
   if (existingLadderSlot) {
-    existingLadderSlot.innerHTML = ladderContentHtml;
-    hydrateLadderFromJson(existingLadderSlot);
-  } else {
-    const validatorHost = doc.getElementById("datosExternalValidatorHost");
-    if (validatorHost && typeof doc.createElement === "function") {
-      const details = doc.createElement("details");
-      details.id = "datosCascadeLadderDetails";
-      details.className = "r9-stratum-accordion ek-mt-xs";
-      const summary = doc.createElement("summary");
-      summary.className = "ek-title-sm";
-      summary.textContent = isEnUi
-        ? "Community Cascade (L1–L5) & 250-Verse Elicitation Ladder"
-        : "Cascada Comunitaria (L1–L5) y Escalera de 250 Versículos";
-      const slot = doc.createElement("div");
-      slot.id = "datosCascadeLadderSlot";
-      slot.className = "ek-stack-xs ek-mt-xs";
-      slot.innerHTML = ladderContentHtml;
-      details.appendChild?.(summary);
-      details.appendChild?.(slot);
-      validatorHost.appendChild?.(details);
-    }
+    existingLadderSlot.innerHTML = staticLadderHtml;
   }
 
   return {

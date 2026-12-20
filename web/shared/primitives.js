@@ -121,9 +121,7 @@ export const DEEP_PROJECTION_SUBKEYS = Object.freeze({
     "corpus_summary.tier3_count",
   ]),
   "editorial_profiles.json": Object.freeze([
-    "print_profiles_14[].raw_preview",
     "rust_domain_engines_telemetry.font_pool_bytes",
-    "rust_domain_engines_telemetry.fountain_lt_probe_packets",
     "rust_domain_engines_telemetry.dropcap_typst_len",
     "rust_domain_engines_telemetry.layflat_typst_len",
   ]),

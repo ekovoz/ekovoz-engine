@@ -55,9 +55,7 @@ export const DEEP_PROJECTION_SUBKEYS = Object.freeze({
     "corpus_summary.tier3_count",
   ]),
   "editorial_profiles.json": Object.freeze([
-    "print_profiles_14[].raw_preview",
     "rust_domain_engines_telemetry.font_pool_bytes",
-    "rust_domain_engines_telemetry.fountain_lt_probe_packets",
     "rust_domain_engines_telemetry.dropcap_typst_len",
     "rust_domain_engines_telemetry.layflat_typst_len",
   ]),
@@ -102,7 +100,6 @@ export {
 export const FORBIDDEN_L1_LEAK_TOKENS = Object.freeze([
   "raw_preview",
   "core_surface_score",
-  "fountain_lt_probe_packets",
   "MACULA:",
   "concepticon",
   "ATTRIBUTION.md",
@@ -159,7 +156,7 @@ export const INTENT_LAYER_CONTRACT = Object.freeze({
   intents: Object.freeze({
     read: Object.freeze({ primaryOwner: "bibleVerseViewport", inspectorDrawer: null, singlePrimaryCta: true }),
     study: Object.freeze({ primaryOwner: "bibleEasyDrawerPanel", inspectorDrawer: null, singlePrimaryCta: true }),
-    print: Object.freeze({ primaryOwner: "biblePrintEditionsSheet", inspectorDrawer: "printEditorialPreviewsDetails", singlePrimaryCta: true }),
+    print: Object.freeze({ primaryOwner: "biblePrintEditionsSheet", inspectorDrawer: null, singlePrimaryCta: true }),
     workshop: Object.freeze({ primaryOwner: "bibleFieldWorkshopSheet", inspectorDrawer: null, singlePrimaryCta: true }),
     share: Object.freeze({ primaryOwner: "bibleShareAndAuditSheet", inspectorDrawer: null, singlePrimaryCta: true }),
     offline: Object.freeze({ primaryOwner: "bibleOfflineLibrarySheet", inspectorDrawer: "offlinePacksCatalogPanel", singlePrimaryCta: true }),
@@ -310,21 +307,34 @@ const parseEncounterSlugV2 = (s) => {
   return `${m[1]}-${String(idx).padStart(2, "0")}`;
 };
 
-export const FELICES_PLATE_TO_BIBLE_COORDINATE = Object.fromEntries(
-  Array.from({ length: FELICES_N }, (_, i) => {
-    if (i >= 26) return [i + 1, { book: "REV", chapter: 22, verse: 14, beatitudeIndex: 11 }];
-    if (i >= 24) return [i + 1, { book: "MAT", chapter: 5, verse: 1, beatitudeIndex: 0 }];
-    const verse = i < 2 ? 1 : i < 4 ? 3 : i === 11 ? 6 : Math.min(12, (i >> 1) + 2);
-    return [
-      i + 1,
-      {
-        book: "MAT",
-        chapter: 5,
-        verse,
-        beatitudeIndex: verse <= 1 ? 0 : Math.min(10, verse - 2),
-      },
-    ];
-  }),
+// SSOT derivado de obras/felices/corpus.json (27 láminas / 12 dichas exactas, D13-A)
+const FELICES_PLATE_VERSE_SPEC = [
+  ["MAT", 5, 1, 0], ["MAT", 5, 1, 0], ["MAT", 5, 1, 0], ["MAT", 5, 1, 0],
+  ["MAT", 5, 2, 1],
+  ["MAT", 5, 3, 2], ["MAT", 5, 3, 2],
+  ["MAT", 5, 4, 3], ["MAT", 5, 4, 3],
+  ["MAT", 5, 5, 4], ["MAT", 5, 5, 4],
+  ["MAT", 5, 6, 5], ["MAT", 5, 6, 5],
+  ["MAT", 5, 7, 6], ["MAT", 5, 7, 6],
+  ["MAT", 5, 8, 7], ["MAT", 5, 8, 7],
+  ["MAT", 5, 9, 8], ["MAT", 5, 9, 8],
+  ["MAT", 5, 10, 9], ["MAT", 5, 10, 9],
+  ["MAT", 5, 11, 10],
+  ["MAT", 5, 12, 11], ["MAT", 5, 12, 11],
+  ["MAT", 5, 1, 0], ["MAT", 5, 1, 0],
+  ["REV", 22, 14, 11],
+];
+const FELICES_DICHA_TO_FIRST_PLATE = Object.freeze({
+  1: 25, 2: 5, 3: 6, 4: 8, 5: 10, 6: 12,
+  7: 14, 8: 16, 9: 18, 10: 20, 11: 22, 12: 23,
+});
+export const FELICES_PLATE_TO_BIBLE_COORDINATE = Object.freeze(
+  Object.fromEntries(
+    FELICES_PLATE_VERSE_SPEC.map(([book, chapter, verse, beatitudeIndex], idx) => [
+      idx + 1,
+      { book, chapter, verse, beatitudeIndex },
+    ]),
+  ),
 );
 
 const DEFAULT_CORPUS_LANG_BY_UI_MAP = Object.freeze({
@@ -461,7 +471,7 @@ export function parseInitialRouteAndLocale({
   const work = workAllowed ? requestedWork : "biblia";
   const degradedWeek = blockedDraftWork === "evangelios" ? week : null;
   const effectiveWeek = work === "evangelios" ? week : null;
-  const dP = dicha ? (dicha === 1 ? 25 : dicha === 12 ? 27 : clampNum(dicha * 2 - 1, 24)) : null;
+  const dP = dicha ? (FELICES_DICHA_TO_FIRST_PLATE[dicha] || 25) : null;
   const pC = work === "felices" && (plate || dP) ? FELICES_PLATE_TO_BIBLE_COORDINATE[plate || dP] : null;
   const evFallbackRef = degradedWeek && macroThreads?.[degradedWeek]?.anchorOsis
     ? macroThreads[degradedWeek].anchorOsis

@@ -11,7 +11,7 @@ import { svgIcon } from "./bridge_and_chapter.js";
 const DIGIT_BLOCKS = [0x0660, 0x06f0, 0x0966, 0x09e6, 0x0a66, 0x0ae6, 0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66, 0x0e50, 0x0ed0, 0xff10];
 
 /** Convierte dígitos de cualquier sistema decimal Unicode admitido a ASCII. */
-export function asciiDigits(text) {
+function asciiDigits(text) {
   let out = "";
   for (const ch of String(text)) {
     const cp = ch.codePointAt(0);
@@ -22,7 +22,7 @@ export function asciiDigits(text) {
 }
 
 /** Normaliza un nombre de libro: sin marcas diacríticas (NFD + \p{M}), sin puntuación ni espacios. */
-export function normalizeBookToken(raw) {
+function normalizeBookToken(raw) {
   return asciiDigits(String(raw || ""))
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
@@ -86,7 +86,7 @@ function validate(code, chapter, verse, verseCounts) {
  * Interpreta una cita libre. `verseCounts` es `catalog.verse_counts`. Devuelve
  * `{ book, chapter, verse }` o `null`.
  */
-export function parseReference(input, resolver, verseCounts) {
+function parseReference(input, resolver, verseCounts) {
   const raw = asciiDigits(String(input || "")).trim();
   if (!raw) return null;
 

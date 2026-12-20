@@ -30,7 +30,7 @@ import { encodePaperFormatCode } from "./tanda_print_worker.js";
 // Decisiones D2-R9, D5-R9, D6-R9, D8-R9 · Cero estilos inline · Costura limpia
 // ============================================================================
 
-export function normalizeStandardPaperFormat(raw = "a4") {
+function normalizeStandardPaperFormat(raw = "a4") {
 const clean = String(raw || "a4").trim().toLowerCase();
 if (/^(letter|us[-_]?letter|carta)$/.test(clean)) return "letter";
 if (clean.includes("a3")) return "a3";
@@ -283,7 +283,7 @@ uiLocale = "es",
 const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
 // web/preview/ was purged in favor of zero-legacy WASM/PDF portals (SLICE-EKO-B08): link to live portals instead of 404 images.
 return (
-`<section id="printEditorialPreviewsDetails" class="ek-card-muted ek-mt-xs" data-preview-plates="0">` +
+`<section class="ek-card-muted ek-mt-xs" data-preview-plates="0">` +
 `<a class="uls-chip ek-btn-link" href="pdf/">${svgIcon("book", { size: 14 })} ${isEn ? "Open verified PDF editions" : "Abrir ediciones PDF verificadas"}</a>` +
 `</section>`
 );

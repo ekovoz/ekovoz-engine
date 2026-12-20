@@ -1090,7 +1090,7 @@ export function formatLocalizedNumeralWeb(n, lang = "en") {
  * `ar-XB` envuelve cada mensaje en marcas RLM y declara `dir: rtl` (detecta roturas en derecha a izquierda).
  * Los marcadores `{nombre}` y las estructuras plurales se conservan intactos.
  */
-export function pseudoLocalizeCatalog(catalog, locale) {
+function pseudoLocalizeCatalog(catalog, locale) {
   const accented = locale === "en-XA";
   const messages = {};
   for (const [key, value] of Object.entries(catalog.messages || {})) {

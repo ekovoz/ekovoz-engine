@@ -325,7 +325,7 @@ function decodeEvangeliosCapabilitiesFromTiers(packEntry = null) {
   };
 }
 
-export function resolveVehicularBridge3Step(iso, ssotEntry = null, sources = {}) {
+function resolveVehicularBridge3Step(iso, ssotEntry = null, sources = {}) {
   const norm = String(iso || "").trim().toLowerCase();
   const paso1 = resolveHornOfAfricaOrRegionalBridge(norm, ssotEntry);
   if (paso1 && paso1 !== norm && isHostedCorpusLanguage(paso1, sources)) return paso1;

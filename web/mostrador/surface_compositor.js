@@ -1,6 +1,6 @@
 import { resolveWorkSurfaceContract, resolveDrawerChromePriority } from "./boot.js";
 import { HAREL_SHEET_MAP } from "./bridge_and_chapter.js";
-import { mountReadingRegisterControlsInAppearance } from "./polyglot_picker_view.js";
+import { bindRegisterAndBridgeControls } from "./polyglot_picker_view.js";
 import { resolvePluginSurfaceContract, getWorkPlugin, listWorkPlugins } from "./stage_dom_bindings.js";
 import {
   resolvePrimaryIntentGroup,
@@ -40,7 +40,7 @@ import {
 /**
  * Formatea la insignia compacta del botón `Aa · <ISO>` indicando el idioma de menú activo (`D2-HIG15`).
  */
-export function formatAppearanceTriggerBadge(uiLocale = "es") {
+function formatAppearanceTriggerBadge(uiLocale = "es") {
   const iso = String(uiLocale || "es").trim().toUpperCase() || "ES";
   return `Aa · ${iso}`;
 }
@@ -199,7 +199,7 @@ export function bindChromeAndPlaneEvents({
     }
   };
 
-  mountReadingRegisterControlsInAppearance({
+  bindRegisterAndBridgeControls({
     state,
     targetDoc,
     getEl,
@@ -276,10 +276,13 @@ export function bindChromeAndPlaneEvents({
     if (typeof syncActiveChromeProjection === "function") {
       syncActiveChromeProjection(targetDoc);
     } else if (targetDoc?.documentElement?.setAttribute) {
-      if (state.activeIntent) targetDoc.documentElement.setAttribute("data-intent", state.activeIntent);
-      if (state.appearanceTheme) targetDoc.documentElement.setAttribute("data-theme", state.appearanceTheme);
-      if (state.fontFamily) targetDoc.documentElement.setAttribute("data-font-family", state.fontFamily);
-      targetDoc.documentElement.style?.setProperty?.("--bible-font-scale", String(state.fontScale || 1.0));
+      const domTargets = [targetDoc.documentElement, targetDoc.body].filter(Boolean);
+      for (const node of domTargets) {
+        if (state.activeIntent) node.setAttribute("data-intent", state.activeIntent);
+        if (state.appearanceTheme) node.setAttribute("data-theme", state.appearanceTheme);
+        if (state.fontFamily) node.setAttribute("data-font-family", state.fontFamily);
+        node.style?.setProperty?.("--bible-font-scale", String(state.fontScale || 1.0));
+      }
     }
   };
 
@@ -865,7 +868,7 @@ function bindEarlySubtabDelegation({ store, state, doc, onSubtabChange } = {}) {
  */
 export function applyInitialSurfaceModeFromUrl({ store, state, search = "", doc, getEl } = {}) {
   const params = new URLSearchParams(String(search || "").replace(/^\?/, ""));
-  const intentParam = params.get("intent");
+  const intentParam = params.get("intent") || params.get("action");
   const modeParam = params.get("mode");
   const rawLayerParam = String(params.get("layer") || "").trim().toLowerCase();
   const rawTabParam = String(params.get("tab") || "").trim().toLowerCase();
@@ -990,7 +993,7 @@ export function createSurfaceCompositor({ store, state, doc, getEl, onSubtabChan
 /**
  * Audita que ninguna ranura bajo propiedad exclusiva del compositor viole su estado declarativo de visibilidad (`D1-HIG13`).
  */
-export function assertSlotVisibilityOwnership(rootDoc, state = {}) {
+function assertSlotVisibilityOwnership(rootDoc, state = {}) {
   const violations = [];
   if (!rootDoc || typeof rootDoc.getElementById !== "function") {
     return { ok: true, checked: 0, violations };

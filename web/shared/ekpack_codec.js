@@ -5,6 +5,11 @@
 
 export const EKPACK_SEEKABLE_MAGIC = 0x8f92eab1;
 export const EKPACK_CODEC_FSST_ZSTD = 2;
+export const SOVEREIGN_ED25519_PUBLIC_KEY_HEX =
+  "732d4addac0c02806e2ef0812aec10099d336277fe974af788b07dd5f0e9c195";
+const EKPACK_EV3_HEADER_LEN = 171;
+const EKPACK_EV3_FLAG_HAS_FRAME67 = 0x01;
+const EKPACK_EV3_FLAG_DEV_TEST = 0x02;
 
 const SHA256_K = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -310,4 +315,139 @@ export function dispatchGlyphContoursWorkerRpc(
       transfer,
     );
   });
+}
+
+function hexToFixedBytesShared(hexOrBytes, expectedBytes) {
+  if (hexOrBytes instanceof Uint8Array) {
+    return hexOrBytes.byteLength === expectedBytes ? hexOrBytes : null;
+  }
+  const clean = String(hexOrBytes ?? "").trim();
+  if (clean.length !== expectedBytes * 2) return null;
+  const out = new Uint8Array(expectedBytes);
+  for (let i = 0; i < expectedBytes; i += 1) {
+    const hi = clean.charCodeAt(i * 2);
+    const lo = clean.charCodeAt(i * 2 + 1);
+    const hn = hi >= 48 && hi <= 57 ? hi - 48 : hi >= 97 && hi <= 102 ? hi - 87 : hi >= 65 && hi <= 70 ? hi - 55 : -1;
+    const ln = lo >= 48 && lo <= 57 ? lo - 48 : lo >= 97 && lo <= 102 ? lo - 87 : lo >= 65 && lo <= 70 ? lo - 55 : -1;
+    if (hn < 0 || ln < 0) return null;
+    out[i] = (hn << 4) | ln;
+  }
+  return out;
+}
+
+/**
+ * Parses EV3 signed envelope at Frame 0 and returns the canonical 219-byte signing message
+ * plus raw 64-byte signature, without trusting any key embedded in the payload (swarrm-verify pattern).
+ */
+export function parseEv3HeaderAndSigningPayload219(bytes, preamble = null) {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
+  const pre = preamble || parseEkpackPreamble32Js(u8);
+  if (!pre) return { ok: false, reason: "invalid-preamble" };
+  const f0End = pre.frame0Offset + pre.frame0ByteLen;
+  if (pre.frame0Offset < 32 || f0End > u8.byteLength || pre.frame0ByteLen < EKPACK_EV3_HEADER_LEN + 12) {
+    return { ok: false, reason: "truncated-frame0" };
+  }
+  const env = u8.subarray(pre.frame0Offset, f0End);
+  if (env[0] !== 0x45 || env[1] !== 0x56 || env[2] !== 0x33 || env[3] !== 0x01) {
+    return { ok: false, reason: "missing-ev3-envelope" };
+  }
+  const flagsV3 = env[4];
+  if ((flagsV3 & ~(EKPACK_EV3_FLAG_HAS_FRAME67 | EKPACK_EV3_FLAG_DEV_TEST)) !== 0) {
+    return { ok: false, reason: "invalid-ev3-flags" };
+  }
+  const isDevTest = (flagsV3 & EKPACK_EV3_FLAG_DEV_TEST) !== 0;
+  const langLen = env[5];
+  if (langLen === 0 || langLen > 16) return { ok: false, reason: "invalid-lang-len" };
+  const langPadded16 = env.subarray(6, 22);
+  for (let i = langLen; i < 16; i += 1) {
+    if (langPadded16[i] !== 0) return { ok: false, reason: "invalid-lang-padding" };
+  }
+  const dv = new DataView(env.buffer, env.byteOffset, env.byteLength);
+  const unicodeBlockBase = dv.getUint32(22, true);
+  const bookEpistemicTiers17 = env.subarray(26, 43);
+  const merkleRoot32 = env.subarray(43, 75);
+  const frame67Sha32 = env.subarray(75, 107);
+  const signature64 = env.subarray(107, 171);
+
+  let pos = EKPACK_EV3_HEADER_LEN;
+  if (pos + 4 > env.byteLength) return { ok: false, reason: "truncated-f0-len" };
+  const f0ZstdLen = dv.getUint32(pos, true);
+  pos += 4;
+  if (f0ZstdLen === 0 || pos + f0ZstdLen > env.byteLength) return { ok: false, reason: "truncated-f0-slice" };
+  const f0ZstdSlice = env.subarray(pos, pos + f0ZstdLen);
+  pos += f0ZstdLen;
+
+  if (pos + 4 > env.byteLength) return { ok: false, reason: "truncated-sym-len" };
+  const symZstdLen = dv.getUint32(pos, true);
+  pos += 4;
+  if (pos + symZstdLen > env.byteLength) return { ok: false, reason: "truncated-sym-slice" };
+  const symZstdSlice = env.subarray(pos, pos + symZstdLen);
+  pos += symZstdLen;
+
+  if (pos + 4 > env.byteLength) return { ok: false, reason: "truncated-meta-len" };
+  const metaZstdLen = dv.getUint32(pos, true);
+  pos += 4;
+  if (metaZstdLen === 0 || pos + metaZstdLen > env.byteLength) return { ok: false, reason: "truncated-meta-slice" };
+  const metaZstdSlice = env.subarray(pos, pos + metaZstdLen);
+
+  const f0Sha = sha256BytesSyncPureJs(f0ZstdSlice);
+  const symSha = sha256BytesSyncPureJs(symZstdSlice);
+  const metaSha = sha256BytesSyncPureJs(metaZstdSlice);
+  const domain = isDevTest ? "EKPACK-V3-DEV-TEST:" : "EKPACK-V3-MANIFEST:";
+  const signingPayload219 = new Uint8Array(219);
+  signingPayload219.set(new TextEncoder().encode(domain), 0);
+  signingPayload219[19] = pre.codecId & 0xff;
+  signingPayload219[20] = flagsV3 & 0xff;
+  signingPayload219[21] = langLen & 0xff;
+  signingPayload219.set(langPadded16, 22);
+  new DataView(signingPayload219.buffer).setUint32(38, unicodeBlockBase >>> 0, true);
+  signingPayload219.set(bookEpistemicTiers17, 42);
+  signingPayload219.set(f0Sha, 59);
+  signingPayload219.set(symSha, 91);
+  signingPayload219.set(metaSha, 123);
+  signingPayload219.set(merkleRoot32, 155);
+  signingPayload219.set(frame67Sha32, 187);
+
+  return {
+    ok: true,
+    isDevTest,
+    langCode: new TextDecoder("utf-8", { fatal: false }).decode(langPadded16.subarray(0, langLen)),
+    signature64,
+    signingPayload219,
+  };
+}
+
+/**
+ * Total, fail-closed Ed25519 verification via `verify_ed25519_compact_in_place` WASM export.
+ * Works offline / LAN / HTTP (R3-R5) where `crypto.subtle` is undefined.
+ */
+export function verifyEd25519ViaWasmCompact(pkHexOrBytes, msgBytes, sigHexOrBytes, wasmMod) {
+  const exports = wasmMod?.exports || wasmMod || null;
+  if (!exports || !exports.memory || typeof exports.verify_ed25519_compact_in_place !== "function") {
+    return null;
+  }
+  const pkBytes = hexToFixedBytesShared(pkHexOrBytes, 32);
+  const sigBytes = hexToFixedBytesShared(sigHexOrBytes, 64);
+  if (!pkBytes || !sigBytes || !(msgBytes instanceof Uint8Array)) return false;
+  const allocFn = typeof exports.wasm_alloc === "function" ? exports.wasm_alloc : null;
+  const freeFn = typeof exports.wasm_free === "function" ? exports.wasm_free : null;
+  if (!allocFn) return null;
+  const total = 32 + 64 + msgBytes.byteLength;
+  let basePtr = 0;
+  try {
+    basePtr = allocFn(total) >>> 0;
+    const mem = new Uint8Array(exports.memory.buffer);
+    if (!basePtr || basePtr + total > mem.byteLength) return false;
+    mem.set(pkBytes, basePtr);
+    mem.set(sigBytes, basePtr + 32);
+    if (msgBytes.byteLength > 0) mem.set(msgBytes, basePtr + 96);
+    const rc = exports.verify_ed25519_compact_in_place(basePtr, basePtr + 96, msgBytes.byteLength, basePtr + 32);
+    return rc === 1;
+  } catch {
+    return false;
+  } finally {
+    if (freeFn && basePtr) {
+      try { freeFn(basePtr, total); } catch { /* ignore */ }
+    }
+  }
 }

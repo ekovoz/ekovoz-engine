@@ -505,7 +505,7 @@ export async function resolveEditionSubstrateForProfile(
 /**
  * Computes optimal typological print preset from Grambank 12 branches + 16 typologies.
  */
-export function resolveDefaultTypologyForLang(langCode = "es") {
+function resolveDefaultTypologyForLang(langCode = "es") {
   const base = String(langCode || "es").trim().toLowerCase().split("-")[0];
   const typoMap = {
     es: ["G_01_latin_extended", "es_typology"],
@@ -539,7 +539,7 @@ export function resolveDefaultTypologyForLang(langCode = "es") {
   };
 }
 
-export function resolveGrambankTypologyPrintPreset(branchId = "", typologyId = "") {
+function resolveGrambankTypologyPrintPreset(branchId = "", typologyId = "") {
   const branch =
     CANONICAL_12_BRANCH_PROFILES.find((b) => b.id === branchId) ||
     CANONICAL_12_BRANCH_PROFILES.find((b) => b.parsed?.word_order === "SVO") ||
@@ -569,7 +569,7 @@ export function resolveGrambankTypologyPrintPreset(branchId = "", typologyId = "
  * Applies selected Grambank branch + typology directly into EkovozStore `printConfig`
  * and optionally triggers a live worker job.
  */
-export async function applyGrambankTypologyToPrint(ctx = {}, branchId, typologyId, { triggerJob = false } = {}) {
+async function applyGrambankTypologyToPrint(ctx = {}, branchId, typologyId, { triggerJob = false } = {}) {
   const { state = {}, store = null, targetDoc = null } = ctx;
   const preset = resolveGrambankTypologyPrintPreset(branchId, typologyId);
   state.activeBranchId = preset.branchId;
@@ -638,7 +638,7 @@ export async function applyGrambankTypologyToPrint(ctx = {}, branchId, typologyI
  * Mounts direct 14+2 editions quick selector (explicitly surfacing Ed. 15 62/38 & Ed. 16 CC0 45mm)
  * and Grambank typology bridge inside #bibleKindleConfigurator.
  */
-export function ensureDirectEditionsAndGrambankControls(ctx = {}) {
+function ensureDirectEditionsAndGrambankControls(ctx = {}) {
   const { state = {}, store = null, targetDoc = null, getEl, onConfigChanged } = ctx;
   const cfgHost = typeof getEl === "function" ? getEl("bibleKindleConfigurator", targetDoc) : null;
   if (!cfgHost || !targetDoc || typeof targetDoc.createElement !== "function") return null;
@@ -673,27 +673,9 @@ export function ensureDirectEditionsAndGrambankControls(ctx = {}) {
   wrap.innerHTML =
     `<div id="activeEditionImpositionSummary" class="ek-row-wrap" data-active-edition-id="${escapeHtml(activeEd)}">` +
     `<span><strong>${isEn ? "Active edition:" : "Edición activa:"}</strong> ${escapeHtml(activeBadge)}</span>` +
-    `</div>` +
-    `<details id="autoPrintLanguageHint" class="r9-stratum-accordion ek-mt-xs">` +
-    `<summary class="ek-meta">${isEn ? "Language layout auto-preset" : "Ajuste automático de diseño por lengua"}</summary>` +
-    `<div class="ek-stack-xs ek-mt-xs">` +
-    `<button type="button" id="btnApplyGrambankToPrint" class="uls-chip" data-grambank-apply-print="true" data-branch-id="${escapeHtml(branchId)}" data-typology-id="${escapeHtml(typoId)}">` +
-    `${svgIcon("sliders", { size: 14 })} ${isEn ? "Auto-adjust layout for language" : "Autoajustar diseño para esta lengua"}</button>` +
-    `</div></details>`;
+    `</div>`;
   if (isNewWrap && typeof cfgHost.appendChild === "function") {
     cfgHost.appendChild(wrap);
-  }
-
-  const gBtn = typeof getEl === "function" ? getEl("btnApplyGrambankToPrint", targetDoc) : null;
-  if (gBtn && !gBtn._grambankApplyBound && typeof gBtn.addEventListener === "function") {
-    gBtn._grambankApplyBound = true;
-    gBtn.addEventListener("click", async () => {
-      const fallback = resolveDefaultTypologyForLang(state.effectiveCorpusLang || state.lang || "es");
-      const bId = gBtn.getAttribute?.("data-branch-id") || state.activeBranchId || fallback.branchId;
-      const tId = gBtn.getAttribute?.("data-typology-id") || state.activeTypologyId || fallback.typologyId;
-      await applyGrambankTypologyToPrint(ctx, bId, tId, { triggerJob: true });
-      onConfigChanged?.();
-    });
   }
   return wrap;
 }
@@ -713,7 +695,7 @@ export function packEditionRenderSpecExtFlags({ outlineBookmarks = false, knuthP
 // Grambank wiring to print_config_projector.js, and stealth naming to stealth_filename.js.
 // ============================================================================
 
-export const HAREL_PRINT_SUBTABS = ["doses", "imposition"];
+const HAREL_PRINT_SUBTABS = ["doses", "imposition"];
 const HAREL_PRINT_SUBTABS_CONST = HAREL_PRINT_SUBTABS;
 
 export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {

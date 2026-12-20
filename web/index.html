@@ -123,13 +123,15 @@
         </div>
         <div id="bibleLanguageAndRegisterDrawer" class="corpus-drawer">
             <section id="pickerOntologyUiLocale" class="picker-ontology-group appearance-group" role="group" aria-label="1. Idioma de botones y menús">
-                <p class="ek-meta ek-m-0" data-i18n="picker.ontology.ui">1. Idioma de botones y menús</p>
-                <button type="button" class="uls-chip uls-trigger-btn ek-mt-xs" id="ulsTriggerBtn" data-capability="ui_locale_switcher" data-i18n-autonym="true"
-                    aria-haspopup="listbox" aria-expanded="false" aria-controls="langSelect"
-                    aria-label="Idioma de menús de la aplicación (24)">
-                    <span id="ulsCurrentLang">Español</span>
-                    <span class="uls-badge" id="ulsUiCountBadge">24</span>
-                </button>
+                <details id="pickerUiLocaleDetails" class="r9-stratum-accordion">
+                    <summary class="ek-meta" data-i18n="picker.ontology.ui">1. Idioma de botones y menús</summary>
+                    <button type="button" class="uls-chip uls-trigger-btn ek-mt-xs" id="ulsTriggerBtn" data-capability="ui_locale_switcher" data-i18n-autonym="true"
+                        aria-haspopup="listbox" aria-expanded="false" aria-controls="langSelect"
+                        aria-label="Idioma de menús de la aplicación (24)">
+                        <span id="ulsCurrentLang">Español</span>
+                        <span class="uls-badge" id="ulsUiCountBadge">24</span>
+                    </button>
+                </details>
                 <select id="langSelect" hidden aria-label="Idioma de menús">
                     <option value="en">English</option>
                     <option value="es" selected>Español</option>
@@ -186,7 +188,7 @@
                             placeholder="Filtrar Biblias verificadas (idioma o región…)"
                             aria-label="Filtrar Biblias verificadas">
                         <div id="bibleVerifiedCorpusPills" class="chip-wrap-row ek-mt-xs" role="group"
-                            aria-label="262 Biblias y porciones listas" data-ergos-paginated-grid="6">
+                            aria-label="262 Biblias y porciones listas">
                             <button type="button" id="quickLangEs" class="uls-chip" data-i18n-autonym="true"
                                 data-corpus-lang="es">Español Siglo XXI (66 libros)</button>
                             <button type="button" id="quickLangEn" class="uls-chip" data-i18n-autonym="true"
@@ -305,8 +307,8 @@
                 <p id="bibleLivePreviewHint" class="stage-preview-hint" data-i18n="mostrador.preview_hint">66 libros · lectura e impresión libre</p>
                 <span id="epistemicStatusSeal" data-capability="epistemic_seal_badge" class="passive-register-indicator" data-seal="seal.loading"
                     data-i18n="seal.loading">Cargando pasaje verificado…</span>
-                <span id="activeRegisterModeBadge" class="passive-register-indicator"
-                    data-i18n-autonym="true" data-register-mode="intergeneracional" aria-live="polite" hidden></span>
+                <button type="button" id="activeRegisterModeBadge" class="passive-register-indicator"
+                    data-i18n-autonym="true" data-register-mode="intergeneracional" aria-live="polite" hidden></button>
                 <span id="registerBridgeChipSlot"></span>
             </div>
         </div>
@@ -396,7 +398,7 @@
                         <option value="23">23</option>
                     </select>
                 </div>
-                <div id="bibleCoordinateCompassGrid" class="compass-grid" data-ergos-paginated-grid="6">
+                <div id="bibleCoordinateCompassGrid" class="compass-grid">
                 </div>
             </div>
             <div id="compassPanelTrails" role="tabpanel" aria-labelledby="btnCompassTabTrails" hidden>
@@ -725,7 +727,6 @@
             <div id="printImpositionAdvancedSection" data-print-subtab-panel="imposition">
                 <div id="impositionAdvancedPanelsHost" hidden>
                     <div id="printScriptTypographyHost"></div>
-                    <div id="printFontsVaultHost"></div>
                     <div id="duplexAssistantPanel"></div>
                     <div id="impositionBookletPreviewHost" data-print-tool="imposition"></div>
                 </div>
@@ -817,14 +818,19 @@
         <span class="site-footer-note" data-i18n="footer.open_license">CC0 1.0 Libre · Sin rastreo · Sin red</span>
         <div class="ek-row-wrap">
             <button type="button" id="btnOpenAboutGuidesVerify" class="ek-btn-link footer-about-btn"
-                data-i18n="footer.aboutGuidesVerify">Autenticidad, Guías y Verificación</button>
+                data-i18n="footer.aboutGuidesVerify">Autenticidad y Guías</button>
             <button type="button" id="footerContactBtn" class="ek-btn-link footer-contact-btn"
-                data-i18n="felices.contactBtn">Contacto y ayuda</button>
-            <a id="linkOpenPdfPortalFooter" class="ek-btn-link footer-about-btn" href="pdf/">PDFs (262)</a>
-            <a id="linkOpenImprimirPortalFooter" class="ek-btn-link footer-about-btn" href="imprimir/es/">Pasajes para imprimir (ES)</a>
-            <a id="linkOpenEvangeliosPortalFooter" class="ek-btn-link footer-about-btn" href="evangelios/es/">Evangelios</a>
-            <a id="linkOpenFelicesPortalFooter" class="ek-btn-link footer-about-btn" href="felices/es/">Los Felices</a>
+                data-i18n="felices.contactBtn">Contacto</button>
             <a id="linkOpenDatosPortalFooter" class="ek-btn-link footer-about-btn" href="datos/">Datos abiertos</a>
+            <details class="footer-portals-disclosure">
+                <summary class="ek-btn-link footer-about-btn">Portales PDF</summary>
+                <div class="ek-row-wrap">
+                    <a id="linkOpenPdfPortalFooter" class="ek-btn-link footer-about-btn" href="pdf/">PDFs (262)</a>
+                    <a id="linkOpenImprimirPortalFooter" class="ek-btn-link footer-about-btn" href="imprimir/es/">Pasajes para imprimir (ES)</a>
+                    <a id="linkOpenEvangeliosPortalFooter" class="ek-btn-link footer-about-btn" href="evangelios/es/">Evangelios</a>
+                    <a id="linkOpenFelicesPortalFooter" class="ek-btn-link footer-about-btn" href="felices/es/">Los Felices</a>
+                </div>
+            </details>
         </div>
     </footer>
     <dialog id="authenticityAuditDialog" closedby="closerequest" role="dialog" aria-modal="true" aria-label="Certificado Editorial, Guías y Verificación">

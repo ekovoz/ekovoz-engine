@@ -309,6 +309,11 @@ fn parse_osis_chapter_verse(osis: &str) -> Option<(u16, u16)> {
     Some((ch, vs))
 }
 
+// ortho::pure
+pub fn compute_relative_parent_hops(depth: i32) -> i32 {
+    if depth <= 0 { 0 } else { depth }
+}
+
 fn render_passage_page_html(
     spec: &SniperPassageSpec,
     verses: &[(u16, String)],
@@ -318,10 +323,11 @@ fn render_passage_page_html(
     let can = format!("{}/imprimir/es/{}/", origin.trim_end_matches('/'), spec.slug);
     let plain_text: String = verses.iter().map(|(_, t)| t.as_str()).collect::<Vec<_>>().join(" ");
     let counts = compute_passage_sheet_counts(plain_text.len());
+    let root_prefix = "../".repeat(compute_relative_parent_hops(3) as usize);
     let cta_href = if spec.is_felices_flagship {
-        "../../felices/es/".to_string()
+        format!("{root_prefix}felices/es/")
     } else {
-        format!("../../?lang=es&amp;book={}&amp;ch={}&amp;action=print", spec.usfm, spec.chapter)
+        format!("{root_prefix}?lang=es&amp;book={}&amp;ch={}&amp;sheet=print", spec.usfm, spec.chapter)
     };
     let cta_label = if spec.is_felices_flagship {
         "Abrir cuaderno Los Felices (27 láminas)"
@@ -355,16 +361,15 @@ fn render_passage_page_html(
 <meta name=\"twitter:card\" content=\"summary_large_image\">\
 <script type=\"application/ld+json\">{ld}</script>\
 <style>{css}</style></head><body><main>\
-<header class=\"hd\"><a class=\"btn\" href=\"../\">← Pasajes (12)</a><a class=\"btn\" href=\"../../pdf/es/\">Biblia ES PDF</a></header>\
+<header class=\"hd\"><a class=\"btn\" href=\"../\">← Pasajes (12)</a><a class=\"btn\" href=\"{root_prefix}pdf/es/\">Biblia ES PDF</a></header>\
 <h1>{title}</h1>\
 <p class=\"meta\">{ref} · {note} · {spdx}</p>\
 <section class=\"box\" aria-label=\"Ficha de impresión\">\
 <p class=\"meta\"><strong>Carta / A4:</strong> {std_s} hoja(s) estándar (11–12 pt) · {lg_s} hoja(s) Letra Grande (18 pt). Papel bond 75 g/m², blanco y negro.</p>\
-<div class=\"grid\"><a class=\"btn p\" href=\"{cta}\">{cta_lbl}</a>\
-<a class=\"btn\" href=\"../../?lang=es&amp;book={usfm}&amp;ch={ch}&amp;action=print\">Personalizar Carta / A4</a></div>\
+<div class=\"grid\"><a class=\"btn p\" href=\"{cta}\">{cta_lbl}</a></div>\
 </section>\
 <blockquote class=\"box\" lang=\"es\">{verses_html}</blockquote>\
-<footer class=\"hd\"><a class=\"btn\" href=\"../\">Ver los 12 pasajes</a><a class=\"btn\" href=\"../../\">Inicio Ekovoz</a></footer>\
+<footer class=\"hd\"><a class=\"btn\" href=\"../\">Ver los 12 pasajes</a><a class=\"btn\" href=\"{root_prefix}\">Inicio Ekovoz</a></footer>\
 </main></body></html>\n",
         title = escape_html(spec.title),
         desc = escape_html(&desc),
@@ -379,8 +384,7 @@ fn render_passage_page_html(
         lg_s = counts.large_print_sheets_18pt,
         cta = cta_href,
         cta_lbl = cta_label,
-        usfm = spec.usfm,
-        ch = spec.chapter,
+        root_prefix = root_prefix,
         verses_html = verses_html,
     );
     // Keep strictly <= MAX_SNIPER_SINGLE_BYTES if a long poetic passage approaches the cap.
@@ -558,6 +562,8 @@ mod tests {
             let html = fs::read_to_string(&p).unwrap();
             assert!(html.len() <= MAX_SNIPER_SINGLE_BYTES, "{} exceeded byte cap: {}", spec.slug, html.len());
             assert!(html.contains("Letra Grande"), "{} missing Letra Grande 18 pt spec", spec.slug);
+            assert!(html.contains("href=\"../../../\""), "{} missing depth-3 root href", spec.slug);
+            assert!(!html.contains("href=\"../../pdf") && !html.contains("href=\"../../?") && !html.contains("href=\"../../felices") && !html.contains("href=\"../../\""), "{} leaked depth-2 relative href", spec.slug);
             assert!(!html.contains("4N"), "{} leaked 4N jargon", spec.slug);
             total += html.len();
         }
@@ -573,5 +579,8 @@ mod tests {
         let c = compute_passage_sheet_counts(1800);
         assert_eq!(c.standard_sheets_11pt, 1);
         assert_eq!(c.large_print_sheets_18pt, 2);
+        assert_eq!(compute_relative_parent_hops(3), 3);
+        assert_eq!(compute_relative_parent_hops(0), 0);
+        assert_eq!(compute_relative_parent_hops(-2), 0);
     }
 }

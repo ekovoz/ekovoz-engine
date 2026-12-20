@@ -169,7 +169,7 @@ export function syncRegisterModeBadgeDom(targetDoc, getEl, state = {}, { dataLay
 }
 
 /** Enlaza controles de registro, idioma puente, badge anti-error de modo y chip Se-Bridge. */
-function bindRegisterAndBridgeControls({
+export function bindRegisterAndBridgeControls({
   state = {}, targetDoc = null, getEl = null, navigate = null, dataLayer = null,
   renderViewportFromState = null, syncUrlFromState = null, hydratePrintDrawerPanels = null, openAppearancePopover = null,
 } = {}) {
@@ -232,13 +232,21 @@ function bindRegisterAndBridgeControls({
       syncDom();
     });
   }
+  const badgeBtn = getEl("activeRegisterModeBadge", targetDoc);
+  if (badgeBtn && !badgeBtn._openPickerBound && typeof badgeBtn.addEventListener === "function") {
+    badgeBtn._openPickerBound = true;
+    badgeBtn.addEventListener("click", () => {
+      const dlg = getEl("languagePickerDialog", targetDoc);
+      const det = getEl("pickerScriptDetails", targetDoc);
+      if (det) det.open = true;
+      if (dlg && !dlg.open) {
+        if (typeof dlg.showModal === "function") dlg.showModal();
+        else dlg.setAttribute?.("open", "");
+      }
+    });
+  }
   syncDom();
   return syncDom;
-}
-export function mountReadingRegisterControlsInAppearance(opts = {}) {
-  opts?.getEl?.("bibleRegisterSelector", opts?.targetDoc)?.setAttribute?.("data-register-host", "appearance");
-  opts?.getEl?.("bibleOrthographyPills", opts?.targetDoc)?.setAttribute?.("data-ortho-host", "appearance");
-  return bindRegisterAndBridgeControls(opts);
 }
 
 // --- [polyglot_picker_view.js] ---

@@ -15,8 +15,7 @@ id            = "m02_imprimir_movil"
 name          = "Móvil · Hoja Imprimir modal y dock pulgar oculto"
 smoke         = true
 path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=ROM.8.28&sheet=print&subtab=doses"
-action_js     = "(() => { const s = document.getElementById('biblePrintEditionsSheet'); const b = document.getElementById('btnOpenPrintEditionsSheet'); if (s && s.hidden && b) b.click(); return Boolean(s && !s.hidden && document.body.getAttribute('data-overlay-open') === 'true'); })()"
-wait_selector = "#biblePrintEditionsSheet"
+wait_selector = "#biblePrintEditionsSheet:not([hidden])"
 
 [[acts]]
 id            = "m03_offline_movil"

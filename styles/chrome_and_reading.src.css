@@ -546,12 +546,16 @@
   }
 
   .footer-note {
-    font-size: .8rem;
+    font-size: .85rem;
     color: var(--text-muted);
-    margin-top: 1rem;
+    margin: 1rem auto 0;
     line-height: 1.45;
     max-width: 520px;
-    margin-inline: auto;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0a66c2;
+    outline-offset: 2px;
   }
 
   .felices-localized-plate-host:not([hidden])~.focal-plate-overlay .focal-plate-verse,

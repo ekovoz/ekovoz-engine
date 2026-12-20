@@ -439,179 +439,6 @@ export function filterElicitationItemsByCorpus(items = [], { lang = "es", availa
   return filtered.length === 0 && list.length > 0 ? NT_CORPUS_ELICIT_FALLBACK : filtered;
 }
 
-export function renderElicitSessionCardHtml(sessionData = null, uiLocale = "es", options = {}) {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const rawList = Array.isArray(sessionData)
-    ? sessionData
-    : Array.isArray(sessionData?.items)
-      ? sessionData.items
-      : sessionData && typeof sessionData === "object" && sessionData.verse_id
-        ? [sessionData]
-        : [];
-  const cleanLang = String(options?.lang || "es").trim().toLowerCase();
-  const isNtOnly = cleanLang === "stp" || (Array.isArray(options?.availableBooks) && !options.availableBooks.includes("GEN"));
-  const corpusScopedList = filterElicitationItemsByCorpus(rawList, {
-    lang: cleanLang,
-    availableBooks: options?.availableBooks || null,
-  });
-  const activeBook = String(options?.activeBook || (isNtOnly ? "MAT" : "")).trim().toUpperCase();
-  const activeRung = String(options?.activeRung || "ALL").trim();
-  const list = corpusScopedList.filter((it) => {
-    if (activeRung && activeRung !== "ALL" && String(it?.rung || "") !== activeRung) return false;
-    return true;
-  });
-  const bookMatched = activeBook
-    ? list.filter((it) => String(it?.verse_id || "").toUpperCase().startsWith(`${activeBook}.`))
-    : [];
-  const isGlobalPriorityScope = Boolean(activeBook && bookMatched.length === 0);
-  const effectiveList = bookMatched.length > 0 ? bookMatched : (list.length > 0 ? list : corpusScopedList);
-  const total = effectiveList.length || 1;
-  const reqIdx = Number(options?.index) || 0;
-  const idx = ((reqIdx % total) + total) % total;
-  const top = effectiveList[idx] || (isNtOnly
-    ? {
-      verse_id: "MAT.5.3",
-      rung: "Rung1SwadeshAndNsm65",
-      prompt_es: "Dichosos los pobres en espíritu, porque el reino de los cielos les pertenece.",
-      prompt_en: "Blessed are the poor in spirit, for theirs is the kingdom of heaven.",
-      covered_nsm_primitives: ["SENTIR", "BUENO", "TODO", "NO"],
-      covered_high_freq_strongs: ["G3107", "G4434", "G4151"],
-      covered_syntactic_frames: ["BEATITUDE_PREDICATION"],
-      marginal_gain_bits: 64.2,
-    }
-    : {
-      verse_id: "GEN.3.1",
-      rung: "Rung1SwadeshAndNsm65",
-      prompt_es: "Pero la serpiente era más astuta que todos los animales del campo que el Señor Dios había hecho...",
-      prompt_en: "Now the serpent was more crafty than any beast of the field that the LORD God had made...",
-      covered_nsm_primitives: ["ALGUIEN", "DECIR", "PALABRAS", "NO"],
-      covered_high_freq_strongs: ["H5869", "H3820", "H0412"],
-      covered_syntactic_frames: ["DITRANS_SPEECH", "STD_NEGATION_JESPERSEN"],
-      marginal_gain_bits: 69.53,
-    });
-  const promptText = isEn ? (top.prompt_en || top.prompt_es || "") : (top.prompt_es || top.prompt_en || "");
-  const nsmList = Array.isArray(top.covered_nsm_primitives) ? top.covered_nsm_primitives : [];
-  const strongsList = Array.isArray(top.covered_high_freq_strongs) ? top.covered_high_freq_strongs : [];
-  const framesList = Array.isArray(top.covered_syntactic_frames) ? top.covered_syntactic_frames : [];
-  const gainBits = Number(top.marginal_gain_bits || 0).toFixed(2);
-  const vRef = escElicit(top.verse_id || (isNtOnly ? "MAT.5.3" : "GEN.3.1"));
-  const cardHeading = isGlobalPriorityScope
-    ? (isEn ? `Global Priority Elicitation ${idx + 1}/${effectiveList.length || 250} · ${vRef}` : `Prioridad global (Elicitación) ${idx + 1}/${effectiveList.length || 250} · ${vRef}`)
-    : (isEn ? `Field Elicitation Step ${idx + 1}/${effectiveList.length || 250} · ${vRef}` : `Elicitación en Campo ${idx + 1}/${effectiveList.length || 250} · ${vRef}`);
-
-  return (
-    `<section id="workshopElicitSessionCard" class="ek-card-muted ek-mt-sm" data-elicit-ref="${vRef}" data-elicit-index="${idx}" data-elicit-total="${effectiveList.length || 250}" data-elicit-bits="${escElicit(gainBits)}" data-elicit-scope="${isGlobalPriorityScope ? "global-priority" : "book-match"}">` +
-    `<div class="ek-row-between">` +
-    `<strong>${svgIcon("workshop", { size: 14 })} ${cardHeading}</strong>` +
-    `<span class="uls-badge" data-elicit-bits="${escElicit(gainBits)}">${isEn ? "High priority" : "Alta prioridad"}</span>` +
-    `</div>` +
-    `<blockquote class="evangelios-passage-blockquote">${escElicit(promptText)}</blockquote>` +
-    `<div class="ek-row-wrap ek-mt-xs">` +
-    `<button type="button" id="btnElicitPrev" class="uls-chip ek-btn-fitts" data-elicit-step="-1">← ${isEn ? "Prev" : "Anterior"}</button>` +
-    `<button type="button" id="btnElicitNext" class="uls-chip ek-btn-fitts" data-elicit-step="1">${isEn ? "Next" : "Siguiente"} →</button>` +
-    `<button type="button" id="btnElicitPropose" class="btn-modal-action" data-elicit-propose="${escElicit(promptText)}" data-elicit-ref="${vRef}">${isEn ? "Propose translation" : "Proponer traducción"}</button>` +
-    `</div>` +
-    `<div class="ek-meta ek-stack-xs ek-mt-xs" data-technical-plane="true">` +
-    `<span><strong>${isEn ? "Core meanings:" : "Sentidos primarios:"}</strong> ${escElicit(nsmList.join(", ") || "—")}</span>` +
-    `<span><strong>${isEn ? "Roots:" : "Raíces frecuentes:"}</strong> ${escElicit(strongsList.join(", ") || "—")}</span>` +
-    `<span><strong>${isEn ? "Structures:" : "Estructuras:"}</strong> ${escElicit(framesList.map((f) => String(f || "").toLowerCase().replace(/_/g, " ")).join(", ") || "—")}</span>` +
-    `</div>` +
-    `</section>`
-  );
-}
-
-/**
- * Renderiza la barra de avance real del Censo (`stp_ledger_progress`).
- */
-export function renderStpLedgerProgressHtml(masterCensus = null, uiLocale = "es") {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const prog = masterCensus?.stp_ledger_progress || {
-    batch_id_range: "BLK-0001..BLK-1245",
-    completed_verses: 31102,
-    formulaic_entropy_reduction_pct: 14.41,
-    formulaic_unique_templates: 26620,
-    nt_human_verified_verses: 7957,
-    ot_workshop_scaffold_verses: 23145,
-    total_batches_completed: 1245,
-    total_batches_planned: 1245,
-  };
-  const completedBatches = Number(prog.total_batches_completed || 1245);
-  const plannedBatches = Math.max(1, Number(prog.total_batches_planned || 1245));
-  const pct = Math.min(100, Math.round((completedBatches / plannedBatches) * 100));
-  return (
-    `<section id="workshopStpLedgerProgressCard" class="ek-card-muted ek-mt-sm" data-stp-batches-completed="${completedBatches}" data-stp-batches-planned="${plannedBatches}" data-stp-nt-verses="${Number(prog.nt_human_verified_verses || 7957)}" data-stp-ot-verses="${Number(prog.ot_workshop_scaffold_verses || 23145)}">` +
-    `<div class="ek-row-between">` +
-    `<strong>${svgIcon("sliders", { size: 14 })} ${isEn ? "Canon Translation Progress" : "Avance Canónico del Taller"} (${completedBatches}/${plannedBatches})</strong>` +
-    `<span class="uls-badge">${Number(prog.completed_verses || 31102).toLocaleString("en-US")} vv. · ${pct}%</span>` +
-    `</div>` +
-    `<p class="ek-meta ek-mt-xs" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" data-stp-progress-pct="${pct}">` +
-    `${isEn ? "NT human-verified" : "NT verificado humano"}: <strong>${Number(prog.nt_human_verified_verses || 7957).toLocaleString("en-US")}</strong> · ` +
-    `${isEn ? "OT workshop scaffold" : "AT en revisión comunitaria"}: <strong>${Number(prog.ot_workshop_scaffold_verses || 23145).toLocaleString("en-US")}</strong> · ` +
-    `${escElicit(prog.batch_id_range || "BLK-0001..BLK-1245")} (${Number(prog.formulaic_unique_templates || 26620).toLocaleString("en-US")} tpl · -${Number(prog.formulaic_entropy_reduction_pct || 14.41)}%)` +
-    `</p>` +
-    `</section>`
-  );
-}
-
-/**
- * Construye paquetes descargables CSV y CLDF-JSON completos del taller activo (`ExportTaller` / `CldfMirror`).
- */
-export function buildWorkshopCldfCsvAndJson({
-  rows = [],
-  lang = "stp",
-  book = "GEN",
-  chapter = 1,
-  ladderItems = [],
-} = {}) {
-  const safeLang = String(lang || "stp").replace(/[^a-z0-9-]/gi, "") || "stp";
-  const safeBook = String(book || "GEN").toUpperCase();
-  const safeChap = Math.max(1, Number(chapter) || 1);
-  const resolvedLadder = Array.isArray(ladderItems) ? ladderItems : Array.isArray(ladderItems?.items) ? ladderItems.items : [];
-  const normalizedRows = (Array.isArray(rows) && rows.length > 0
-    ? rows
-    : resolvedLadder.map((it, idx) => ({
-      verse_id: it.verse_id || `${safeBook}.${safeChap}.${idx + 1}`,
-      rung: it.rung || "Rung1",
-      strong_ids: Array.isArray(it.covered_high_freq_strongs) ? it.covered_high_freq_strongs.join(";") : "",
-      nsm_primitives: Array.isArray(it.covered_nsm_primitives) ? it.covered_nsm_primitives.join(";") : "",
-      surface: it.prompt_es || it.prompt_en || "",
-    })));
-  const csvHeader = "lang,verse_id,rung,strong_ids,nsm_primitives,surface";
-  const csvBody = normalizedRows
-    .map((r) =>
-      [
-        csvCell(safeLang),
-        csvCell(r.verse_id || r.ID || `${safeBook}.${safeChap}.1`),
-        csvCell(r.rung || "passage"),
-        csvCell(r.strong_ids || r.strong_id || ""),
-        csvCell(r.nsm_primitives || ""),
-        csvCell(r.surface || r.text || ""),
-      ].join(","),
-    )
-    .join("\n");
-  const csvText = `${csvHeader}\n${csvBody}`;
-  const jsonObj = {
-    schema: "ekovoz-cldf-mirror-v1",
-    dc_conformsTo: "CLDF-1.2",
-    lang: safeLang,
-    passage: `${safeBook}.${safeChap}`,
-    exportedAt: new Date().toISOString().slice(0, 10),
-    rows: normalizedRows,
-  };
-  const jsonText = JSON.stringify(jsonObj, null, 2);
-  const previewLines = csvBody ? csvText.split("\n").slice(0, 4).join("\n") : "";
-  return {
-    rowCount: normalizedRows.length,
-    csvText,
-    jsonText,
-    previewSnippet: previewLines,
-    csvFilename: `ekovoz_taller_${safeLang}_${safeBook}_${safeChap}.csv`,
-    jsonFilename: `ekovoz_cldf_${safeLang}_${safeBook}_${safeChap}.cldf.json`,
-    csvHref: `data:text/csv;charset=utf-8,${encodeURIComponent(csvText)}`,
-    jsonHref: `data:application/json;charset=utf-8,${encodeURIComponent(jsonText)}`,
-  };
-}
-
 // --- [workshop_live_overlay.js] ---
 // ============================================================================
 // web/mostrador/workshop_live_overlay.js — Proyección viva L1–L3 desde sesión local (`B-02`)
@@ -669,7 +496,7 @@ function resolveLiveOverlayEntryForOsis(state = null, lang = "es", osis = "") {
 /**
  * Proyecta un versículo con el overlay vivo de sesión si existe; si no, conserva el texto base intacto.
  */
-export function resolveLiveVerseWithOverlay(state = null, lang = "es", osis = "", baseText = "") {
+function resolveLiveVerseWithOverlay(state = null, lang = "es", osis = "", baseText = "") {
   const ov = getLatestSuggestionByOsis(state, lang, osis);
   const next = ov ? String(ov.new_surface || ov.new_text || "").trim() : "";
   return next || String(baseText || "");
@@ -678,7 +505,7 @@ export function resolveLiveVerseWithOverlay(state = null, lang = "es", osis = ""
 /**
  * Proyecta un capítulo completo con las propuestas locales L1–L3 activas para vista previa inmediata.
  */
-export function projectLiveChapterWithOverlays(state = null, lang = "es", chapterDoc = null) {
+function projectLiveChapterWithOverlays(state = null, lang = "es", chapterDoc = null) {
   if (!chapterDoc || typeof chapterDoc !== "object" || !chapterDoc.verses) {
     return { chapterForRender: chapterDoc, bannerHtml: "", activeAuthority: "" };
   }
@@ -735,7 +562,7 @@ const TALLER_32_ZST_LANGS = new Set(["adn", "ahr", "alw", "amo", "asj", "bdv", "
 export const HAREL_WORKSHOP_SUBTABS = ["patch", "audit"];
 export function resolveOverlayEntryForOsis(state, lang = "es", osis = "") { return resolveLiveOverlayEntryForOsis(state, lang, osis); }
 export function resolveVerseWithOverlay(state, lang = "es", osis = "", base = "") { return resolveLiveVerseWithOverlay(state, lang, osis, base); }
-export function resolveAtomicBatchForPassage(book, chapter, verse) {
+function resolveAtomicBatchForPassage(book, chapter, verse) {
   const ordinal = canonicalOrdinalOf(book, Number(chapter), Number(verse));
   if (!Number.isInteger(ordinal) || ordinal < 1) return null;
   const batchNumber = Math.floor((ordinal - 1) / 25) + 1;

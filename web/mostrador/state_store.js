@@ -705,7 +705,6 @@ export const SURFACE_SLOT_MANIFEST = Object.freeze({
     ]),
     slotOrder: Object.freeze([
       "studyOrthographyAccordion",
-      "philologyRosettaStaticHost",
       "diachronicSubstitutionsDetails",
     ]),
   }),
@@ -750,7 +749,7 @@ export const SURFACE_SLOT_MANIFEST = Object.freeze({
  * Registro declarativo de adaptadores multi-obra escalable a N obras (`D11-R10`).
  * Capacidades base (`WORK_SURFACE_CONTRACT`, `resolveWorkSurfaceContract`) re-exportadas desde `surface_contract_l1.js` / `WORK_PLUGINS`.
  */
-export const WORK_DRAWER_ADAPTERS = Object.freeze({
+const WORK_DRAWER_ADAPTERS = Object.freeze({
   biblia: Object.freeze({
     workId: "biblia",
     studyPriority: "verse-15col",
@@ -1032,7 +1031,6 @@ export function projectStoreAttributesToDom(state = {}, targetDoc) {
 const SURFACE_AUDIENCE_CONTRACT = Object.freeze({
   primaryStage: Object.freeze({ selector: "#bibleSovereignSection", tag: "MAIN", audience: "all" }),
   progressiveDoors: Object.freeze({ selector: '[data-capability="print_first_stage_ribbon"]', singleToolbar: true, audience: "all" }),
-  inSituDeepLayer: Object.freeze({ selector: "#proBovedaStudyAccordionSlot", route: "datos/#calibracion", audience: "technical" }),
   drawersHost: Object.freeze({ selector: "#sovereignGlobalDrawersHost", audience: "all" }),
   appearancePopover: Object.freeze({ selector: "#appearancePopover", audience: "all" }),
   evangeliosTab: Object.freeze({ selector: "#tabWorkEvangelios", audience: "public" }),

@@ -193,16 +193,13 @@ test("SLICE_HIG4_B08: OONI no_sample marca uncertain_no_sample+preferLocalMirror
 
 test("SLICE_MA_B04: stp NT elicitation skips GEN.3.1, IDB vs PoW separation", async () => {
   const { renderStorageAndRelayBoundaryHtml } = await import("../../web/mostrador/workshop_inbox_and_support.js");
-  const { filterElicitationItemsByCorpus, renderElicitSessionCardHtml } = await import("../../web/mostrador/mejorar.js");
+  const { filterElicitationItemsByCorpus } = await import("../../web/mostrador/mejorar.js");
 
   const filteredStp = filterElicitationItemsByCorpus([
     { verse_id: "GEN.3.1", rung: "R1" },
     { verse_id: "MAT.5.3", rung: "R1" },
   ], { lang: "stp" });
   assert.deepEqual(filteredStp.map((x) => x.verse_id), ["MAT.5.3"]);
-  const stpHtml = renderElicitSessionCardHtml([{ verse_id: "GEN.3.1" }], "es", { lang: "stp", activeBook: "MAT" });
-  assert.doesNotMatch(stpHtml, /GEN\.3\.1/);
-  assert.match(stpHtml, /MAT\.5\.3/);
 
   const boundaryHtml = renderStorageAndRelayBoundaryHtml({ uiLocale: "es", empiricalRegime: "R4" });
   assert.match(boundaryHtml, /en tu dispositivo/i);

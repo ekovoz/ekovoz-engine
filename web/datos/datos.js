@@ -70,14 +70,14 @@ function buildArtifactDownloadSpec(langCode, art) {
   const cleanLang = String(langCode || "es").replace(/[^a-zA-Z0-9-]/g, "").toLowerCase() || "es";
   if (MATERIALIZED_TALLER_LANGS.has(cleanLang)) {
     return {
+      materialized: true,
       href: `../obras/biblia/taller/${cleanLang}/${art.file}`,
       downloadName: art.file,
     };
   }
-  const body = `# Ekovoz CC0 Field Resource (${cleanLang})\n# Artifact: ${art.file}\n`;
   return {
-    href: `data:text/plain;charset=utf-8,${encodeURIComponent(body)}`,
-    downloadName: `${cleanLang}_${art.file}`,
+    materialized: false,
+    cliCommand: `ekovoz-cli export-taller --lang ${cleanLang}`,
   };
 }
 
@@ -175,16 +175,19 @@ function renderCc0Links(langCode, uiLocale = activeDatosUiLocale) {
   if (!host) return;
   const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
   const cleanLang = String(langCode || "es").replace(/[^a-zA-Z0-9-]/g, "").toLowerCase() || "es";
-  const baseLinks = TALLER_CC0_ARTIFACTS.map((art) => {
-    const spec = buildArtifactDownloadSpec(cleanLang, art);
-    return `<a class="uls-chip workshop-chip-btn" href="${esc(spec.href)}" download="${esc(spec.downloadName)}">${esc(art.label)}</a>`;
-  });
-  if (TALLER_PACK_ZST_32_LANGS.includes(cleanLang)) {
-    baseLinks.unshift(
-      `<span class="uls-chip workshop-chip-btn" title="ekovoz-cli export-taller --lang ${esc(cleanLang)}">${svgIcon("workshop", { size: 14 })} ${isEn ? `Workshop CLI (${cleanLang.toUpperCase()})` : `Taller local CLI (${cleanLang.toUpperCase()})`}</span>`,
-    );
+  if (MATERIALIZED_TALLER_LANGS.has(cleanLang)) {
+    const baseLinks = TALLER_CC0_ARTIFACTS.map((art) => {
+      const spec = buildArtifactDownloadSpec(cleanLang, art);
+      return `<a class="uls-chip workshop-chip-btn" href="${esc(spec.href)}" download="${esc(spec.downloadName)}">${esc(art.label)}</a>`;
+    });
+    host.innerHTML = baseLinks.join(" ");
+  } else {
+    const cmd = `ekovoz-cli export-taller --lang ${cleanLang}`;
+    host.innerHTML =
+      `<p class="ek-meta ek-m-0" data-cc0-cli-only="true">` +
+      `${isEn ? `Prebuilt files are hosted for es, en, stp, he, grc. Generate locally for ${esc(cleanLang)}:` : `Los archivos precompilados están listos para es, en, stp, he y grc. Genera localmente ${esc(cleanLang)} con:`} ` +
+      `<code>${esc(cmd)}</code></p>`;
   }
-  host.innerHTML = baseLinks.join(" ");
 }
 
 function renderRelatedLanguages(uiLocale = activeDatosUiLocale) {

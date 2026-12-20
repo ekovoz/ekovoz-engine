@@ -28,7 +28,7 @@ import { handleExtractGlyphContoursRpc } from "./print_guide_and_imposition.js";
 
 const MAX_WORKER_RAM_CEILING_BYTES = 14 * 1024 * 1024;
 
-export function resetWorkerCachesForTest() {
+function resetWorkerCachesForTest() {
   resetFontLoaderCachesForTest();
   if (typeof cancelledWorkerJobIds !== "undefined") cancelledWorkerJobIds.clear();
 }
@@ -1027,7 +1027,7 @@ function buildEvangeliosSpecBytes16({
   return buf;
 }
 
-export function encodeEvangeliosV2TsvPayload(req = {}, detectedScript = "Latn") {
+function encodeEvangeliosV2TsvPayload(req = {}, detectedScript = "Latn") {
   const clean = (s) => String(s ?? "").replace(/[\r\n\t]+/g, " ");
   const sc = String(req.script || detectedScript || "Latn");
   const isArab = sc === "Arab" || sc === "Aran";

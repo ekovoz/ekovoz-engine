@@ -26,7 +26,7 @@ export function resolveDefaultStudyPageSize(win = globalThis?.window) {
   return w > 0 && w < 768 ? 8 : 18;
 }
 
-export function sliceStudyWordsPage(rows = [], page = 1, pageSize = 20) {
+function sliceStudyWordsPage(rows = [], page = 1, pageSize = 20) {
   const safeRows = Array.isArray(rows) ? rows : [];
   const totalItems = safeRows.length;
   const limit = Math.max(1, Number(pageSize) || 20);
@@ -215,7 +215,7 @@ const GREEK_TRANSLIT_MAP = {
   ρ: "r", σ: "s", ς: "s", τ: "t", υ: "y", φ: "ph", χ: "ch", ψ: "ps", ω: "ō",
 };
 
-export function transliteratePolytonicGreek(raw = "") {
+function transliteratePolytonicGreek(raw = "") {
   const src = String(raw || "").trim();
   if (!src || src === "∅") return "";
   return src
@@ -253,7 +253,7 @@ export function transliteratePolytonicGreek(raw = "") {
     .join("");
 }
 
-export function repairGreekTranslitIfCorrupt(origText = "", rawTranslit = "") {
+function repairGreekTranslitIfCorrupt(origText = "", rawTranslit = "") {
   const origStr = String(origText || "").trim();
   const rawStr = String(rawTranslit || "").trim();
   if (!origStr || !/[\u0370-\u03ff\u1f00-\u1fff]/.test(origStr)) {

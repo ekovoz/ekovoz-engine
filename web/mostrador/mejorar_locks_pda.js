@@ -145,7 +145,7 @@ export async function extractDocxDocumentXmlText(inputBuffer) {
 /**
  * Pliega acentos diacríticos y normaliza a NFC/minúsculas para concordancia determinista.
  */
-export function normalizeSearchFold(text) {
+function normalizeSearchFold(text) {
   return String(text ?? "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -175,7 +175,7 @@ function resolveChapterVersesEntries(chapterEntry) {
  * Busca en los capítulos cargados de un libro (`.ekpack` en RAM o JSON offline)
  * sin tocar la red, con plegado diacrítico.
  */
-export function searchBookVersesConcordance({
+function searchBookVersesConcordance({
   bookData,
   book = "GEN",
   query = "",

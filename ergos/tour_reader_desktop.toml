@@ -30,8 +30,7 @@ id            = "d04_imprimir_2pasos"
 name          = "Escritorio · Gaveta Imprimir 2 pasos y Archive.org único"
 smoke         = true
 path_or_hash  = "/index.html?work=biblia&lang=es&ui=es&ref=JHN.3.16&sheet=print&subtab=doses"
-action_js     = "(() => { const s = document.getElementById('biblePrintEditionsSheet'); const b = document.getElementById('btnOpenPrintEditionsSheet'); if (s && s.hidden && b) b.click(); return Boolean(s && !s.hidden); })()"
-wait_selector = "#biblePrintEditionsSheet"
+wait_selector = "#biblePrintEditionsSheet:not([hidden])"
 
 [[acts]]
 id            = "d05_offline_limpio"

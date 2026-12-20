@@ -154,7 +154,7 @@ export function renderAuthenticityAndLicenseSheetHtml({
 /**
  * Marca la frontera estructural entre tarjetas de compartir (`slot 0`) y hoja L1 (`slot 1`).
  */
-export function bindAuthenticitySheetIsolation({ targetDoc = null, getEl = null } = {}) {
+function bindAuthenticitySheetIsolation({ targetDoc = null, getEl = null } = {}) {
   if (!targetDoc && typeof getEl !== "function") return false;
   const resolve = typeof getEl === "function"
     ? (id) => getEl(id, targetDoc)
@@ -499,7 +499,7 @@ export function buildOpenGraphSocialCardSvg1200x630(opts = {}) {
   };
 }
 
-export function renderOpenGraphSocialCardPng1200x630(opts = {}, targetDoc = null) {
+function renderOpenGraphSocialCardPng1200x630(opts = {}, targetDoc = null) {
   const { isRtl, presetKey, palette, lines, headerText, footerText } = resolveOpenGraphCardSpec(opts);
   const doc = targetDoc || (typeof document !== "undefined" ? document : null);
   const canvas = doc?.createElement?.("canvas");
@@ -583,7 +583,7 @@ function renderSocialCardFramingPresetSelectorHtml({
   );
 }
 
-export function mountShareOpenGraphSocialCardPanel({
+function mountShareOpenGraphSocialCardPanel({
   ogHost,
   state = {},
   activeVerseText = "",

@@ -80,8 +80,9 @@ export function renderBranchAndTypologyInspectorHtml({
     .map((t) => {
       const sel = t.id === matchedTypology.id ? " selected" : "";
       const leaf = String(t.family_subclade || "").split("::").pop() || "";
+      const humanLeaf = leaf.replace(/VSO-VerbInitial/gi, "Verbo inicial").replace(/SOV-Macro/gi, "Verbo final").replace(/-/g, " ");
       const isoUp = String(t.lang_code || "").toUpperCase();
-      const shortTypo = clampOptionLabel(`${isoUp} · ${t.word_order}${leaf ? ` · ${leaf}` : ""}`, 24);
+      const shortTypo = clampOptionLabel(`${isoUp} · ${t.word_order}${humanLeaf ? ` · ${humanLeaf}` : ""}`, 24);
       return `<option value="${t.id}"${sel}>${shortTypo}</option>`;
     })
     .join("");
@@ -105,7 +106,7 @@ export function renderBranchAndTypologyInspectorHtml({
     `</div>` +
     `<div class="ek-row-wrap ek-text-secondary">` +
     `<span class="uls-chip ek-badge-compact" data-branch-meta="${matchedBranch.id}">${isEn ? "Branch" : "Rama"}: <strong>${bParsed.name_es || matchedBranch.id}</strong> · ${isEn ? "Order" : "Orden"}=${bParsed.word_order || "SVO"} · ${isEn ? "Morphology" : "Morfología"}=${bParsed.morphology || "FUSIONAL"} · ${isEn ? "Alignment" : "Alineamiento"}=${bParsed.alignment || "NOM_ACC"}</span>` +
-    `<span class="uls-chip ek-badge-compact" data-typology-meta="${matchedTypology.id}">${isEn ? "Typology" : "Tipología"}: <strong>${matchedTypology.lang_code}</strong> · ${isEn ? "Order" : "Orden"}=${matchedTypology.word_order} · ${isEn ? "Clade" : "Clade"}=${matchedTypology.family_subclade} · ${isEn ? "Copula" : "Cópula"}=${matchedTypology.copula_affirmative || "∅"} · ${isEn ? "Negation" : "Negación"}=${matchedTypology.negation_preverbal || "∅"}</span>` +
+    `<span class="uls-chip ek-badge-compact" data-typology-meta="${matchedTypology.id}">${isEn ? "Typology" : "Tipología"}: <strong>${matchedTypology.lang_code}</strong> · ${isEn ? "Order" : "Orden"}=${matchedTypology.word_order} · ${isEn ? "Family" : "Familia"}=${String(matchedTypology.family_subclade || "").replace(/VSO-VerbInitial/gi, "Verbo inicial").replace(/SOV-Macro/gi, "Verbo final").replace(/::/g, " · ")} · ${isEn ? "Copula" : "Cópula"}=${matchedTypology.copula_affirmative || "∅"} · ${isEn ? "Negation" : "Negación"}=${matchedTypology.negation_preverbal || "∅"}</span>` +
     `</div>` +
     `<div id="branchTypologyLiveSpecimen" data-live-specimen-branch="${matchedBranch.id}" data-live-specimen-typology="${matchedTypology.id}" data-live-specimen-order="${specimenOrder}">` +
     `<strong>${svgIcon("search", { size: 14 })} ${isEn ? `Live Morphosyntactic & Typographic Specimen (${matchedBranch.id} · ${matchedTypology.id}):` : `Especimen Morfosintáctico y Tipográfico en Vivo (${matchedBranch.id} · ${matchedTypology.id}):`}</strong> ` +

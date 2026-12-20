@@ -52,12 +52,6 @@
     text-align: center;
   }
 
-  .compass-book-title {
-    font-size: .7rem;
-    opacity: .85;
-    line-height: 1.15;
-  }
-
   .spotlight-results-list {
     display: flex;
     flex-direction: column;
@@ -470,7 +464,6 @@
 
   .leipzig-card-header,
   .photocopy-header-row,
-  .onomasticon-source-banner,
   .study-scope-bar,
   .vault-manager-header,
   .ek-row-between {
@@ -657,16 +650,22 @@
     margin-bottom: .28rem;
   }
 
-  .ek-subtitle {
-    margin: .2rem 0 0;
-    font-size: .8rem;
+  .ek-subtitle,
+  .ek-meta,
+  .ek-text-secondary,
+  .passive-register-indicator {
+    font-size: .85rem;
+    line-height: 1.38;
+  }
+
+  .ek-subtitle,
+  .ek-meta,
+  .ek-text-secondary {
     color: var(--ts);
   }
 
-  .ek-meta,
-  .ek-text-secondary {
-    font-size: .76rem;
-    color: var(--ts);
+  .ek-subtitle {
+    margin: .2rem 0 0;
   }
 
   .ek-label,
@@ -832,12 +831,6 @@
     cursor: pointer;
   }
 
-  .onomasticon-source-banner {
-    margin: .3rem 0;
-    font-size: .75rem;
-    color: var(--ts);
-  }
-
   .r9-stratum-accordion {
     border: var(--bd1);
     border-radius: 12px;
@@ -862,7 +855,7 @@
     border-radius: 10px;
     border: 1px solid color-mix(in srgb, var(--accent-amber) 45%, var(--card-border));
     background: color-mix(in srgb, var(--accent-amber) 12%, var(--cb));
-    font-size: .8rem;
+    font-size: .85rem;
   }
 
   .compass-search-row {

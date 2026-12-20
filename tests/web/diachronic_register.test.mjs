@@ -169,8 +169,8 @@ const { fileURLToPath } = _imp5;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
 
-test("SLICE-HIG17B-06 / OPT-B08: Passive register indicator prevents mode confusion and controls live inside Aa (#appearancePopover)", async () => {
-  const { formatRegisterModeBadgeState, syncRegisterModeBadgeDom, mountReadingRegisterControlsInAppearance } = await import("../../web/mostrador/polyglot_picker_view.js");
+test("SLICE-HIG17B-06 / OPT-B08: Passive register indicator prevents mode confusion and opens languagePickerDialog on register details", async () => {
+  const { formatRegisterModeBadgeState, syncRegisterModeBadgeDom, bindRegisterAndBridgeControls } = await import("../../web/mostrador/polyglot_picker_view.js");
 
   const normal = formatRegisterModeBadgeState({ register: "intergeneracional", lang: "es", bridgeLang: "", uiLocale: "es" });
   assert.equal(normal.hidden, true);
@@ -210,7 +210,7 @@ test("SLICE-HIG17B-06 / OPT-B08: Passive register indicator prevents mode confus
   let popOpened = false;
   let lastNav = null;
 
-  mountReadingRegisterControlsInAppearance({
+  bindRegisterAndBridgeControls({
     state,
     targetDoc: doc,
     getEl: (id) => nodes.get(id) || null,
@@ -253,7 +253,7 @@ test("SLICE-HIG17B-06 / OPT-B08: Passive register indicator prevents mode confus
   assert.ok(langDialogStart > appPopStart, "#languagePickerDialog debe situarse fuera de <header> y después de #appearancePopover");
   assert.ok(regSelIdx > langDialogStart && regSelIdx < langDialogEnd, "#bibleRegisterSelector debe residir dentro de #languagePickerDialog (SLICE-EKO-B13)");
   assert.ok(orthoIdx > langDialogStart && orthoIdx < langDialogEnd, "#bibleOrthographyPills debe residir dentro de #languagePickerDialog (SLICE-EKO-B13)");
-  assert.match(html, /<span[^>]*id="activeRegisterModeBadge"[^>]*passive-register-indicator/);
+  assert.match(html, /<button[^>]*id="activeRegisterModeBadge"[^>]*passive-register-indicator/);
   assert.match(html, /id="linkMoreDataPortal"[^>]*href="datos\/"/);
   assert.doesNotMatch(html, /id="linkOpenCensusFromFunnel"/);
   assert.doesNotMatch(html, /Biblias listas \(100\)|Biblias verificadas \(100\)|"100 Verified Bibles/);

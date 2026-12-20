@@ -567,7 +567,7 @@ function formsHiatusPair(v1, v2) {
  * respeta diptongos, triptongos, hiatos (`í`, `ú`, vocales fuertes), dígrafos (`ch`, `ll`, `rr`, `qu`, `gu`)
  * y ataques consonánticos inseparables manteniendo puntuación adjunta.
  */
-export function splitSpanishOrthographicSyllables(rawToken = "") {
+function splitSpanishOrthographicSyllables(rawToken = "") {
   const s = String(rawToken || "");
   const m = s.match(/^([^\p{L}]*)([\p{L}]+)([^\p{L}]*)$/u);
   if (!m) return s ? [s] : [];
@@ -619,7 +619,7 @@ export function splitSpanishOrthographicSyllables(rawToken = "") {
 const GREEK_CYRILLIC_SYLLABLE_RE =
   /[^\sαεηιουωάέήίόύώϊϋΐΰаеёиоуыэюяіїє]*[αεηιουωάέήίόύώϊϋΐΰаеёиоуыэюяіїє]+(?:[^\sαεηιουωάέήίόύώϊϋΐΰаеёиоуыэюяіїє]+(?=[^\sαεηιουωάέήίόύώϊϋΐΰаеёиоуыэюяіїє][αεηιουωάέήίόύώϊϋΐΰаеёиоуыэюяіїє])|[^\sαεηιουωάέήίόύώϊϋΐΰаеёиоуыэюяіїє]*$)|.+/giu;
 
-export function segmentMultilingualSyllables(cleanText) {
+function segmentMultilingualSyllables(cleanText) {
   const rawTokens = String(cleanText || "").trim().split(/\s+/).filter(Boolean);
   const syllables = [];
   for (const tok of rawTokens) {

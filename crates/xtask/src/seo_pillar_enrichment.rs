@@ -60,10 +60,10 @@ pub fn render_top24_languages_bar(specs: &[LandingSpec]) -> String {
         })
         .collect();
     format!(
-        "<section id=\"pdfFeaturedAccess\" class=\"feat-box\" aria-label=\"Idiomas principales y cuadernos\">\n\
-         <h2>Idiomas principales ({n}) y cuadernos</h2>\n\
+        "<details id=\"pdfFeaturedAccess\" class=\"reg-group\" aria-label=\"Idiomas principales y cuadernos\">\n\
+         <summary>Idiomas principales ({n}) y cuadernos</summary>\n\
          <ul class=\"hub\">{items}<li><a href=\"../evangelios/es/\">Los 4 Evangelios (ES)</a></li><li><a href=\"../felices/es/\">Los Felices · Mateo 5 (ES)</a></li><li><a href=\"../imprimir/es/\">12 pasajes para imprimir (ES)</a></li></ul>\n\
-         </section>",
+         </details>",
         n = picks.len(),
         items = items
     )
@@ -152,7 +152,7 @@ mod tests {
             excerpts: vec![],
         };
         let bar = render_top24_languages_bar(&[mk("es", "Español"), mk("it", "Italian"), mk("tr", "Turkish"), mk("abc", "Ambala Ayta")]);
-        assert!(bar.contains("id=\"pdfFeaturedAccess\""));
+        assert!(bar.contains("<details id=\"pdfFeaturedAccess\""));
         assert!(bar.contains("<bdi dir=\"auto\">Italiano</bdi> <bdi dir=\"ltr\">(it)</bdi>"));
         assert!(bar.contains("<bdi dir=\"auto\">Türkçe</bdi> <bdi dir=\"ltr\">(tr)</bdi>"));
         assert!(!bar.contains("./abc/"), "non-core language must not appear in Top-24 bar");
