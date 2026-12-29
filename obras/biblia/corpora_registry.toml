@@ -16,8 +16,10 @@ spdx_license       = "PD"
 macro_region_id    = 6
 entropy_class      = "SemiticAbjad"
 versification_hint = "org"
+spdx_proof_url     = "https://creativecommons.org/publicdomain/zero/1.0/"
+translation_name   = "WLC + Delitzsch"
+copyright_notice   = "Westminster Leningrad Codex & Delitzsch Hebrew NT (Public Domain)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "grc"
 iso639_3           = "grc"
@@ -32,8 +34,10 @@ spdx_license       = "PD"
 macro_region_id    = 3
 entropy_class      = "HellenicPolytonic"
 versification_hint = "lxx"
+spdx_proof_url     = "https://creativecommons.org/publicdomain/zero/1.0/"
+translation_name   = "LXX + SRGNT"
+copyright_notice   = "Swete LXX / CATSS & Statistical Restoration Greek NT (Public Domain / CC BY 4.0)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "es"
 iso639_3           = "spa"
@@ -48,8 +52,10 @@ spdx_license       = "PD"
 macro_region_id    = 1
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/publicdomain/zero/1.0/"
+translation_name   = "Español Siglo XXI (Dual-Anchor)"
+copyright_notice   = "Reina-Valera 1909 (Public Domain) & Ekovoz Español Siglo XXI (CC0-1.0)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "en"
 iso639_3           = "eng"
@@ -69,8 +75,8 @@ autonym            = "English"
 macro_region_id    = 2
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Berean Standard Bible (Public Domain / CC0-1.0, berean.bible)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ar"
 iso639_3           = "arb"
@@ -90,8 +96,8 @@ autonym            = "العربية"
 macro_region_id    = 6
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1988, 1997, 2012 Biblica, Inc.® ح‫قوق الطبع (CC-BY-SA-4.0, ebible.org/arbnav)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "zh-Hans"
 iso639_3           = "cmn"
@@ -111,8 +117,8 @@ autonym            = "简体中文"
 macro_region_id    = 10
 entropy_class      = "ScriptioContinuaCjk"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1979,2005,2007,2011,2022 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/cmncbs)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "fr"
 iso639_3           = "fra"
@@ -132,8 +138,8 @@ autonym            = "Français"
 macro_region_id    = 3
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "public domain (PD, ebible.org/frasbl)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "pt"
 iso639_3           = "por"
@@ -153,8 +159,8 @@ autonym            = "Português"
 macro_region_id    = 1
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2018 Diego Santos, Mario Sérgio, e Marco Teles (CC-BY-3.0, ebible.org/porbr2018)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ru"
 iso639_3           = "rus"
@@ -174,8 +180,8 @@ autonym            = "Русский"
 macro_region_id    = 4
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "public domain (PD, ebible.org/rusfb)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "hi"
 iso639_3           = "hin"
@@ -190,8 +196,10 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 9
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Hindi Indian Revised Version Bible"
+copyright_notice   = "Copyright © 2017, 2018, 2019 Bridge Connectivity Solutions (CC-BY-SA-4.0, ebible.org/hin2017)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bn"
 iso639_3           = "ben"
@@ -206,12 +214,14 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 9
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Bengali Indian Revised Version Bible: ইন্ডিয়ান রিভাইজড ভার্সন (IRV) - বেঙ্গলী"
+copyright_notice   = "Copyright © 2018, 2019 Bridge Connectivity Solutions Pvt. Ltd. (CC-BY-SA-4.0, ebible.org/benirv)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ur"
 iso639_3           = "urd"
-ebible_id          = "urdgvu"
+ebible_id          = "urdoucv"
 source_provider    = "ebible"
 tier               = 1
 ot_books           = 39
@@ -222,8 +232,12 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 9
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Biblica Open Urdu Contemporary Version"
+publication_year   = 2024
+reading_register   = "contemporary"
+copyright_notice   = "Biblica® Open Urdu Contemporary Version™ Copyright © 1999, 2005, 2022, 2024 by Biblica, Inc. (CC BY-SA 4.0, ebible.org/urdoucv)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "fa"
 iso639_3           = "pes"
@@ -243,40 +257,48 @@ autonym            = "فارسی"
 macro_region_id    = 6
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/pesopcb)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "id"
 iso639_3           = "ind"
-ebible_id          = "indayt"
+ebible_id          = "ind"
 source_provider    = "ebible"
-tier               = 1
-ot_books           = 39
+tier               = 2
+ot_books           = 21
 nt_books           = 27
-expected_books     = 66
+expected_books     = 48
 script             = "Latn"
-spdx_license       = "PD"
+spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 11
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Alkitab Terjemahan Sederhana Indonesia (TSI)"
+publication_year   = 2021
+reading_register   = "contemporary"
+copyright_notice   = "Copyright © 2021 Yayasan Alkitab BahasaKita (Albata) & Pioneer Bible Translators International (CC BY-SA 4.0, ebible.org/ind)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "tr"
 iso639_3           = "tur"
-ebible_id          = "turytc"
+ebible_id          = "turobt"
 source_provider    = "ebible"
-tier               = 1
-ot_books           = 39
+tier               = 2
+ot_books           = 0
 nt_books           = 27
-expected_books     = 66
+expected_books     = 27
 script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 5
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Biblica Open Basic Turkish New Testament"
+publication_year   = 2023
+reading_register   = "contemporary"
+copyright_notice   = "Open Basic Turkish New Testament™ Copyright © 2023 Biblica, Inc., The Translation Trust, OM UK & Global Nomads (CC BY-SA 4.0, ebible.org/turobt)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "it"
 iso639_3           = "ita"
@@ -291,8 +313,10 @@ spdx_license       = "PD"
 macro_region_id    = 3
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/ita1927/copr.htm"
+translation_name   = "Italian Riveduta Bible"
+copyright_notice   = "public domain (PD, ebible.org/ita1927)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ja"
 iso639_3           = "jpn"
@@ -307,8 +331,10 @@ spdx_license       = "PD"
 macro_region_id    = 10
 entropy_class      = "ScriptioContinuaCjk"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/jpnm/copr.htm"
+translation_name   = "Japanese Freedom Bible"
+copyright_notice   = "public domain (PD, ebible.org/jpnm)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ko"
 iso639_3           = "kor"
@@ -323,8 +349,10 @@ spdx_license       = "PD"
 macro_region_id    = 10
 entropy_class      = "LogographicCjk"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/kor/copr.htm"
+translation_name   = "Korean Bible 1910"
+copyright_notice   = "public domain (PD, ebible.org/kor)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "sw"
 iso639_3           = "swh"
@@ -339,8 +367,10 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 8
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Swahili Unlocked Literal Bible"
+copyright_notice   = "Copyright © 2019 Door43 World Missions Community (CC-BY-SA-4.0, ebible.org/swhulb)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "de"
 iso639_3           = "deu"
@@ -360,8 +390,8 @@ autonym            = "Deutsch"
 macro_region_id    = 3
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1951 Genfer Bibelgeschellschaft (Geneva Bible Society) (CC-BY-4.0, ebible.org/deu1951)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "stp"
 iso639_3           = "stp"
@@ -376,8 +406,10 @@ spdx_license       = "CC-BY-4.0"
 macro_region_id    = 1
 entropy_class      = "UtoAztecanPolysyntheticVso"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by/4.0/"
+translation_name   = "O'dam Tepehuano (SIL 2016)"
+copyright_notice   = "SIL International / Liga Bíblica O'dam Tepehuano del Sureste (CC BY 4.0)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "arp"
 iso639_3           = "arp"
@@ -392,8 +424,10 @@ spdx_license       = "PD"
 macro_region_id    = 2
 entropy_class      = "AlgonquianPolysynthetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/arp/copr.htm"
+translation_name   = "Arapaho Luke"
+copyright_notice   = "public domain (PD, ebible.org/arp)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bre"
 iso639_3           = "bre"
@@ -408,8 +442,10 @@ spdx_license       = "PD"
 macro_region_id    = 3
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/breBRG/copr.htm"
+translation_name   = "Breton Gospels"
+copyright_notice   = "public domain (PD, ebible.org/breBRG)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "cha"
 iso639_3           = "cha"
@@ -424,8 +460,10 @@ spdx_license       = "PD"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/cha/copr.htm"
+translation_name   = "Chamorro Gospels, Acts, and Psalms"
+copyright_notice   = "public domain (PD, ebible.org/cha)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ceb"
 iso639_3           = "ceb"
@@ -440,7 +478,11 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 11
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Cebuano Bible"
+copyright_notice   = "Copyright © 2019 Door43 World Missions Community (CC-BY-SA-4.0, ebible.org/cebulb)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "nld"
 iso639_3           = "nld"
@@ -455,7 +497,11 @@ spdx_license       = "PD"
 macro_region_id    = 3
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/nld/copr.htm"
+translation_name   = "Dutch Bible 1917"
+copyright_notice   = "public domain (PD, ebible.org/nld)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "ron"
 iso639_3           = "ron"
@@ -476,7 +522,6 @@ macro_region_id    = 4
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
 status             = "archaic_hold"
-
 [[corpus]]
 lang_code          = "tgl"
 iso639_3           = "tgl"
@@ -491,24 +536,30 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 11
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Tagalog Bible"
+copyright_notice   = "Copyright © 2018 Door43 World Missions Community (CC-BY-SA-4.0, ebible.org/tglulb)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "vie"
 iso639_3           = "vie"
-ebible_id          = "vie2011"
+ebible_id          = "vieovcb"
 source_provider    = "ebible"
 tier               = 1
 ot_books           = 39
 nt_books           = 27
 expected_books     = 66
 script             = "Latn"
-spdx_license       = "CC0-1.0"
+spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 11
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Biblica Open Vietnamese Contemporary Bible"
+publication_year   = 2015
+reading_register   = "contemporary"
+copyright_notice   = "Biblica® Open Vietnamese Contemporary Bible™ Copyright © 1982, 1987, 1994, 2005, 2015 by Biblica, Inc. (CC BY-SA 4.0, ebible.org/vieovcb)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "yor"
 iso639_3           = "yor"
@@ -528,8 +579,8 @@ autonym            = "Yorùbá"
 macro_region_id    = 8
 entropy_class      = "TonalIsolating"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2009, 2017 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/yor)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ces"
 iso639_3           = "ces"
@@ -549,8 +600,8 @@ autonym            = "Čeština"
 macro_region_id    = 4
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Biblica, Inc. (CC-BY-SA-4.0, fetch.bible)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "hat"
 iso639_3           = "hat"
@@ -565,8 +616,10 @@ spdx_license       = "PD"
 macro_region_id    = 1
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/hat/copr.htm"
+translation_name   = "Haitian Creole Bible 1985"
+copyright_notice   = "public domain (PD, ebible.org/hat)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "cek"
 iso639_3           = "cek"
@@ -581,8 +634,10 @@ spdx_license       = "PD"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/cekak/copr.htm"
+translation_name   = "Asang Khongca Bible"
+copyright_notice   = "public domain (PD, ebible.org/cekak)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "haw"
 iso639_3           = "haw"
@@ -597,8 +652,10 @@ spdx_license       = "PD"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/haw1868/copr.htm"
+translation_name   = "Hawaiian Bible 1868"
+copyright_notice   = "public domain (PD, ebible.org/haw1868)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "hlt"
 iso639_3           = "hlt"
@@ -613,8 +670,10 @@ spdx_license       = "PD"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/hlt/copr.htm"
+translation_name   = "Matupi Chin Standard Bible w/ Strongs"
+copyright_notice   = "public domain (PD, ebible.org/hlt)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ilo"
 iso639_3           = "ilo"
@@ -629,8 +688,10 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Ilocano Bible"
+copyright_notice   = "Copyright © 2019 Door43 World Missions Community (CC-BY-SA-4.0, ebible.org/iloulb)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "kos"
 iso639_3           = "kos"
@@ -645,8 +706,10 @@ spdx_license       = "PD"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/kos/copr.htm"
+translation_name   = "Kosraean Bible"
+copyright_notice   = "public domain (PD, ebible.org/kos)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mya"
 iso639_3           = "mya"
@@ -663,7 +726,10 @@ autonym            = "မြန်မာ"
 macro_region_id    = 12
 entropy_class      = "ScriptioContinuaCjk"
 versification_hint = "eng"
+translation_name   = "Burmese Common Language Bible"
+copyright_notice   = "public domain (PD, ebible.org/mya)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "npi"
 iso639_3           = "npi"
@@ -678,7 +744,11 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Nepali Bible"
+copyright_notice   = "Copyright © 2019 Door43 World Missions Community (CC-BY-SA-4.0, ebible.org/npiulb)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "srp"
 iso639_3           = "srp"
@@ -698,8 +768,8 @@ autonym            = "Српски"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2005, 2017 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/srponspc)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "tha"
 iso639_3           = "tha"
@@ -716,7 +786,10 @@ autonym            = "ไทย"
 macro_region_id    = 12
 entropy_class      = "ScriptioContinuaCjk"
 versification_hint = "eng"
+translation_name   = "Thai Freedom Bible"
+copyright_notice   = "public domain (PD, ebible.org/thafb)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "ton"
 iso639_3           = "ton"
@@ -731,8 +804,10 @@ spdx_license       = "PD"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/ton/copr.htm"
+translation_name   = "Revised West Version"
+copyright_notice   = "public domain (PD, ebible.org/ton)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ukr"
 iso639_3           = "ukr"
@@ -752,8 +827,8 @@ autonym            = "Українська"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "public domain (PD, ebible.org/ukrfb)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "hrv"
 iso639_3           = "hrv"
@@ -772,7 +847,10 @@ entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
 publication_year   = 2019
 reading_register   = "mid_century"
+translation_name   = "Croatian Bible"
+copyright_notice   = "public domain (PD, ebible.org/hrv)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "pon"
 iso639_3           = "pon"
@@ -787,8 +865,10 @@ spdx_license       = "PD"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/pon/copr.htm"
+translation_name   = "Pohnpeian NT & Psalms, old alphabet"
+copyright_notice   = "public domain (PD, ebible.org/pon)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "amo"
 iso639_3           = "amo"
@@ -803,8 +883,10 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Amo NT"
+copyright_notice   = "Copyright © 2020 Door43 World Missions Community (CC-BY-SA-4.0, ebible.org/amo)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "dov"
 iso639_3           = "dov"
@@ -819,8 +901,10 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Dombe NT"
+copyright_notice   = "Copyright © 2020 Door43 World Missions Community (CC-BY-SA-4.0, ebible.org/dov)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "hau"
 iso639_3           = "hau"
@@ -839,8 +923,8 @@ spdx_proof_url     = "https://ebible.org/hausa/copr.htm"
 translation_name   = "Biblica Open Hausa Contemporary Bible"
 publication_year   = 2020
 reading_register   = "contemporary"
+copyright_notice   = "Copyright © 2009, 2020 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/hausa)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "jid"
 iso639_3           = "jid"
@@ -857,7 +941,6 @@ entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
 status             = "quarantined"
 quarantine_reason  = "SLICE-PM-01: quarantined corpus outside 262 active packs parity"
-
 [[corpus]]
 lang_code          = "ndg"
 iso639_3           = "ndg"
@@ -868,12 +951,14 @@ ot_books           = 0
 nt_books           = 27
 expected_books     = 27
 script             = "Latn"
-spdx_license       = "CC-BY-SA-4.0"
+spdx_license       = "CC-BY-4.0"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by/4.0/"
+translation_name   = "Ndengereko NT"
+copyright_notice   = "Copyright © 2020 Door43 World Mission Community (CC-BY-4.0, ebible.org/ndg)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "reg"
 iso639_3           = "reg"
@@ -888,8 +973,10 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Kara NT"
+copyright_notice   = "Copyright © 2020 Door43 World Missions Community (CC-BY-SA-4.0, ebible.org/reg)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "sbk"
 iso639_3           = "sbk"
@@ -900,12 +987,14 @@ ot_books           = 0
 nt_books           = 27
 expected_books     = 27
 script             = "Latn"
-spdx_license       = "CC-BY-SA-4.0"
+spdx_license       = "CC-BY-4.0"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by/4.0/"
+translation_name   = "Safwa NT"
+copyright_notice   = "Copyright © 2020 Door43 Worldwide Mission Community (CC-BY-4.0, ebible.org/sbk)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "wbi"
 iso639_3           = "wbi"
@@ -920,8 +1009,10 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Vwanji NT"
+copyright_notice   = "Copyright © 2020 Door43 World Mission Community (CC-BY-SA-4.0, ebible.org/wbi)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bsj"
 iso639_3           = "bsj"
@@ -936,8 +1027,10 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "Bangwinji NT"
+copyright_notice   = "Copyright © 2020 Door43 Worldwide Mission Community (CC-BY-SA-4.0, ebible.org/bsj)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "nay"
 iso639_3           = "nay"
@@ -952,8 +1045,10 @@ spdx_license       = "PD"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/nay/copr.htm"
+translation_name   = "Ngarrindjeri Scriptures"
+copyright_notice   = "public domain (PD, ebible.org/nay)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "tsn"
 iso639_3           = "tsn"
@@ -972,8 +1067,8 @@ spdx_proof_url     = "https://ebible.org/tsn/copr.htm"
 translation_name   = "Biblica Open Lefoko: La Botshelo"
 publication_year   = 1993
 reading_register   = "contemporary"
+copyright_notice   = "Copyright © 1993 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/tsn)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ulk"
 iso639_3           = "ulk"
@@ -988,8 +1083,10 @@ spdx_license       = "PD"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/ulk1902/copr.htm"
+translation_name   = "Meriam Mir Bible"
+copyright_notice   = "public domain (PD, ebible.org/ulk1902)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "wro"
 iso639_3           = "wro"
@@ -1004,8 +1101,10 @@ spdx_license       = "PD"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/wro/copr.htm"
+translation_name   = "Worrorra Mark and Luke"
+copyright_notice   = "public domain (PD, ebible.org/wro)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bea"
 iso639_3           = "bea"
@@ -1020,8 +1119,10 @@ spdx_license       = "PD"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/bea/copr.htm"
+translation_name   = "Beaver Mark"
+copyright_notice   = "public domain (PD, ebible.org/bea)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "zh-Hant"
 iso639_3           = "cmn"
@@ -1041,8 +1142,8 @@ autonym            = "繁體中文"
 macro_region_id    = 12
 entropy_class      = "LogographicCjk"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1979,2005,2007,2012,2023 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/cmncbt)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bla"
 iso639_3           = "bla"
@@ -1060,6 +1161,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at MAT.26.63: P3 UAX#24 failure: foreign script codepoint U+04D0 ('Ӑ') detected in Latn corpus 'bla'"
+
 [[corpus]]
 lang_code          = "kky"
 iso639_3           = "kky"
@@ -1074,8 +1176,10 @@ spdx_license       = "PD"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://ebible.org/kky/copr.htm"
+translation_name   = "Gugu Yimidhirr Matthew Sample"
+copyright_notice   = "public domain (PD, ebible.org/kky)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "adn"
 iso639_3           = "adn"
@@ -1090,8 +1194,10 @@ spdx_license       = "CC-BY-SA-4.0"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
+translation_name   = "PB Adang Edisi Percobaan"
+copyright_notice   = "BAHTRAKU / Door43 Content Service (CC BY-SA 4.0, git.door43.org/bahtraku/PB-Adang-Edisi-Percobaan)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "asm"
 iso639_3           = "asm"
@@ -1111,8 +1217,8 @@ autonym            = "Assamese"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2017, 2018 Bridge Connectivity Solutions (CC-BY-SA-4.0, ebible.org/asmfb)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "beo"
 iso639_3           = "beo"
@@ -1122,7 +1228,7 @@ tier               = 1
 ot_books           = 39
 nt_books           = 27
 expected_books     = 66
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Bedamuni Bible"
@@ -1132,7 +1238,9 @@ autonym            = "Beami"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2000 Tom Hoey (CC-BY-SA-4.0, ebible.org/beo)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "ahr"
 iso639_3           = "ahr"
@@ -1152,8 +1260,8 @@ autonym            = "Ahirani"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 The Word for the World International and Ahirani Christi Iswari Mandli, Sakri, Dhule, Maharashtra (CC-BY-SA-4.0, ebible.org/ahr)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "alw"
 iso639_3           = "alw"
@@ -1173,8 +1281,8 @@ autonym            = "Alaba-K’abeena"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Word for the World International (CC-BY-SA-4.0, ebible.org/alw)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "asj"
 iso639_3           = "asj"
@@ -1194,8 +1302,8 @@ autonym            = "Sari"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/asj)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bdv"
 iso639_3           = "bdv"
@@ -1215,8 +1323,8 @@ autonym            = "Bodo Parja"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Word for the World International (CC-BY-4.0, ebible.org/bdv)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bfz"
 iso639_3           = "bfz"
@@ -1236,8 +1344,8 @@ autonym            = "Mahasu Pahari"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2021 The Love Fellowship (CC-BY-SA-4.0, ebible.org/bfz)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "asg"
 iso639_3           = "asg"
@@ -1247,7 +1355,7 @@ tier               = 3
 ot_books           = 31
 nt_books           = 0
 expected_books     = 31
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Cishingini Bible"
@@ -1257,8 +1365,8 @@ autonym            = "Cishingini"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 Language Development and Translation Initiative (LDTI) (CC-BY-SA-4.0, ebible.org/asg)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "abc"
 iso639_3           = "abc"
@@ -1278,8 +1386,8 @@ autonym            = "Ambala Ayta"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/abc)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "anh"
 iso639_3           = "anh"
@@ -1299,8 +1407,8 @@ autonym            = "Nend"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2003 Pioneer Bible Translators (CC-BY-SA-4.0, ebible.org/anh)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "aqk"
 iso639_3           = "aqk"
@@ -1320,8 +1428,8 @@ autonym            = "Aninka"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 Luke Initiative for Scripture Translation (CC-BY-SA-4.0, ebible.org/aqk)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ckb"
 iso639_3           = "ckb"
@@ -1331,7 +1439,7 @@ tier               = 1
 ot_books           = 39
 nt_books           = 27
 expected_books     = 66
-script             = "Arabic"
+script             = "Arab"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Kurdish Sorani Bible"
@@ -1341,8 +1449,8 @@ autonym            = "Central Kurdish"
 macro_region_id    = 12
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 anonymous (CC-BY-SA-4.0, ebible.org/ckb)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "cth"
 iso639_3           = "cth"
@@ -1352,7 +1460,7 @@ tier               = 1
 ot_books           = 39
 nt_books           = 27
 expected_books     = 66
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Thai Phum Bible"
@@ -1362,8 +1470,8 @@ autonym            = "Thaiphum Chin"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 Batupuei Christian Fellowship (CC-BY-SA-4.0, ebible.org/cth)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "dan"
 iso639_3           = "dan"
@@ -1384,7 +1492,6 @@ macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
 status             = "archaic_hold"
-
 [[corpus]]
 lang_code          = "dwr"
 iso639_3           = "dwr"
@@ -1394,7 +1501,7 @@ tier               = 1
 ot_books           = 39
 nt_books           = 27
 expected_books     = 66
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "The Holy Bible in the Dawuro language of Ethiopia, Latin script"
@@ -1404,8 +1511,8 @@ autonym            = "Dawro"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Word for the World International (CC-BY-SA-4.0, ebible.org/dwrl)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ewe"
 iso639_3           = "ewe"
@@ -1415,7 +1522,7 @@ tier               = 1
 ot_books           = 39
 nt_books           = 27
 expected_books     = 66
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Éwé Bible"
@@ -1425,8 +1532,8 @@ autonym            = "Ewe"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1988, 2006, 2020 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/ewe)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "guj"
 iso639_3           = "guj"
@@ -1446,8 +1553,8 @@ autonym            = "Gujarati"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2019 Bridge Connectivity Solutions (CC-BY-SA-4.0, ebible.org/guj2017)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "hil"
 iso639_3           = "hil"
@@ -1457,7 +1564,7 @@ tier               = 1
 ot_books           = 39
 nt_books           = 27
 expected_books     = 66
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Hiligaynon: Biblica® Libre Ang Pulong Sang Dios (Bible) for the Philippines"
@@ -1467,8 +1574,8 @@ autonym            = "Hiligaynon"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1996, 2006, 2011, 2022 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/hil)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "hne"
 iso639_3           = "hne"
@@ -1488,8 +1595,8 @@ autonym            = "Chhattisgarhi"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2012, 2016, 2021, 2024 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/hne)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ibo"
 iso639_3           = "ibo"
@@ -1509,8 +1616,8 @@ autonym            = "Igbo"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/ibo)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "kik"
 iso639_3           = "kik"
@@ -1530,8 +1637,8 @@ autonym            = "Kikuyu"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2013 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/kik)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "lin"
 iso639_3           = "lin"
@@ -1551,8 +1658,8 @@ autonym            = "Kinshasa Lingala"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/lin)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "lug"
 iso639_3           = "lug"
@@ -1572,8 +1679,8 @@ autonym            = "Ganda"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1984, 1986, 1993, 2014 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/lug)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "luo"
 iso639_3           = "luo"
@@ -1593,8 +1700,8 @@ autonym            = "Luo (Kenya and Tanzania)"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/luo)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mal"
 iso639_3           = "mal"
@@ -1604,7 +1711,7 @@ tier               = 1
 ot_books           = 39
 nt_books           = 27
 expected_books     = 66
-script             = "Malayalam"
+script             = "Mlym"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Malayalam Indian Revised Version Bible"
@@ -1614,7 +1721,9 @@ autonym            = "Malayalam"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2017, 2019 Bridge Communication Systems (CC-BY-SA-4.0, ebible.org/mal)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "mar"
 iso639_3           = "mar"
@@ -1634,8 +1743,8 @@ autonym            = "Marathi"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2017, 2019 Bridge Connectivity Solutions (CC-BY-SA-4.0, ebible.org/mar)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "nya"
 iso639_3           = "nya"
@@ -1655,8 +1764,8 @@ autonym            = "Nyanja"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2016, 2002 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/nya)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ory"
 iso639_3           = "ory"
@@ -1676,8 +1785,8 @@ autonym            = "Odia"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2017, 2019, 2021 Bridge Connectivity Solutions (CC-BY-SA-4.0, ebible.org/ory)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "pan"
 iso639_3           = "pan"
@@ -1687,7 +1796,7 @@ tier               = 1
 ot_books           = 39
 nt_books           = 27
 expected_books     = 66
-script             = "Gurmukhi"
+script             = "Guru"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Punjabi Indian Revised Version Bible"
@@ -1697,8 +1806,8 @@ autonym            = "Eastern Panjabi"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2017, 2019 Bridge Connectivity Solutions (CC-BY-SA-4.0, ebible.org/pan)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "sna"
 iso639_3           = "sna"
@@ -1718,8 +1827,8 @@ autonym            = "Shona"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2005, 2018 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/sna)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "tam"
 iso639_3           = "tam"
@@ -1729,7 +1838,7 @@ tier               = 1
 ot_books           = 39
 nt_books           = 27
 expected_books     = 66
-script             = "Tamil"
+script             = "Taml"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Tamil Indian Revised Version Bible"
@@ -1739,8 +1848,8 @@ autonym            = "Tamil"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2017, 2019 Bridge Connectivity Solutions (CC-BY-SA-4.0, ebible.org/tam2017)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "tel"
 iso639_3           = "tel"
@@ -1760,8 +1869,8 @@ autonym            = "Telugu"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2017, 2019 Bridge Connectivity Solutions (CC-BY-SA-4.0, ebible.org/tel2017)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "twi"
 iso639_3           = "twi"
@@ -1771,7 +1880,7 @@ tier               = 1
 ot_books           = 39
 nt_books           = 27
 expected_books     = 66
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Akuapem Twi Bible"
@@ -1781,8 +1890,8 @@ autonym            = "Twi"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1996, 2020 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/twi)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "uig"
 iso639_3           = "uig"
@@ -1792,7 +1901,7 @@ tier               = 1
 ot_books           = 39
 nt_books           = 27
 expected_books     = 66
-script             = "Latin"
+script             = "Arab"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Uyghur Bible (arabic script)"
@@ -1802,8 +1911,8 @@ autonym            = "Uighur"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2010 Mukeddes Kalam - Uyghur Bible Translation Committee (CC-BY-SA-4.0, ebible.org/uigara)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "dhn"
 iso639_3           = "dhn"
@@ -1823,8 +1932,8 @@ autonym            = "Dhanki"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Word for the World International and Dhankavi Mandli, Khargon, Raykhed, Nandurbar, Maharashtra 2025 (CC-BY-SA-4.0, ebible.org/dhn)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ena"
 iso639_3           = "ena"
@@ -1844,8 +1953,8 @@ autonym            = "Apali"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 Pioneer Bible Translators (CC-BY-SA-4.0, ebible.org/ena)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bgc"
 iso639_3           = "bgc"
@@ -1865,8 +1974,8 @@ autonym            = "Haryanvi"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2021 The Love Fellowship (CC-BY-SA-4.0, ebible.org/bgc)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bgg"
 iso639_3           = "bgg"
@@ -1876,7 +1985,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by/4.0/"
 translation_name   = "Bugun Bible"
@@ -1886,8 +1995,8 @@ autonym            = "Bugun"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 The Word for the World International (CC-BY-4.0, ebible.org/bgg)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bhd"
 iso639_3           = "bhd"
@@ -1897,7 +2006,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latin"
+script             = "Deva"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Bhadrawahi Bible"
@@ -1907,8 +2016,8 @@ autonym            = "Bhadrawahi"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Love Fellowship (CC-BY-SA-4.0, ebible.org/bhd)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bhi"
 iso639_3           = "bhi"
@@ -1918,7 +2027,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latin"
+script             = "Deva"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Bhilali: भगवानेन छाचला बुल (Bible)"
@@ -1928,8 +2037,8 @@ autonym            = "Bhilali"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Word for the World International (CC-BY-SA-4.0, ebible.org/bhi)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bht"
 iso639_3           = "bht"
@@ -1939,7 +2048,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latin"
+script             = "Deva"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Bhattiyali Bible"
@@ -1949,8 +2058,8 @@ autonym            = "Bhattiyali"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 The Love Fellowship (CC-BY-SA-4.0, ebible.org/bht)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bhu"
 iso639_3           = "bhu"
@@ -1960,7 +2069,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latin"
+script             = "Deva"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Bhumiya Bible"
@@ -1970,8 +2079,8 @@ autonym            = "Bhunjia"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © The Word for the World International (CC-BY-SA-4.0, ebible.org/bhu)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bkw"
 iso639_3           = "bkw"
@@ -1981,7 +2090,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Bekwel NT"
@@ -1991,8 +2100,8 @@ autonym            = "Bekwel"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/bkw)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bwo"
 iso639_3           = "bwo"
@@ -2012,8 +2121,8 @@ autonym            = "Boro (Ethiopia)"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2018 The Word for the World International (CC-BY-4.0, ebible.org/bwo)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "csy"
 iso639_3           = "csy"
@@ -2023,7 +2132,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Siyin Chin NT"
@@ -2033,8 +2142,8 @@ autonym            = "Siyin Chin"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 Siyin KJV Bible Team (CC-BY-SA-4.0, ebible.org/csy)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "cug"
 iso639_3           = "cug"
@@ -2054,8 +2163,8 @@ autonym            = "Chungmboko"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2021 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/cug)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "dao"
 iso639_3           = "dao"
@@ -2065,7 +2174,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by/4.0/"
 translation_name   = "Daai Chin NT"
@@ -2075,8 +2184,8 @@ autonym            = "Daai Chin"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2018 The Word for the World International (CC-BY-4.0, ebible.org/dao)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "dne"
 iso639_3           = "dne"
@@ -2086,7 +2195,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Ndendeule NT"
@@ -2096,8 +2205,8 @@ autonym            = "Ndendeule"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Word for the World International (CC-BY-SA-4.0, ebible.org/dne)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "dnv"
 iso639_3           = "dnv"
@@ -2107,7 +2216,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latin"
+script             = "Mymr"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Danu NT"
@@ -2117,8 +2226,8 @@ autonym            = "Danu"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © The Word for the World International (CC-BY-SA-4.0, ebible.org/dnv)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "dso"
 iso639_3           = "dso"
@@ -2138,8 +2247,8 @@ autonym            = "Desiya"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Word for the World International (CC-BY-4.0, ebible.org/dso)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ekk"
 iso639_3           = "ekk"
@@ -2159,8 +2268,8 @@ autonym            = "Standard Estonian"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/ekk)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "fin"
 iso639_3           = "fin"
@@ -2180,8 +2289,8 @@ autonym            = "Finnish"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1976 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/fin)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "hun"
 iso639_3           = "hun"
@@ -2201,8 +2310,8 @@ autonym            = "Hungarian"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2021 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/hun)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "kan"
 iso639_3           = "kan"
@@ -2222,8 +2331,8 @@ autonym            = "Kannada"
 macro_region_id    = 9
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1999, 2020, 2022 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/kanokcv)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mni"
 iso639_3           = "mni"
@@ -2243,8 +2352,8 @@ autonym            = "Manipuri"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 The Word for the World International (CC-BY-4.0, ebible.org/mni)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "nob"
 iso639_3           = "nob"
@@ -2264,8 +2373,8 @@ autonym            = "Norwegian Bokmål"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1978, 1988, 2005 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/noblb)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "pol"
 iso639_3           = "pol"
@@ -2285,8 +2394,8 @@ autonym            = "Polish"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1991, 2005, 2016 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/polsz)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "quc"
 iso639_3           = "quc"
@@ -2306,8 +2415,8 @@ autonym            = "K'iche'"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 Pioneer Bible Translators (CC-BY-4.0, ebible.org/quctt)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "slk"
 iso639_3           = "slk"
@@ -2327,8 +2436,8 @@ autonym            = "Slovak"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1993, 2023 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/slk)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "yao"
 iso639_3           = "yao"
@@ -2348,8 +2457,8 @@ autonym            = "Yao"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2018 The Word for the World International (CC-BY-4.0, ebible.org/yao)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "eka"
 iso639_3           = "eka"
@@ -2359,7 +2468,7 @@ tier               = 3
 ot_books           = 13
 nt_books           = 26
 expected_books     = 39
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Ekajuk Bible"
@@ -2369,8 +2478,8 @@ autonym            = "Ekajuk"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Luke Initiative for Scripture Translation and The Seed Company (CC-BY-SA-4.0, ebible.org/eka)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bsw"
 iso639_3           = "bsw"
@@ -2390,7 +2499,9 @@ autonym            = "Baiso"
 macro_region_id    = 7
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © The Word for the World International (CC-BY-SA-4.0, ebible.org/bswl)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "bsp"
 iso639_3           = "bsp"
@@ -2400,7 +2511,7 @@ tier               = 3
 ot_books           = 7
 nt_books           = 8
 expected_books     = 15
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Baga Sitemu Bible Portions"
@@ -2410,8 +2521,8 @@ autonym            = "Baga Sitemu"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2015 Pioneer Bible Translators (CC-BY-SA-4.0, ebible.org/bsp)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "cdz"
 iso639_3           = "cdz"
@@ -2434,6 +2545,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at LUK.1.53: P3 UAX#24 failure: Latin character U+006B ('k') leaked in non-Latn corpus 'cdz'"
+
 [[corpus]]
 lang_code          = "bou"
 iso639_3           = "bou"
@@ -2453,8 +2565,8 @@ autonym            = "Bondei"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Word for the World International and Bondei Language translation (CC-BY-SA-4.0, ebible.org/bou)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bvw"
 iso639_3           = "bvw"
@@ -2464,7 +2576,7 @@ tier               = 3
 ot_books           = 0
 nt_books           = 3
 expected_books     = 3
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Boga NT"
@@ -2474,8 +2586,8 @@ autonym            = "Boga"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 The Seed Company in collaboration with Language Developecs and Bible Translators Association (CC-BY-SA-4.0, ebible.org/bvw)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bwc"
 iso639_3           = "bwc"
@@ -2485,7 +2597,7 @@ tier               = 3
 ot_books           = 0
 nt_books           = 3
 expected_books     = 3
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Bwile: Bwile Bible Translation (Bible)"
@@ -2495,8 +2607,8 @@ autonym            = "Bwile"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Word for the World International (CC-BY-SA-4.0, ebible.org/bwc)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "dji"
 iso639_3           = "dji"
@@ -2506,7 +2618,7 @@ tier               = 3
 ot_books           = 1
 nt_books           = 2
 expected_books     = 3
-script             = "Latin"
+script             = "Latn"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Djinang Bible Portions"
@@ -2516,8 +2628,8 @@ autonym            = "Djinang"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1977-2021 Wycliffe Bible Translators (CC-BY-SA-4.0, ebible.org/dji)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "lit"
 iso639_3           = "lit"
@@ -2537,7 +2649,9 @@ autonym            = "Lietuvių"
 macro_region_id    = 4
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1995 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/litb)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "bpx"
 iso639_3           = "bpx"
@@ -2557,8 +2671,8 @@ autonym            = "Palya Bareli"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Word for the World International and Yisu Por Bherho Karanya Paliya Mandli, Rajpur, Barwani, MP (CC-BY-4.0, ebible.org/bpx)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "buj"
 iso639_3           = "buj"
@@ -2578,8 +2692,8 @@ autonym            = "Basa-Gurmana"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Word for the World International and The Word for the World Nigeria (CC-BY-SA-4.0, ebible.org/buj)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "gax"
 iso639_3           = "gax"
@@ -2599,8 +2713,8 @@ autonym            = "Borana-Arsi-Guji Oromo"
 macro_region_id    = 12
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Word for the World International (CC-BY-SA-4.0, ebible.org/gax)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "gaz"
 iso639_3           = "gaz"
@@ -2620,8 +2734,8 @@ autonym            = "West Central Oromo"
 macro_region_id    = 12
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/gaz)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "gmv"
 iso639_3           = "gmv"
@@ -2644,6 +2758,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at GEN.1.1: P3 UAX#24 failure: cross-script codepoint U+E2FA ('') detected in 'gmv' (Ethi)"
+
 [[corpus]]
 lang_code          = "gof"
 iso639_3           = "gof"
@@ -2666,6 +2781,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at GEN.1.1: P3 UAX#24 failure: cross-script codepoint U+E2FD ('') detected in 'gof' (Ethi)"
+
 [[corpus]]
 lang_code          = "kbq"
 iso639_3           = "kbq"
@@ -2685,7 +2801,9 @@ autonym            = "Kamano"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 Tyndale Bible Translators (CC-BY-SA-4.0, ebible.org/kbq)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "mdy"
 iso639_3           = "mdy"
@@ -2705,8 +2823,8 @@ autonym            = "Male (Ethiopia)"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2008 The Word for the World International and The Bible Society of Ethiopia (CC-BY-SA-4.0, ebible.org/mdyeth)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mkw"
 iso639_3           = "mkw"
@@ -2726,8 +2844,8 @@ autonym            = "Kituba (Congo)"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/mkw)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "msy"
 iso639_3           = "msy"
@@ -2747,7 +2865,9 @@ autonym            = "Aruamu"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 Pioneer Bible Translators (CC-BY-SA-4.0, ebible.org/msy2020)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "nde"
 iso639_3           = "nde"
@@ -2767,8 +2887,8 @@ autonym            = "North Ndebele"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2003, 2006, 2022 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/nde)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "shr"
 iso639_3           = "shr"
@@ -2788,7 +2908,9 @@ autonym            = "Shi"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 BUKAVU Mashi and other Kivu Languages Bible (CC-BY-4.0, ebible.org/shr)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "tcz"
 iso639_3           = "tcz"
@@ -2808,7 +2930,9 @@ autonym            = "Thado Chin"
 macro_region_id    = 12
 entropy_class      = "TonalIsolating"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 Chongthu Bible Translation Team (CC BY-SA 4.0, ebible.org/tczchongthu)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "tdx"
 iso639_3           = "tdx"
@@ -2828,7 +2952,9 @@ autonym            = "Tandroy-Mahafaly Malagasy"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 Steve Lellelid (CC-BY-SA-4.0, ebible.org/tdx)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "vid"
 iso639_3           = "vid"
@@ -2848,8 +2974,8 @@ autonym            = "Vidunda"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2014 Pioneer Bible Translators (CC-BY-SA-4.0, ebible.org/vid)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "hoy"
 iso639_3           = "hoy"
@@ -2869,7 +2995,9 @@ autonym            = "Holiya"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Word for the World International (CC-BY-SA-4.0, ebible.org/hoy)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "lbm"
 iso639_3           = "lbm"
@@ -2879,7 +3007,7 @@ tier               = 2
 ot_books           = 10
 nt_books           = 27
 expected_books     = 37
-script             = "Latn"
+script             = "Deva"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Lodhi NT"
@@ -2889,8 +3017,8 @@ autonym            = "Lodhi"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020-2025 The Word for the World International (CC-BY-SA-4.0, ebible.org/lbm)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "hre"
 iso639_3           = "hre"
@@ -2910,8 +3038,8 @@ autonym            = "Hre"
 macro_region_id    = 12
 entropy_class      = "TonalIsolating"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Baq Thi (CC-BY-SA-4.0, ebible.org/hrebt)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "lga"
 iso639_3           = "lga"
@@ -2931,8 +3059,8 @@ autonym            = "Lungga"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Seed Company and Islands Bible Ministries (CC-BY-SA-4.0, ebible.org/lga)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "sav"
 iso639_3           = "sav"
@@ -2952,8 +3080,8 @@ autonym            = "Saafi-Saafi"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2019 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/sav)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "zaj"
 iso639_3           = "zaj"
@@ -2973,8 +3101,8 @@ autonym            = "Zaramo"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 Pioneer Bible Translators (CC-BY-SA-4.0, ebible.org/zajp)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "row"
 iso639_3           = "row"
@@ -2994,8 +3122,8 @@ autonym            = "Dela-Oenale"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2016 Unit Bahasa dan Budaya (CC-BY-SA-4.0, ebible.org/row)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "yom"
 iso639_3           = "yom"
@@ -3015,8 +3143,8 @@ autonym            = "Yombe"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2002 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/yom)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "gaq"
 iso639_3           = "gaq"
@@ -3026,7 +3154,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latn"
+script             = "Orya"
 spdx_license       = "CC-BY-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by/4.0/"
 translation_name   = "Gata Didayi NT"
@@ -3036,8 +3164,8 @@ autonym            = "Gata'"
 macro_region_id    = 12
 entropy_class      = "TonalIsolating"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Word for the World International (CC-BY-4.0, ebible.org/gaq)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "gbl"
 iso639_3           = "gbl"
@@ -3047,7 +3175,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latn"
+script             = "Gujr"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Gamit Bible"
@@ -3057,8 +3185,8 @@ autonym            = "Gamit"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 Beyond Translation (CC-BY-SA-4.0, ebible.org/gbl)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ghn"
 iso639_3           = "ghn"
@@ -3078,8 +3206,8 @@ autonym            = "Ghanongga"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Seed Company (CC-BY-SA-4.0, ebible.org/ghn)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "goj"
 iso639_3           = "goj"
@@ -3099,8 +3227,8 @@ autonym            = "Gowlan"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Word for the World International (CC-BY-SA-4.0, ebible.org/goj)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "gok"
 iso639_3           = "gok"
@@ -3123,6 +3251,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at JHN.2.24: P3 UAX#24 failure: Latin character U+006F ('o') leaked in non-Latn corpus 'gok'"
+
 [[corpus]]
 lang_code          = "gux"
 iso639_3           = "gux"
@@ -3142,8 +3271,8 @@ autonym            = "Gourmanchéma"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 Door 43 world-wide mission community (CC-BY-4.0, ebible.org/gux)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "gyl"
 iso639_3           = "gyl"
@@ -3166,6 +3295,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at MAT.1.18: P3 UAX#24 failure: cross-script codepoint U+13BA ('Ꮊ') detected in 'gyl' (Ethi)"
+
 [[corpus]]
 lang_code          = "hlb"
 iso639_3           = "hlb"
@@ -3185,8 +3315,8 @@ autonym            = "Halbi"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 The Word for the World International and Mehra Bhasha Samiti, Betul, (M.P.) (CC-BY-SA-4.0, ebible.org/hlb)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "hwo"
 iso639_3           = "hwo"
@@ -3206,8 +3336,8 @@ autonym            = "Hwana"
 macro_region_id    = 12
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 The Seed Company in collaboration with Language Developers and Bible Translators Association (CC-BY-SA-4.0, ebible.org/hwo)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ikz"
 iso639_3           = "ikz"
@@ -3227,8 +3357,8 @@ autonym            = "Ikizu"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/ikz)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "isn"
 iso639_3           = "isn"
@@ -3248,8 +3378,8 @@ autonym            = "Isanzu"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 Door 43 International Mission Community (CC-BY-SA-4.0, ebible.org/isn)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "iyx"
 iso639_3           = "iyx"
@@ -3269,8 +3399,8 @@ autonym            = "Yaka (Congo)"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/iyx)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "jni"
 iso639_3           = "jni"
@@ -3290,8 +3420,8 @@ autonym            = "Janji"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 Door 43 International Mission Community (CC-BY-SA-4.0, ebible.org/jni)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "jnj"
 iso639_3           = "jnj"
@@ -3314,6 +3444,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at MAT.8.3: P3 UAX#24 failure: cross-script codepoint U+E318 ('') detected in 'jnj' (Ethi)"
+
 [[corpus]]
 lang_code          = "juy"
 iso639_3           = "juy"
@@ -3336,6 +3467,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P2/P3 family bounds [1.5,9.5] TonalIsolating at MAT.1.12: density 9.87"
+
 [[corpus]]
 lang_code          = "kdc"
 iso639_3           = "kdc"
@@ -3355,8 +3487,8 @@ autonym            = "Kutu"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2014 Pioneer Bible Translators and The Word for the World (CC-BY-SA-4.0, ebible.org/kdc2014)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "kff"
 iso639_3           = "kff"
@@ -3366,7 +3498,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latn"
+script             = "Orya"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Koya NT"
@@ -3376,8 +3508,8 @@ autonym            = "Koya"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Word for the World International and Koya Translation Samithi, Malkangiri, Odisha (CC-BY-SA-4.0, ebible.org/kff)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "kiz"
 iso639_3           = "kiz"
@@ -3397,8 +3529,8 @@ autonym            = "Kisi"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 Door 43 International Mission Community (CC-BY-SA-4.0, ebible.org/kiz)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "klg"
 iso639_3           = "klg"
@@ -3418,8 +3550,8 @@ autonym            = "Tagakaulo"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/klg)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "lag"
 iso639_3           = "lag"
@@ -3439,8 +3571,8 @@ autonym            = "Langi"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/lag)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ldb"
 iso639_3           = "ldb"
@@ -3460,8 +3592,8 @@ autonym            = "Dũya"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/ldb)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "lyn"
 iso639_3           = "lyn"
@@ -3481,8 +3613,8 @@ autonym            = "Luyana"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Word for the World International (CC-BY-SA-4.0, ebible.org/lyn)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mfx"
 iso639_3           = "mfx"
@@ -3505,6 +3637,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at MAT.1.1: P3 UAX#24 failure: cross-script codepoint U+E235 ('') detected in 'mfx' (Ethi)"
+
 [[corpus]]
 lang_code          = "mgh"
 iso639_3           = "mgh"
@@ -3524,8 +3657,8 @@ autonym            = "Makhuwa-Meetto"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2015 The Word for the World International (CC-BY-SA-4.0, ebible.org/mgh2016)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mgv"
 iso639_3           = "mgv"
@@ -3545,8 +3678,8 @@ autonym            = "Matengo"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Word for the World International (CC-BY-SA-4.0, ebible.org/mgv)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mpa"
 iso639_3           = "mpa"
@@ -3566,8 +3699,8 @@ autonym            = "Mpoto"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Word for the World International (CC-BY-SA-4.0, ebible.org/mpa)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mwe"
 iso639_3           = "mwe"
@@ -3587,8 +3720,8 @@ autonym            = "Mwera (Chimwera)"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 Pioneer Bible Translators and The Word for the World International (CC-BY-SA-4.0, ebible.org/mwe)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "nag"
 iso639_3           = "nag"
@@ -3608,8 +3741,8 @@ autonym            = "Naga Pidgin"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2019 Bridge Connectivity Solutions (CC-BY-SA-4.0, ebible.org/nag)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ncr"
 iso639_3           = "ncr"
@@ -3632,6 +3765,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 family-calibrated density 2.14 outside [2.2, 18.0] for 'ncr' (AgglutinativeBantuTurkic)"
+
 [[corpus]]
 lang_code          = "nit"
 iso639_3           = "nit"
@@ -3651,8 +3785,8 @@ autonym            = "Southeastern Kolami"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Word for the World International (CC-BY-SA-4.0, ebible.org/nit)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "nww"
 iso639_3           = "nww"
@@ -3672,8 +3806,8 @@ autonym            = "Ndwewe"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Word for the World International (CC-BY-SA-4.0, ebible.org/nww)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "oyd"
 iso639_3           = "oyd"
@@ -3696,6 +3830,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at MAT.1.1: P3 UAX#24 failure: cross-script codepoint U+13B9 ('Ꮉ') detected in 'oyd' (Ethi)"
+
 [[corpus]]
 lang_code          = "poy"
 iso639_3           = "poy"
@@ -3715,8 +3850,8 @@ autonym            = "Pogolo"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2014 Pioneer Bible Translators (CC-BY-SA-4.0, ebible.org/poy)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "rki"
 iso639_3           = "rki"
@@ -3739,6 +3874,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 family-calibrated density 18.20 outside [2.2, 18.0] for 'rki' (AgglutinativeBantuTurkic)"
+
 [[corpus]]
 lang_code          = "rmn"
 iso639_3           = "rmn"
@@ -3758,8 +3894,8 @@ autonym            = "Balkan Romani"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Word for the World International (CC-BY-SA-4.0, ebible.org/rmna)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "san"
 iso639_3           = "san"
@@ -3782,6 +3918,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at MAT.2.2: P3 UAX#24 failure: cross-script codepoint U+093E ('ा') detected in 'san' (Beng)"
+
 [[corpus]]
 lang_code          = "sbs"
 iso639_3           = "sbs"
@@ -3801,8 +3938,8 @@ autonym            = "Subiya"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 Door 43 International Mission Community (CC-BY-4.0, ebible.org/sbs)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "sby"
 iso639_3           = "sby"
@@ -3822,8 +3959,8 @@ autonym            = "Soli"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2018 The Word for the World International (CC-BY-4.0, ebible.org/sby)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "sce"
 iso639_3           = "sce"
@@ -3843,8 +3980,8 @@ autonym            = "Dongxiang"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020-2024 River Street Publishing (CC-BY-SA-4.0, ebible.org/sce)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "sch"
 iso639_3           = "sch"
@@ -3864,8 +4001,8 @@ autonym            = "Sakachep"
 macro_region_id    = 12
 entropy_class      = "TonalIsolating"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2017 The Word for the World International (CC-BY-4.0, ebible.org/sch)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "sle"
 iso639_3           = "sle"
@@ -3888,6 +4025,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at MAT.3.11: P3 UAX#24 failure: Latin character U+0078 ('x') leaked in non-Latn corpus 'sle'"
+
 [[corpus]]
 lang_code          = "taw"
 iso639_3           = "taw"
@@ -3907,8 +4045,8 @@ autonym            = "Tai"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2013 Pioneer Bible Translators (CC-BY-SA-4.0, ebible.org/taw)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "tgj"
 iso639_3           = "tgj"
@@ -3928,8 +4066,8 @@ autonym            = "Tagin"
 macro_region_id    = 12
 entropy_class      = "TonalIsolating"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2018 The Word for the World International NECTAR (CC-BY-4.0, ebible.org/tgj)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "thr"
 iso639_3           = "thr"
@@ -3949,8 +4087,8 @@ autonym            = "Rana Tharu"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Word for the World International and Rana Tharu Translation Samithi, Khatima, UttraKhanda, India. (CC-BY-SA-4.0, ebible.org/thr)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "tvn"
 iso639_3           = "tvn"
@@ -3973,6 +4111,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 family-calibrated density 18.50 outside [2.2, 18.0] for 'tvn' (AgglutinativeBantuTurkic)"
+
 [[corpus]]
 lang_code          = "tvt"
 iso639_3           = "tvt"
@@ -3992,8 +4131,8 @@ autonym            = "Tutsa Naga"
 macro_region_id    = 12
 entropy_class      = "TonalIsolating"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2018 The Word for the World International (CC-BY-4.0, ebible.org/tvt)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "tyx"
 iso639_3           = "tyx"
@@ -4013,8 +4152,8 @@ autonym            = "Teke-Tyee"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/tyx)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "unx"
 iso639_3           = "unx"
@@ -4024,7 +4163,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latn"
+script             = "Orya"
 spdx_license       = "CC-BY-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by/4.0/"
 translation_name   = "Munda NT"
@@ -4034,8 +4173,8 @@ autonym            = "Munda"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Word for the World International (CC-BY-4.0, ebible.org/unx)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "utr"
 iso639_3           = "utr"
@@ -4055,8 +4194,8 @@ autonym            = "Etulo"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Initiative for the Translation and Development of African Languages (CC-BY-SA-4.0, ebible.org/utr)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "vaa"
 iso639_3           = "vaa"
@@ -4066,7 +4205,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latn"
+script             = "Knda"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Vaagri Booli NT"
@@ -4076,8 +4215,8 @@ autonym            = "Vaagri Booli"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 The Word for the World International (CC-BY-SA-4.0, ebible.org/vaa)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "vgr"
 iso639_3           = "vgr"
@@ -4100,6 +4239,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at LUK.7.40: P3 UAX#24 failure: Latin character U+0073 ('s') leaked in non-Latn corpus 'vgr'"
+
 [[corpus]]
 lang_code          = "xnj"
 iso639_3           = "xnj"
@@ -4119,8 +4259,8 @@ autonym            = "Tanzanian Ngoni"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Word for the World International (CC-BY-4.0, ebible.org/xnj)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ydd"
 iso639_3           = "ydd"
@@ -4130,7 +4270,7 @@ tier               = 2
 ot_books           = 0
 nt_books           = 27
 expected_books     = 27
-script             = "Latn"
+script             = "Hebr"
 spdx_license       = "CC-BY-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by/4.0/"
 translation_name   = "Eastern Yiddish NT"
@@ -4140,8 +4280,8 @@ autonym            = "Eastern Yiddish"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 Artists for Israel International (CC-BY-4.0, ebible.org/ydd)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "yns"
 iso639_3           = "yns"
@@ -4164,6 +4304,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at ACT.10.1: P3 UAX#24 failure: foreign script codepoint U+0511 ('ԑ') detected in Latn corpus 'yns'"
+
 [[corpus]]
 lang_code          = "zak"
 iso639_3           = "zak"
@@ -4183,8 +4324,8 @@ autonym            = "Zanaki"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/zak)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "zin"
 iso639_3           = "zin"
@@ -4204,8 +4345,8 @@ autonym            = "Zinza"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/zin)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ztp"
 iso639_3           = "ztp"
@@ -4225,8 +4366,8 @@ autonym            = "Loxicha Zapotec"
 macro_region_id    = 12
 entropy_class      = "UtoAztecanPolysyntheticVso"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/ztp)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mbu"
 iso639_3           = "mbu"
@@ -4246,8 +4387,8 @@ autonym            = "Mbula-Bwazza"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 The Seed Company (CC-BY-SA-4.0, ebible.org/mbu)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "yer"
 iso639_3           = "yer"
@@ -4267,8 +4408,8 @@ autonym            = "Tarok"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Luke Initiative for Scripture Translation (CC-BY-SA-4.0, ebible.org/yer)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "wlo"
 iso639_3           = "wlo"
@@ -4288,8 +4429,8 @@ autonym            = "Wolio"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/wlo)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "kfc"
 iso639_3           = "kfc"
@@ -4299,7 +4440,7 @@ tier               = 3
 ot_books           = 0
 nt_books           = 26
 expected_books     = 26
-script             = "Latn"
+script             = "Orya"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "The New Testament in the Konda Porja Language of India. Konda-Dora: ମାପୁରୁଦି ସତ୍‌ ବାକ୍ୟ (Bible)"
@@ -4309,8 +4450,8 @@ autonym            = "Konda-Dora"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Word for the World International and Konda Porja Translation Samithi, Dasamanthpur, Odisha (CC-BY-SA-4.0, ebible.org/kfcp)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "kxv"
 iso639_3           = "kxv"
@@ -4320,7 +4461,7 @@ tier               = 3
 ot_books           = 0
 nt_books           = 26
 expected_books     = 26
-script             = "Latn"
+script             = "Orya"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "The New Testament in the Kuvi language of India: ପୁଃନି ମେ଼ରା (Bible)"
@@ -4330,8 +4471,8 @@ autonym            = "Kuvi"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Word for the World International (CC-BY-SA-4.0, ebible.org/kxv)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "zga"
 iso639_3           = "zga"
@@ -4351,8 +4492,8 @@ autonym            = "Kinga"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 Door 43 International Mission Community (CC-BY-4.0, ebible.org/zgam)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "peg"
 iso639_3           = "peg"
@@ -4362,7 +4503,7 @@ tier               = 3
 ot_books           = 0
 nt_books           = 25
 expected_books     = 25
-script             = "Latn"
+script             = "Orya"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Pengo NT"
@@ -4372,8 +4513,8 @@ autonym            = "Pengo"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2020 The Word for the World International (CC-BY-SA-4.0, ebible.org/peg)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mfm"
 iso639_3           = "mfm"
@@ -4393,8 +4534,8 @@ autonym            = "Marghi South"
 macro_region_id    = 12
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Seed Company (CC-BY-SA-4.0, ebible.org/mfm)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "yaf"
 iso639_3           = "yaf"
@@ -4414,8 +4555,8 @@ autonym            = "Yaka (Democratic Republic of Congo)"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 The Seed Company in coordination with Forum Communautaire des Traducteurs de la Bible et Alphabétisation (CC-BY-SA-4.0, ebible.org/yaf)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "lth"
 iso639_3           = "lth"
@@ -4435,8 +4576,8 @@ autonym            = "Thur"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Wycliffe Bible Translators, Inc. and SIL Uganda (CC-BY-SA-4.0, ebible.org/lth)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "msc"
 iso639_3           = "msc"
@@ -4459,6 +4600,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P2/P3 family bounds [2.2,18.0] AgglutinativeBantuTurkic at GEN.44.21: density 2.05"
+
 [[corpus]]
 lang_code          = "rei"
 iso639_3           = "rei"
@@ -4468,7 +4610,7 @@ tier               = 3
 ot_books           = 0
 nt_books           = 19
 expected_books     = 19
-script             = "Latn"
+script             = "Telu"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Reli Bible"
@@ -4478,8 +4620,8 @@ autonym            = "Reli"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 The Word for the World International and Relli Translation Samiti, Vishagapatanam, Andra Pradesh (CC-BY-SA-4.0, ebible.org/rei)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "sur"
 iso639_3           = "sur"
@@ -4499,8 +4641,8 @@ autonym            = "Mwaghavul"
 macro_region_id    = 12
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Initiative for the Translation and Development of African Languages and The Seed Company (CC-BY-SA-4.0, ebible.org/sur)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "nkn"
 iso639_3           = "nkn"
@@ -4520,8 +4662,8 @@ autonym            = "Nkangala"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Word for the World International (CC-BY-SA-4.0, ebible.org/nkn)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "omb"
 iso639_3           = "omb"
@@ -4541,8 +4683,8 @@ autonym            = "East Ambae"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 Pioneer Bible Translators (CC-BY-SA-4.0, ebible.org/omb)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mgj"
 iso639_3           = "mgj"
@@ -4562,8 +4704,8 @@ autonym            = "Abureni"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 Luke Initiative for Scripture Translationand The Seed Company (CC-BY-SA-4.0, ebible.org/mgj)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "plj"
 iso639_3           = "plj"
@@ -4583,8 +4725,8 @@ autonym            = "Polci"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 Seed Company in collaboration with Language Developers and Bible Translators Association (CC-BY-SA-4.0, ebible.org/plj)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "gel"
 iso639_3           = "gel"
@@ -4604,8 +4746,8 @@ autonym            = "ut-Ma'in"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/gel)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "six"
 iso639_3           = "six"
@@ -4625,8 +4767,8 @@ autonym            = "Sumau"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Pioneer Bible Translators (CC-BY-SA-4.0, ebible.org/six)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "tap"
 iso639_3           = "tap"
@@ -4646,8 +4788,8 @@ autonym            = "Taabwa"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 The Word for the World International (CC-BY-SA-4.0, ebible.org/tap)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "gyz"
 iso639_3           = "gyz"
@@ -4667,8 +4809,8 @@ autonym            = "Gyaazi"
 macro_region_id    = 12
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 The Seed Company in collaboration with Language Developers and Bible Translators Association (CC-BY-SA-4.0, ebible.org/gyz)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "wja"
 iso639_3           = "wja"
@@ -4688,8 +4830,8 @@ autonym            = "Waja"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Seed Company in collaboration with Language Developers and Bible Translators Association (CC-BY-SA-4.0, ebible.org/wja)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mfo"
 iso639_3           = "mfo"
@@ -4709,8 +4851,8 @@ autonym            = "Mbe"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Seed Company (CC-BY-SA-4.0, ebible.org/mfo)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "rup"
 iso639_3           = "rup"
@@ -4730,8 +4872,8 @@ autonym            = "Macedo-Romanian"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Word for the World International (CC-BY-SA-4.0, ebible.org/rup)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "wbq"
 iso639_3           = "wbq"
@@ -4741,7 +4883,7 @@ tier               = 3
 ot_books           = 0
 nt_books           = 10
 expected_books     = 10
-script             = "Latn"
+script             = "Deva"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Waddar Bible"
@@ -4751,8 +4893,8 @@ autonym            = "Waddar"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Bridge Connectivity Solutions Pvt. Ltd. (CC-BY-SA-4.0, ebible.org/wbq)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "rhg"
 iso639_3           = "rhg"
@@ -4772,8 +4914,8 @@ autonym            = "Rohingya"
 macro_region_id    = 9
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Word for the World International and Rohingya East Asia Translation (CC-BY-SA-4.0, ebible.org/rhgc)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "glw"
 iso639_3           = "glw"
@@ -4793,8 +4935,8 @@ autonym            = "Glavda"
 macro_region_id    = 12
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Luke Initiative for Scripture Translation (CC-BY-SA-4.0, ebible.org/glwl)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "krh"
 iso639_3           = "krh"
@@ -4817,6 +4959,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at HEB.1.2: P3 UAX#24 failure: foreign script codepoint U+1429 ('ᐩ') detected in Latn corpus 'krh'"
+
 [[corpus]]
 lang_code          = "nce"
 iso639_3           = "nce"
@@ -4836,8 +4979,8 @@ autonym            = "Yale"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/nce)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "pwr"
 iso639_3           = "pwr"
@@ -4847,7 +4990,7 @@ tier               = 3
 ot_books           = 0
 nt_books           = 7
 expected_books     = 7
-script             = "Latn"
+script             = "Deva"
 spdx_license       = "CC-BY-SA-4.0"
 spdx_proof_url     = "https://creativecommons.org/licenses/by-sa/4.0/"
 translation_name   = "Powari NT"
@@ -4857,8 +5000,8 @@ autonym            = "Powari"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 The Word for the World International (CC-BY-SA-4.0, ebible.org/pwr)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "tbx"
 iso639_3           = "tbx"
@@ -4878,8 +5021,8 @@ autonym            = "Kapin"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/tbx)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "tsw"
 iso639_3           = "tsw"
@@ -4899,8 +5042,8 @@ autonym            = "Tsishingini"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 ©️2025 Language Development and Translation Initiative (LDTI) and The Seed Company (CC-BY-SA-4.0, ebible.org/tsw)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "kdl"
 iso639_3           = "kdl"
@@ -4920,8 +5063,8 @@ autonym            = "Tsikimba"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 Language Development and Translation Initiative (LDTI) and The Seed Company (CC-BY-SA-4.0, ebible.org/kdl)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "pga"
 iso639_3           = "pga"
@@ -4941,8 +5084,8 @@ autonym            = "Sudanese Creole Arabic"
 macro_region_id    = 12
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © Pioneer Bible Translators (CC-BY-SA-4.0, ebible.org/pga)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "rmy"
 iso639_3           = "rmy"
@@ -4962,8 +5105,8 @@ autonym            = "Vlax Romani"
 macro_region_id    = 4
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2018 The Word for the World International (CC-BY-SA-4.0, ebible.org/rmyGurbet)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "idc"
 iso639_3           = "idc"
@@ -4983,8 +5126,8 @@ autonym            = "Idon"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Seed Company (CC-BY-SA-4.0, ebible.org/idc)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "stw"
 iso639_3           = "stw"
@@ -5004,8 +5147,8 @@ autonym            = "Satawalese"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Wycliffe Bible Translators, Inc. (CC-BY-SA-4.0, ebible.org/stw)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "thd"
 iso639_3           = "thd"
@@ -5025,8 +5168,8 @@ autonym            = "Kuuk Thaayorre"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1975, 1983, 1990 Rev. Dr. Allen Harry Hall and Jollen Press (CC-BY-4.0, ebible.org/thd)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "puu"
 iso639_3           = "puu"
@@ -5046,8 +5189,8 @@ autonym            = "Punu"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Seed Company (CC-BY-SA-4.0, ebible.org/puu)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ymp"
 iso639_3           = "ymp"
@@ -5067,8 +5210,8 @@ autonym            = "Yamap"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 SIL Papua New Guinea (CC-BY-SA-4.0, ebible.org/ymp)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "zbu"
 iso639_3           = "zbu"
@@ -5088,8 +5231,8 @@ autonym            = "Bu (Zaranda)"
 macro_region_id    = 12
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Seed Company in collaboration with Language Developers and Bible Translators Association (CC-BY-SA-4.0, ebible.org/zbu)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "gdf"
 iso639_3           = "gdf"
@@ -5109,8 +5252,8 @@ autonym            = "Guduf-Gava"
 macro_region_id    = 12
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Seed Company (CC-BY-SA-4.0, ebible.org/gdf)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "hav"
 iso639_3           = "hav"
@@ -5130,8 +5273,8 @@ autonym            = "Havu"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Seed Company (CC-BY-SA-4.0, ebible.org/hav)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "hru"
 iso639_3           = "hru"
@@ -5151,8 +5294,8 @@ autonym            = "Hruso"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Bridge Connectivity Solutions Pvt. Ltd. (CC-BY-SA-4.0, ebible.org/hru)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "jum"
 iso639_3           = "jum"
@@ -5172,8 +5315,8 @@ autonym            = "Jumjum"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2023 Pioneer Bible Translators (CC-BY-SA-4.0, ebible.org/jum)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "tcn"
 iso639_3           = "tcn"
@@ -5196,6 +5339,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at ACT.24.24: P3 UAX#24 failure: Latin character U+006C ('l') leaked in non-Latn corpus 'tcn'"
+
 [[corpus]]
 lang_code          = "xsn"
 iso639_3           = "xsn"
@@ -5215,8 +5359,8 @@ autonym            = "Sanga (Nigeria)"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 Luke Initiative for Scripture Translation (CC-BY-SA-4.0, ebible.org/xsn)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "cfm"
 iso639_3           = "cfm"
@@ -5236,8 +5380,8 @@ autonym            = "Falam Chin"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Word for the World International (CC-BY-SA-4.0, ebible.org/cfm)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "isl"
 iso639_3           = "isl"
@@ -5257,8 +5401,8 @@ autonym            = "Icelandic"
 macro_region_id    = 3
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1979, 1995 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/isl)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "khj"
 iso639_3           = "khj"
@@ -5278,8 +5422,8 @@ autonym            = "Kuturmi"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 Luke Initiative for Scripture Translation and The Seed Company (CC-BY-SA-4.0, ebible.org/khj)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "kqa"
 iso639_3           = "kqa"
@@ -5299,8 +5443,8 @@ autonym            = "Mum"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2017 Pioneer Bible Translators (CC-BY-SA-4.0, ebible.org/kqa)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mey"
 iso639_3           = "mey"
@@ -5320,8 +5464,8 @@ autonym            = "Hassaniyya"
 macro_region_id    = 12
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 Pioneer Bible Translators (CC-BY-SA-4.0, ebible.org/mey)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mzq"
 iso639_3           = "mzq"
@@ -5341,8 +5485,8 @@ autonym            = "Mori Atas"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 The Seed Company (CC-BY-SA-4.0, ebible.org/mzq)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "njd"
 iso639_3           = "njd"
@@ -5362,8 +5506,8 @@ autonym            = "Ndonde Hamba"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2024 The Word for the World International (CC-BY-SA-4.0, ebible.org/njd)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "pdo"
 iso639_3           = "pdo"
@@ -5383,8 +5527,8 @@ autonym            = "Padoe"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2025 Yayasan Kartidaya Sahabat Indonesia and The Seed Company (CC-BY-SA-4.0, ebible.org/pdo)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "pll"
 iso639_3           = "pll"
@@ -5407,6 +5551,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 family-calibrated density 10.00 outside [1.5, 9.5] for 'pll' (TonalIsolating)"
+
 [[corpus]]
 lang_code          = "pub"
 iso639_3           = "pub"
@@ -5426,8 +5571,8 @@ autonym            = "Purum"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2022 The Word for the World International and North East Centre for Training and Research (CC-BY-SA-4.0, ebible.org/pub)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "yij"
 iso639_3           = "yij"
@@ -5447,8 +5592,8 @@ autonym            = "Yindjibarndi"
 macro_region_id    = 12
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 1983 Wycliffe Bible Translators (CC-BY-4.0, ebible.org/yij)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "run"
 iso639_3           = "run"
@@ -5468,8 +5613,8 @@ autonym            = "Ikirundi"
 macro_region_id    = 8
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Biblica, Inc. (CC-BY-SA-4.0, fetch.bible)"
 status             = "active"
-
 
 
 [[corpus]]
@@ -5491,8 +5636,8 @@ autonym            = "ພາສາລາວ"
 macro_region_id    = 11
 entropy_class      = "ScriptioContinuaCjk"
 versification_hint = "eng"
+copyright_notice   = "Biblica, Inc. (CC-BY-SA-4.0, fetch.bible)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "kin"
 iso639_3           = "kin"
@@ -5512,8 +5657,8 @@ autonym            = "Ikinyarwanda"
 macro_region_id    = 8
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Bible Society of Uganda (CC-BY-4.0, fetch.bible)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ibb"
 iso639_3           = "ibb"
@@ -5533,7 +5678,9 @@ autonym            = "Ibibio"
 macro_region_id    = 8
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Biblica, Inc. (CC-BY-SA-4.0, fetch.bible)"
 status             = "active"
+
 [[corpus]]
 lang_code          = "heb"
 iso639_3           = "heb"
@@ -5553,8 +5700,8 @@ autonym            = "עברית"
 macro_region_id    = 6
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Copyright © 2009 Biblica, Inc. (CC-BY-SA-4.0, ebible.org/heblb)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "bis"
 iso639_3           = "bis"
@@ -5574,8 +5721,8 @@ autonym            = "Bislama"
 macro_region_id    = 12
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Bible Society of the South Pacific (CC-BY-SA-4.0, fetch.bible)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "ach"
 iso639_3           = "ach"
@@ -5595,8 +5742,8 @@ autonym            = "Lwo (Acoli)"
 macro_region_id    = 8
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Bible Society of Uganda (PD, fetch.bible)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "nyn"
 iso639_3           = "nyn"
@@ -5616,8 +5763,8 @@ autonym            = "Runyankore-Rukiga"
 macro_region_id    = 8
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Bible Society of Uganda (PD, fetch.bible)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "drs"
 iso639_3           = "drs"
@@ -5637,8 +5784,8 @@ autonym            = "Woyyichchaa Maxaafa"
 macro_region_id    = 7
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "The Word for the World International (CC-BY-SA-4.0, fetch.bible)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "kfx"
 iso639_3           = "kfx"
@@ -5661,6 +5808,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P3 UAX24 failure at GEN.15.13-15: P3 UAX#24 failure: Latin character U+0047 ('G') leaked in non-Latn corpus 'kfx'"
+
 [[corpus]]
 lang_code          = "nme"
 iso639_3           = "nme"
@@ -5680,8 +5828,8 @@ autonym            = "Mzieme Naga"
 macro_region_id    = 9
 entropy_class      = "TonalIsolating"
 versification_hint = "eng"
+copyright_notice   = "Bridge Connectivity Solutions Pvt. Ltd. (CC-BY-SA-4.0, fetch.bible)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "rmc"
 iso639_3           = "rmc"
@@ -5701,8 +5849,8 @@ autonym            = "Romaňi Čhib"
 macro_region_id    = 4
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "The Word for the World International (CC-BY-SA-4.0, fetch.bible)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "yal"
 iso639_3           = "yal"
@@ -5725,6 +5873,7 @@ versification_hint = "eng"
 status             = "quarantined"
 
 quarantine_reason  = "P2/P3 family bounds [2.2,18.0] AgglutinativeBantuTurkic at LEV.26.11: density 2.17"
+
 [[corpus]]
 lang_code          = "mai"
 iso639_3           = "mai"
@@ -5744,8 +5893,8 @@ autonym            = "मैथिली"
 macro_region_id    = 9
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Bridge Connectivity Solutions Pvt. Ltd. (CC-BY-SA-4.0, fetch.bible)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "mag"
 iso639_3           = "mag"
@@ -5765,8 +5914,8 @@ autonym            = "मगही"
 macro_region_id    = 9
 entropy_class      = "IndoEuropeanAlphabetic"
 versification_hint = "eng"
+copyright_notice   = "Bridge Connectivity Solutions Pvt. Ltd. (CC-BY-SA-4.0, fetch.bible)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "kas"
 iso639_3           = "kas"
@@ -5786,8 +5935,8 @@ autonym            = "کٲشُر"
 macro_region_id    = 9
 entropy_class      = "SemiticAbjad"
 versification_hint = "eng"
+copyright_notice   = "Bridge Connectivity Solutions Pvt. Ltd. (CC-BY-SA-4.0, fetch.bible)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "toi"
 iso639_3           = "toi"
@@ -5807,8 +5956,8 @@ autonym            = "Chitonga"
 macro_region_id    = 8
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "The Seed Company (CC-BY-SA-4.0, fetch.bible)"
 status             = "active"
-
 [[corpus]]
 lang_code          = "efi"
 iso639_3           = "efi"
@@ -5828,4 +5977,5 @@ autonym            = "Efịk"
 macro_region_id    = 8
 entropy_class      = "AgglutinativeBantuTurkic"
 versification_hint = "eng"
+copyright_notice   = "Biblica, Inc. (CC-BY-SA-4.0, fetch.bible)"
 status             = "active"

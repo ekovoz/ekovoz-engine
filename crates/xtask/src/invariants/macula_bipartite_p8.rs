@@ -471,7 +471,29 @@ fn verify_bipartite_agent_patient_dryer_2layer(
                 && lower[..cp.byte_pos].contains(" نے ")
                 && lower[cp.byte_pos..ca.byte_pos].contains(" اور ");
 
+            let ur_dative_experiencer = lang_code == "ur"
+                && ca.byte_pos < cp.byte_pos
+                && !sig_p.is_marked_nominative_agent
+                && (ca.has_dom_marker || sig_a.is_marked_accusative_patient)
+                && !cp.has_dom_marker
+                && !sig_p.is_marked_accusative_patient
+                && lower.is_char_boundary(ca.byte_pos)
+                && lower.is_char_boundary(cp.byte_pos)
+                && !lower[ca.byte_pos..cp.byte_pos].contains(" نے ")
+                && {
+                    let after_cp = lower.get(cp.byte_pos..).unwrap_or("");
+                    let clause_tail = after_cp.split(" کہ ").next().unwrap_or(after_cp);
+                    !clause_tail.contains(" نے ")
+                        && (clause_tail.contains("ہوا")
+                            || clause_tail.contains("ہُوا")
+                            || clause_tail.contains("ہوئی")
+                            || clause_tail.contains("ہُوئی")
+                            || clause_tail.contains("ہوئے")
+                            || clause_tail.contains("ہُوئے"))
+                };
+
             if !ur_shared_erg_coord_vp
+                && !ur_dative_experiencer
                 && (((ca.has_dom_marker || sig_a.is_marked_accusative_patient)
                     && !cp.has_dom_marker
                     && !sig_p.is_marked_accusative_patient)

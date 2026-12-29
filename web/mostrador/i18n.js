@@ -480,57 +480,6 @@ export function applyStaticChromeTranslations(targetDoc, uiLocale = "es", state 
   if (btnFelOpen) {
     btnFelOpen.textContent = pick("felices.open_in_bible", "Abrir pasaje en La Biblia", "Open passage in The Bible");
   }
-  const felDichaSel = getEl("felicesDichaSelect");
-  if (felDichaSel && felDichaSel.options) {
-    const isFa = normLoc.startsWith("fa");
-    const faDichaTitles = {
-      "1": "خوشابه‌حال ۱ · مت ۵:۱ (صعود به کوه)",
-      "2": "خوشابه‌حال ۲ · مت ۵:۳ (مسکینان در روح)",
-      "3": "خوشابه‌حال ۳ · مت ۵:۴ (ماتم‌زدگان)",
-      "4": "خوشابه‌حال ۴ · مت ۵:۵ (فروتنان)",
-      "5": "خوشابه‌حال ۵ · مت ۵:۶ (تشنگان عدالت)",
-      "6": "خوشابه‌حال ۶ · مت ۵:۷ (رحیم‌دلان)",
-      "7": "خوشابه‌حال ۷ · مت ۵:۸ (پاک‌دلان)",
-      "8": "خوشابه‌حال ۸ · مت ۵:۹ (صلح‌دهندگان)",
-      "9": "خوشابه‌حال ۹ · مت ۵:۱۰ (جفادیدگان)",
-      "10": "خوشابه‌حال ۱۰ · مت ۵:۱۱ (سرزنش‌شدگان)",
-      "11": "خوشابه‌حال ۱۱ · مت ۵:۱۲ (شادی انبیا)",
-      "12": "خوشابه‌حال ۱۲ · مکا ۲۲:۱۴ (درخت حیات)",
-    };
-    const enDichaTitles = {
-      "1": "Beatitude 1 · Mt 5:1 (On the Mountain)",
-      "2": "Beatitude 2 · Mt 5:3 (Poor in Spirit)",
-      "3": "Beatitude 3 · Mt 5:4 (Those Who Mourn)",
-      "4": "Beatitude 4 · Mt 5:5 (The Meek)",
-      "5": "Beatitude 5 · Mt 5:6 (Hunger and Thirst)",
-      "6": "Beatitude 6 · Mt 5:7 (The Merciful)",
-      "7": "Beatitude 7 · Mt 5:8 (Pure in Heart)",
-      "8": "Beatitude 8 · Mt 5:9 (The Peacemakers)",
-      "9": "Beatitude 9 · Mt 5:10 (Persecuted)",
-      "10": "Beatitude 10 · Mt 5:11 (When Reviled)",
-      "11": "Beatitude 11 · Mt 5:12 (Joy of the Prophets)",
-      "12": "Beatitude 12 · Rev 22:14 (Tree of Life)",
-    };
-    const esDichaTitles = {
-      "1": "Dicha 1 · Mt 5:1 (Jesús sube al Monte)",
-      "2": "Dicha 2 · Mt 5:3 (Pobres en Espíritu)",
-      "3": "Dicha 3 · Mt 5:4 (Los que Lloran)",
-      "4": "Dicha 4 · Mt 5:5 (Los Mansos)",
-      "5": "Dicha 5 · Mt 5:6 (Hambre y Sed)",
-      "6": "Dicha 6 · Mt 5:7 (Misericordiosos)",
-      "7": "Dicha 7 · Mt 5:8 (Limpio Corazón)",
-      "8": "Dicha 8 · Mt 5:9 (Pacificadores)",
-      "9": "Dicha 9 · Mt 5:10 (Perseguidos por la Justicia)",
-      "10": "Dicha 10 · Mt 5:11 (Bienaventurados cuando os vituperen)",
-      "11": "Dicha 11 · Mt 5:12 (Gozo de los Profetas)",
-      "12": "Dicha 12 · Ap 22:14 (Árbol de la Vida)",
-    };
-    for (const opt of Array.from(felDichaSel.options)) {
-      const k = String(opt.value || "");
-      const localized = pick(`felices.dicha.${k}`, esDichaTitles[k] || "", (isFa ? faDichaTitles[k] : "") || enDichaTitles[k] || "");
-      if (localized) opt.textContent = localized;
-    }
-  }
   const felPlateSel = getEl("felicesPlateSelect");
   if (felPlateSel && felPlateSel.options) {
     const isFaPlate = normLoc.startsWith("fa");

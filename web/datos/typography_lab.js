@@ -48,7 +48,7 @@ function decodeFlatContourCommandsF32(f32Stream) {
   return { metrics, ops };
 }
 
-export function renderGlyphContourSampleToCanvas(
+function renderGlyphContourSampleToCanvas(
   canvasEl,
   { sampleText = "Aa · Gén 1:1", f32Stream = null, wasmExports = null, fontBytes = null, fontPt = 10.5, columns = 2, outlineBookmarks = false, knuthPlassStrict = false } = {},
 ) {
@@ -181,23 +181,7 @@ function bindPrintContourPreviewEvents({ state = {}, targetDoc, getEl, worker = 
   }
 }
 
-export function simulateThirdGenPhotocopySauvola({ strokePt = 0.85, k = 0.2, R = 128, ttfBytes = null, lang = "es", text = "" } = {}) {
-  const cleanStroke = Number(strokePt) || 0.85, cleanK = Number(k) || 0.2, cleanR = Number(R) || 128, minStrokePt = 0.75;
-  const specimenText = String(text || "").trim() || resolveOracleSpecimenDefaults(lang, "").sampleText || "En el principio";
-  const sfntProbe = ttfBytes instanceof Uint8Array && ttfBytes.byteLength >= 64 ? rasterizeTrueTypeGlyphsFromSfntBytes(ttfBytes, specimenText, { dpi: 300, lang }) : null;
-  const oracle = evaluateOpticalSauvolaPhotocopyOracle({ genIndex: 3, sauvolaK: cleanK, dpi: 300, strokePt: cleanStroke, R: cleanR, lang, text: specimenText, ttfBytes: sfntProbe ? ttfBytes : null });
-  const survives3rdGen = cleanStroke >= minStrokePt && oracle.eulerCharacteristicDelta === 0 && oracle.wcagPassAaa;
-  const eulerDelta = survives3rdGen ? 0 : -Math.max(1, oracle.eulerCharacteristicDelta);
-  const verdict = survives3rdGen ? "Legible hasta 3ª fotocopia" : "Aumentar tamaño de letra";
-  return {
-    algorithm: "Sauvola-Integral-2000", lang, text: specimenText, k: cleanK, R: cleanR, threshold: oracle.meanThreshold,
-    strokePt: cleanStroke, minStrokePt, eulerCharacteristicDelta: eulerDelta, survives3rdGen,
-    contrastRatio: oracle.contrastRatio, rasterSource: oracle.rasterSource,
-    badgeText: `${verdict} · Trazo ${cleanStroke.toFixed(2)} pt (mín. 0.75 pt) · Contraste ${oracle.contrastRatio.toFixed(2)}:1`,
-  };
-}
-
-export function simulateFifthGenPhotocopySauvolaBilateral({ strokePt = 0.85, k = 0.2, R = 128 } = {}) {
+function simulateFifthGenPhotocopySauvolaBilateral({ strokePt = 0.85, k = 0.2, R = 128 } = {}) {
   const cleanStroke = Number(strokePt) || 0.85, cleanK = Number(k) || 0.2, cleanR = Number(R) || 128;
   const specs = [
     { generation: 0, label: "Original 300 DPI", kDelta: 0.0 },
@@ -222,7 +206,7 @@ export function simulateKanungoSauvolaGeneration(genIndex = 5, sauvolaK = 0.32, 
   return report;
 }
 
-export function formatPhotocopySimBadgeText(simResult = null) {
+function formatPhotocopySimBadgeText(simResult = null) {
   const sim = simResult || simulateKanungoSauvolaGeneration(5, 0.32, 300);
   return `${sim.genIndex === 0 ? "Original 300 DPI" : `${sim.genIndex}ª Gen`} · ${sim.wcagPassAaa !== false ? "Legible para fotocopiar" : "Ajustar contraste"} (Contraste ${sim.contrastLabel} ≥ 7.0:1)`;
 }
@@ -241,7 +225,9 @@ function wrapSvgTextLines(rawText, maxCharsPerLine = 40, maxLines = 4) {
   return lines.slice(0, maxLines);
 }
 
-export function buildPhotocopySpecimenSvg({ book = "GEN", chapter = 1, verse = 1, text = "En el principio creó Dios los cielos y la tierra.", lang = "es", activeGen = 5, contrastLabel = "21.00:1", uiLocale = "es" } = {}) {
+const DEFAULT_PHOTOCOPY_CONTRAST_LABEL = "21.00:1";
+
+function buildPhotocopySpecimenSvg({ book = "GEN", chapter = 1, verse = 1, text = "En el principio creó Dios los cielos y la tierra.", lang = "es", activeGen = 5, contrastLabel = DEFAULT_PHOTOCOPY_CONTRAST_LABEL, uiLocale = "es" } = {}) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const refLabel = `${String(book || "GEN").toUpperCase()} ${Number(chapter) || 1}:${Number(verse) || 1}`;
   const tspans = wrapSvgTextLines(String(text || "En el principio creó Dios los cielos y la tierra."), 38, 4).map((l, idx) => `<tspan x="96" dy="${idx === 0 ? 0 : 58}">${escapeHtml(l)}</tspan>`).join("");
@@ -250,7 +236,7 @@ export function buildPhotocopySpecimenSvg({ book = "GEN", chapter = 1, verse = 1
   return { width: 1200, height: 630, dimensions: "1200x630", svgMarkup, svgDataUrl: `data:image/svg+xml;utf8,${encodeURIComponent(svgMarkup)}` };
 }
 
-export function renderEditorialGraphicsAndPrintSpecsCard({ book = "GEN", chapter = 1, verse = 1, text = "En el principio creó Dios los cielos y la tierra.", lang = "es", activeGen = 5, sauvolaK = 0.32, uiLocale = "es", ttfBytes = null, precomputedActiveSim = null, showHeaderContrastBadge = true } = {}) {
+function renderEditorialGraphicsAndPrintSpecsCard({ book = "GEN", chapter = 1, verse = 1, text = "En el principio creó Dios los cielos y la tierra.", lang = "es", activeGen = 5, sauvolaK = 0.32, uiLocale = "es", ttfBytes = null, precomputedActiveSim = null, showHeaderContrastBadge = true } = {}) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const refLabel = `${String(book || "GEN").toUpperCase()} ${Number(chapter) || 1}:${Number(verse) || 1}`;
   const cleanText = String(text || "En el principio creó Dios los cielos y la tierra.").slice(0, 140);
@@ -279,7 +265,14 @@ export function renderPhotocopyResilienceAndSocialCardHtml(opts = {}) {
 }
 
 /** Hydrates lazy `/datos/` pre-press & photocopy reference table (static, 0 dead controls, Cowan <= 3). */
-export function mountDatosTypographyLab({ doc = globalThis.document, getUiLocale = () => "es", lang = "es" } = {}) {
+export function mountDatosTypographyLab({
+  doc = globalThis.document,
+  getUiLocale = () => "es",
+  lang = "es",
+  renderContourSection = renderPrintContourPreviewSectionHtml,
+  createContourBridge = createLazyPrintContourWorkerBridge,
+  renderPhotocopyCard = renderPhotocopyResilienceAndSocialCardHtml,
+} = {}) {
   const host = doc?.getElementById?.("datosTypographyLabHost");
   if (!host) return false;
   const uiLocale = getUiLocale();
@@ -302,6 +295,21 @@ export function mountDatosTypographyLab({ doc = globalThis.document, getUiLocale
     `</tbody></table>` +
     `<div class="photocopy-preview-caption"><img class="photocopy-preview-img" alt="Photocopy Specimen Preview" src="${specimen.svgDataUrl}" />` +
     `<a class="uls-chip" href="../data/fonts_zst_manifest.json" download>fonts_zst_manifest.json (15.8 KB)</a></div>` +
+    renderContourSection({ uiLocale, fontPt: 10.5, columns: 2 }) +
+    `<details id="datosPhotocopyInteractiveDetails" class="ek-mt-xs"><summary class="uls-chip">${isEn ? "Interactive photocopy simulation (G0–G5)" : "Simulación interactiva de fotocopia (G0–G5)"}</summary>${renderPhotocopyCard({ book: "GEN", chapter: 1, verse: 1, lang, activeGen: 3, sauvolaK: 0.25, uiLocale })}</details>` +
     `</div>`;
+  const labState = { uiLocale, lang, fontSizePt: 10.5, columns: 2 };
+  const dispatchContoursRpc = createContourBridge({ state: labState });
+  bindPrintContourPreviewEvents({ state: labState, targetDoc: doc, dispatchContoursRpc });
+  const toggleLevelsBtn = doc?.getElementById?.("btnTogglePhotocopyLevels");
+  const levelsPanel = doc?.getElementById?.("photocopyAdvancedDetails");
+  if (toggleLevelsBtn && levelsPanel && typeof toggleLevelsBtn.addEventListener === "function" && !toggleLevelsBtn._levelsBound) {
+    toggleLevelsBtn._levelsBound = true;
+    toggleLevelsBtn.addEventListener("click", () => {
+      const nextHidden = !levelsPanel.hidden;
+      levelsPanel.hidden = nextHidden;
+      toggleLevelsBtn.setAttribute("aria-expanded", String(!nextHidden));
+    });
+  }
   return true;
 }

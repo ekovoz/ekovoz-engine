@@ -298,6 +298,8 @@ export function hydratePackLanguagesFromManifest(packsManifest = null) {
       translationName: String(p?.translationName || "").trim(),
       publicationYear: Number(p?.publicationYear) || 0,
       spdxLicense: String(p?.spdxLicense || "").trim(),
+      spdxProofUrl: String(p?.spdxProofUrl || "").trim(),
+      copyrightNotice: String(p?.copyrightNotice || "").trim(),
       readingRegister: String(p?.readingRegister || "").trim(),
       script: String(p?.script || "").trim(),
       sourceProvider: String(p?.sourceProvider || "").trim(),

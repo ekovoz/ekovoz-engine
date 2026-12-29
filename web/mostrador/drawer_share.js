@@ -66,31 +66,17 @@ function verifyManifestAndMerkleAudit({
   };
 }
 
-export function resolveSignedPackReceipt(langCode = "es", state = null, dataLayer = null) {
+export function resolveSignedPackReceipt(langCode = "es", _state = null, dataLayer = null) {
   const clean = String(langCode || "es").toLowerCase();
   const base = clean.split("-")[0];
-  const statePacks = Array.isArray(state?.packManifest)
-    ? state.packManifest
-    : Array.isArray(state?.packManifest?.packs)
-      ? state.packManifest.packs
-      : [];
   const layerManifest = dataLayer?.getHydratedPackManifest?.();
   const layerPacks = Array.isArray(layerManifest)
     ? layerManifest
     : Array.isArray(layerManifest?.packs)
       ? layerManifest.packs
       : [];
-  const manifestProvided =
-    Boolean(state?.packManifestLoaded) ||
-    statePacks.length > 0 ||
-    layerPacks.length > 0;
-  const stateExplicit =
-    statePacks.find((p) => String(p?.lang || "").toLowerCase() === clean) ||
-    statePacks.find((p) => String(p?.lang || "").toLowerCase() === base);
-  if (stateExplicit) {
-    return { ...stateExplicit, _manifestProvided: manifestProvided };
-  }
-  const sources = [...statePacks, ...layerPacks, ...CANONICAL_ECO_PACKS_MANIFEST];
+  const manifestProvided = layerPacks.length > 0;
+  const sources = [...layerPacks, ...CANONICAL_ECO_PACKS_MANIFEST];
   const hasSig = (p) =>
     p &&
     String(p.ed25519SignatureHex || "").trim().length > 0 &&
@@ -126,7 +112,7 @@ export function resolveSignedPackReceipt(langCode = "es", state = null, dataLaye
  * Renderiza el resumen L1 en 1 paso: Licencia CC0 + recibo Ed25519 sobre Frame 0 `.ekpack`
  * y enlace limpio hacia `/datos/#autenticidad` (cero `llms*.txt`, cero Berne 15.3 en `/`).
  */
-export function renderAuthenticityAndLicenseSheetHtml({
+function renderAuthenticityAndLicenseSheetHtml({
   activeWork = "biblia",
   activeLang = "es",
   editorialProvenance = null,

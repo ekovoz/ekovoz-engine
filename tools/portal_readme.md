@@ -22,3 +22,4 @@ Plataforma abierta, gratuita y sin conexión (**cero anuncios, cero cuentas, cer
   - https://doi.org/10.5281/zenodo.25166718
   - https://doi.org/10.5281/zenodo.25166770
 - **Machine-Readable Endpoints:** [sitemap.xml](https://ekovoz.github.io/sitemap.xml) · [robots.txt](https://ekovoz.github.io/robots.txt) · [llms.txt](https://ekovoz.github.io/llms.txt)
+

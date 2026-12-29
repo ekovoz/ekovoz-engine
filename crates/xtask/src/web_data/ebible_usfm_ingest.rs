@@ -379,9 +379,22 @@ pub fn emit_canonical_ekpacks_and_matrix_tier0(
             _ => 0,
         };
         let spdx_proof = match *lang_code {
-            "es" | "stp" => "https://creativecommons.org/publicdomain/zero/1.0/",
+            "es" | "he" | "grc" => "https://creativecommons.org/publicdomain/zero/1.0/",
             "en" => "https://ebible.org/engbsb/copr.htm",
+            "stp" => "https://creativecommons.org/licenses/by/4.0/",
             _ => "https://ebible.org/",
+        };
+        let spdx_license = match *lang_code {
+            "stp" => "CC-BY-4.0",
+            _ => "PD",
+        };
+        let copyright_notice = match *lang_code {
+            "he" => "Westminster Leningrad Codex & Delitzsch Hebrew NT (Public Domain)",
+            "grc" => "Swete LXX / CATSS & Statistical Restoration Greek NT (Public Domain / CC BY 4.0)",
+            "es" => "Reina-Valera 1909 (Public Domain) & Ekovoz Español Siglo XXI (CC0-1.0)",
+            "en" => "Berean Standard Bible (Public Domain / CC0-1.0, berean.bible)",
+            "stp" => "SIL International / Liga Bíblica O'dam Tepehuano del Sureste (CC BY 4.0)",
+            _ => "",
         };
         packs_manifest_entries.push(json!({
             "lang": lang_code,
@@ -389,7 +402,9 @@ pub fn emit_canonical_ekpacks_and_matrix_tier0(
             "translationName": translation_name,
             "publicationYear": pub_year,
             "readingRegister": "contemporary",
+            "spdxLicense": spdx_license,
             "spdxProofUrl": spdx_proof,
+            "copyrightNotice": copyright_notice,
             "file": format!("{}.ekpack", lang_code),
             "url": format!("packs/{}.ekpack", lang_code),
             "ekpackFile": format!("{}.ekpack", lang_code),
@@ -425,6 +440,7 @@ pub fn emit_canonical_ekpacks_and_matrix_tier0(
 
     let corpora_reg =
         crate::web_data::corpora_registry::load_and_validate_corpora_registry(workspace_root)?;
+    crate::web_data::corpora_registry::validate_production_active_attributions(&corpora_reg)?;
     let mut quarantine_report = crate::web_data::corpora_registry::QuarantineReport::default();
 
     for tier in [1u8, 2u8, 3u8] {
@@ -659,6 +675,7 @@ pub(crate) fn ingest_single_ebible_entry(
             "sovereignTier": sovereign_tier,
             "spdxLicense": entry.spdx_license,
             "spdxProofUrl": entry.spdx_proof_url,
+            "copyrightNotice": entry.copyright_notice,
             "translationName": entry.translation_name,
             "publicationYear": entry.publication_year,
             "readingRegister": entry.reading_register,
@@ -893,6 +910,7 @@ pub(crate) fn ingest_single_ebible_entry(
         "sovereignTier": sovereign_tier,
         "spdxLicense": entry.spdx_license,
         "spdxProofUrl": entry.spdx_proof_url,
+        "copyrightNotice": entry.copyright_notice,
         "translationName": entry.translation_name,
         "publicationYear": entry.publication_year,
         "readingRegister": entry.reading_register,

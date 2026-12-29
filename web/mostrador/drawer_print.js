@@ -132,7 +132,6 @@ export function storeWorkerTandaPdfResult(state, keyPrefix, res, targetMacroCoun
   state[bytesKey] = parts ? (parts.length === 1 ? parts[0] : null) : res.pdfBytes;
   state[urlKey] = toDownloadablePdfHref(state[partsKey]);
   if (keyPrefix === "dose3") {
-    state.dose3LastCompletedTandas = targetMacroCount;
     state._dose3Streamed16Of16 = Boolean(state.generateFull66BookBible && targetMacroCount === 16);
   }
   return true;
@@ -878,7 +877,6 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
       foliation,
       flipEdgeInfo,
       budgetSummary: budget.summaryText,
-      verseRef: `${state.book || "GEN"} ${Number(state.chapter) || 1}:${Number(state.verse) || 1}`,
       multiSigHtml,
       macroTandas16Html,
       isEn,
@@ -940,17 +938,17 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
   }
 
   renderAndBindPhotocopyPanel({
-    ctx,
     state,
     targetDoc,
     getEl,
-    renderPrintDrawerPanelsSyncInDrawer,
   });
 
   const impHost = getEl("impositionBookletPreviewHost", targetDoc);
-  if (impHost && !impHost.innerHTML) {
+  if (impHost) {
+    const scopeVal = String(getEl("doseScopeSelect", targetDoc)?.value || (state.selectedNaturalStagePreset ? `preset:${state.selectedNaturalStagePreset}` : state.activeDoseScope || "1"));
+    const estPages = scopeVal === "1" ? 4 : scopeVal === "2" ? 16 : scopeVal === "preset:evangelios4" ? 80 : scopeVal === "preset:nt27" ? 280 : scopeVal === "preset:salmosProverbios" ? 120 : scopeVal === "3" ? 1200 : 16;
     impHost.innerHTML = renderImpositionAndLayoutPreviewHtml({
-      mode: state.activePrintPreviewMode || "imposition", paper: effectivePaper || "a4", pageCount: 16,
+      mode: state.activePrintPreviewMode || "imposition", paper: effectivePaper || "a4", pageCount: estPages,
       columns: state.columns || 2, fontPt: state.fontSizePt || 9.5, orientation: state.orientation || "portrait",
       dir: isRtlLocale(state.lang) ? "rtl" : "ltr", uiLocale: state.uiLocale || "es",
     });
@@ -1222,7 +1220,6 @@ export function revokePrintObjectUrls(targetState) {
     targetState[key] = "";
   }
   targetState._dose3Streamed16Of16 = false;
-  targetState.dose3LastCompletedTandas = 0;
   for (const mapKey of ["editionObjectUrls"]) {
     const urlMap = targetState[mapKey];
     if (urlMap && typeof urlMap === "object") {

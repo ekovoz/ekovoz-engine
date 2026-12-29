@@ -460,9 +460,11 @@ export function renderVerifiedCorpusPillsHtml(
       const editionTitle = String(p.translationName || "").trim();
       const pubYear = Number(p.publicationYear || 0);
       const spdxLabel = String(p.spdxLicense || "").trim();
+      const credit = String(p.copyrightNotice || "").trim();
       const tooltipParts = [editionTitle || label];
       if (pubYear > 0) tooltipParts.push(`(${pubYear})`);
       if (spdxLabel) tooltipParts.push(`· ${spdxLabel}`);
+      if (credit) tooltipParts.push(`— ${credit}`);
       const titleAttr = ` title="${escapeHtml(tooltipParts.join(" "))}"`;
       const yearAttr = pubYear > 0 ? ` data-publication-year="${pubYear}"` : "";
       const pressed = code.toLowerCase() === cleanActive ? ' aria-pressed="true"' : "";
@@ -655,7 +657,6 @@ export function bindCorpusPolyglotAndUiPreferences({
         entries: visibleItems,
         activeLang: state.lang,
         activeWork: state.activeWork || "biblia",
-        previewEvangelios: Boolean(state.previewEvangelios),
         uiLocale: state.uiLocale || "es",
       });
     }

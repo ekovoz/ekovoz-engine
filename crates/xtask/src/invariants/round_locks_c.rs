@@ -680,8 +680,6 @@ pub fn verify_lock_p27_round20_mostrador_data_layer_and_i18n_audit(
         "mostrador/i18n.js",
         "mostrador/data_layer.js",
         "mostrador/dosis.js",
-        "mostrador/pdf_pages.js",
-        "mostrador/reference.js",
         "mostrador/lang_funnel.js",
         "i18n/en.json",
         "data/catalog.json",

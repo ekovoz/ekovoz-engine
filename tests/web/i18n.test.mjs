@@ -479,10 +479,10 @@ test("SLICE_R10_02: es.json has zero unintended EN copies and #quickLangFilterIn
   assert.equal(auditSingleOwnerContract('<div id="printFirstStageRibbon"></div>').ok, false);
 
   const { formatActiveCorpusBadgeText } = await import("../../web/mostrador/bridge_and_chapter.js");
-  assert.equal(formatActiveCorpusBadgeText("bn-BD", 38, "es", { activeWork: "felices" }), "বাংলা (BD) · 225+ idiomas");
-  assert.equal(formatActiveCorpusBadgeText("bn-BD", 38, "en", { activeWork: "felices" }), "বাংলা (BD) · 225+ languages");
-  assert.equal(formatActiveCorpusBadgeText("es", 262, "es", { activeWork: "evangelios" }), "Español · 253 idiomas");
-  assert.equal(formatActiveCorpusBadgeText("es", 262, "en", { activeWork: "evangelios" }), "Español · 253 languages");
+  assert.equal(formatActiveCorpusBadgeText("bn-BD", 38, "es", { activeWork: "felices" }), "বাংলা (BD) · 225+ Felices");
+  assert.equal(formatActiveCorpusBadgeText("bn-BD", 38, "en", { activeWork: "felices" }), "বাংলা (BD) · 225+ Felices");
+  assert.equal(formatActiveCorpusBadgeText("es", 262, "es", { activeWork: "evangelios" }), "Español · 253 Evangelios");
+  assert.equal(formatActiveCorpusBadgeText("es", 262, "en", { activeWork: "evangelios" }), "Español · 253 Gospels");
   assert.equal(formatActiveCorpusBadgeText("es", 38, "es", { activeWork: "biblia", register: "clasica" }), "Español (1909) · 38 Biblias");
   assert.equal(formatActiveCorpusBadgeText("es", 38, "es", { activeWork: "biblia", register: "bilingue" }), "Español · Bilingüe · 38 Biblias");
 });

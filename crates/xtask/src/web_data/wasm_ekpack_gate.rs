@@ -3,10 +3,12 @@
 //! `frame0`, `sym`, firma `Ed25519` y su primer versículo bajo las cotas reales `no_std` del WASM
 //! (`MAX_EV3_FRAME0_OUT_BYTES = 1 MiB`) en `< 5 ms/pack` y sin procesos hijos.
 
-use editorial_core::pack::{
-    EkpackFrame0Header, EkpackSeekableContainer, EkpackVerificationPolicy,
-};
+use editorial_core::pack::EkpackFrame0Header;
+#[cfg(test)]
+use editorial_core::pack::{EkpackSeekableContainer, EkpackVerificationPolicy};
+#[cfg(test)]
 use std::fs;
+#[cfg(test)]
 use std::path::Path;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -74,7 +76,8 @@ pub fn verify_ekpack_bytes_with_hdr(
 }
 
 /// Parsea cabecera EV3 estricta y ejecuta el gate in-process `ekovoz-player-wasm`.
-pub fn verify_ekpack_bytes_for_ingest(ekpack_bytes: &[u8]) -> Result<WasmGateReport, String> {
+#[cfg(test)]
+pub(crate) fn verify_ekpack_bytes_for_ingest(ekpack_bytes: &[u8]) -> Result<WasmGateReport, String> {
     let (_preamble, hdr, _ev3) = EkpackSeekableContainer::parse_header_ev3_and_verify_with_policy(
         ekpack_bytes,
         EkpackVerificationPolicy::ProductionStrict,
@@ -83,7 +86,8 @@ pub fn verify_ekpack_bytes_for_ingest(ekpack_bytes: &[u8]) -> Result<WasmGateRep
 }
 
 /// Variante conveniente desde disco para CLI/auditorías.
-pub fn verify_ekpack_file_with_wasm_decoder(path: &Path) -> Result<WasmGateReport, String> {
+#[cfg(test)]
+pub(crate) fn verify_ekpack_file_with_wasm_decoder(path: &Path) -> Result<WasmGateReport, String> {
     let raw = fs::read(path)
         .map_err(|e| format!("Failed reading {} for WASM gate: {}", path.display(), e))?;
     verify_ekpack_bytes_for_ingest(&raw)

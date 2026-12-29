@@ -1,22 +1,16 @@
 import { BIBLE_CONSTANTS } from "../bible_constants.js";
 import {
   nextPlate,
-  nextSlide,
   openActivePlateZoom,
-  openModal,
   closeModal,
   prevPlate,
-  prevSlide,
   printActivePlate,
   registerPlateCoordinateListener,
-  resolvePlateForBibleCoordinate,
   setActivePlateIndex,
-  setSlide,
 } from "../i18n_ui.js";
 import { compileFelicesPdfInBrowser } from "./felices_runtime.js";
 import { escapeHtml } from "./bridge_and_chapter.js";
 import { projectCrossWorkCoordinate } from "./chapter_viewport_and_bridge.js";
-import { resolveFelicesDichaCoordinate } from "./evangelios.js";
 import {
   UI_CATALOG_LANGUAGE_ALIASES,
   DEFAULT_LOCALE,
@@ -796,10 +790,37 @@ export function bindFelicesStageEvents(ctx = {}) {
   const focalFrame = getEl("focalPlateFrame", targetDoc);
   if (focalFrame && typeof focalFrame.addEventListener === "function") {
     focalFrame.addEventListener("click", () => openActivePlateZoom(targetDoc));
+    let touchX = 0, touchY = 0;
+    focalFrame.addEventListener("touchstart", (ev) => {
+      const t = ev?.touches?.[0];
+      if (!t) return;
+      touchX = t.clientX; touchY = t.clientY;
+    }, { passive: true });
+    focalFrame.addEventListener("touchend", (ev) => {
+      const t = ev?.changedTouches?.[0];
+      if (!t || (!touchX && !touchY)) return;
+      const dx = t.clientX - touchX, dy = t.clientY - touchY;
+      touchX = 0; touchY = 0;
+      if (Math.abs(dx) < 42 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+      const isRtl = String(targetDoc?.documentElement?.dir || "").toLowerCase() === "rtl";
+      const goNext = isRtl ? dx > 0 : dx < 0;
+      if (goNext) nextPlate(targetDoc);
+      else prevPlate(targetDoc);
+    }, { passive: true });
   }
-  const btnOpenPreview = getEl("btnOpenPreviewCarousel", targetDoc);
-  if (btnOpenPreview && typeof btnOpenPreview.addEventListener === "function") {
-    btnOpenPreview.addEventListener("click", () => openModal("previewModal", targetDoc));
+  const btnPlateInd = getEl("btnFelicesPlateIndicator", targetDoc);
+  if (btnPlateInd && typeof btnPlateInd.addEventListener === "function") {
+    btnPlateInd.addEventListener("click", () => {
+      const det = getEl("felicesPlateJumpDetails", targetDoc);
+      if (det) {
+        det.open = !det.open;
+        btnPlateInd.setAttribute?.("aria-expanded", det.open ? "true" : "false");
+        if (det.open) {
+          det.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+          getEl("felicesPlateSelect", targetDoc)?.focus?.();
+        }
+      }
+    });
   }
   const btnPrevP = getEl("btnPrevPlate", targetDoc);
   if (btnPrevP && typeof btnPrevP.addEventListener === "function") {
@@ -862,10 +883,22 @@ export function bindFelicesStageEvents(ctx = {}) {
         e.preventDefault?.();
         const toastEl = getEl("toastNotification", targetDoc);
         const isEn = String(state?.uiLocale || curLang).toLowerCase().startsWith("en");
-        if (toastEl) {
-          toastEl.textContent = isEn ? `Generating ${curLang} PDF locally…` : `Generando PDF local (${curLang})…`;
+        const flashToast = (msg, autoHideMs = 0) => {
+          if (!toastEl) return;
+          if (toastEl._hideTimer) {
+            clearTimeout(toastEl._hideTimer);
+            toastEl._hideTimer = null;
+          }
+          toastEl.textContent = msg;
           toastEl.classList?.add?.("show");
-        }
+          if (autoHideMs > 0 && typeof setTimeout === "function") {
+            toastEl._hideTimer = setTimeout(() => {
+              toastEl.classList?.remove?.("show");
+              toastEl._hideTimer = null;
+            }, autoHideMs);
+          }
+        };
+        flashToast(isEn ? `Generating ${curLang} PDF locally…` : `Generando PDF local (${curLang})…`);
         try {
           const res = await compileFelicesPdfInBrowser({
             lang: curLang,
@@ -884,6 +917,7 @@ export function bindFelicesStageEvents(ctx = {}) {
               a.href = blobUrl;
               a.download = `felices-${curLang}-v2-${mode}-${paper}.pdf`;
               a.click?.();
+              flashToast(isEn ? "PDF ready" : "PDF listo para imprimir", 3000);
               setTimeout(() => URL.revokeObjectURL?.(blobUrl), 60_000);
               return;
             }
@@ -891,6 +925,7 @@ export function bindFelicesStageEvents(ctx = {}) {
         } catch {
           // Fallback to Archive mirror or browser print below
         }
+        flashToast(isEn ? "Opening printable copy…" : "Abriendo copia para imprimir…", 3000);
         const mirrorUrl = String(dlLink.getAttribute?.("data-archive-mirror") || "").trim();
         if (mirrorUrl && typeof globalThis.window?.open === "function") {
           globalThis.window.open(mirrorUrl, "_blank", "noopener");
@@ -938,30 +973,12 @@ export function bindFelicesStageEvents(ctx = {}) {
     });
   }
   const felPlateSel = getEl("felicesPlateSelect", targetDoc);
-  const felDichaSel = getEl("felicesDichaSelect", targetDoc);
   felPlateSel?.setAttribute?.("data-selector-unified", "true");
-  felDichaSel?.setAttribute?.("data-selector-unified", "true");
   if (felPlateSel && typeof felPlateSel.addEventListener === "function") {
     felPlateSel.addEventListener("change", (e) => {
       const maxPlates = Number(BIBLE_CONSTANTS?.FELICES_PLATES_COUNT) || 27;
       const pIdx = Math.max(1, Math.min(maxPlates, Number(e?.target?.value || felPlateSel.value) || 1));
       setActivePlateIndex(pIdx, targetDoc);
-      if (felDichaSel && felDichaSel.value) state.activeDichaIndex = Number(felDichaSel.value) || state.activeDichaIndex || 1;
-    });
-  }
-  if (felDichaSel && typeof felDichaSel.addEventListener === "function") {
-    felDichaSel.addEventListener("change", (e) => {
-      const dIdx = Math.max(1, Math.min(12, Number(e?.target?.value || felDichaSel.value) || 1));
-      state.explicitPlateRequested = false;
-      state.activeDichaIndex = dIdx;
-      const dCoord = resolveFelicesDichaCoordinate(dIdx);
-      if (dCoord) {
-        state.book = dCoord.book;
-        state.chapter = dCoord.chapter;
-        state.verse = dCoord.verse;
-        const pIdx = resolvePlateForBibleCoordinate(dCoord.book, dCoord.chapter, dCoord.verse);
-        setActivePlateIndex(pIdx, targetDoc);
-      }
     });
   }
   const btnFelOpenBib = getEl("btnFelicesOpenInBible", targetDoc);
@@ -986,32 +1003,12 @@ export function bindFelicesStageEvents(ctx = {}) {
     });
   }
   for (const [closeBtnId, modalId] of [
-    ["previewModalCloseBtn", "previewModal"],
-    ["btnPreviewClose", "previewModal"],
     ["plateModalCloseBtn", "plateModal"],
     ["btnPlateClose", "plateModal"],
   ]) {
     const cBtn = getEl(closeBtnId, targetDoc);
     if (cBtn && typeof cBtn.addEventListener === "function") {
       cBtn.addEventListener("click", () => closeModal(modalId, targetDoc));
-    }
-  }
-  const cPrev = getEl("carouselPrevBtn", targetDoc);
-  if (cPrev && typeof cPrev.addEventListener === "function") {
-    cPrev.addEventListener("click", () => prevSlide(targetDoc));
-  }
-  const cNext = getEl("carouselNextBtn", targetDoc);
-  if (cNext && typeof cNext.addEventListener === "function") {
-    cNext.addEventListener("click", () => nextSlide(targetDoc));
-  }
-  for (const [pillId, slideIdx] of [
-    ["termPill_1", 0],
-    ["termPill_2", 1],
-    ["termPill_3", 2],
-  ]) {
-    const pEl = getEl(pillId, targetDoc);
-    if (pEl && typeof pEl.addEventListener === "function") {
-      pEl.addEventListener("click", () => setSlide(slideIdx, targetDoc));
     }
   }
 }

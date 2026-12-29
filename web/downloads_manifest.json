@@ -77,7 +77,7 @@
     "sha256": "2cc9ca4b02c2c096415e87636c06bc647cff25a21aaa895065322a25c411d3ea"
   },
   {
-    "bytes": 1859,
+    "bytes": 1849,
     "edition": null,
     "host": "pages",
     "href": "/obras/biblia/packs/en/lector_offline_en.html",
@@ -85,7 +85,7 @@
     "lang": "en",
     "path": "obras/biblia/packs/en/lector_offline_en.html",
     "release_asset": null,
-    "sha256": "bcab1953a3dca660e332a31750111490817a06e9a65ae91a041bf1d1ed2ea07b"
+    "sha256": "50c18f029808fc2910ef23fba4a0198591ebbb07f10cf769c813f2e7871efe71"
   },
   {
     "bytes": 8022,
@@ -231,7 +231,7 @@
     "sha256": "caf4bfc496adc2953e3bb1464dd7bc85608e025b83378331f535e376f1ba4d8f"
   },
   {
-    "bytes": 1951,
+    "bytes": 1953,
     "edition": null,
     "host": "pages",
     "href": "/obras/biblia/packs/he/lector_offline_he.html",
@@ -239,7 +239,7 @@
     "lang": "he",
     "path": "obras/biblia/packs/he/lector_offline_he.html",
     "release_asset": null,
-    "sha256": "b226d0331364fc1ec693152b80839967c9c67fc02a27bd86f52f1d5981510370"
+    "sha256": "0e9c8b46db0b6950dbdfa431e00d09519828dba73a372deabaa7300dd6f57114"
   },
   {
     "bytes": 8154,
@@ -385,7 +385,7 @@
     "sha256": "d2d504a82af6c6aa8e1796c9eeb9024039cda91369d23117d3a56d8c145f4006"
   },
   {
-    "bytes": 7562110,
+    "bytes": 7562283,
     "edition": null,
     "host": "pages",
     "href": "/data/packs/matrix_tier0.ekpack",
@@ -393,7 +393,7 @@
     "lang": "mul",
     "path": "data/packs/matrix_tier0.ekpack",
     "release_asset": null,
-    "sha256": "1e6b34836ca67b9e52cb3e4279e9041f90aaae954ba9a7fcf844b9c3be31c048"
+    "sha256": "edb587a4ef6a04b2cab5e98ae15175f78bf1e965f08129d688063a9752520d45"
   },
   {
     "bytes": 495739,
@@ -440,7 +440,7 @@
     "sha256": "e2b02645dd09c4762e225e82f8d93f1d9be56af1e4cead5175ba8bc29261edd1"
   },
   {
-    "bytes": 409004,
+    "bytes": 409239,
     "edition": null,
     "host": "pages",
     "href": "/data/field_workshop_stp.json",
@@ -448,7 +448,7 @@
     "lang": "stp",
     "path": "data/field_workshop_stp.json",
     "release_asset": null,
-    "sha256": "0dd06cb48aa42f9ff1bf758c5c8823e2a55e168cdb3cb0d43810f060de9c2f8f"
+    "sha256": "0b65b8cce85d19edbbf10799f26839be9956bdc5ffdb5a941c76e12970433981"
   },
   {
     "bytes": 54304,
@@ -481,7 +481,7 @@
     "lang": "mul",
     "path": "wasm/wasm_manifest.json",
     "release_asset": null,
-    "sha256": "bb672efc8ef62ecdead615f3461c8738a797c1c94726e4a2a7a7543f326f0b46"
+    "sha256": "556b0023c821e649132989dc1fc12a228378218c4da227fb8364de05f6216bc6"
   },
   {
     "bytes": 43591,
@@ -539,7 +539,7 @@
     "sha256": "12e1145959395241af92f57324504b7fed49b08778175518d41214f90e7c2913"
   },
   {
-    "bytes": 534162,
+    "bytes": 604213,
     "edition": null,
     "host": "pages",
     "href": "/packs/ahr.ekpack",
@@ -547,7 +547,7 @@
     "lang": "ahr",
     "path": "packs/ahr.ekpack",
     "release_asset": null,
-    "sha256": "1a60a43497805e753c397d05ac5b1f61e28e9d16d0068e42e074541117926dcd"
+    "sha256": "1d8dfd5680a11314c1c19454504eef620593362434881d627c6f9aaa7baf22b3"
   },
   {
     "bytes": 281976,
@@ -1276,7 +1276,7 @@
     "sha256": "2fac2aecfbd8d2ea2c744147135210c6f7313b352200a3358b10c9eb29c96614"
   },
   {
-    "bytes": 192600,
+    "bytes": 192602,
     "edition": null,
     "host": "pages",
     "href": "/packs/gel.ekpack",
@@ -1284,7 +1284,7 @@
     "lang": "gel",
     "path": "packs/gel.ekpack",
     "release_asset": null,
-    "sha256": "0301b42865ae0341f95802592ea62a1a23f27c057a14647df4a443d274fbaf2e"
+    "sha256": "77a4c353bbfcf52fdd38879503665cc1ab753013c091ac7e1f6ae116132dcee8"
   },
   {
     "bytes": 304435,
@@ -1309,7 +1309,7 @@
     "sha256": "83fd7937133c15a99db99db550e37aac62c47268b7b75802dd092c5b38467781"
   },
   {
-    "bytes": 273892,
+    "bytes": 273880,
     "edition": null,
     "host": "pages",
     "href": "/packs/goj.ekpack",
@@ -1317,7 +1317,7 @@
     "lang": "goj",
     "path": "packs/goj.ekpack",
     "release_asset": null,
-    "sha256": "1d281488b14c7cb30c2a4b7201558cc9a55ec111accec76faf75f0b478b6db5a"
+    "sha256": "894b016e7d712490a8f3f94c233af233a00871e1466f6a992b4de976a8eb3aa7"
   },
   {
     "bytes": 1050508,
@@ -1540,7 +1540,7 @@
     "sha256": "0c81d14239392d14a5445bbd6fdafd62d28b40630e51932d0b0f71c691e5a26c"
   },
   {
-    "bytes": 257301,
+    "bytes": 257287,
     "edition": null,
     "host": "pages",
     "href": "/packs/hwo.ekpack",
@@ -1548,7 +1548,7 @@
     "lang": "hwo",
     "path": "packs/hwo.ekpack",
     "release_asset": null,
-    "sha256": "ffbb353298c9827d6f60c9c6c13c53a965d55eed198eee854d2d2d7e89e66097"
+    "sha256": "0c9f1ccd3f838fd11a2b5ad1f24f4e23090a97b5fa5008fad5a1338c276804d8"
   },
   {
     "bytes": 974282,
@@ -1573,7 +1573,7 @@
     "sha256": "102603f70fe495b99d3b8c2e5aff5e9613e99729a203fcf7ce655ba52bafbbe0"
   },
   {
-    "bytes": 925190,
+    "bytes": 754894,
     "edition": null,
     "host": "pages",
     "href": "/packs/id.ekpack",
@@ -1581,7 +1581,7 @@
     "lang": "id",
     "path": "packs/id.ekpack",
     "release_asset": null,
-    "sha256": "bdffb9d4e8e1f0e951c86412cc3c907081ad2b2c5a55b43206ca22766e44b999"
+    "sha256": "fc6da801457ca1dfb9d38b813d59036b4d4b574308eb10d717838c63d0723233"
   },
   {
     "bytes": 111052,
@@ -1650,7 +1650,7 @@
     "sha256": "89f9e19493f8ebb6a3533b872b2bb9bda4e8585688e327b80f36a7177d8ff326"
   },
   {
-    "bytes": 277763,
+    "bytes": 277758,
     "edition": null,
     "host": "pages",
     "href": "/packs/iyx.ekpack",
@@ -1658,10 +1658,10 @@
     "lang": "iyx",
     "path": "packs/iyx.ekpack",
     "release_asset": null,
-    "sha256": "c335ad99ad132ce03b7daa0850b113b13b5eac4e8295c2c657b3c0375f12f656"
+    "sha256": "328ee9738cb7b691faf884545584aa3f45206787ed94f1418a67ac8c64d7a6ec"
   },
   {
-    "bytes": 1066084,
+    "bytes": 1066862,
     "edition": null,
     "host": "pages",
     "href": "/packs/ja.ekpack",
@@ -1669,7 +1669,7 @@
     "lang": "ja",
     "path": "packs/ja.ekpack",
     "release_asset": null,
-    "sha256": "07339111ddcac955d10da233e8b03f9263e96c1c4d612b8cdba35426877b811c"
+    "sha256": "1751e965c2d4151be070c56864d1065081b5b6763c9d719c9b9c3bd39a6ddb0d"
   },
   {
     "bytes": 281104,
@@ -2134,7 +2134,7 @@
     "sha256": "546a64c0b3d88c5052a54561aad7cdd78a44379965eed984f156aecc727f1282"
   },
   {
-    "bytes": 924514,
+    "bytes": 924502,
     "edition": null,
     "host": "pages",
     "href": "/packs/mkw.ekpack",
@@ -2142,7 +2142,7 @@
     "lang": "mkw",
     "path": "packs/mkw.ekpack",
     "release_asset": null,
-    "sha256": "859a0f062819c16f9689178bb3338b2a0817fdca1b7cc7ddac06a52b9d8b7131"
+    "sha256": "e6bcac2cd584101fa6f4592e86af6ef209e44676322ea83133728e9c1e2c7d4f"
   },
   {
     "bytes": 294722,
@@ -2156,7 +2156,7 @@
     "sha256": "5a37132ce063fcabdcde941203edbc444edeaec72f283863a71b1eda0984a2e0"
   },
   {
-    "bytes": 285528,
+    "bytes": 285518,
     "edition": null,
     "host": "pages",
     "href": "/packs/mpa.ekpack",
@@ -2164,7 +2164,7 @@
     "lang": "mpa",
     "path": "packs/mpa.ekpack",
     "release_asset": null,
-    "sha256": "d48ae688f060d78b2349f52e5d4528bae4816e6f42c66164e154f18b257932ae"
+    "sha256": "d10489a948285391bfc32d13a4aa5aa25f14851fe6d602deed29d4bcbead85d8"
   },
   {
     "bytes": 1187644,
@@ -2618,7 +2618,7 @@
     "sha256": "3c82edaa8b4f3f5dc9b95338e635f7357ee15d29ba0db0e1363d70f8403ba387"
   },
   {
-    "bytes": 1027777,
+    "bytes": 1027545,
     "edition": null,
     "host": "pages",
     "href": "/packs/ru.ekpack",
@@ -2626,7 +2626,7 @@
     "lang": "ru",
     "path": "packs/ru.ekpack",
     "release_asset": null,
-    "sha256": "e66664e97a587e52f2624e2b252c17113d253e6e2ccd7166b59f9b954ce973be"
+    "sha256": "bdbd6090552e3b21e45d31af5d48e0892f77a3a2cf6ab7ca017ef546df4e76e5"
   },
   {
     "bytes": 1095915,
@@ -2860,7 +2860,7 @@
     "sha256": "757b3e638cea7137109ddbb8324612ab3853a261d603338adb0214d55a2d87ec"
   },
   {
-    "bytes": 1237534,
+    "bytes": 1238328,
     "edition": null,
     "host": "pages",
     "href": "/packs/tcz.ekpack",
@@ -2868,7 +2868,7 @@
     "lang": "tcz",
     "path": "packs/tcz.ekpack",
     "release_asset": null,
-    "sha256": "12042a479b6dd0568da84f636d0bd5ac270c3d434682c9663c496c50d3f8294d"
+    "sha256": "2bab3e31afd8b44b54b250052b2be88cc6d82a76243db50e6b1cdd9b9dbc62d4"
   },
   {
     "bytes": 1105902,
@@ -2970,7 +2970,7 @@
     "sha256": "586ac62ef35b87373a093cacf4d1ab77a40de27fb274781b24ee36bf085c9d75"
   },
   {
-    "bytes": 1011599,
+    "bytes": 294785,
     "edition": null,
     "host": "pages",
     "href": "/packs/tr.ekpack",
@@ -2978,7 +2978,7 @@
     "lang": "tr",
     "path": "packs/tr.ekpack",
     "release_asset": null,
-    "sha256": "e119182aeb3f238b21b9840155e81acd80dd6ed3e1e4d41c6ac1a856f0d65d79"
+    "sha256": "c201a9c8d003929e10dfc7dac9fa0090636c2332e68e63a4d061834513511212"
   },
   {
     "bytes": 308554,
@@ -3080,7 +3080,7 @@
     "sha256": "2baea0ac66f0e3d4d1a49f672b136e60990a4c54554511aec72ef9c4f7c98e4b"
   },
   {
-    "bytes": 1036958,
+    "bytes": 1087742,
     "edition": null,
     "host": "pages",
     "href": "/packs/ur.ekpack",
@@ -3088,7 +3088,7 @@
     "lang": "ur",
     "path": "packs/ur.ekpack",
     "release_asset": null,
-    "sha256": "684e16095b3972d8bf29ce608ba8c0902ae4229ba7fdfca7914d5a0d0d6cd8d6"
+    "sha256": "80252570082e1f156a0cf1bccce4efeb20ed7cbc9c7db0d4fb8732b404d21098"
   },
   {
     "bytes": 247102,
@@ -3124,7 +3124,7 @@
     "sha256": "a1cb1d09bfb1eaaf773d45ee62f88cabc49396b216cebb5da0a91fa782aa96b1"
   },
   {
-    "bytes": 963222,
+    "bytes": 963435,
     "edition": null,
     "host": "pages",
     "href": "/packs/vie.ekpack",
@@ -3132,7 +3132,7 @@
     "lang": "vie",
     "path": "packs/vie.ekpack",
     "release_asset": null,
-    "sha256": "c7041743d4961fec17502054e3307f5234aa35f73638ad892066d5a824b3b436"
+    "sha256": "a129ecd9b95bf9ad2f822c4743edbed901a1fdebf4efe70434d093480762424a"
   },
   {
     "bytes": 309639,

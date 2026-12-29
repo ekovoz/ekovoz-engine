@@ -16,6 +16,19 @@ Most digital scripture sites require constant internet access, ship ads or analy
   - `StealthZero` (field-safety mode): strips all branding, URLs, and identifying `/Info` metadata and is verified by a byte-level forensic audit across raw bytes, UTF-16BE hex strings, and decompressed `FlateDecode` streams (`0` occurrences of `ekovoz`, `github.io`, or `archive.org`).
 - **Zero cookies, zero trackers, zero lock-in:** Runs statically from GitHub Pages with offline Service Worker caching.
 
+## Dual-Anchor Public-Domain Modernization (Solving the Licensing Wall)
+
+Many open-scripture projects face a hard choice: accept restrictive `-NC` / `-ND` publisher licenses, or rely on unanchored AI translation from scratch. `ekovoz-engine` demonstrates a third, verifiable precedent — applied in production to Spanish (**`Reina-Valera 1909` → `Español Siglo XXI`**):
+
+1. **Start from a proven Public-Domain classic:** Use an established historical text with zero copyright restrictions (e.g., RV1909 in Spanish; the same pipeline applies to other PD classics such as Segond 1910, Luther 1912, Riveduta 1927, Kralická 1613, or Synodal 1876).
+2. **Anchor modernization against the source languages:** Update only archaic wording and syntax against the included Hebrew/Greek matrix (`WLC + SRGNT`, 444k+ tokens) under **8 deterministic Rust locks** (cardinality, verse spans, quotation PDA, Strong's alignment, zero truncation, script coverage, imposition, and semantic roles).
+3. **Keep the original classic auditable inside the same bundle:** In `es.ekpack`, the untouched `es-1909` text is packed in `Frame 67` alongside the modernized edition so any reader or reviewer can diff verse by verse and submit community refinements via GitHub (`apply-cascade`).
+4. **Legally clean for printing & forks:** Because the base is Public Domain, downstream churches, printers, and developers can redistribute, adapt, and print without `-NC` or `-ND` friction.
+
+### Adapting the Engine for Your Language
+
+If your church, translation team, or open-source project would like to apply the Dual-Anchor pattern to another public-domain classic — or adapt a writing system, booklet imposition profile, or manifest workflow — please open a **GitHub Issue** on `ekovoz/ekovoz-engine`. We are glad to adjust the engine and pipeline to fit real community needs.
+
 ## Architecture Overview
 
 ```text
@@ -51,6 +64,7 @@ node --test tests/web/felices_runtime.test.mjs tests/web/colophon_and_deeplink.t
 
 ## Licensing
 
-Dual-licensed:
-- Source code: see `LICENSE-CODE`.
-- Open textual & visual content: see `LICENSE-CONTENT` and per-edition SPDX metadata (`CC0-1.0` / `CC-BY-SA-4.0` / Public Domain).
+Dual-licensed with explicit per-pack upstream attribution:
+- **Source code (`crates/`, `web/`, `workers/`, `scripts/`, `tests/`):** `MIT` (`LICENSE-CODE`).
+- **Original Ekovoz editorial works & census metadata:** `CC0-1.0` / `CC-BY-SA-4.0` (`LICENSE-CONTENT`).
+- **Bundled Bible translations (`.ekpack`):** Every active pack in `packs/packs_manifest.json` carries its exact upstream `spdxLicense`, verified `spdxProofUrl`, and publisher `copyrightNotice`. Automated fail-closed gates enforce **zero `-ND`**, **zero `-NC`**, and **zero `All Rights Reserved`** packs so physical printing, local copy shops, and downstream forks stay legally clear.

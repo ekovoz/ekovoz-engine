@@ -1,24 +1,70 @@
-# Ekovoz — Sovereign Polyglot Bible & Offline Print Platform
+# Ekovoz Editorial — Canonical Manifest for AI Agents
 
-> Cryptographically verified (Ed25519 + SHA-256) open scripture containers across 262 active Bible editions and 7,164 living language metadata shards. Zero trackers, offline-first.
+> Ekovoz is a recursive, decentralized, open-access biblical editorial platform. All publications are released under the Creative Commons Attribution-ShareAlike 4.0 International License (CC-BY-SA-4.0).
 
-## Primary Discovery Endpoints
+## Canonical Works Catalog
 
-- [Ekovoz Sovereign Web Reader](https://ekovoz.github.io/): Interactive multi-Bible reader & two-sided home PDF generator.
-- [Printable Bible PDF Hub (262 Editions)](https://ekovoz.github.io/pdf/): Static zero-JS directory of all active Bible editions by macro-region.
-- [Four Gospels Print Hub](https://ekovoz.github.io/evangelios/): Static print-first guides and direct links for Mark, Matthew, Luke, and John ([es](https://ekovoz.github.io/evangelios/es/), [en](https://ekovoz.github.io/evangelios/en/)).
-- [The Blessed (Los Felices) Print Hub](https://ekovoz.github.io/felices/): Static Matthew 5 coloring booklet landing ([es](https://ekovoz.github.io/felices/es/), [en](https://ekovoz.github.io/felices/en/)).
-- [Polyglot Bible Structured Index](https://ekovoz.github.io/llms/biblia.md): Full machine-readable catalog of all 262 active `.ekpack` Bible editions.
-- [Evangelios V2 Continuous Manuals Partition](https://ekovoz.github.io/llms/evangelios/es.md): Continuous 104-encounter disciple manuals across the four Gospels.
-- [Evangelios V2 O'dam (Tepehuano del Sur) Partition](https://ekovoz.github.io/llms/evangelios/stp.md): Continuous 104-encounter disciple manuals in O'dam (`stp`).
-- [Open Licensing & Provenance Observatory](https://ekovoz.github.io/datos/): SPDX 0-ND audit and archival bundle manifests.
-- [Canonical Sitemap](https://ekovoz.github.io/sitemap.xml): Zero-404 verified URLs.
+- [Printable Bible PDF Hub](https://ekovoz.github.io/pdf/): Open directory of printable Bible editions
+- [Four Gospels Print Hub](https://ekovoz.github.io/evangelios/): Continuous Gospels booklets for paper
+- [The Blessed Coloring Booklet Hub](https://ekovoz.github.io/felices/): Printable Matthew 5:1-12 plates across 225 .ekpack languages (offline WASM PDF engine & Archive.org vault)
+- [Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos)](https://ekovoz.github.io/llms/biblia/): 80 plates, class A, license CC0-1.0
+- [Evangelios — Manuales Continuos de Discipulado (104 Encuentros)](https://ekovoz.github.io/llms/evangelios/): 104 encounters, class C, license CC-BY-SA-4.0
+- [Los Felices del Señor Jesús](https://ekovoz.github.io/llms/felices/): 27 plates, class A, license CC-BY-SA-4.0
 
-## Partitioned Archival Catalogs (Full Listings)
+## Full Documentation & Complete Text
 
-- [Full Archival Catalog (24 Direct John PDFs · 899 Gospel V2 Manuals · 7 Regional ZIPs)](https://ekovoz.github.io/llms/archive_catalog.md)
-- [Full Extended Reference](https://ekovoz.github.io/llms-full.txt)
-- [Agentic Discovery Guide](https://ekovoz.github.io/agents.md)
+- [Full Combined Corpus (llms-full.txt)](https://ekovoz.github.io/llms-full.txt): Complete textual corpus of all canonical works across all verified languages.
+
+## Multilingual Partitions (Zero Token Bloat)
+
+- [Printable Bible PDF Hub](https://ekovoz.github.io/pdf/): Open directory of printable Bible editions
+- [Four Gospels Print Hub](https://ekovoz.github.io/evangelios/): Continuous Gospels booklets for paper
+- [The Blessed Coloring Booklet Hub](https://ekovoz.github.io/felices/): Printable Matthew 5:1-12 plates across 225 .ekpack languages (offline WASM PDF engine & Archive.org vault)
+### Work: Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (`biblia`)
+
+- [Español - Español](https://ekovoz.github.io/llms/biblia/es.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (es) in raw clean Markdown.
+- [Inglés - English](https://ekovoz.github.io/llms/biblia/en.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (en) in raw clean Markdown.
+- [Francés - Français](https://ekovoz.github.io/llms/biblia/fr.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (fr) in raw clean Markdown.
+- [Portugués - Português](https://ekovoz.github.io/llms/biblia/pt.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (pt) in raw clean Markdown.
+- [Italiano - Italiano](https://ekovoz.github.io/llms/biblia/it.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (it) in raw clean Markdown.
+- [Indonesio - Bahasa Indonesia](https://ekovoz.github.io/llms/biblia/id.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (id) in raw clean Markdown.
+- [Turco - Türkçe](https://ekovoz.github.io/llms/biblia/tr.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (tr) in raw clean Markdown.
+- [Ruso - Русский](https://ekovoz.github.io/llms/biblia/ru.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (ru) in raw clean Markdown.
+- [Chino Simplificado - 简体中文](https://ekovoz.github.io/llms/biblia/zh-Hans.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (zh-Hans) in raw clean Markdown.
+- [Japonés - 日本語](https://ekovoz.github.io/llms/biblia/ja.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (ja) in raw clean Markdown.
+- [Coreano - 한국어](https://ekovoz.github.io/llms/biblia/ko.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (ko) in raw clean Markdown.
+- [Hindi - हिन्दी](https://ekovoz.github.io/llms/biblia/hi.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (hi) in raw clean Markdown.
+- [Bengalí - বাংলা](https://ekovoz.github.io/llms/biblia/bn.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (bn) in raw clean Markdown.
+- [Árabe - العربية](https://ekovoz.github.io/llms/biblia/ar.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (ar) in raw clean Markdown.
+- [Urdu - اردو](https://ekovoz.github.io/llms/biblia/ur.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (ur) in raw clean Markdown.
+- [Persa - فارسی](https://ekovoz.github.io/llms/biblia/fa.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (fa) in raw clean Markdown.
+- [Tepehuano del Sur (O'dam) - O'dam](https://ekovoz.github.io/llms/biblia/stp.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (stp) in raw clean Markdown.
+- [spa - spa](https://ekovoz.github.io/llms/biblia/spa.md): Sagrada Biblia — Edición Soberana Políglota (66 Libros Canónicos) (spa) in raw clean Markdown.
+
+### Work: Evangelios — Manuales Continuos de Discipulado (104 Encuentros) (`evangelios`)
+
+- [Español - Español](https://ekovoz.github.io/llms/evangelios/es.md): Evangelios — Manuales Continuos de Discipulado (104 Encuentros) (es) in raw clean Markdown.
+- [Tepehuano del Sur (O'dam) - O'dam](https://ekovoz.github.io/llms/evangelios/stp.md): Evangelios — Manuales Continuos de Discipulado (104 Encuentros) (stp) in raw clean Markdown.
+
+### Work: Los Felices del Señor Jesús (`felices`)
+
+- [Español - Español](https://ekovoz.github.io/llms/felices/es.md): Los Felices del Señor Jesús (es) in raw clean Markdown.
+- [Italiano - Italiano](https://ekovoz.github.io/llms/felices/it.md): Los Felices del Señor Jesús (it) in raw clean Markdown.
+- [Indonesio - Bahasa Indonesia](https://ekovoz.github.io/llms/felices/id.md): Los Felices del Señor Jesús (id) in raw clean Markdown.
+- [Turco - Türkçe](https://ekovoz.github.io/llms/felices/tr.md): Los Felices del Señor Jesús (tr) in raw clean Markdown.
+- [Ruso - Русский](https://ekovoz.github.io/llms/felices/ru.md): Los Felices del Señor Jesús (ru) in raw clean Markdown.
+- [Inglés - English](https://ekovoz.github.io/llms/felices/en.md): Los Felices del Señor Jesús (en) in raw clean Markdown.
+- [Francés - Français](https://ekovoz.github.io/llms/felices/fr.md): Los Felices del Señor Jesús (fr) in raw clean Markdown.
+- [Portugués - Português](https://ekovoz.github.io/llms/felices/pt.md): Los Felices del Señor Jesús (pt) in raw clean Markdown.
+- [Chino Simplificado - 简体中文](https://ekovoz.github.io/llms/felices/zh-Hans.md): Los Felices del Señor Jesús (zh-Hans) in raw clean Markdown.
+- [Japonés - 日本語](https://ekovoz.github.io/llms/felices/ja.md): Los Felices del Señor Jesús (ja) in raw clean Markdown.
+- [Coreano - 한국어](https://ekovoz.github.io/llms/felices/ko.md): Los Felices del Señor Jesús (ko) in raw clean Markdown.
+- [Hindi - हिन्दी](https://ekovoz.github.io/llms/felices/hi.md): Los Felices del Señor Jesús (hi) in raw clean Markdown.
+- [Bengalí - বাংলা](https://ekovoz.github.io/llms/felices/bn.md): Los Felices del Señor Jesús (bn) in raw clean Markdown.
+- [Árabe - العربية](https://ekovoz.github.io/llms/felices/ar.md): Los Felices del Señor Jesús (ar) in raw clean Markdown.
+- [Urdu - اردو](https://ekovoz.github.io/llms/felices/ur.md): Los Felices del Señor Jesús (ur) in raw clean Markdown.
+- [Persa - فارسی](https://ekovoz.github.io/llms/felices/fa.md): Los Felices del Señor Jesús (fa) in raw clean Markdown.
+
 
 # Ekovoz Polyglot Bible — Hierarchical AI Index (< 15 MB Control Plane)
 total_languages: 7164

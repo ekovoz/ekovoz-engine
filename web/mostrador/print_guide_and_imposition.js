@@ -702,7 +702,7 @@ export function bindUnifiedDoseScopeSelector({ state, targetDoc, getEl, hydrateP
     scopeSel._scopeBound = true;
     scopeSel.addEventListener("change", async () => {
       syncDoseScope();
-      if (String(scopeSel.value || "").startsWith("preset:")) await hydratePrintDrawerPanels?.(targetDoc);
+      await hydratePrintDrawerPanels?.(targetDoc);
     });
   }
   syncDoseScope();

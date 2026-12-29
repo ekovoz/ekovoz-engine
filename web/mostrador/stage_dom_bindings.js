@@ -19,7 +19,7 @@ import {
   escapeHtml,
   lookupWordTokenStrongEntry,
 } from "./bridge_and_chapter.js";
-import { projectCrossWorkCoordinate } from "./chapter_viewport_and_bridge.js";
+import { bindBibleToyFirstInteractions, projectCrossWorkCoordinate } from "./chapter_viewport_and_bridge.js";
 import { SEED_PACKS_FALLBACK_COUNT } from "./data_layer_catalog.js";
 import { resolveLocalizedBookMeta } from "./data_layer_wasm_codecs.js";
 import { resolvePrintStageDescriptorsForTier } from "./dosis_editions_catalog.js";
@@ -287,12 +287,7 @@ export function bindStageDomEvents(ctx = {}) {
       syncBodyWorkAndOverlayAttrs(targetDoc);
     },
   });
-  for (const [dlgId, modalId, btnIds] of [
-    ["previewModal", "preview", ["previewModalCloseBtn", "btnPreviewClose"]],
-    ["plateModal", "plate", ["plateModalCloseBtn", "btnPlateClose"]],
-  ]) {
-    dialogManager?.registerDialog(dlgId, { modalId, closeButtonIds: btnIds, onClose: () => syncBodyWorkAndOverlayAttrs(targetDoc) });
-  }
+  dialogManager?.registerDialog("plateModal", { modalId: "plate", closeButtonIds: ["plateModalCloseBtn", "btnPlateClose"], onClose: () => syncBodyWorkAndOverlayAttrs(targetDoc) });
   const compassDialogCtrl =
     dialogManager?.registerDialog("bibleCoordinateCompassModal", {
       modalId: "compass",
@@ -383,6 +378,7 @@ export function bindStageDomEvents(ctx = {}) {
     });
   }
   const viewport = getEl("bibleVerseViewport", targetDoc);
+  const showQuickBar = bindBibleToyFirstInteractions({ state, targetDoc, getEl, viewport, transitionSheet, navigate, hydrateBookAndChapterSelectors, books: ROSETTA_66_BOOKS });
   if (viewport && typeof viewport.addEventListener === "function") {
     viewport.addEventListener("click", async (e) => {
       const celfTrigger = e?.target?.closest
@@ -437,6 +433,7 @@ export function bindStageDomEvents(ctx = {}) {
         : Number(verseEl?.dataset?.verse);
       if (Number.isFinite(vNum) && vNum >= 1) {
         await selectVerse(vNum, targetDoc);
+        showQuickBar(vNum);
       }
     });
   }

@@ -607,12 +607,16 @@ mod tests {
         )
         .expect("probe from offline raw fixtures must succeed");
 
-        assert_eq!(rep.unique_new_languages_total, 3, "ces espejo debe contar 1 sola vez");
+        assert_eq!(
+            rep.unique_new_languages_total, 2,
+            "ces espejo debe contar 1 sola vez y swe CC-BY-NC queda excluido fail-closed"
+        );
         assert_eq!(rep.archaic_hold_replacements_total, 1);
         assert_eq!(rep.strict_0_nc_0_nd_new_tier1, 1, "solo ces CC-BY-SA cuenta en strict T1 (swe CC-BY-NC excluido)");
         assert_eq!(rep.strict_0_nc_0_nd_new_tier2, 1, "zul CC-BY-SA cuenta en strict T2");
         assert_eq!(rep.strict_0_nc_0_nd_new_tier3, 0);
         assert!(rep.top_candidates.iter().any(|c| c.iso639_3 == "ces" && c.replaces_archaic_hold));
         assert!(rep.top_candidates.iter().any(|c| c.iso639_3 == "zul" && c.provider == "fetch_bible"));
+        assert!(!rep.top_candidates.iter().any(|c| c.iso639_3 == "swe"), "swe CC-BY-NC debe quedar excluido");
     }
 }

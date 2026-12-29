@@ -6,20 +6,24 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use crate::web_data::door43_discovery::{
-    DiscoverDoor43Options, Door43DiscoveryReport, discover_door43_from_json_str,
-    run_discover_door43,
+    DiscoverDoor43Options, Door43DiscoveryReport, run_discover_door43,
 };
+#[cfg(test)]
+use crate::web_data::door43_discovery::discover_door43_from_json_str;
 use crate::web_data::ebible_discovery::{
-    DiscoverOptions, DiscoveryReport, OpenUniverseSnapshot, discover_ebible_from_csv_str,
-    format_queued_toml_block, run_discover_ebible, write_open_universe_snapshot,
+    DiscoverOptions, DiscoveryReport, OpenUniverseSnapshot, run_discover_ebible,
+    write_open_universe_snapshot,
 };
+#[cfg(test)]
+use crate::web_data::ebible_discovery::{discover_ebible_from_csv_str, format_queued_toml_block};
 use crate::web_data::fetch_bible_discovery::{
     DiscoverFetchBibleOptions, FetchBibleDiscoveryReport, run_discover_fetch_bible,
 };
 use crate::web_data::openbible_discovery::{
-    DiscoverOpenBibleOptions, OpenBibleDiscoveryReport, discover_openbible_from_json_str,
-    run_discover_openbible,
+    DiscoverOpenBibleOptions, OpenBibleDiscoveryReport, run_discover_openbible,
 };
+#[cfg(test)]
+use crate::web_data::openbible_discovery::discover_openbible_from_json_str;
 
 #[derive(Debug, Clone)]
 pub struct SweepOpenSupplyOptions {
@@ -242,8 +246,9 @@ pub fn run_sweep_open_supply(
     aggregate_open_supply_all(workspace_root, &ebible, &door43, &fetch_bible, &openbible)
 }
 
+#[cfg(test)]
 #[allow(clippy::too_many_arguments)]
-pub fn sweep_from_offline_fixtures(
+pub(crate) fn sweep_from_offline_fixtures(
     workspace_root: &Path,
     ebible_csv: &str,
     door43_json: &str,

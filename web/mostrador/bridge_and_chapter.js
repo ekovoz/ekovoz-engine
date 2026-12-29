@@ -436,10 +436,10 @@ export function formatActiveCorpusBadgeText(
   const isUiEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   if (opts?.activeWork === "felices") {
     const felLabel = Number(packsCount) >= 225 ? `${Number(packsCount)}` : "225+";
-    return isUiEn ? `${langLabel} · ${felLabel} languages` : `${langLabel} · ${felLabel} idiomas`;
+    return `${langLabel} · ${felLabel} Felices`;
   }
   if (opts?.activeWork === "evangelios") {
-    return isUiEn ? `${langLabel} · 253 languages` : `${langLabel} · 253 idiomas`;
+    return isUiEn ? `${langLabel} · 253 Gospels` : `${langLabel} · 253 Evangelios`;
   }
   const count = Number(packsCount) > 0 ? Number(packsCount) : SEED_PACKS_FALLBACK_COUNT;
   if (reg === "bilingue") {

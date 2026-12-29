@@ -42,6 +42,8 @@ pub struct CorporaRegistryEntry {
     #[serde(default)]
     pub spdx_proof_url: String,
     #[serde(default)]
+    pub copyright_notice: String,
+    #[serde(default)]
     pub translation_name: String,
     #[serde(default)]
     pub publication_year: u16,
@@ -251,11 +253,13 @@ pub fn display_name_for_corpus(lang_code: &str, iso639_3: &str) -> String {
     }
 }
 
-/// Compuerta legal SPDX fail-closed (`D8-R13`): rechaza cualquier `-ND`, `All Rights Reserved` o licencia desconocida.
+/// Compuerta legal SPDX fail-closed (`D8-R13`): rechaza cualquier `-ND`, `-NC`, `All Rights Reserved` o licencia desconocida.
 pub fn is_open_redistributable_spdx(raw_license: &str) -> bool {
     let norm = raw_license.trim().to_ascii_uppercase();
     if norm.is_empty()
         || norm.contains("-ND")
+        || norm.contains("-NC")
+        || norm.contains("NONCOMMERCIAL")
         || norm.contains("NODERIVS")
         || norm.contains("NO DERIV")
         || norm.contains("ALL RIGHTS RESERVED")
@@ -394,6 +398,29 @@ pub fn parse_and_validate_corpora_registry_str(raw: &str) -> Result<CorporaRegis
     Ok(registry)
 }
 
+/// Valida de forma fail-closed que todo corpus `active` del registro de producción porte
+/// `spdx_proof_url` http(s) y `copyright_notice` (atribución upstream).
+pub fn validate_production_active_attributions(registry: &CorporaRegistry) -> Result<(), String> {
+    for entry in &registry.corpus {
+        if entry.status == "active" {
+            let proof = entry.spdx_proof_url.trim();
+            if proof.is_empty() || !(proof.starts_with("https://") || proof.starts_with("http://")) {
+                return Err(format!(
+                    "Active entry '{}' must carry a verified http(s) spdx_proof_url",
+                    entry.lang_code
+                ));
+            }
+            if entry.copyright_notice.trim().is_empty() {
+                return Err(format!(
+                    "Active entry '{}' must carry a non-empty copyright_notice (upstream attribution)",
+                    entry.lang_code
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn load_and_validate_corpora_registry(workspace_root: &Path) -> Result<CorporaRegistry, String> {
     let path = workspace_root.join("obras/biblia/corpora_registry.toml");
     let raw = fs::read_to_string(&path)
@@ -414,16 +441,6 @@ pub struct QuarantineReport {
     pub total_attempted: usize,
     pub active_succeeded: usize,
     pub quarantined: Vec<QuarantineEntry>,
-}
-
-pub fn write_quarantine_report(
-    workspace_root: &Path,
-    report: &QuarantineReport,
-) -> Result<(), String> {
-    let build_dir = workspace_root.join("obras/biblia/build");
-    fs::create_dir_all(&build_dir).map_err(|e| e.to_string())?;
-    let json = serde_json::to_string_pretty(report).map_err(|e| e.to_string())?;
-    fs::write(build_dir.join("quarantine_report.json"), json).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -471,6 +488,8 @@ mod tests {
         assert!(is_open_redistributable_spdx("CC-BY-SA-4.0"));
 
         assert!(!is_open_redistributable_spdx("CC-BY-NC-ND-4.0"));
+        assert!(!is_open_redistributable_spdx("CC-BY-NC-4.0"));
+        assert!(!is_open_redistributable_spdx("CC-BY-NC-SA-4.0"));
         assert!(!is_open_redistributable_spdx("CC-BY-ND-4.0"));
         assert!(!is_open_redistributable_spdx("All Rights Reserved"));
         assert!(!is_open_redistributable_spdx(""));
@@ -482,6 +501,26 @@ mod tests {
             parse_and_validate_corpora_registry_str(&poisoned).is_err(),
             "-ND license must fail closed during registry validation"
         );
+        let no_proof = raw.replacen(
+            "spdx_proof_url     = \"https://ebible.org/engbsb/copr.htm\"",
+            "spdx_proof_url     = \"\"",
+            1,
+        );
+        let reg_no_proof = parse_and_validate_corpora_registry_str(&no_proof).unwrap();
+        assert!(
+            validate_production_active_attributions(&reg_no_proof).is_err(),
+            "active entry without spdx_proof_url must fail closed"
+        );
+        let no_notice = raw.replacen(
+            "copyright_notice   = \"Berean Standard Bible (Public Domain / CC0-1.0, berean.bible)\"",
+            "copyright_notice   = \"\"",
+            1,
+        );
+        let reg_no_notice = parse_and_validate_corpora_registry_str(&no_notice).unwrap();
+        assert!(
+            validate_production_active_attributions(&reg_no_notice).is_err(),
+            "active entry without copyright_notice must fail closed"
+        );
     }
 
     #[test]
@@ -489,6 +528,8 @@ mod tests {
         let root = workspace_root();
         let registry = load_and_validate_corpora_registry(&root)
             .expect("corpora_registry.toml must load cleanly");
+        validate_production_active_attributions(&registry)
+            .expect("all active production entries must carry spdx_proof_url and copyright_notice");
         let active_langs: BTreeSet<String> = registry
             .corpus
             .iter()

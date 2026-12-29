@@ -235,7 +235,7 @@ pub fn cosmic_agent_patient_for_lang(lang_code: &str) -> Option<(&'static str, &
         "grc" => Some(("θεὸς", "γῆν")),
         "ar" => Some(("الله", "الارض")),
         "fa" => Some(("خدا", "زمین")),
-        "ur" => Some(("اللہ", "زمین")),
+        "ur" => Some(("خدا", "زمین")),
         "ru" => Some(("Бог", "землю")),
         "hi" => Some(("परमेश्वर", "पृथ्वी")),
         "bn" => Some(("ঈশ্বর", "পৃথিবী")),
@@ -247,7 +247,7 @@ pub fn cosmic_agent_patient_for_lang(lang_code: &str) -> Option<(&'static str, &
         "arp" => Some(("Heevane", "biita")),
         "ces" => Some(("Bůh", "zemi")),
         "ron" => Some(("Думнезеу", "пэмынтул")),
-        "vie" => Some(("Thượng", "đất")),
+        "vie" => Some(("Đức Chúa Trời", "đất")),
         _ => None,
     }
 }

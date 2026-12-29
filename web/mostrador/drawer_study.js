@@ -350,7 +350,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
   } = ctx;
   const profilesSync = listOrthographyProfilesForLang(state.lang);
   const wfstHostSync = getEl("wfstAndScriptioContinuaHost", targetDoc);
-  if (wfstHostSync) wfstHostSync.innerHTML = renderWfstAndScriptioContinuaInspectorHtml({ lang: state.lang, profileId: state.orthographyProfile || profilesSync[0]?.id || "INALI_PRACTICAL", sampleText: state.lastNavResult?.chapter?.verses?.[String(state.verse)] || undefined, uiLocale: state.uiLocale || "es" });
+  if (wfstHostSync) wfstHostSync.innerHTML = renderWfstAndScriptioContinuaInspectorHtml({ lang: state.lang, profileId: state.orthographyProfile || profilesSync[0]?.id || "INALI_PRACTICAL", text: state.lastNavResult?.chapter?.verses?.[String(state.verse)] || undefined, uiLocale: state.uiLocale || "es" });
   const [mod, matrixChapter, nsmLexicon, rosettaIndex] = await Promise.all([
     loadStudyModule(),
     dataLayer.loadMatrixChapter(state.book, state.chapter),

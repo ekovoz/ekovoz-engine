@@ -200,6 +200,7 @@ fn build_pack_entry_from_disk(
         "sovereignTier": sovereign_tier,
         "spdxLicense": entry.spdx_license,
         "spdxProofUrl": entry.spdx_proof_url,
+        "copyrightNotice": entry.copyright_notice,
         "translationName": entry.translation_name,
         "publicationYear": entry.publication_year,
         "readingRegister": entry.reading_register,
@@ -354,8 +355,11 @@ pub fn sync_web_manifests_only(workspace_root: &Path) -> Result<ManifestSyncRepo
         {
             let mut updated = prev.clone();
             updated["name"] = json!(display_name_for_corpus(&entry.lang_code, &entry.iso639_3));
+            updated["ebibleId"] = json!(entry.ebible_id);
+            updated["tier"] = json!(entry.tier);
             updated["spdxLicense"] = json!(entry.spdx_license);
             updated["spdxProofUrl"] = json!(entry.spdx_proof_url);
+            updated["copyrightNotice"] = json!(entry.copyright_notice);
             updated["translationName"] = json!(entry.translation_name);
             updated["publicationYear"] = json!(entry.publication_year);
             updated["readingRegister"] = json!(entry.reading_register);
@@ -525,7 +529,8 @@ pub fn sync_web_manifests_only(workspace_root: &Path) -> Result<ManifestSyncRepo
 
 /// Verifica en modo Fail-Collect invariantes de paridad entre `packs/packs_manifest.json`,
 /// `web/data/offline_packs_catalog.json`, `web/data/catalog.json` y ausencia de debris en `web/data/packs/`.
-pub fn audit_manifest_sync_parity_fail_collect(workspace_root: &Path) -> Result<(), String> {
+#[cfg(test)]
+pub(crate) fn audit_manifest_sync_parity_fail_collect(workspace_root: &Path) -> Result<(), String> {
     let mut errors: Vec<String> = Vec::new();
     let root_manifest_path = workspace_root.join("packs/packs_manifest.json");
     let slim_catalog_path = workspace_root.join("web/data/offline_packs_catalog.json");

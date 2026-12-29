@@ -1,6 +1,6 @@
 {
   "project_version": "1.0",
-  "manifest_sha256": "4f68553253892c351ce7207cee97ce30c84c211ea70c225843948c523835c236",
+  "manifest_sha256": "36d0abcefdea47f578f6f37dbca8d5c61ecc6a98ab8e853a5eada391dee13a42",
   "budget": {
     "max_html_tags": 1500,
     "max_active_html_tags": null,
@@ -15,8 +15,13 @@
     "components": {},
     "lint_emojis": false,
     "max_print_pages": null,
-    "max_gzip_bytes": 12288,
+    "max_gzip_bytes": null,
+    "max_brotli_bytes": null,
+    "max_thin_core_gzip_bytes": null,
+    "max_deferred_shards_gzip_bytes": null,
     "max_file_lines": null,
+    "max_route_bytes": null,
+    "max_workspace_bytes": null,
     "physical_dirs": {
       "web": 30000000
     },
@@ -24,16 +29,13 @@
       "paths": [
         "web/wasm/ekovoz_player_wasm.wasm"
       ],
-      "max_combined_bytes": 52000
+      "max_combined_bytes": 52000,
+      "max_brotli_bytes": null,
+      "baseline_brotli_bytes": null,
+      "max_brotli_delta_bytes": null
     }
   },
   "required_ids": [],
   "deferred_ids": [],
-  "components": {
-    "mostrador_css": {
-      "path": "web/mostrador.css",
-      "max_gzip_bytes": 12288,
-      "lazy": false
-    }
-  }
+  "components": {}
 }

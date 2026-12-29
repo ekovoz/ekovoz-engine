@@ -582,8 +582,13 @@ pub fn run_v2l_diagnostic_sensor_report(workspace_root: &Path) -> V2lDiagnosticS
                                 let all_v = editorial_core::pack::EkpackSeekableContainer::decode_all_verses_autonomous(&pack_bytes)?;
                                 (&nt_role_verses, all_v)
                             } else {
-                                let gen_v = editorial_core::pack::EkpackSeekableContainer::decode_single_book_from_container(&pack_bytes, "GEN")?;
-                                (&role_verses, gen_v)
+                                match editorial_core::pack::EkpackSeekableContainer::decode_single_book_from_container(&pack_bytes, "GEN") {
+                                    Ok(gen_v) => (&role_verses, gen_v),
+                                    Err(_) => {
+                                        let all_v = editorial_core::pack::EkpackSeekableContainer::decode_all_verses_autonomous(&pack_bytes)?;
+                                        (&nt_role_verses, all_v)
+                                    }
+                                }
                             };
                         match audit_p8_multilingual_corpus_with_g2(
                             roles_slice,

@@ -1025,5 +1025,83 @@ test("D1-R37 (SLICE-115): Tokenización JIT en el versículo activo (.bible-word
     "Los versículos inactivos NO deben inflar el DOM con spans por palabra"
   );
 });
+
+test("UI_CAP_CONTRACT_01_reference_resolver", async () => {
+  const { createReferenceResolver } = await import("../../web/mostrador/orthography_wfst.js");
+  const resolver = createReferenceResolver([
+    {
+      books: [
+        { code: "GEN", ordinal: 1, chapters: 50, name: "Génesis", abbr: "Gn", aliases: ["Gen"] },
+        { code: "JHN", ordinal: 43, chapters: 21, name: "Juan", abbr: "Jn", aliases: ["John"] },
+      ],
+    },
+  ]);
+  assert.equal(resolver.resolveBook("Génesis"), "GEN");
+  assert.equal(resolver.resolveBook("Jn"), "JHN");
+  assert.equal(resolver.chaptersOf("JHN"), 21);
+  assert.ok(resolver.aliasCount >= 4);
+});
+
+test("UI_CAP_CONTRACT_02_dose_planners_and_pdf_extract", async () => {
+  const { extractPdfPages } = await import("../../web/mostrador/dosis_profiles_and_fonts.js");
+  const { planDose2, planDose3, planBimodalClientPrint, computeFoliationLayout, buildCssPagedMediaPrintHtml } = await import("../../web/mostrador/dosis.js");
+  assert.throws(() => extractPdfPages(new Uint8Array([0]), []), /PDF|Páginas|invalid/i);
+  const d2 = planDose2("B01", "es", "2col-letter");
+  assert.equal(d2.blockNumber, 1);
+  assert.equal(d2.edition, "2col-letter");
+  const d3 = planDose3([{ kind: "full", lang: "es", edition: "2col-letter", path: "es.pdf" }], "es", "2col-letter");
+  assert.equal(d3?.path, "es.pdf");
+  const bimodal = planBimodalClientPrint({ dose: 2, lang: "es", book: "GEN", chapter: 1, verse: 1, versesMap: { "1": "En el principio" } });
+  assert.ok(bimodal && typeof bimodal === "object");
+  const fol = computeFoliationLayout({ pageCount: 16, mode: "saddle_stitch", dir: "ltr" });
+  assert.equal(fol.spreads.length, 4);
+  assert.equal(fol.paddedPages, 16);
+  const pagedHtml = buildCssPagedMediaPrintHtml({ lang: "es", book: "GEN", chapter: 1, verses: { "1": "En el principio" } });
+  assert.match(pagedHtml, /@page/);
+});
+
+test("UI_CAP_CONTRACT_03_sauvola_and_opengraph_and_authenticity", async () => {
+  const { simulateKanungoSauvolaGeneration } = await import("../../web/datos/typography_lab.js");
+  const { buildOpenGraphSocialCardSvg1200x630, hydrateShareAndAuditDrawerPanel } = await import("../../web/mostrador/drawer_share.js");
+  const { verifyBerneCommitmentSha256 } = await import("../../web/datos/authenticity_lab.js");
+  const sim = simulateKanungoSauvolaGeneration(3, 0.25, 300);
+  assert.equal(sim.genIndex, 3);
+  assert.ok(sim.contrastRatio > 0);
+  const og = buildOpenGraphSocialCardSvg1200x630({ lang: "es", ref: "GEN 1:1", text: "En el principio" });
+  assert.equal(og.width, 1200);
+  assert.equal(og.height, 630);
+  assert.equal(typeof hydrateShareAndAuditDrawerPanel, "function");
+  const berne = await verifyBerneCommitmentSha256("", "0".repeat(64));
+  assert.equal(berne.matched, false);
+});
+
+test("UI_CAP_CONTRACT_04_modal_concordance_validator_and_surface", async () => {
+  const { openModal } = await import("../../web/i18n_ui.js");
+  const { searchMultiBookConcordance } = await import("../../web/mostrador/mejorar_locks_pda.js");
+  const { mountValidatorAndCensusLab } = await import("../../web/datos/validator_and_census_lab.js");
+  const { resolveWorkSurfaceContract } = await import("../../web/mostrador/state_store.js");
+  let opened = 0;
+  const fakeDoc = { getElementById: (id) => (id === "plateModal" ? { showModal() { opened += 1; } } : null) };
+  openModal("plateModal", fakeDoc);
+  assert.equal(opened, 1);
+  const hits = await searchMultiBookConcordance({
+    dataLayer: {
+      loadBookText: async () => ({
+        status: "ready",
+        data: { chapters: { "23": { verses: { "1": "El Señor es mi pastor" } } } },
+      }),
+    },
+    lang: "es",
+    activeBook: "PSA",
+    query: "pastor",
+    scope: "book",
+  });
+  assert.equal(hits.scopeMode, "book");
+  assert.equal(hits.length >= 1, true);
+  const mounted = mountValidatorAndCensusLab({ doc: { getElementById: () => null }, getUiLocale: () => "es", esc: (s) => String(s) });
+  assert.equal(mounted.bound, true);
+  const surface = resolveWorkSurfaceContract("biblia");
+  assert.ok(surface && typeof surface === "object");
+});
 }
 

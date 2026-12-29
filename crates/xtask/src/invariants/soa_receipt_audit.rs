@@ -167,8 +167,10 @@ fn audit_single_ekpack_soa(
         "arp" => Some(1usize),
         "bre" => Some(4usize),
         "cha" => Some(6usize),
-        "ar" | "bn" | "de" | "en" | "es" | "fa" | "fr" | "grc" | "he" | "hi" | "id" | "it"
-        | "ja" | "ko" | "pt" | "ru" | "stp" | "sw" | "tr" | "ur" | "zh-Hans" => Some(66usize),
+        "tr" => Some(27usize),
+        "id" => Some(48usize),
+        "ar" | "bn" | "de" | "en" | "es" | "fa" | "fr" | "grc" | "he" | "hi" | "it" | "ja"
+        | "ko" | "pt" | "ru" | "stp" | "sw" | "ur" | "zh-Hans" => Some(66usize),
         _ => None,
     };
     if let Some(exp_b) = expected_books

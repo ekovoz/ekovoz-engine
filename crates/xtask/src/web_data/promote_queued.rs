@@ -127,7 +127,8 @@ pub fn noahs_ark_score_candidate_with_countries(
 
 /// Puntuación voraz del Problema del Arca de Noé (Weitzman / Hartmann-Steel `D5-HRV` + eficiencia ΔL1/KB `D9-DESB`):
 /// `(L1^0.5 * delta_canon * family_mult * region_mult * tier_efficiency) / (cost_lane * kb_weight)`.
-pub fn noahs_ark_score_candidate(
+#[cfg(test)]
+pub(crate) fn noahs_ark_score_candidate(
     entry: &CorporaRegistryEntry,
     covered_families: &HashSet<String>,
     region_counts: &HashMap<u8, usize>,
@@ -223,7 +224,8 @@ pub fn select_noahs_ark_batch_with_countries(
 
 /// Selecciona un lote respetando la puntuación del Arca de Noé y una cuota filogenética `>= 20%`
 /// para familias lingüísticas todavía no cubiertas cuando existan candidatos disponibles.
-pub fn select_noahs_ark_batch(
+#[cfg(test)]
+pub(crate) fn select_noahs_ark_batch(
     queued: &[CorporaRegistryEntry],
     covered_families: &HashSet<String>,
     region_counts: &HashMap<u8, usize>,

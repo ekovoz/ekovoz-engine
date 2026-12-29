@@ -378,8 +378,11 @@ pub fn verify_canon() {
         eprintln!("Error: .zenodo.json debe declarar license: 'cc-by-sa-4.0'");
         std::process::exit(1);
     }
-    if zenodo_json.get("upload_type").and_then(|v| v.as_str()) != Some("publication") {
-        eprintln!("Error: .zenodo.json debe declarar upload_type: 'publication'");
+    if !matches!(
+        zenodo_json.get("upload_type").and_then(|v| v.as_str()),
+        Some("publication" | "software")
+    ) {
+        eprintln!("Error: .zenodo.json debe declarar upload_type: 'publication' o 'software'");
         std::process::exit(1);
     }
     println!("  [OK] Esquema de depósito permanente CERN Zenodo (.zenodo.json) verificado.");

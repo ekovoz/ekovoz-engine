@@ -230,7 +230,7 @@ export async function triggerOptInOfflinePackDownload({
   serviceWorkerApi = typeof navigator !== "undefined" ? navigator.serviceWorker : null,
 } = {}) {
   setOfflineOptInState(true);
-  const assets = buildOptInAssetList({ uiLocale, lang, books });
+  const assets = buildOptInAssetList({ uiLocale, lang });
 
   let cachedCount = 0;
   if (cachesApi && typeof cachesApi.open === "function") {

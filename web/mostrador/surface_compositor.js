@@ -455,7 +455,7 @@ export function mountSlotView(containerEl, { html = "", ownerId = "", orderIndex
  * Proyecta de forma sustractiva el manifiesto `(activeWork, activeSheet, activeSubtab)`
  * gobernando orden, dueno de ranura y adaptador de obra sin acumular duplicados (`D1-R10`, `D11-R10`).
  */
-export function enforceSubtractiveSlotOwnership(state = {}, resolveEl) {
+function enforceSubtractiveSlotOwnership(state = {}, resolveEl) {
   const normalizedSheet =
     state.activeSheet === "improve"
       ? "field"
@@ -941,9 +941,6 @@ export function applyInitialSurfaceModeFromUrl({ store, state, search = "", doc,
       state.surfacePlane = "technical";
       if (isStudio) state.workspaceMode = "studio";
       state.autoOpenDetailsFromUrl = true;
-    }
-    if (vaultRequested) {
-      state.vaultRequested = true;
     }
     state.activeIntent = resolvedIntent;
     state.activeSheet = targetSheet;

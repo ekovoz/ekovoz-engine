@@ -454,18 +454,10 @@ function normalizeOsis(raw = "") {
   return String(raw || "").trim().toUpperCase();
 }
 
-function getLatestSuggestionByOsis(state = null, lang = "es", osis = "") {
+function getLatestSuggestionByOsis(_state = null, lang = "es", osis = "") {
   const cleanLang = normalizeLang(lang);
   const cleanOsis = normalizeOsis(osis);
   if (!cleanOsis) return null;
-
-  const memOverlays = state?.liveCascadeOverlays;
-  if (memOverlays && typeof memOverlays === "object") {
-    const direct = memOverlays[cleanOsis] || memOverlays[`${cleanLang}:${cleanOsis}`];
-    if (direct && (direct.new_surface || direct.new_text || direct.proposedText)) {
-      return direct;
-    }
-  }
 
   const tray = loadWorkshopTray();
   for (let i = tray.length - 1; i >= 0; i -= 1) {

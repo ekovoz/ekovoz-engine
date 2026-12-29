@@ -817,7 +817,7 @@ export function renderAnalyticalThermometerHtml({
     `<strong class="ek-title-sm">Ver sustituciones 1909 → Siglo XXI en este capítulo</strong>` +
     `<div class="ek-mt-xs">Léxico: ${tier1Sample} | Enclíticos: ${tier3Sample} | ${formatHumanMetricLabel("eipen_l", metrics.eipenL, uiLocale)} · ${formatHumanMetricLabel("aoa", `${metrics.aoaYears}a`, uiLocale)} · ${formatHumanMetricLabel("mdd", metrics.mdd, uiLocale)}</div>` +
     `<div id="diachronicRegisterAuditPanel" class="ek-mt-sm">` +
-    renderChapterDiachronicAuditCardHtml({ verses: textList, bookCode, chapter: Number(String(osisRef).split(".")[1]) || 1, uiLocale }) +
+    renderChapterDiachronicAuditCardHtml({ verses: textList, bookCode, chapter: Number(String(osisRef).split(".")[1]) || 1 }) +
     `</div>` +
     `</section>`
     : "";

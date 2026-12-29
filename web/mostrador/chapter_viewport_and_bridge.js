@@ -621,15 +621,10 @@ export function renderProgressiveTwoStrataDiglossicBridge({
  */
 export function computeViewportRenderSignature(state, effectiveLang) {
   const res = state?.lastNavResult;
-  const overlayLen = Array.isArray(state?.liveCascadeOverlays) ? state.liveCascadeOverlays.length : 0;
   const verifiedOverlayCount =
     state?.verifiedOverlaysByOsis && typeof state.verifiedOverlaysByOsis === "object"
       ? Object.keys(state.verifiedOverlaysByOsis).length
       : 0;
-  const overlayTopRev =
-    overlayLen > 0
-      ? String(state.liveCascadeOverlays[overlayLen - 1]?.patchId || state.liveCascadeOverlays[overlayLen - 1]?.hlc || overlayLen)
-      : "0";
   return [
     state?.book || "",
     state?.chapter || 0,
@@ -645,10 +640,8 @@ export function computeViewportRenderSignature(state, effectiveLang) {
     res?.corpusRev || res?.chapter?.corpusRev || "",
     (state?.lastDiglossicBridgeHtml || "").length,
     (state?.lastMatrixFallbackHtml || "").length,
-    overlayLen,
     verifiedOverlayCount,
     state?.overlayRevision || 0,
-    overlayTopRev,
   ].join("|");
 }
 
@@ -1121,4 +1114,103 @@ export function updateMostradorSealDom({ sealKey, state, i18nInstance, getEl, ta
       ? `${effectiveBooks} books · free reading & print`
       : `${effectiveBooks} libros · lectura e impresión libre`;
   }
+}
+
+export function bindBibleToyFirstInteractions({
+  state,
+  targetDoc,
+  getEl,
+  viewport,
+  transitionSheet,
+  navigate,
+  hydrateBookAndChapterSelectors,
+  books,
+}) {
+  const quickBar = getEl("verseQuickActionBar", targetDoc);
+  const quickRefEl = getEl("verseQuickRefLabel", targetDoc);
+  const hideQuickBar = () => { if (quickBar) quickBar.hidden = true; };
+  if (quickBar && typeof quickBar.addEventListener === "function" && !quickBar._bound) {
+    quickBar._bound = true;
+    quickBar.addEventListener("click", async (ev) => {
+      const btn = ev?.target?.closest ? ev.target.closest("[data-verse-quick]") : null;
+      const action = btn?.getAttribute?.("data-verse-quick") || "";
+      if (!action) return;
+      hideQuickBar();
+      if (action === "study" || action === "print" || action === "share") {
+        await transitionSheet(action, targetDoc);
+      }
+    });
+  }
+  if (viewport && typeof viewport.addEventListener === "function" && !viewport._swipeBound) {
+    viewport._swipeBound = true;
+    let vpTouchX = 0, vpTouchY = 0;
+    viewport.addEventListener("touchstart", (ev) => {
+      const t = ev?.touches?.[0];
+      if (!t) return;
+      vpTouchX = t.clientX; vpTouchY = t.clientY;
+    }, { passive: true });
+    viewport.addEventListener("touchend", (ev) => {
+      const t = ev?.changedTouches?.[0];
+      if (!t || (!vpTouchX && !vpTouchY)) return;
+      const dx = t.clientX - vpTouchX, dy = t.clientY - vpTouchY;
+      vpTouchX = 0; vpTouchY = 0;
+      const selText = targetDoc?.defaultView?.getSelection?.()?.toString?.() || "";
+      if (selText.trim() || Math.abs(dx) < 56 || Math.abs(dx) <= Math.abs(dy) * 1.6) return;
+      hideQuickBar();
+      const isRtl = String(viewport.getAttribute?.("dir") || "").toLowerCase() === "rtl";
+      getEl((isRtl ? dx > 0 : dx < 0) ? "btnNextChapter" : "btnPrevChapter", targetDoc)?.click?.();
+    }, { passive: true });
+  }
+  const stageActionEl = getEl("stage-action", targetDoc);
+  const winRef = targetDoc?.defaultView || (typeof window !== "undefined" ? window : null);
+  const rawLocSearch = String(winRef?.location?.search || "");
+  if (stageActionEl && !/[?&](?:book|ref)=/i.test(rawLocSearch) && String(state.book).toUpperCase() === "JHN" && Number(state.chapter) === 1 && Number(state.verse) === 1) {
+    try {
+      const savedRaw = winRef?.localStorage?.getItem?.("ekovoz_biblia_last_v1");
+      const saved = savedRaw ? JSON.parse(savedRaw) : null;
+      if (saved?.book && (String(saved.book).toUpperCase() !== "JHN" || Number(saved.chapter) !== 1 || Number(saved.verse) !== 1)) {
+        const bm = books.find((b) => b.code === String(saved.book).toUpperCase());
+        const isEnResume = String(state.uiLocale || "es").startsWith("en");
+        const bName = bm ? (isEnResume ? bm.en : bm.es) : saved.book;
+        const ch = Math.max(1, Number(saved.chapter) || 1);
+        const vs = Math.max(1, Number(saved.verse) || 1);
+        if (!getEl("btnResumeLastBible", targetDoc) && targetDoc?.createElement) {
+          const wrap = targetDoc.createElement("div");
+          wrap.id = "resumeLastBibleChip";
+          wrap.className = "ek-row-wrap";
+          const goBtn = targetDoc.createElement("button");
+          goBtn.type = "button";
+          goBtn.id = "btnResumeLastBible";
+          goBtn.className = "uls-chip";
+          goBtn.textContent = isEnResume ? `Continue at ${bName} ${ch}:${vs} →` : `Seguir en ${bName} ${ch}:${vs} →`;
+          goBtn.addEventListener("click", async () => {
+            wrap.hidden = true;
+            await navigate({ book: String(saved.book).toUpperCase(), chapter: ch, verse: vs, ...(saved.lang ? { lang: String(saved.lang) } : {}) }, targetDoc);
+            hydrateBookAndChapterSelectors(targetDoc);
+          });
+          const disBtn = targetDoc.createElement("button");
+          disBtn.type = "button";
+          disBtn.className = "uls-chip";
+          disBtn.setAttribute("aria-label", isEnResume ? "Dismiss" : "Ocultar");
+          disBtn.textContent = "✕";
+          disBtn.addEventListener("click", () => {
+            wrap.hidden = true;
+            try { winRef?.localStorage?.removeItem?.("ekovoz_biblia_last_v1"); } catch {}
+          });
+          wrap.appendChild(goBtn);
+          wrap.appendChild(disBtn);
+          stageActionEl.appendChild(wrap);
+        }
+      }
+    } catch { /* non-fatal */ }
+  }
+  return (vNum) => {
+    if (!quickBar) return;
+    if (quickRefEl) {
+      const bm = books.find((b) => b.code === state.book);
+      const bt = bm ? (String(state.uiLocale || "es").startsWith("en") ? bm.en : bm.es) : state.book;
+      quickRefEl.textContent = `${bt} ${state.chapter}:${vNum}`;
+    }
+    quickBar.hidden = false;
+  };
 }

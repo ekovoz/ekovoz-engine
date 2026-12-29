@@ -51,10 +51,7 @@ pub use ekpack_and_workshop::{
     emit_canonical_ekpacks_and_matrix_tier0, emit_field_workshop_stp_artifact,
     emit_onomasticon_and_provenance_artifacts, emit_wasm_bridge_artifacts,
 };
-pub use pericopes_and_sister_works::{
-    emit_pericopes_and_glosses_artifact, gospel_display_to_anchor_osis,
-    gospel_reference_to_osis_display,
-};
+pub use pericopes_and_sister_works::emit_pericopes_and_glosses_artifact;
 pub use profiles_and_field_pdfs::{
     build_rust_domain_engines_production_telemetry, emit_editorial_profiles_artifact,
     emit_field_pdf_documents,

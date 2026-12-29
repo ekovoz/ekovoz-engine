@@ -449,6 +449,14 @@ export function createMostradorController(options = {}) {
         syncI18nUiFromState(state, targetDoc);
         syncActiveChromeProjection(targetDoc);
         syncUrlFromState(targetDoc, { push: Boolean(partial.pushHistory) });
+        const qb = getEl("verseQuickActionBar", targetDoc);
+        if (qb && !qb.hidden && (partial.book || partial.chapter !== undefined)) qb.hidden = true;
+        if (state.activeWork === "biblia" && (state.book !== "JHN" || Number(state.chapter) !== 1 || Number(state.verse) !== 1)) {
+            try {
+                const winRef = options.win || targetDoc?.defaultView || (typeof window !== "undefined" ? window : null);
+                winRef?.localStorage?.setItem?.("ekovoz_biblia_last_v1", JSON.stringify({ book: state.book, chapter: state.chapter, verse: state.verse, lang: state.lang }));
+            } catch { /* non-fatal */ }
+        }
 
         state.status = STATUS.LOADING;
         updateSealDom("seal.loading", targetDoc);

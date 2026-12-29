@@ -6,7 +6,8 @@ use serde_json::{Value, json};
 
 /// D4-R44: convierte una referencia evangélica en abreviatura hispana (`Mc 1:16-20`, `Jn 21:1-14`)
 /// al código canónico del lector (`MRK 1:16-20`, `JHN 21:1-14`).
-pub fn gospel_reference_to_osis_display(reference: &str) -> String {
+#[cfg(test)]
+pub(crate) fn gospel_reference_to_osis_display(reference: &str) -> String {
     let trimmed = reference.trim();
     let (abbr, rest) = trimmed.split_once(' ').unwrap_or((trimmed, ""));
     let code = match abbr.trim_end_matches('.').to_lowercase().as_str() {
@@ -24,7 +25,8 @@ pub fn gospel_reference_to_osis_display(reference: &str) -> String {
 }
 
 /// D4-R44: ancla OSIS del primer versículo (`MRK 1:16-20` → `MRK.1.16`).
-pub fn gospel_display_to_anchor_osis(display: &str) -> String {
+#[cfg(test)]
+pub(crate) fn gospel_display_to_anchor_osis(display: &str) -> String {
     let (book, rest) = display.trim().split_once(' ').unwrap_or(("JHN", "1:1"));
     let (chapter, verses) = rest.split_once(':').unwrap_or((rest, "1"));
     let first_verse: String = verses.chars().take_while(|c| c.is_ascii_digit()).collect();
@@ -41,7 +43,8 @@ pub fn gospel_display_to_anchor_osis(display: &str) -> String {
 }
 
 /// D6-R3: convierte código OSIS (`MRK 1:16-20`) a cita legible localizada (`Mc 1:16–20`).
-pub fn gospel_osis_to_localized_es(display: &str) -> String {
+#[cfg(test)]
+pub(crate) fn gospel_osis_to_localized_es(display: &str) -> String {
     let (book, rest) = display.trim().split_once(' ').unwrap_or((display.trim(), ""));
     let abbr = match book.to_ascii_uppercase().as_str() {
         "MAT" => "Mt",

@@ -40,6 +40,7 @@ pub fn save_copr_index(
 pub enum SpdxAuditVerdict {
     OpenVerified { spdx: String, proof_url: String },
     BlockedNd { clause: String },
+    BlockedNc { clause: String },
     BlockedAllRightsReserved { clause: String },
     UnknownOrEmpty { raw_len: usize },
 }
@@ -78,7 +79,7 @@ pub struct CoprAuditResult {
 
 impl CoprAuditResult {
     pub fn is_open_no_nd(&self) -> bool {
-        matches!(self.verdict, SpdxAuditVerdict::OpenVerified { .. }) && !self.has_nd
+        matches!(self.verdict, SpdxAuditVerdict::OpenVerified { .. }) && !self.has_nd && !self.has_nc
     }
 }
 
@@ -292,6 +293,27 @@ pub fn inspect_copr_html_spdx_clause(
         };
     }
 
+    if has_nc {
+        let spdx = if lower_raw.contains("by-nc-sa") {
+            "CC-BY-NC-SA-4.0"
+        } else {
+            "CC-BY-NC-4.0"
+        };
+        return CoprAuditResult {
+            translation_id: tid.to_string(),
+            spdx: spdx.to_string(),
+            proof_url: default_proof,
+            has_nd: false,
+            has_nc: true,
+            inferred_year,
+            readability_band: band,
+            reading_register,
+            verdict: SpdxAuditVerdict::BlockedNc {
+                clause: "non-commercial (-NC)".to_string(),
+            },
+        };
+    }
+
     let (spdx, proof_url, verdict) = if lower_raw.contains("creativecommons.org/licenses/by-sa/4.0")
         || lower_plain.contains("attribution-sharealike 4.0")
     {
@@ -422,6 +444,10 @@ pub fn audit_copr_with_index(
             SpdxAuditVerdict::BlockedNd {
                 clause: "cached_index_nd".to_string(),
             }
+        } else if hit.has_nc {
+            SpdxAuditVerdict::BlockedNc {
+                clause: "cached_index_nc".to_string(),
+            }
         } else if hit.is_open_no_nd && !hit.spdx.is_empty() {
             SpdxAuditVerdict::OpenVerified {
                 spdx: hit.spdx.clone(),
@@ -490,6 +516,11 @@ mod tests {
         let r_pol = inspect_copr_html_spdx_clause(polubg, "polubg", "pl");
         assert!(!r_pol.is_open_no_nd());
         assert!(matches!(r_pol.verdict, SpdxAuditVerdict::BlockedNd { .. }));
+
+        let ayt = r#"<html><body><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> noncommercial</body></html>"#;
+        let r_ayt = inspect_copr_html_spdx_clause(ayt, "indayt", "id");
+        assert!(!r_ayt.is_open_no_nd());
+        assert!(matches!(r_ayt.verdict, SpdxAuditVerdict::BlockedNc { .. }));
     }
 
     #[test]

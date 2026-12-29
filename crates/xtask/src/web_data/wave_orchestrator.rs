@@ -104,7 +104,8 @@ pub fn run_scale_wave(
 /// integridad `EV3` + `SHA-256` de cada `.ekpack` activo en `packs/`, paridad `Lock R20` con `packs_manifest.json`
 /// y `web/data/offline_packs_catalog.json` (sin duplicado `web/data/packs/packs_manifest.json`),
 /// presupuesto `web/ <= 30 MB` sin exclusiones, y renderizado del HUD `tier-progress`.
-pub fn run_verify_wave_fast(workspace_root: &Path) -> Result<FastWaveAuditReport, String> {
+#[cfg(test)]
+pub(crate) fn run_verify_wave_fast(workspace_root: &Path) -> Result<FastWaveAuditReport, String> {
     run_verify_wave_fast_with_options(workspace_root, false)
 }
 

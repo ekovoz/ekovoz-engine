@@ -556,11 +556,13 @@ function formatMegabytes(bytes = 0) {
   return `${n} B`;
 }
 
+const DEFAULT_VAULT_QUOTA = { usageBytes: 0, quotaBytes: 0, usagePct: 0, persisted: false };
+
 export function renderVaultStorageManagerHtml({
   storedPacks = [],
   storedFonts = [],
   cachedBooks = [],
-  quota = { usageBytes: 0, quotaBytes: 0, usagePct: 0, persisted: false },
+  quota = DEFAULT_VAULT_QUOTA,
   hydratedPacks = [],
   availableLangs = [],
   progressByLang = {},

@@ -1090,10 +1090,14 @@ export function resolveStudioTabFromSearch(search = "") {
 /**
  * Registra un manejador unificado de Escape + backdrop + close buttons + `inert` para los
  * `<dialog>` del mostrador (`languagePickerDialog`, `bibleCoordinateCompassModal`,
- * `previewModal`, `plateModal`, `authenticityAuditDialog`, `supportContactDialog`).
+ * `plateModal`, `authenticityAuditDialog`, `supportContactDialog`).
  */
+function defaultDialogTargetDoc() {
+  return typeof document !== "undefined" ? document : null;
+}
+
 export function createDialogA11yManager({
-  targetDoc = typeof document !== "undefined" ? document : null,
+  targetDoc = defaultDialogTargetDoc(),
   getEl = null,
   store = null,
   backgroundRegionIds = ["workspaceSplitContainer", "sovereignTopBar", "sovereignWorkActions"],
@@ -1165,7 +1169,7 @@ export function createDialogA11yManager({
         }
       }
       if (!closedAny) {
-        for (const fallbackId of ["plateModal", "previewModal", "languagePickerDialog", "bibleCoordinateCompassModal", "authenticityAuditDialog", "supportContactDialog"]) {
+        for (const fallbackId of ["plateModal", "languagePickerDialog", "bibleCoordinateCompassModal", "authenticityAuditDialog", "supportContactDialog"]) {
           const el = getEl(fallbackId, targetDoc);
           if (el?.open) {
             try { el.close?.(); } catch { }

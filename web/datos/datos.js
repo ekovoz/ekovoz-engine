@@ -24,7 +24,7 @@ import { mountCensusGeoExplorer } from "./census_geo_explorer.js";
 // ============================================================================
 
 const MATERIALIZED_TALLER_LANGS = new Set(["es", "en", "stp", "he", "grc"]);
-export const TALLER_PACK_ZST_32_LANGS = Object.freeze([
+const TALLER_PACK_ZST_32_LANGS = Object.freeze([
   "adn", "ahr", "alw", "amo", "asj", "bdv", "bfz", "bgc",
   "bwo", "cug", "dhn", "dso", "ekk", "ena", "fin", "hau",
   "hrv", "hun", "jid", "kan", "mni", "ndg", "nob", "pol",
@@ -41,7 +41,7 @@ function detectDatosUiLocale() {
   }
 }
 
-export function buildDatosTargetHref(rawHref = "../", uiLocale = "es", langCode = "", workCode = "") {
+function buildDatosTargetHref(rawHref = "../", uiLocale = "es", langCode = "", workCode = "") {
   const cleanUi = String(uiLocale || "es").toLowerCase().startsWith("en") ? "en" : "es";
   const [basePart, hashPart = ""] = String(rawHref || "../").split("#");
   const [pathPart, queryPart = ""] = basePart.split("?");
@@ -498,6 +498,9 @@ async function bootDatosPortal() {
       doc: document,
       getUiLocale: () => activeDatosUiLocale,
       lang: langInput?.value || "es",
+      renderContourSection: m.renderPrintContourPreviewSectionHtml,
+      createContourBridge: m.createLazyPrintContourWorkerBridge,
+      renderPhotocopyCard: m.renderPhotocopyResilienceAndSocialCardHtml,
     })).catch(() => { typographyLoaded = false; });
   };
   const typoDetailsEl = document.getElementById("datosTypographyLabDetails");
@@ -523,6 +526,30 @@ async function bootDatosPortal() {
         ? `O'dam (stp) glossary ready: ${terms} key terms. <a href="../data/field_workshop_stp.json" download>Download JSON (CC0)</a>`
         : `Glosario O'dam listo: ${terms} términos clave. <a href="../data/field_workshop_stp.json" download>Descargar JSON (CC0)</a>`;
       slot.appendChild(note);
+      const labMod = await loadLabModule();
+      if (typeof labMod.renderCascadeAndLadderHtml === "function") {
+        const queueDetails = document.createElement("details");
+        queueDetails.id = "datosCascadeInteractiveQueue";
+        queueDetails.className = "ek-mt-xs";
+        const queueSummary = activeDatosUiLocale === "en"
+          ? "Preview priority passages queue"
+          : "Ver cola de pasajes prioritarios";
+        const queueHtml = labMod.renderCascadeAndLadderHtml({
+          ladderItems: stpDoc?.elicitation_ladder_250 || [],
+          lang: langInput?.value || "es",
+          uiLocale: activeDatosUiLocale,
+        });
+        queueDetails.innerHTML = `<summary class="uls-chip">${queueSummary}</summary>${queueHtml}`;
+        queueDetails.addEventListener("click", (ev) => {
+          const btn = ev?.target?.closest?.("[data-ladder-ref]");
+          if (!btn) return;
+          const ref = String(btn.getAttribute("data-ladder-ref") || "").trim();
+          const targetHref = buildDatosTargetHref("../", activeDatosUiLocale, langInput?.value || "es", "biblia");
+          const sep = targetHref.includes("?") ? "&" : "?";
+          globalThis.location.href = ref ? `${targetHref}${sep}ref=${encodeURIComponent(ref)}` : targetHref;
+        });
+        slot.appendChild(queueDetails);
+      }
     } catch { stpFieldLoaded = false; }
   };
   const cascadeDetailsEl = document.getElementById("datosCascadeLadderDetails");

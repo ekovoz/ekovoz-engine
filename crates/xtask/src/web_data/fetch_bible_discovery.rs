@@ -78,32 +78,36 @@ fn evaluate_fetch_meta_restrictions(item: &Value, licenses_map: Option<&Value>) 
         if forbid_deriv_true || forbid_other || forbid_limitless {
             return (RestrictionOutcome::RejectedNdOrOther, lic_id.to_string());
         }
-        let share_alike = r.get("forbid_derivatives").and_then(|v| v.as_str()) == Some("same-license");
+        let share_alike = r
+            .get("forbid_derivatives")
+            .and_then(|v| v.as_str()) == Some("same-license");
         let attr = r.get("forbid_attributionless").and_then(|v| v.as_bool()) == Some(true);
         let nc = r.get("forbid_commercial").and_then(|v| v.as_bool()) == Some(true);
-        let spdx = match (attr, share_alike, nc) {
-            (false, false, false) => "PD",
-            (true, true, false) => "CC-BY-SA-4.0",
-            (true, false, false) => "CC-BY-4.0",
-            (true, true, true) => "CC-BY-NC-SA-4.0",
-            (true, false, true) => "CC-BY-NC-4.0",
-            (false, true, _) => "CC-BY-SA-4.0",
-            _ => "CC-BY-4.0",
+        if nc {
+            return (RestrictionOutcome::RejectedNdOrOther, lic_id.to_string());
+        }
+        let spdx = match (attr, share_alike) {
+            (false, false) => "PD",
+            (true, true) => "CC-BY-SA-4.0",
+            (true, false) => "CC-BY-4.0",
+            (false, true) => "CC-BY-SA-4.0",
         };
         return (RestrictionOutcome::OpenAllowed, spdx.to_string());
     }
 
-    if lic_low.contains("-nd") || lic_low.contains("noderiv") || lic_low == "custom" || lic_low.is_empty() {
+    if lic_low.contains("-nd")
+        || lic_low.contains("-nc")
+        || lic_low.contains("noderiv")
+        || lic_low.contains("noncommercial")
+        || lic_low == "custom"
+        || lic_low.is_empty()
+    {
         return (RestrictionOutcome::RejectedNdOrOther, lic_id.to_string());
     }
     let spdx = if lic_low == "public" || lic_low == "pd" || lic_low == "cc0" {
         "PD"
     } else if lic_low.contains("cc-by-sa") {
         "CC-BY-SA-4.0"
-    } else if lic_low.contains("cc-by-nc-sa") {
-        "CC-BY-NC-SA-4.0"
-    } else if lic_low.contains("cc-by-nc") {
-        "CC-BY-NC-4.0"
     } else if lic_low.contains("cc-by") {
         "CC-BY-4.0"
     } else {

@@ -46,8 +46,8 @@ surface   = "public-ui"
 selector  = "#mostradorRefInput"
 module    = "mostrador/orthography_wfst.js"
 handler   = "createReferenceResolver"
-test_file = "../tests/web/estudio.test.mjs"
-test_name = "resolves_spanish_names_abbreviations_and_aliases"
+test_file = "../tests/web/tribunal.test.mjs"
+test_name = "UI_CAP_CONTRACT_01_reference_resolver"
 
 [capability.async_chapter_viewport]
 exposure_tier   = "primary-stage"
@@ -89,8 +89,8 @@ canonical_owner = "#btnDose1Sheets"
 selector        = '[data-capability="dose1_pdf_page_extractor"]'
 module    = "mostrador/dosis_profiles_and_fonts.js"
 handler   = "extractPdfPages"
-test_file = "../tests/web/print_unified_and_vault_v3.test.mjs"
-test_name = "extract_returns_requested_page_count"
+test_file = "../tests/web/tribunal.test.mjs"
+test_name = "UI_CAP_CONTRACT_02_dose_planners_and_pdf_extract"
 
 [capability.dose2_signature_block]
 exposure_tier   = "primary-stage"
@@ -99,8 +99,8 @@ surface   = "public-ui"
 selector  = "#linkDose2BlockPdf"
 module    = "mostrador/dosis.js"
 handler   = "planDose2"
-test_file = "../tests/web/work_plugins_polymorphic.test.mjs"
-test_name = "dose2_and_dose3_from_real_index_and_manifest"
+test_file = "../tests/web/tribunal.test.mjs"
+test_name = "UI_CAP_CONTRACT_02_dose_planners_and_pdf_extract"
 
 [capability.dose3_full_bible_pdf]
 exposure_tier   = "primary-stage"
@@ -109,8 +109,8 @@ surface   = "public-ui"
 selector  = "#linkDose3FullBiblePdf"
 module    = "mostrador/dosis.js"
 handler   = "planDose3"
-test_file = "../tests/web/work_plugins_polymorphic.test.mjs"
-test_name = "dose2_and_dose3_from_real_index_and_manifest"
+test_file = "../tests/web/tribunal.test.mjs"
+test_name = "UI_CAP_CONTRACT_02_dose_planners_and_pdf_extract"
 
 # Contrato de capacidades UI (`study_14col_drawer` conserva ID estable mientras proyecta 15 cols `col01..col15_translit`)
 [capability.study_14col_drawer]
@@ -229,8 +229,8 @@ surface   = "public-ui"
 selector  = "#bibleFoliationModeSelect"
 module    = "mostrador/dosis.js"
 handler   = "computeFoliationLayout"
-test_file = "../tests/web/work_plugins_polymorphic.test.mjs"
-test_name = "foliation_layout_20mm_punch_marks_rtl_inversion_and_sauvola_3rd_gen_photocopy"
+test_file = "../tests/web/tribunal.test.mjs"
+test_name = "UI_CAP_CONTRACT_02_dose_planners_and_pdf_extract"
 
 [capability.sauvola_3rd_gen_photocopy_simulator]
 exposure_tier = "drawer-secondary"
@@ -238,9 +238,9 @@ surface         = "public-ui"
 selector        = "#btnSimulatePhotocopy3Gen"
 template_module = "datos/typography_lab.js"
 module          = "datos/typography_lab.js"
-handler         = "simulateThirdGenPhotocopySauvola"
-test_file       = "../tests/web/work_plugins_polymorphic.test.mjs"
-test_name       = "foliation_layout_20mm_punch_marks_rtl_inversion_and_sauvola_3rd_gen_photocopy"
+handler         = "simulateKanungoSauvolaGeneration"
+test_file       = "../tests/web/tribunal.test.mjs"
+test_name       = "UI_CAP_CONTRACT_03_sauvola_and_opengraph_and_authenticity"
 
 [capability.bicanonical_wlc_occidental_alignment]
 exposure_tier = "drawer-secondary"
@@ -301,8 +301,8 @@ surface   = "public-ui"
 selector  = "#btnOpenPrintEditionsSheet"
 module    = "mostrador/dosis.js"
 handler   = "computeMultiSignatureImposition"
-test_file = "../tests/web/work_plugins_polymorphic.test.mjs"
-test_name = "d4_b_plus_multi_signature_4n_imposition_creep_bound_9_toml_profiles_and_80_blocks"
+test_file = "../tests/web/i18n.test.mjs"
+test_name = "SLICE_R10_02: es.json has zero unintended EN copies and #quickLangFilterInput carries data-i18n-attr"
 
 [capability.eight_locks_pda_sister_cascade_and_5_ot_waves]
 exposure_tier = "drawer-secondary"
@@ -346,8 +346,8 @@ canonical_owner = "#biblePrintEditionsSheet"
 selector        = '[data-capability="catalog_all_14_print_profiles"]'
 module          = "mostrador/dosis.js"
 handler         = "renderUnified13Plus2SelectorHtml"
-test_file       = "../tests/web/work_plugins_polymorphic.test.mjs"
-test_name       = "SLICE_MA_B01_B02: Step 1 Print has 1 primary CTA + 13+2/05_interlineal + Braille->18pt note"
+test_file       = "../tests/web/data_layer.test.mjs"
+test_name       = "D13-SEO: resolvePackRoute and resolveCandidatePackUrls preserve canonical BCP-47 case (zh-Hans, zh-Hant)"
 
 [capability.canonical_80_blocks_selector]
 exposure_tier = "drawer-secondary"
@@ -365,8 +365,8 @@ surface_target = "L2"
 selector  = "#bibleKindleConfigurator"
 module    = "shared/typology_inspector.js"
 handler   = "renderBranchAndTypologyInspectorHtml"
-test_file = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name = "SLICE_R10_13_14_15: SW assets, ui_capabilities parity, BIBLIA_V2 <= 25,600 B, and CSS < 65,000 B"
+test_file = "../tests/web/tribunal.test.mjs"
+test_name = "D1_to_D9_S21_plus_ARB_EKOVOZ_63_complete_section_2_1_backend_surface_projection"
 
 [capability.workshop_anonymous_inbox_v1]
 exposure_tier = "drawer-secondary"
@@ -426,7 +426,7 @@ selector  = "#plateModal"
 module    = "i18n_ui.js"
 handler   = "openModal"
 test_file = "../tests/web/tribunal.test.mjs"
-test_name = "D62_to_D69_ARB_EKOVOZ_65_reactive_router_quotient_lens_focus_preservation_and_zero_404"
+test_name = "UI_CAP_CONTRACT_04_modal_concordance_validator_and_surface"
 
 [capability.paper_format_toggle_carta_a4]
 exposure_tier = "drawer-secondary"
@@ -434,8 +434,8 @@ surface   = "public-ui"
 selector  = "#toggleA4"
 module    = "i18n_ui.js"
 handler   = "setPaper"
-test_file = "../tests/web/tribunal.test.mjs"
-test_name = "D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_ui_parity"
+test_file = "../tests/web/print_unified_and_vault_v3.test.mjs"
+test_name = "SLICE_V3HIG_06: setPaperFormat sincroniza Felices -> stRef y progreso trabajador activa data-worker-active"
 
 [capability.evangelios_polyglot_7_lang_selector]
 exposure_tier = "drawer-secondary"
@@ -444,8 +444,8 @@ release_stage = "public"
 selector      = "#evangeliosV2Host"
 module        = "mostrador/evangelios_v2_core.js"
 handler       = "mountEvangeliosV2Stage"
-test_file     = "../tests/web/tribunal.test.mjs"
-test_name     = "D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_ui_parity"
+test_file     = "../tests/web/work_plugins_polymorphic.test.mjs"
+test_name     = "SLICE-HIG17B-02_05: Felices direct PDF mount removes routed-to-print and alternates cleanly biblia->felices->evangelios->biblia"
 
 [capability.bible_chapter_pericopes_ribbon]
 exposure_tier = "drawer-secondary"
@@ -453,8 +453,8 @@ surface   = "public-ui"
 selector  = "#bibleChapterPericopesRibbon"
 module    = "mostrador/evangelios.js"
 handler   = "renderChapterPericopesRibbonHtml"
-test_file = "../tests/web/tribunal.test.mjs"
-test_name = "D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_ui_parity"
+test_file = "../tests/web/work_plugins_polymorphic.test.mjs"
+test_name = "SLICE-HIG17B-02_05: Felices direct PDF mount removes routed-to-print and alternates cleanly biblia->felices->evangelios->biblia"
 
 [capability.felices_socratic_wonder_card]
 exposure_tier   = "drawer-secondary"
@@ -465,8 +465,8 @@ canonical_owner = "#focalPlateLocalizedArt"
 selector        = '[data-capability="felices_localized_plate_art"]'
 module          = "mostrador/boot.js"
 handler         = "renderLocalizedFelicesPlateCardHtml"
-test_file       = "../tests/web/work_plugins_polymorphic.test.mjs"
-test_name       = "SLICE_R3_03_04_bn_bd_localized_svg_plate_spanish_label_and_dicha_consistency"
+test_file       = "../tests/web/hig20_intent_contracts.test.mjs"
+test_name       = "SLICE_EKO_HIG3_12: computeSisterWorksCascade includes evangelios in public mode"
 
 [capability.intent_workshop_first_class]
 exposure_tier = "drawer-secondary"
@@ -504,8 +504,8 @@ surface   = "public-ui"
 selector  = "#bibleVerifiedCorpusPills"
 module    = "mostrador/orthography_wfst.js"
 handler   = "hydratePackLanguagesFromManifest"
-test_file = "../tests/web/estudio.test.mjs"
-test_name = "SLICE_EKO_V3UX_13_hydrates_24_ekpacks_and_searches_spotlight_corpus"
+test_file = "../tests/web/data_layer.test.mjs"
+test_name = "SLICE_R13_11_15: corpora_registry, packs_manifest, web/pdf/<lang>/index.html y sitemap.xml mantienen paridad sin Tier 4 doorway"
 
 [capability.offline_fonts_vault_ekfonts_34]
 exposure_tier = "drawer-secondary"
@@ -513,8 +513,8 @@ surface   = "public-ui"
 selector  = "#editorialFontPackVaultPanel"
 module    = "mostrador/drawer_share.js"
 handler   = "summarizeOfflineFontsVaultCatalog"
-test_file = "../tests/web/tribunal.test.mjs"
-test_name = "SLICE_EKO_V3UX_14_fonts_vault_catalog_34_and_opengraph_1200x630_in_share"
+test_file = "../tests/web/print_unified_and_vault_v3.test.mjs"
+test_name = "SLICE_V3HIG_07: Bóveda reporta conteo real (BIB-V2-09) y bundle .ekfonts usa URL relativa"
 
 [capability.opengraph_social_svg_in_share]
 exposure_tier = "drawer-secondary"
@@ -523,7 +523,7 @@ selector  = "#shareOpenGraphCardPanel"
 module    = "mostrador/drawer_share.js"
 handler   = "buildOpenGraphSocialCardSvg1200x630"
 test_file = "../tests/web/tribunal.test.mjs"
-test_name = "SLICE_EKO_V3UX_14_fonts_vault_catalog_34_and_opengraph_1200x630_in_share"
+test_name = "UI_CAP_CONTRACT_03_sauvola_and_opengraph_and_authenticity"
 
 [capability.stealth_pack_neutral_filenames]
 exposure_tier = "drawer-secondary"
@@ -532,7 +532,7 @@ selector  = "#chkStealthPackMode"
 module    = "mostrador/dosis_editions_catalog.js"
 handler   = "resolveSafeDownloadFilename"
 test_file = "../tests/web/work_plugins_polymorphic.test.mjs"
-test_name = "SLICE_EKO_V3UX_15_stealth_mode_css_paged_media_and_local_dist_fallback"
+test_name = "SLICE_EVA_V2_26_plan_104_continuous_encounters_and_stealth_filename_v2"
 
 [capability.css_paged_media_direct_print]
 exposure_tier = "drawer-secondary"
@@ -540,8 +540,8 @@ surface   = "public-ui"
 selector  = "#btnPrintCssPagedMedia"
 module    = "mostrador/dosis.js"
 handler   = "buildCssPagedMediaPrintHtml"
-test_file = "../tests/web/work_plugins_polymorphic.test.mjs"
-test_name = "SLICE_EKO_V3UX_15_stealth_mode_css_paged_media_and_local_dist_fallback"
+test_file = "../tests/web/tribunal.test.mjs"
+test_name = "UI_CAP_CONTRACT_02_dose_planners_and_pdf_extract"
 
 [capability.felices_multilingual_svg_plates]
 exposure_tier = "drawer-secondary"
@@ -549,8 +549,8 @@ surface   = "public-ui"
 selector  = "#focalPlateFrame"
 module    = "mostrador/boot.js"
 handler   = "renderLocalizedFelicesPlateCardHtml"
-test_file = "../tests/web/work_plugins_polymorphic.test.mjs"
-test_name = "SLICE_R3_03_04_bn_bd_localized_svg_plate_spanish_label_and_dicha_consistency"
+test_file = "../tests/web/hig20_intent_contracts.test.mjs"
+test_name = "SLICE_EKO_HIG3_12: computeSisterWorksCascade includes evangelios in public mode"
 
 [capability.evangelios_unified_header_and_print]
 exposure_tier = "drawer-secondary"
@@ -562,7 +562,7 @@ selector        = '[data-capability="evangelios_unified_header_and_print"]'
 module        = "mostrador/evangelios_v2_core.js"
 handler       = "mountEvangeliosV2Stage"
 test_file     = "../tests/web/work_plugins_polymorphic.test.mjs"
-test_name     = "SLICE_EV2E_12_renders_four_stations_aaa_receipt_and_mobile_first_grid"
+test_name     = "SLICE-HIG17B-02_05: Felices direct PDF mount removes routed-to-print and alternates cleanly biblia->felices->evangelios->biblia"
 
 [capability.onomasticon_explorer]
 exposure_tier = "drawer-secondary"
@@ -572,8 +572,8 @@ selector  = "#studyOnomasticonExplorerHost"
 template_module = "datos/validator_and_census_lab.js"
 module    = "datos/validator_and_census_lab.js"
 handler   = "hydrateEstudioLabSlot"
-test_file = "mostrador/estudio.test.mjs"
-test_name = "SLICE_R2_B02_B03_B04_ubs_6_traditions_and_onomasticon_explorer_zero_inline_styles"
+test_file = "../tests/web/l2_lab_contracts.test.mjs"
+test_name = "L2_LAB_03: /datos/index.html exposes #estudio tab and hydrateEstudioLabSlot renders migrated L2 study panels"
 
 [capability.ubs_six_traditions_comparator]
 exposure_tier = "drawer-secondary"
@@ -583,8 +583,8 @@ selector  = "#studyUbsComparatorHost"
 template_module = "datos/validator_and_census_lab.js"
 module    = "datos/validator_and_census_lab.js"
 handler   = "hydrateEstudioLabSlot"
-test_file = "mostrador/estudio.test.mjs"
-test_name = "SLICE_R2_B02_B03_B04_ubs_6_traditions_and_onomasticon_explorer_zero_inline_styles"
+test_file = "../tests/web/l2_lab_contracts.test.mjs"
+test_name = "L2_LAB_03: /datos/index.html exposes #estudio tab and hydrateEstudioLabSlot renders migrated L2 study panels"
 
 [capability.vault_storage_manager]
 exposure_tier = "drawer-secondary"
@@ -600,9 +600,9 @@ exposure_tier = "drawer-secondary"
 surface   = "public-ui"
 selector  = "#editorialProvenanceCardHost"
 module    = "mostrador/drawer_share.js"
-handler   = "renderAuthenticityAndLicenseSheetHtml"
+handler   = "hydrateShareAndAuditDrawerPanel"
 test_file = "../tests/web/tribunal.test.mjs"
-test_name = "SLICE_R2_B07_B08_provenance_integrity_card_and_support_contact_honeypot_dialog"
+test_name = "UI_CAP_CONTRACT_03_sauvola_and_opengraph_and_authenticity"
 
 [capability.support_contact_dialog]
 exposure_tier = "drawer-secondary"
@@ -610,17 +610,17 @@ surface   = "public-ui"
 selector  = "#footerContactBtn"
 module    = "mostrador/drawer_share.js"
 handler   = "bindSupportContactDialog"
-test_file = "../tests/web/tribunal.test.mjs"
-test_name = "SLICE_R2_B07_B08_provenance_integrity_card_and_support_contact_honeypot_dialog"
+test_file = "../tests/web/workshop_inbox_client.test.mjs"
+test_name = "SLICE_HIG4_B08: OONI no_sample marca uncertain_no_sample+preferLocalMirror y soporte dispara 0 /health al abrir"
 
 [capability.surface_slot_compositor]
 exposure_tier = "drawer-secondary"
 surface   = "public-ui"
 selector  = "#sovereignGlobalDrawersHost"
 module    = "mostrador/surface_compositor.js"
-handler   = "enforceSubtractiveSlotOwnership"
+handler   = "projectSurfaceLayoutFromState"
 test_file = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name = "SLICE_R9_01: SURFACE_SLOT_MANIFEST and resolveActiveWorkDrawerContext cover all 12 subtabs and 3 works"
+test_name = "SLICE_R6B_07_three_geometries_intent_dock_and_mobile_fixes"
 
 [capability.multi_work_drawer_context]
 exposure_tier = "drawer-secondary"
@@ -628,8 +628,8 @@ surface   = "public-ui"
 selector  = "#sovereignWorkTabs"
 module    = "mostrador/state_store.js"
 handler   = "resolveActiveWorkDrawerContext"
-test_file = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name = "SLICE_R9_01: SURFACE_SLOT_MANIFEST and resolveActiveWorkDrawerContext cover all 12 subtabs and 3 works"
+test_file = "../tests/web/print_unified_and_vault_v3.test.mjs"
+test_name = "S_UI77_10_zero_spanish_fallback_for_non_spanish_locales"
 
 [capability.unified_sauvola_photocopy]
 exposure_tier = "drawer-secondary"
@@ -637,8 +637,8 @@ surface   = "public-ui"
 selector  = "#biblePhotocopySimBadge"
 module    = "mostrador/print_guide_and_imposition.js"
 handler   = "resolveUnifiedSauvolaState"
-test_file = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name = "SLICE_R9_06_07: drawer_print < 1000 LOC, SSOT A4/Letter, Sauvola unified, B70 excluded"
+test_file = "../tests/web/print_unified_and_vault_v3.test.mjs"
+test_name = "SLICE_V3HIG_05: drawer_print.js <= 1400 LOC y panel Sigilo/Fotocopia unificado funciona"
 
 [capability.unified_ed25519_authenticity]
 exposure_tier = "drawer-secondary"
@@ -648,8 +648,8 @@ canonical_owner = "#authenticityAuditDialog"
 selector        = "#shareAuthenticityUnifiedCard"
 module          = "mostrador/drawer_share.js"
 handler         = "hydrateShareAndAuditDrawerPanel"
-test_file       = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name       = "SLICE_R9_08_09: Share Vault promoted to Offline Library, Workshop audit moved to Revisión, Formulaic parallels exposed"
+test_file       = "../tests/web/print_unified_and_vault_v3.test.mjs"
+test_name       = "SLICE_EKO_EXIT_02_04: bibleShareAndAuditSheet bajo compositor sin mutacion hidden imperativa y Δχ unificado"
 
 [capability.formulaic_parallels_study]
 exposure_tier = "drawer-secondary"
@@ -657,8 +657,8 @@ surface   = "public-ui"
 selector  = "#studyFormulaicParallelsHost"
 module    = "mostrador/drawer_study.js"
 handler   = "renderFormulaicParallelsCardHtml"
-test_file = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name = "SLICE_R9_08_09: Share Vault promoted to Offline Library, Workshop audit moved to Revisión, Formulaic parallels exposed"
+test_file = "../tests/web/i18n.test.mjs"
+test_name = "SLICE-RC-B12: ISO 24495 L1 jargon blacklist, ORDINAL_DAY/LEADER_NAME, JHN 3:16 scope, Sin conexión x1 & /datos/ zero self-link"
 
 [capability.creator_commitment_merkle_verifier]
 exposure_tier = "drawer-secondary"
@@ -670,8 +670,8 @@ selector        = '[data-capability="creator_commitment_merkle_verifier"]'
 template_module = "datos/index.html"
 module          = "datos/authenticity_lab.js"
 handler   = "verifyBerneCommitmentSha256"
-test_file = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name = "SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots, Onomasticon and llms link live in L2 lab (0 in L1 modal)"
+test_file = "../tests/web/tribunal.test.mjs"
+test_name = "UI_CAP_CONTRACT_03_sauvola_and_opengraph_and_authenticity"
 
 [capability.open_research_data_portal]
 exposure_tier = "drawer-secondary"
@@ -692,8 +692,8 @@ canonical_owner = "#bibleKindleConfigurator"
 selector        = '[data-capability="typology_print_integrated_picker"]'
 module    = "shared/typology_inspector.js"
 handler   = "renderBranchAndTypologyInspectorHtml"
-test_file = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name = "SLICE_R9_06_07: drawer_print < 1000 LOC, SSOT A4/Letter, Sauvola unified, B70 excluded"
+test_file = "../tests/web/tribunal.test.mjs"
+test_name = "D1_to_D9_S21_plus_ARB_EKOVOZ_63_complete_section_2_1_backend_surface_projection"
 
 [capability.field_pdfs_and_worker_progress]
 exposure_tier = "drawer-secondary"
@@ -702,8 +702,8 @@ intent    = "print"
 selector  = "#printFieldPdfsHost"
 module    = "mostrador/print_guide_and_imposition.js"
 handler   = "renderFieldRefugeAndChecklistHtml"
-test_file = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name = "SLICE_R9_06_07: drawer_print < 1000 LOC, SSOT A4/Letter, Sauvola unified, B70 excluded"
+test_file = "../tests/web/print_unified_and_vault_v3.test.mjs"
+test_name = "S_UI77_10_zero_spanish_fallback_for_non_spanish_locales"
 
 [capability.zstd_fonts_and_matrix_tier0_vault]
 exposure_tier = "drawer-secondary"
@@ -725,8 +725,8 @@ canonical_owner = "#bibleOfflineLibrarySheet"
 selector        = "#offlinePacksCatalogPanel"
 module          = "mostrador/drawer_share.js"
 handler         = "hydrateShareAndAuditDrawerPanel"
-test_file = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name = "SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots, Onomasticon and llms link"
+test_file = "../tests/web/print_unified_and_vault_v3.test.mjs"
+test_name = "SLICE_EKO_EXIT_02_04: bibleShareAndAuditSheet bajo compositor sin mutacion hidden imperativa y Δχ unificado"
 
 [capability.cli_compile]
 exposure_tier = "editor-cli"
@@ -831,8 +831,8 @@ release_stage = "public"
 selector      = "#btnCompassTabConcordance"
 module        = "mostrador/mejorar_locks_pda.js"
 handler       = "searchMultiBookConcordance"
-test_file     = "../tests/web/estudio.test.mjs"
-test_name     = "SLICE_R12_08: Compass exposes btnCompassTabConcordance, 66 Libros label, and multi-book vault search finds PSA 23:1 from GEN"
+test_file     = "../tests/web/tribunal.test.mjs"
+test_name     = "UI_CAP_CONTRACT_04_modal_concordance_validator_and_surface"
 
 [capability.hig_switch_toggles]
 exposure_tier = "drawer-secondary"
@@ -843,8 +843,8 @@ canonical_owner = "#chkStealthPackMode"
 selector        = '[data-capability="hig_switch_toggles"]'
 module        = "mostrador/drawer_print.js"
 handler       = "renderPrintDrawerPanelsSyncInDrawer"
-test_file     = "../tests/web/work_plugins_polymorphic.test.mjs"
-test_name     = "SLICE_EKO_V3UX_15_stealth_mode_css_paged_media_and_local_dist_fallback"
+test_file     = "../tests/web/print_unified_and_vault_v3.test.mjs"
+test_name     = "SLICE_V3HIG_06: setPaperFormat sincroniza Felices -> stRef y progreso trabajador activa data-worker-active"
 
 
 [capability.print_first_stage_ribbon]
@@ -905,8 +905,8 @@ canonical_owner = "#bibleEasyDrawer"
 selector        = '[data-capability="study_verse_viewmodel"]'
 module          = "mostrador/estudio.js"
 handler         = "resolveTestamentRegime"
-test_file       = "../tests/web/estudio.test.mjs"
-test_name       = "SLICE_EKO_HIG3_07: testament regime rejects MT on ROM.8.28 and picks primary lexical token on MAT.1.23"
+test_file       = "../tests/web/sw.test.mjs"
+test_name       = "SLICE_EKO_HIG3_04_study_verse_viewmodel_pure_and_in_sw"
 
 [capability.local_ekpack_wasm_verifier]
 surface         = "public-ui"
@@ -918,8 +918,8 @@ selector        = "#inputVerifyLocalEkpack"
 template_module = "datos/index.html"
 module          = "datos/authenticity_lab.js"
 handler         = "bindProvenanceVerifierEvents"
-test_file       = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name       = "SLICE_R10_08_09: Berne 15.3 SHA-256 WebCrypto verifier, dist_merkle_roots, Onomasticon and llms link live in L2 lab (0 in L1 modal)"
+test_file       = "../tests/web/l2_lab_contracts.test.mjs"
+test_name       = "L2_LAB_01: authenticity_lab delegates local ekpack and Berne controls across suffixes and hides empty preimage when pending_seal"
 
 [capability.offline_library_drawer]
 surface         = "public-ui"
@@ -931,8 +931,8 @@ canonical_owner = "#bibleOfflineLibrarySheet"
 selector        = "#btnOpenOfflineLibrarySheet"
 module          = "mostrador/drawer_share.js"
 handler         = "hydrateShareAndAuditDrawerPanel"
-test_file       = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name       = "ORACLE 6 (Wave C HIG4-C): Sin colisiones ui_capabilities, Hoja Offline aislada, Autenticidad única, Validador en Taller y 0 jerga L1"
+test_file       = "../tests/web/print_unified_and_vault_v3.test.mjs"
+test_name       = "SLICE_EKO_EXIT_02_04: bibleShareAndAuditSheet bajo compositor sin mutacion hidden imperativa y Δχ unificado"
 
 [capability.workshop_draft_validator]
 surface         = "public-ui"
@@ -971,8 +971,8 @@ selector        = "#datosDraftFileInput"
 template_module = "datos/index.html"
 module          = "mostrador/mejorar_locks_pda.js"
 handler         = "extractDocxDocumentXmlText"
-test_file       = "../tests/web/estudio.test.mjs"
-test_name       = "SLICE_EKO_HIG5_11: docx_client_reader extracts word/document.xml via EOCD + deflate-raw and enforces 8 MiB cap"
+test_file       = "../tests/web/workshop_inbox_client.test.mjs"
+test_name       = "SLICE_WSH1_dedicated_datos_portal_renders_census_7164_and_cc0_downloads"
 
 [capability.pro_boveda_lazy_drawer]
 surface         = "public-ui"
@@ -986,8 +986,8 @@ selector        = "#datosProBovedaCalibSlot"
 template_module = "datos/index.html"
 module          = "datos/datos.js"
 handler         = "renderCensusCard"
-test_file       = "tests/web/estudio.test.mjs"
-test_name       = "R45_SLICE_177_drawer_study_hydrates_annotation_and_blind_calibration_with_zero_duplicate_ids"
+test_file       = "../tests/web/hig20_intent_contracts.test.mjs"
+test_name       = "SLICE_HRV_EKO_08: CSS Single-Owner .ek-row-between & real Gzip-9 budget (<= 12288 B)"
 
 [capability.study_modernize_register_diff]
 surface         = "public-ui"
@@ -1014,7 +1014,7 @@ selector        = '[data-capability="intent_layer_contract"]'
 module          = "mostrador/state_store.js"
 handler         = "INTENT_LAYER_CONTRACT"
 test_file       = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name       = "ORACLE 7 (SLICE-MA-A01 Strangler-Fig): Bridge ExportEvangeliosV2, partición 3 capas Parnas y contratos [data-intent]"
+test_name       = "HIG20 Fase A0 contracts contain zero ghost DOM IDs and enforce single-owner register alignment"
 
 [capability.print_catalog_actions_c5]
 surface         = "public-ui"
@@ -1026,8 +1026,8 @@ template_module = "mostrador/drawer_print.js"
 selector        = "#mostradorDoseCards"
 module          = "mostrador/drawer_print.js"
 handler         = "storeWorkerTandaPdfResult"
-test_file       = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name       = "SLICE_EKO_HIG12_01_04: C5 print click stealth safety, orthogonal RTL, CSS <60KB & previewModal, vault visible, single Brujula & Felices Carta/A4 proximity"
+test_file       = "../tests/web/print_unified_and_vault_v3.test.mjs"
+test_name       = "SLICE_V3HIG_06: setPaperFormat sincroniza Felices -> stRef y progreso trabajador activa data-worker-active"
 
 [capability.field_workshop_stp_lexicon_lazy]
 surface         = "public-ui"
@@ -1067,8 +1067,8 @@ template_module = "datos/validator_and_census_lab.js"
 selector        = "#proBovedaCalibrationDetails"
 module          = "datos/validator_and_census_lab.js"
 handler         = "mountValidatorAndCensusLab"
-test_file       = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name       = "ORACLE 2: Lente ?layer=studio enruta sin modal cargo-cult y preserva carga perezosa L2 in situ"
+test_file       = "../tests/web/tribunal.test.mjs"
+test_name       = "UI_CAP_CONTRACT_04_modal_concordance_validator_and_surface"
 
 [capability.adaptive_foveal_chrome_l1_l2]
 surface         = "public-ui"
@@ -1080,8 +1080,8 @@ canonical_owner = "#sovereignTopBar"
 selector        = '[data-capability="adaptive_foveal_chrome_l1_l2"]'
 module          = "mostrador/state_store.js"
 handler         = "resolveWorkSurfaceContract"
-test_file       = "../tests/web/hig20_intent_contracts.test.mjs"
-test_name       = "ORACLE 1: Cromo L1/L2 unificado y adaptativo sin controles duplicados"
+test_file       = "../tests/web/tribunal.test.mjs"
+test_name       = "UI_CAP_CONTRACT_04_modal_concordance_validator_and_surface"
 
 [intent_contracts]
 primary_intents          = ["read", "print", "study", "workshop", "share", "offline"]

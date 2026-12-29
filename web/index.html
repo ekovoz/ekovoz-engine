@@ -80,7 +80,7 @@
                 <button type="button" class="uls-chip" id="sovereignCorpusLangBtn" data-i18n-autonym="true"
                     data-capability="corpus_262_catalog" aria-haspopup="dialog" aria-expanded="false"
                     aria-controls="languagePickerDialog">
-                    <span id="sovereignActiveCorpusLabel">Español · 262 ediciones</span>
+                    <span id="sovereignActiveCorpusLabel">Español · 262 Biblias</span>
                 </button>
             </div>
         </div>
@@ -114,7 +114,7 @@
             </div>
         </div>
     </div></div>
-    <dialog id="languagePickerDialog" class="sovereign-dialog" closedby="closerequest" role="dialog" aria-modal="true"
+    <dialog id="languagePickerDialog" closedby="closerequest" role="dialog" aria-modal="true"
         data-capability="corpus_262_catalog" aria-label="Idioma, registro y edición">
         <div class="modal-header">
             <h3 class="modal-title" id="languagePickerDialogTitle" data-i18n="mostrador.step1.title">Idioma y edición</h3>
@@ -343,6 +343,13 @@
             <p class="bible-verse-line" data-verse="JHN.1.13"><sup class="verse-num">13</sup> Los cuales no son engendrados de sangre, ni de voluntad de carne, ni de voluntad de varón, mas de Dios.</p>
             <p class="bible-verse-line" data-verse="JHN.1.14"><sup class="verse-num">14</sup> Y aquel Verbo fue hecho carne, y habitó entre nosotros (y vimos su gloria, gloria como del unigénito del Padre), lleno de gracia y de verdad.</p>
         </div>
+        <div id="verseQuickActionBar" class="ek-row-wrap verse-quick-bar" role="toolbar" aria-label="Acciones del versículo" hidden>
+            <span id="verseQuickRefLabel" class="ek-meta"></span>
+            <button type="button" class="uls-chip" data-verse-quick="study" data-i18n="mostrador.door.study">Estudiar</button>
+            <button type="button" class="uls-chip" data-verse-quick="print" data-i18n="mostrador.door.print">Imprimir</button>
+            <button type="button" class="uls-chip" data-verse-quick="share" data-i18n="mostrador.door.share">Compartir</button>
+            <button type="button" class="uls-chip" data-verse-quick="close" data-i18n-autonym="true" aria-label="Cerrar">✕</button>
+        </div>
         <div id="stage-action"></div>
         <dialog id="bibleCoordinateCompassModal" closedby="closerequest" aria-label="Brújula de 66 libros">
             <div class="modal-header">
@@ -426,59 +433,8 @@
     </main>
     <section class="container" id="felicesSovereignSection" data-active-work="false" hidden>
         <section id="felicesStageDiagnostic">
-            <div>
-                <h2 id="workTitle" data-i18n="felices.title">Los Felices del Señor Jesús</h2>
-                <span class="category-badge" id="categoryBadge" data-i18n="felices.badge">Recurso Abierto de Dominio Público</span>
-            </div>
-            <p class="subtitle" id="workDesc" data-i18n="felices.desc">Cuaderno de las Bienaventuranzas para Colorear (Mateo 5)
-            </p>
-            <div id="felicesDichasAndPlatesBar">
-                <select id="felicesDichaSelect" aria-label="12 Dichas de Los Felices">
-                    <option value="1" selected>Dicha 1 · Mt 5:1 (Jesús sube al Monte)</option>
-                    <option value="2">Dicha 2 · Mt 5:3 (Pobres en Espíritu)</option>
-                    <option value="3">Dicha 3 · Mt 5:4 (Los que Lloran)</option>
-                    <option value="4">Dicha 4 · Mt 5:5 (Los Mansos)</option>
-                    <option value="5">Dicha 5 · Mt 5:6 (Hambre y Sed)</option>
-                    <option value="6">Dicha 6 · Mt 5:7 (Misericordiosos)</option>
-                    <option value="7">Dicha 7 · Mt 5:8 (Limpio Corazón)</option>
-                    <option value="8">Dicha 8 · Mt 5:9 (Pacificadores)</option>
-                    <option value="9">Dicha 9 · Mt 5:10 (Perseguidos)</option>
-                    <option value="10">Dicha 10 · Mt 5:11 (Vituperados)</option>
-                    <option value="11">Dicha 11 · Mt 5:12 (Gozo de los Profetas)</option>
-                    <option value="12">Dicha 12 · Ap 22:14 (Árbol de la Vida)</option>
-                </select>
-                <select id="felicesPlateSelect" aria-label="27 Láminas de Los Felices">
-                    <option value="1" selected>Lámina 1 / 27 (Portada)</option>
-                    <option value="2">Lámina 2 / 27 (Guarda)</option>
-                    <option value="3">Lámina 3 / 27 (Separador)</option>
-                    <option value="4">Lámina 4 / 27 (Cortesía)</option>
-                    <option value="5">Lámina 5 / 27 (Mt 5:2)</option>
-                    <option value="6">Lámina 6 / 27 (Mt 5:3a)</option>
-                    <option value="7">Lámina 7 / 27 (Mt 5:3b)</option>
-                    <option value="8">Lámina 8 / 27 (Mt 5:4a)</option>
-                    <option value="9">Lámina 9 / 27 (Mt 5:4b)</option>
-                    <option value="10">Lámina 10 / 27 (Mt 5:5a)</option>
-                    <option value="11">Lámina 11 / 27 (Mt 5:5b)</option>
-                    <option value="12">Lámina 12 / 27 (Mt 5:6a)</option>
-                    <option value="13">Lámina 13 / 27 (Mt 5:6b)</option>
-                    <option value="14">Lámina 14 / 27 (Mt 5:7a)</option>
-                    <option value="15">Lámina 15 / 27 (Mt 5:7b)</option>
-                    <option value="16">Lámina 16 / 27 (Mt 5:8a)</option>
-                    <option value="17">Lámina 17 / 27 (Mt 5:8b)</option>
-                    <option value="18">Lámina 18 / 27 (Mt 5:9a)</option>
-                    <option value="19">Lámina 19 / 27 (Mt 5:9b)</option>
-                    <option value="20">Lámina 20 / 27 (Mt 5:10a)</option>
-                    <option value="21">Lámina 21 / 27 (Mt 5:10b)</option>
-                    <option value="22">Lámina 22 / 27 (Mt 5:11)</option>
-                    <option value="23">Lámina 23 / 27 (Mt 5:12a)</option>
-                    <option value="24">Lámina 24 / 27 (Mt 5:12b)</option>
-                    <option value="25">Lámina 25 / 27 (Mt 5:1a)</option>
-                    <option value="26">Lámina 26 / 27 (Mt 5:1b)</option>
-                    <option value="27">Lámina 27 / 27 (Colofón)</option>
-                </select>
-                <button type="button" id="btnFelicesOpenInBible" class="uls-chip" data-i18n="felices.open_in_bible"
-                    data-felices-osis="MAT.5.1">Abrir pasaje en La Biblia</button>
-            </div>
+            <h2 id="workTitle" data-i18n="felices.title">Los Felices del Señor Jesús</h2>
+            <p class="subtitle" id="workDesc" data-i18n="felices.desc">Cuaderno de las Bienaventuranzas para Colorear (Mateo 5)</p>
             <div class="focal-viewer" id="focalViewer">
                 <div class="focal-plate-frame" id="focalPlateFrame" role="button" tabindex="0"
                     data-capability="felices_localized_plate_art" title="Ver lámina en alta resolución">
@@ -493,18 +449,20 @@
                     <button type="button" class="focal-btn" aria-label="Lámina anterior" id="btnPrevPlate"
                         data-i18n-autonym="true"><span class="sr-only"
                             data-i18n="felices.prevPlate">Anterior</span>◀</button>
-                    <div class="focal-plate-indicator"><span id="plateIndexText">Lámina 1 / 27</span></div>
+                    <button type="button" class="focal-plate-indicator uls-chip" id="btnFelicesPlateIndicator"
+                        data-i18n-autonym="true" aria-controls="felicesPlateJumpDetails" aria-expanded="false"><span id="plateIndexText">Lámina 1 / 27</span></button>
                     <button type="button" class="focal-btn" aria-label="Lámina siguiente" id="btnNextPlate"
                         data-i18n-autonym="true"><span class="sr-only"
                             data-i18n="felices.nextPlate">Siguiente</span>▶</button>
                 </div>
+                <progress id="felicesPlateProgress" class="felices-progress" max="27" value="1" aria-label="Progreso de láminas">1 / 27</progress>
                 <div id="focalLocalizedPlateCard" hidden></div>
                 <div class="focal-quick-actions">
                     <button type="button" class="btn-micro-action" id="btnPrintPlate"><span id="btnPrintPlateText"
                             data-i18n="felices.printPlateBtn">Imprimir esta lámina</span></button>
                 </div>
             </div>
-            <!-- Paper Format Selector ISO A4 vs US Letter + 32 Official PDFs directly on Stage (D08-HIG17) -->
+            <!-- Paper Format Selector ISO A4 vs US Letter + PDFs directly on Stage (D08-HIG17) -->
             <div id="felicesPdfDownloadGroup" class="felices-pdf-download-group" data-felices-pdf-group="true">
                 <div class="paper-toggle-wrapper" role="group" aria-label="Tamaño de papel">
                     <button type="button" class="paper-option active" id="toggleCarta" aria-pressed="true">
@@ -535,6 +493,42 @@
                     </div>
                 </div>
             </div>
+            <details id="felicesPlateJumpDetails" class="r9-stratum-accordion ek-mt-sm">
+                <summary class="ek-title-sm" data-i18n-autonym="true">Elegir lámina (1–27) o abrir en La Biblia</summary>
+                <div id="felicesDichasAndPlatesBar" class="ek-row-wrap ek-mt-xs">
+                    <select id="felicesPlateSelect" aria-label="27 Láminas de Los Felices">
+                        <option value="1" selected>Lámina 1 / 27 (Portada)</option>
+                        <option value="2">Lámina 2 / 27 (Guarda)</option>
+                        <option value="3">Lámina 3 / 27 (Separador)</option>
+                        <option value="4">Lámina 4 / 27 (Cortesía)</option>
+                        <option value="5">Lámina 5 / 27 (Mt 5:2)</option>
+                        <option value="6">Lámina 6 / 27 (Mt 5:3a)</option>
+                        <option value="7">Lámina 7 / 27 (Mt 5:3b)</option>
+                        <option value="8">Lámina 8 / 27 (Mt 5:4a)</option>
+                        <option value="9">Lámina 9 / 27 (Mt 5:4b)</option>
+                        <option value="10">Lámina 10 / 27 (Mt 5:5a)</option>
+                        <option value="11">Lámina 11 / 27 (Mt 5:5b)</option>
+                        <option value="12">Lámina 12 / 27 (Mt 5:6a)</option>
+                        <option value="13">Lámina 13 / 27 (Mt 5:6b)</option>
+                        <option value="14">Lámina 14 / 27 (Mt 5:7a)</option>
+                        <option value="15">Lámina 15 / 27 (Mt 5:7b)</option>
+                        <option value="16">Lámina 16 / 27 (Mt 5:8a)</option>
+                        <option value="17">Lámina 17 / 27 (Mt 5:8b)</option>
+                        <option value="18">Lámina 18 / 27 (Mt 5:9a)</option>
+                        <option value="19">Lámina 19 / 27 (Mt 5:9b)</option>
+                        <option value="20">Lámina 20 / 27 (Mt 5:10a)</option>
+                        <option value="21">Lámina 21 / 27 (Mt 5:10b)</option>
+                        <option value="22">Lámina 22 / 27 (Mt 5:11)</option>
+                        <option value="23">Lámina 23 / 27 (Mt 5:12a)</option>
+                        <option value="24">Lámina 24 / 27 (Mt 5:12b)</option>
+                        <option value="25">Lámina 25 / 27 (Mt 5:1a)</option>
+                        <option value="26">Lámina 26 / 27 (Mt 5:1b)</option>
+                        <option value="27">Lámina 27 / 27 (Colofón)</option>
+                    </select>
+                    <button type="button" id="btnFelicesOpenInBible" class="uls-chip" data-i18n="felices.open_in_bible"
+                        data-felices-osis="MAT.5.1">Abrir pasaje en La Biblia</button>
+                </div>
+            </details>
             <div class="ek-mt-sm">
                 <label class="print-stealth-opt" for="printStealthZeroToggle">
                     <input type="checkbox" id="printStealthZeroToggle" data-colophon-mode="public_share">
@@ -644,36 +638,34 @@
                 <div data-print-subtab-panel="doses" data-print-step="1" data-slot-order="2">
                     <label class="hig-toggle-row">
                         <input type="checkbox" id="chkStealthPackMode" class="hig-switch">
-                        <span data-i18n="print.stealthMode">Discreet copy (neutral cover &amp; filename)</span>
+                        <span data-i18n="print.stealthMode">Copia discreta (portada y archivo neutros)</span>
                     </label>
                     <div id="stealthClassCReceiptHost" class="class-c-stealth-receipt" role="status" hidden></div>
                 </div>
+                <div id="impositionBookletPreviewHost" data-print-tool="imposition" data-print-subtab-panel="doses" data-slot-order="2"></div>
                 <div class="dose-card" data-dose="1">
                     <div class="dose-card-meta">
-                        <strong data-i18n="dose.1.title">Dose 1 · Sheets around this verse</strong>
-                        <p data-i18n="dose.1.subtitle">1–3
-                            printable sheets with the exact pages (~35 KB)</p>
+                        <strong data-i18n="dose.1.title">Opción 1 · Hojas alrededor de este versículo</strong>
+                        <p data-i18n="dose.1.subtitle">1–3 hojas listas para imprimir con las páginas exactas (~35 KB)</p>
                     </div>
                     <button type="button" id="btnDose1Sheets" data-capability="dose1_sheets_around_verse" class="ek-btn-primary btn-modal-action dose-card-cta"
                         data-i18n="dose.1.cta">Generar PDF listo para imprimir</button>
                 </div>
                 <div class="dose-card" data-dose="2" hidden>
                     <div class="dose-card-meta">
-                        <strong data-i18n="dose.2.title">Option 2 · Study Booklet</strong>
-                        <p data-i18n="dose.2.subtitle">
-                            Study booklet ready to fold &amp; staple (~120 KB)</p>
+                        <strong data-i18n="dose.2.title">Opción 2 · Cuadernillo de estudio</strong>
+                        <p data-i18n="dose.2.subtitle">Cuadernillo listo para doblar y engrapar (~120 KB)</p>
                     </div>
                     <a id="linkDose2BlockPdf" href="#biblePrintEditionsSheet" download="ekovoz-es-section.pdf"
-                        class="btn-modal-secondary dose-card-cta" data-i18n="dose.2.cta">Study Booklet (PDF)</a>
+                        class="btn-modal-secondary dose-card-cta" data-i18n="dose.2.cta">Cuadernillo (PDF)</a>
                 </div>
                 <div class="dose-card" data-dose="3" hidden>
                     <div class="dose-card-meta">
-                        <strong data-i18n="dose.3.title">Option 3 · Complete Bible (66 Books)</strong>
-                        <p data-i18n="dose.3.subtitle">Full
-                            66-book PDF with chapter bookmarks</p>
+                        <strong data-i18n="dose.3.title">Opción 3 · Biblia completa (66 libros)</strong>
+                        <p data-i18n="dose.3.subtitle">PDF completo de 66 libros con marcadores por capítulo</p>
                     </div>
                     <a id="linkDose3FullBiblePdf" href="#biblePrintEditionsSheet" download="ekovoz-biblia-es.pdf"
-                        class="btn-modal-secondary dose-card-cta" data-i18n="dose.3.cta">Full Bible (PDF)</a>
+                        class="btn-modal-secondary dose-card-cta" data-i18n="dose.3.cta">Biblia completa (PDF)</a>
                 </div>
             </div>
             <div id="printFieldPdfsHost" data-print-subtab-panel="doses"></div>
@@ -684,7 +676,7 @@
                 <progress id="tandaWorkerProgress" max="100" value="0">0%</progress>
                 <span id="tandaWorkerProgressLabel" class="ek-meta"></span>
                 <button type="button" id="btnCancelTandaPdfJob" class="uls-chip print-cancel-btn"
-                    data-i18n="print.btn.cancelJob" hidden>Cancel</button>
+                    data-i18n="print.btn.cancelJob" hidden>Cancelar</button>
             </div>
             <div id="bibleKindleConfigurator" class="kindle-configurator" data-print-subtab-panel="imposition"
                 data-print-step="2" aria-label="Tamaño de papel y letra">
@@ -717,10 +709,8 @@
                         </option>
                     </select>
                     <select id="bibleFoliationModeSelect" aria-label="Doblado y margen">
-                        <option value="saddle_stitch" selected data-i18n="print.foliation.saddle">Folded Booklet (9.2 mm
-                            spine)</option>
-                        <option value="single_sheet_20mm" data-i18n="print.foliation.loose">Loose Sheets (20 mm margin)
-                        </option>
+                        <option value="saddle_stitch" selected data-i18n="print.foliation.saddle">Cuadernillo doblado (lomo 9.2 mm)</option>
+                        <option value="single_sheet_20mm" data-i18n="print.foliation.loose">Hojas sueltas (margen 20 mm)</option>
                     </select>
                 </div>
             </div>
@@ -728,7 +718,6 @@
                 <div id="impositionAdvancedPanelsHost" hidden>
                     <div id="printScriptTypographyHost"></div>
                     <div id="duplexAssistantPanel"></div>
-                    <div id="impositionBookletPreviewHost" data-print-tool="imposition"></div>
                 </div>
             </div>
             <p id="biblePhotocopySimBadge" class="ek-meta ek-mt-xs" data-print-subtab-panel="imposition"
@@ -773,34 +762,6 @@
         </section>
     </section>
     </div>
-    <dialog id="previewModal" closedby="closerequest">
-        <div class="modal-header">
-            <h3 class="modal-title" id="previewModalTitle" data-i18n="felices.previewModalTitle">Muestra de hojas para colorear</h3>
-            <button class="modal-close" aria-label="Cerrar" id="previewModalCloseBtn"
-                data-i18n-autonym="true">✕</button>
-        </div>
-        <div class="carousel-view"><img id="carouselImg" src="assets/felices/plates/01.jpg" alt="Muestra de lámina">
-        </div>
-        <p class="carousel-caption" id="carouselCaption">Lámina 1: Cubierta de apertura</p>
-        <div class="carousel-nav">
-            <button type="button" class="carousel-btn" id="carouselPrevBtn" data-i18n="felices.carouselPrev">←
-                Anterior</button>
-            <div class="carousel-dots">
-                <button type="button" class="dot active" id="termPill_1" data-i18n-autonym="true"
-                    aria-label="Lámina 1"></button>
-                <button type="button" class="dot" id="termPill_2" data-i18n-autonym="true"
-                    aria-label="Lámina 2"></button>
-                <button type="button" class="dot" id="termPill_3" data-i18n-autonym="true"
-                    aria-label="Lámina 3"></button>
-            </div>
-            <button type="button" class="carousel-btn" id="carouselNextBtn" data-i18n="felices.carouselNext">Siguiente
-                →</button>
-        </div>
-        <div class="modal-actions">
-            <button type="button" class="btn-modal-secondary" id="btnPreviewClose"
-                data-i18n="felices.closeBtn">Cerrar</button>
-        </div>
-    </dialog>
     <dialog id="plateModal" closedby="closerequest">
         <div class="modal-header">
             <h3 class="modal-title" id="plateModalTitle" data-i18n="felices.plateModalTitle">Vista Previa en Alta

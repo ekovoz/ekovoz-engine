@@ -202,9 +202,11 @@ test("D55, D58 & D59 (4C+, 7C+, 8C+): Zero inline onclick= attributes, Figure-Gr
   // 1. Zero inline onclick= attributes in web/index.html (DEB-29-04)
   assert.ok(!/\bonclick\s*=/i.test(htmlOnly), "web/index.html must have zero inline onclick= attributes");
 
-  // 2. Felices 12 Dichas & 28 Plates selectors exist in #felicesSovereignSection
+  // 2. Felices Toy-First: #focalViewer precedes #felicesDichasAndPlatesBar, zero #felicesDichaSelect/#categoryBadge
   assert.match(html, /id="felicesDichasAndPlatesBar"/);
-  assert.match(html, /id="felicesDichaSelect"/);
+  assert.ok(html.indexOf('id="focalViewer"') < html.indexOf('id="felicesDichasAndPlatesBar"'), "Toy-First: #focalViewer must appear before plate selector");
+  assert.doesNotMatch(html, /id="felicesDichaSelect"/);
+  assert.doesNotMatch(html, /id="categoryBadge"/);
   assert.match(html, /id="felicesPlateSelect"/);
   assert.match(html, /id="btnFelicesOpenInBible"/);
 
