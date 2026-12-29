@@ -86,7 +86,7 @@ pub fn export_luma8_jpeg_q85(img: &GrayImage, out_path: &std::path::Path) -> Res
                 img.as_raw(),
                 img.width(),
                 img.height(),
-                image::ColorType::L8,
+                image::ExtendedColorType::L8,
             )
             .map_err(|e| {
                 format!(

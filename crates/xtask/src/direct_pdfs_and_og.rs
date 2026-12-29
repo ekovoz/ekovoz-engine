@@ -12,7 +12,7 @@ use editorial_typeset::bible_typeset::PaperFormat;
 use editorial_typeset::bible_typeset::streaming_tanda_pdf::{
     StreamingTandaRequest, TandaGeometryProfile, compose_streaming_tanda_pdf,
 };
-use image::{ColorType, ImageEncoder, Rgb, RgbImage, codecs::png::{CompressionType, FilterType, PngEncoder}};
+use image::{ExtendedColorType, ImageEncoder, Rgb, RgbImage, codecs::png::{CompressionType, FilterType, PngEncoder}};
 use lopdf::{Dictionary, Object, Stream};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -143,7 +143,7 @@ pub fn emit_8_og_script_cards(web_dir: &Path) -> Result<usize, String> {
             FilterType::Sub,
         );
         encoder
-            .write_image(img.as_raw(), 1200, 630, ColorType::Rgb8)
+            .write_image(img.as_raw(), 1200, 630, ExtendedColorType::Rgb8)
             .map_err(|e| format!("Error codificando {}: {e}", out_path.display()))?;
         let sz = fs::metadata(&out_path).map(|m| m.len() as usize).unwrap_or(0);
         if sz == 0 || sz > OG_MAX_SINGLE_BYTES {

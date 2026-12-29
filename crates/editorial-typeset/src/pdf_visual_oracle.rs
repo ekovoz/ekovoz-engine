@@ -191,7 +191,7 @@ fn extract_page_fonts(
             .and_then(|o| match o {
                 Object::Array(a) => Ok(a),
                 Object::Reference(id) => doc.get_object(*id).and_then(|x| x.as_array()),
-                _ => Err(lopdf::Error::Type),
+                _ => Err(lopdf::Error::ObjectType { expected: "Array", found: "Other" }),
             })
             .map_err(|_| format!("Font /{} missing /DescendantFonts", tag))?;
         let first_desc = desc_arr

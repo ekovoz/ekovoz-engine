@@ -29,7 +29,7 @@ sha2 = "0.10"
 typst = "0.15.1"
 typst-pdf = "0.15.1"
 typst-as-lib = "0.16.0"
-lopdf = "0.34"
+lopdf = "0.42"
 flate2 = "1.0"
 zstd = "0.13"
 
