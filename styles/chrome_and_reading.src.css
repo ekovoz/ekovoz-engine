@@ -923,6 +923,16 @@
   }
 
   @media (max-width:640px) {
+    #bibleSovereignSection{display:flex;flex-direction:column;padding:.35rem .5rem}
+    #bibleMainHeading{font-size:.92rem;line-height:1.15}
+    #bibleLivePreviewHint{display:none}
+    #epistemicStatusSeal{font-size:.68rem;padding:.08rem .4rem;line-height:1.2;min-height:0}
+    .stage-heading-row{order:1;margin-bottom:.1rem;gap:.25rem}
+    .spatial-nav-bar{order:2;margin-bottom:.15rem}
+    #bibleVerseViewport{order:3}
+    #verseQuickActionBar{order:4}
+    #bibleChapterPericopesRibbon{order:5;margin:.25rem 0 0}
+    #stage-action{order:6}
 
     #felicesSovereignSection h1 {
       font-size: 1.05rem;

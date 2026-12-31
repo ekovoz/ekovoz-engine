@@ -12,6 +12,7 @@ import {
   computeFoliationLayout,
   hydrateEditorialProfiles,
   planSequential16MacroTandasGeneration,
+  resolveNaturalStagePresetBooks,
   renderCanonical16MacroTandasSelectorHtml,
   renderImpositionAndLayoutPreviewHtml,
   renderMultiSignatureAndPocketRefugeHtml,
@@ -132,7 +133,14 @@ export function storeWorkerTandaPdfResult(state, keyPrefix, res, targetMacroCoun
   state[bytesKey] = parts ? (parts.length === 1 ? parts[0] : null) : res.pdfBytes;
   state[urlKey] = toDownloadablePdfHref(state[partsKey]);
   if (keyPrefix === "dose3") {
-    state._dose3Streamed16Of16 = Boolean(state.generateFull66BookBible && targetMacroCount === 16);
+    const activePreset = String(state.selectedNaturalStagePreset || "").trim();
+    const isFull66 = Boolean(state.generateFull66BookBible && targetMacroCount === 16);
+    state._dose3Streamed16Of16 = isFull66;
+    state._dose3CompiledScope = activePreset && activePreset !== "biblia66"
+      ? `preset:${activePreset}`
+      : isFull66
+        ? "full66"
+        : `mt:${targetMacroCount}`;
   }
   return true;
 }
@@ -713,6 +721,7 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
     targetDoc,
     getEl,
     planSequential16MacroTandasGeneration,
+  resolveNaturalStagePresetBooks,
     isRtlLocale,
     hydratePrintDrawerPanels,
   });
@@ -990,7 +999,13 @@ export async function hydratePrintDrawerPanelsInDrawer(ctx = {}) {
   }
 
   const printFontLang = String(state.effectiveCorpusLang || state.lang || "es").trim() || "es";
-  const printFontFile = resolveFontFileForLangOrScript(printFontLang, state.script || "");
+  const printFontLangLc = printFontLang.toLowerCase();
+  const offlineCatalogPacks = Array.isArray(state.hydratedPacks24) && state.hydratedPacks24.length > 0
+    ? state.hydratedPacks24
+    : (Array.isArray(state.offlinePacksCatalog?.packs) ? state.offlinePacksCatalog.packs : []);
+  const activePackMeta = offlineCatalogPacks.find((p) => String(p?.lang || "").trim().toLowerCase() === printFontLangLc) || null;
+  const packScript = String(state.script || state.activeCatalogEntry?.script || activePackMeta?.script || "").trim();
+  const printFontFile = resolveFontFileForLangOrScript(printFontLang, packScript);
   if (
     state._activePrintTtfFontFile !== printFontFile ||
     !(state.activePrintTtfBytes instanceof Uint8Array)
@@ -1075,9 +1090,11 @@ export async function hydratePrintDrawerPanelsInDrawer(ctx = {}) {
     workerBar?.removeAttribute?.("data-ergos-active-job");
     if (workerLabel) workerLabel.textContent = "";
   }
-  const explicitWorkerReq = Boolean(ctx.userRequestedPdfBuild || state.generateFull66BookBible);
+  const activePreset = String(state.selectedNaturalStagePreset || "").trim();
+  const presetTag = activePreset && activePreset !== "biblia66" ? `PRESET_${activePreset}` : full66Flag;
+  const explicitWorkerReq = Boolean(ctx.userRequestedPdfBuild || state.userRequestedPdfBuild || state.generateFull66BookBible);
   const allowWorkerHydrate = activePrintSubtab === "doses" && (explicitWorkerReq || (typeof globalThis.window === "undefined" && ctx.skipSpeculativeWorker !== true));
-  const workerCacheKey = `${effectiveLang}:${state.book || "GEN"}:B${activeBlockNum}:${full66Flag}:${activeCols}:${activeFontPt}:${state.paperFormat || "a4"}`;
+  const workerCacheKey = `${effectiveLang}:${state.book || "GEN"}:B${activeBlockNum}:${presetTag}:${state.activePrintProfileId || ""}:${activeCols}:${activeFontPt}:${state.paperFormat || "a4"}`;
   if (
     allowWorkerHydrate &&
     state.lastHydratedWorkerTandaKey !== workerCacheKey &&
@@ -1099,99 +1116,112 @@ export async function hydratePrintDrawerPanelsInDrawer(ctx = {}) {
         return flat;
       };
 
+      const presetBooks = activePreset && activePreset !== "biblia66"
+        ? resolveNaturalStagePresetBooks(activePreset)
+        : null;
       const fullBookVerses = await fetchBookEntries(activeBook);
-      if (fullBookVerses.length > 0) {
-        state.fullBookVerses = fullBookVerses;
+      const targetMacroPlans =
+        state.generateFull66BookBible && Array.isArray(state.fullBible16MacroTandasPlan) && state.fullBible16MacroTandasPlan.length === 16
+          ? state.fullBible16MacroTandasPlan
+          : [activeMacroTanda];
+      if (fullBookVerses.length > 0 || state.generateFull66BookBible || (presetBooks && presetBooks.length > 0)) {
+        if (fullBookVerses.length > 0) state.fullBookVerses = fullBookVerses;
 
-        const targetMacroPlans =
-          state.generateFull66BookBible && Array.isArray(state.fullBible16MacroTandasPlan) && state.fullBible16MacroTandasPlan.length === 16
-            ? state.fullBible16MacroTandasPlan
-            : [activeMacroTanda];
         const { dose2Payload, tandaVerses } = await collectBlockAndTandaVerses({
           activeBook,
           activeBlockSpec,
           activeBlockNumber: activeBlockNum,
           targetMacroPlans,
+          presetBooks,
           fullBookVerses,
           fetchBookEntries,
           filterBookEntriesRange,
           resolveMacroTandaForBlock,
         });
+        const compiledBookSet = new Set();
+        for (const item of tandaVerses) {
+          const bk = String(item?.ref || "").trim().split(/\s+/)[0].toUpperCase();
+          if (bk) compiledBookSet.add(bk);
+        }
+        state._dose3CompiledBooksCount = compiledBookSet.size;
         state.bibleTandaVerses = tandaVerses;
 
-        const skipDose2Redundant = Boolean(state.generateFull66BookBible);
-        const dir = isRtlLocale(effectiveLang) ? "rtl" : "ltr";
-        const activeEditionId = resolveNumericEditionId(state.activePrintProfileId);
-        const activeRenderSpec = activeEditionId > 0
-          ? buildEditionRenderSpecBytes16(activeEditionId, {
-            columns: activeCols,
-            fontTenthsPt: Math.round((Number(activeFontPt) || 9.5) * 10),
-            paperCode: encodePaperFormatCode(state.paperFormat || "a4", state.orientation || "portrait"),
-            outlineBookmarks: true,
-            knuthPlassStrict: false,
-          })
-          : null;
-        state.doseBuildStates = {
-          ...(state.doseBuildStates || {}),
-          dose2: skipDose2Redundant ? (state.doseBuildStates?.dose2 || "idle") : "building",
-          dose3: "building",
-        };
-        syncDose2AndDose3LinksForActiveLang({ state, targetDoc, getEl });
-        const specialSubstrate =
-          /^(05_interlineal_estudio|06_bilingue_paralela|10_evangelio_14_pericopas)$|refugio_4_hojas|checklist_80_bloques/.test(
-            String(state.activePrintProfileId || ""),
-          )
-            ? await resolveEditionSubstrateForProfile(state.activePrintProfileId, {
-              state,
-              dataLayer,
-              curLang: effectiveLang,
-              activeBook,
-              activeChapter: Number(state.chapter) || 1,
+        if (tandaVerses.length > 0 || dose2Payload.length > 0) {
+          const skipDose2Redundant = Boolean(state.generateFull66BookBible || (presetBooks && presetBooks.length > 0));
+          const dir = isRtlLocale(effectiveLang) ? "rtl" : "ltr";
+          const activeEditionId = resolveNumericEditionId(state.activePrintProfileId);
+          const activeRenderSpec = activeEditionId > 0
+            ? buildEditionRenderSpecBytes16(activeEditionId, {
               columns: activeCols,
-              fontPt: activeFontPt,
-              paper: state.paperFormat || "a4",
-              orientation: state.orientation || "portrait",
-              booklet4n: state.foliationMode === "saddle_stitch",
+              fontTenthsPt: Math.round((Number(activeFontPt) || 9.5) * 10),
+              paperCode: encodePaperFormatCode(state.paperFormat || "a4", state.orientation || "portrait"),
+              outlineBookmarks: true,
+              knuthPlassStrict: false,
             })
             : null;
-        await executeDose2And3WorkerDispatch({
-          state,
-          effectiveLang,
-          activeBook,
-          activeBlockSpec,
-          activeMacroTanda,
-          targetMacroPlans,
-          dose2Payload: specialSubstrate?.verses?.length ? specialSubstrate.verses : dose2Payload,
-          tandaVerses,
-          bridgeVerses: specialSubstrate?.bridgeVerses || null,
-          bridgeFontFile: specialSubstrate?.bridgeFontFile || "",
-          tertiaryFontFile: specialSubstrate?.tertiaryFontFile || "",
-          activeEditionId,
-          activeRenderSpec,
-          activeCols,
-          activeFontPt,
-          dir,
-          skipDose2Redundant,
-          dispatchTandaWorkerJob,
-          workerWrap,
-          workerBar,
-          workerLabel,
-          explicitWorkerReq,
-          activePrintSubtab,
-          mountOfflineFontNoticeWithLocalImporter,
-          storeWorkerTandaPdfResult,
-          syncDose2AndDose3LinksForActiveLang,
-          renderPrintDrawerPanelsSyncInDrawer,
-          hydratePrintDrawerPanels: ctx.hydratePrintDrawerPanels,
-          ctx,
-          targetDoc,
-          getEl,
-        });
-        state.doseBuildStates = {
-          ...(state.doseBuildStates || {}),
-          dose2: state.dose2ObjectUrl ? "ready" : (state.doseBuildStates?.dose2 || "idle"),
-          dose3: state.dose3ObjectUrl ? "ready" : (state.doseBuildStates?.dose3 || "idle"),
-        };
+          state.doseBuildStates = {
+            ...(state.doseBuildStates || {}),
+            dose2: skipDose2Redundant ? (state.doseBuildStates?.dose2 || "idle") : "building",
+            dose3: "building",
+          };
+          syncDose2AndDose3LinksForActiveLang({ state, targetDoc, getEl });
+          const specialSubstrate =
+            /^(05_interlineal_estudio|06_bilingue_paralela|10_evangelio_14_pericopas)$|refugio_4_hojas|checklist_80_bloques/.test(
+              String(state.activePrintProfileId || ""),
+            )
+              ? await resolveEditionSubstrateForProfile(state.activePrintProfileId, {
+                state,
+                dataLayer,
+                curLang: effectiveLang,
+                activeBook,
+                activeChapter: Number(state.chapter) || 1,
+                columns: activeCols,
+                fontPt: activeFontPt,
+                paper: state.paperFormat || "a4",
+                orientation: state.orientation || "portrait",
+                booklet4n: state.foliationMode === "saddle_stitch",
+              })
+              : null;
+          await executeDose2And3WorkerDispatch({
+            state,
+            effectiveLang,
+            script: packScript,
+            activeBook,
+            activeBlockSpec,
+            activeMacroTanda,
+            targetMacroPlans,
+            dose2Payload: specialSubstrate?.verses?.length ? specialSubstrate.verses : dose2Payload,
+            tandaVerses,
+            bridgeVerses: specialSubstrate?.bridgeVerses || null,
+            bridgeFontFile: specialSubstrate?.bridgeFontFile || "",
+            tertiaryFontFile: specialSubstrate?.tertiaryFontFile || "",
+            activeEditionId,
+            activeRenderSpec,
+            activeCols,
+            activeFontPt,
+            dir,
+            skipDose2Redundant,
+            dispatchTandaWorkerJob,
+            workerWrap,
+            workerBar,
+            workerLabel,
+            explicitWorkerReq,
+            activePrintSubtab,
+            mountOfflineFontNoticeWithLocalImporter,
+            storeWorkerTandaPdfResult,
+            syncDose2AndDose3LinksForActiveLang,
+            renderPrintDrawerPanelsSyncInDrawer,
+            hydratePrintDrawerPanels: ctx.hydratePrintDrawerPanels,
+            ctx,
+            targetDoc,
+            getEl,
+          });
+          state.doseBuildStates = {
+            ...(state.doseBuildStates || {}),
+            dose2: state.dose2ObjectUrl ? "ready" : (state.doseBuildStates?.dose2 || "idle"),
+            dose3: state.dose3ObjectUrl ? "ready" : (state.doseBuildStates?.dose3 || "idle"),
+          };
+        }
       }
     } catch {
       state.doseBuildStates = { ...(state.doseBuildStates || {}), dose2: "error", dose3: "error" };
@@ -1202,6 +1232,7 @@ export async function hydratePrintDrawerPanelsInDrawer(ctx = {}) {
       workerWrap?.setAttribute?.("data-worker-active", "false");
       workerWrap?.setAttribute?.("hidden", "");
       state.generateFull66BookBible = false;
+      state.userRequestedPdfBuild = false;
     }
   } else {
     state.generateFull66BookBible = false;

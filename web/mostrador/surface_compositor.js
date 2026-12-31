@@ -177,6 +177,36 @@ export function bindChromeAndPlaneEvents({
     syncBodyWorkAndOverlayAttrs?.(targetDoc);
   };
 
+  const syncAppearancePopoverGeometry = () => {
+    if (!appearancePopover || appearancePopover.hidden || !appearancePopover.style) return;
+    const anchorRect =
+      typeof appearanceBtn?.getBoundingClientRect === "function"
+        ? appearanceBtn.getBoundingClientRect()
+        : null;
+    const topBarEl = getEl("sovereignTopBar", targetDoc);
+    const barRect =
+      typeof topBarEl?.getBoundingClientRect === "function"
+        ? topBarEl.getBoundingClientRect()
+        : null;
+    const bottomY = Math.max(Number(anchorRect?.bottom) || 0, Number(barRect?.bottom) || 0);
+    const topPx = bottomY > 0 ? Math.max(56, Math.ceil(bottomY + 6)) : 64;
+    appearancePopover.style.setProperty?.("--appearance-popover-top", `${topPx}px`);
+    appearancePopover.style.top = `${topPx}px`;
+    appearancePopover.style.maxHeight = `calc(100dvh - ${topPx + 8}px)`;
+    appearancePopover.style.overflowY = "auto";
+    const winW = Number(targetDoc?.defaultView?.innerWidth || (typeof window !== "undefined" ? window.innerWidth : 0)) || 0;
+    if (winW > 0 && typeof appearancePopover.getBoundingClientRect === "function") {
+      const rect = appearancePopover.getBoundingClientRect();
+      if (rect.left < 8) {
+        appearancePopover.style.right = "auto";
+        appearancePopover.style.left = "8px";
+      } else if (rect.right > winW - 8) {
+        appearancePopover.style.left = "auto";
+        appearancePopover.style.right = "8px";
+      }
+    }
+  };
+
   const openAppearancePopover = () => {
     const langDlg = getEl("languagePickerDialog", targetDoc);
     if (langDlg?.open) langDlg.close?.();
@@ -193,10 +223,7 @@ export function bindChromeAndPlaneEvents({
     appearanceBtn?.setAttribute?.("aria-expanded", "true");
     state.activeModal = "appearance";
     syncBodyWorkAndOverlayAttrs?.(targetDoc);
-    if (appearancePopover.style) {
-      appearancePopover.style.maxHeight = "calc(100dvh - 64px)";
-      appearancePopover.style.overflowY = "auto";
-    }
+    syncAppearancePopoverGeometry();
   };
 
   bindRegisterAndBridgeControls({
@@ -216,6 +243,11 @@ export function bindChromeAndPlaneEvents({
       if (!appearancePopover) return;
       const nextHidden = !appearancePopover.hidden;
       if (!nextHidden) {
+        const langDlg = getEl("languagePickerDialog", targetDoc);
+        if (langDlg?.open) {
+          try { langDlg.close?.(); } catch { langDlg.open = false; }
+          getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("aria-expanded", "false");
+        }
         const corpD = getEl("bibleLanguageAndRegisterDrawer", targetDoc);
         if (corpD) corpD.open = false;
         const morePop = getEl("moreWorkActionsPopover", targetDoc);
@@ -229,21 +261,7 @@ export function bindChromeAndPlaneEvents({
       appearanceBtn.setAttribute?.("aria-expanded", nextHidden ? "false" : "true");
       state.activeModal = nextHidden ? null : "appearance";
       syncBodyWorkAndOverlayAttrs?.(targetDoc);
-      if (!nextHidden && appearancePopover.style) {
-        appearancePopover.style.maxHeight = "calc(100dvh - 64px)";
-        appearancePopover.style.overflowY = "auto";
-        const winW = Number(targetDoc?.defaultView?.innerWidth || (typeof window !== "undefined" ? window.innerWidth : 0)) || 0;
-        if (winW > 0 && typeof appearancePopover.getBoundingClientRect === "function") {
-          const rect = appearancePopover.getBoundingClientRect();
-          if (rect.left < 8) {
-            appearancePopover.style.right = "auto";
-            appearancePopover.style.left = "8px";
-          } else if (rect.right > winW - 8) {
-            appearancePopover.style.left = "auto";
-            appearancePopover.style.right = "8px";
-          }
-        }
-      }
+      if (!nextHidden) syncAppearancePopoverGeometry();
     });
   }
 
@@ -326,6 +344,7 @@ export function bindChromeAndPlaneEvents({
   if (corpusLangBtn && typeof corpusLangBtn.addEventListener === "function") {
     corpusLangBtn.addEventListener("click", () => {
       closeAppearancePopover();
+      state.closeMoreWorkActionsPopover?.();
       filterCorpusLanguageDrawerByWork(state.activeWork || "biblia", targetDoc, getEl);
       if (langPickerDlg) {
         const nextOpen = !Boolean(langPickerDlg.open);

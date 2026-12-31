@@ -702,20 +702,24 @@ function escArchiveHtml(v) {
 }
 export function renderArchiveFullEditionsSummaryHtml(archiveDoc = null, activeLang = "es", uiLocale = "es", { unwrapDetails = false } = {}) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const cleanLang = String(activeLang || "es").trim().toLowerCase() || "es";
+  const rawLang = String(activeLang || "es").trim() || "es";
+  const cleanLang = rawLang.toLowerCase();
   let allEditions = [];
+  let exact = null;
   if (Array.isArray(archiveDoc?.editions)) allEditions = archiveDoc.editions;
   else if (archiveDoc?.editions && typeof archiveDoc.editions === "object") {
-    const exact = archiveDoc.editions[cleanLang], values = Object.values(archiveDoc.editions).filter((x) => x && typeof x === "object");
+    const values = Object.values(archiveDoc.editions).filter((x) => x && typeof x === "object");
+    exact = archiveDoc.editions[rawLang] || archiveDoc.editions[cleanLang] || values.find((x) => String(x?.lang || "").trim().toLowerCase() === cleanLang) || null;
     allEditions = exact ? [exact, ...values.filter((x) => x !== exact)] : values;
   } else if (Array.isArray(archiveDoc?.entries)) allEditions = archiveDoc.entries;
   else if (Array.isArray(archiveDoc?.full_editions)) allEditions = archiveDoc.full_editions;
-  else allEditions = Object.values(archiveDoc?.languages?.[cleanLang]?.editions || archiveDoc?.by_lang?.[cleanLang] || {});
+  else allEditions = Object.values(archiveDoc?.languages?.[rawLang]?.editions || archiveDoc?.languages?.[cleanLang]?.editions || archiveDoc?.by_lang?.[rawLang] || archiveDoc?.by_lang?.[cleanLang] || {});
   const langMatches = allEditions.filter((e) => !e?.lang || String(e.lang).toLowerCase() === cleanLang);
   const shown = (langMatches.length > 0 ? langMatches : allEditions).slice(0, 6);
+  const canonicalLang = String(exact?.lang || langMatches[0]?.lang || rawLang || "es").trim() || "es";
   const linksHtml = shown.length > 0
     ? `<ul class="ek-list ek-mt-xs">${shown.map((ed) => {
-        const baseTitle = ed?.autonym || ed?.translation_name || ed?.title || ed?.edition_name || ed?.edition || ed?.id || cleanLang.toUpperCase();
+        const baseTitle = ed?.autonym || ed?.translation_name || ed?.title || ed?.edition_name || ed?.edition || ed?.id || canonicalLang.toUpperCase();
         const mb = Number(ed?.bytes) > 0 ? ` · ${(Number(ed.bytes) / 1048576).toFixed(1)} MB` : "";
         const pages = Number(ed?.total_pages) > 0 ? ` · ${ed.total_pages} pp.` : "";
         const label = `${escArchiveHtml(baseTitle)}${escArchiveHtml(pages)}${escArchiveHtml(mb)}`;
@@ -723,9 +727,9 @@ export function renderArchiveFullEditionsSummaryHtml(archiveDoc = null, activeLa
         return url && /^https?:|^\/|^pdf\//i.test(url) ? `<li><a href="${escArchiveHtml(url)}" target="_blank" rel="noopener">${label}</a></li>` : `<li>${label}</li>`;
       }).join("")}</ul>` : "";
   const totalCount = Number(archiveDoc?.total_editions) || allEditions.length || shown.length || 0;
-  const portalUrl = `pdf/${encodeURIComponent(cleanLang)}/`;
+  const portalUrl = `pdf/${encodeURIComponent(canonicalLang)}/`;
   const summaryTitle = isEn ? `Archive Full Editions (${totalCount ? `${totalCount} PDFs · 262 catalog` : "Catalog"})` : `Ediciones Completas en Archivo (${totalCount ? `${totalCount} PDFs · 262 catálogo` : "Catálogo"})`;
-  const portalLabel = isEn ? `Open ${cleanLang.toUpperCase()} PDF archive (${totalCount ? `${totalCount} Archive editions · 262 catalog` : "portal"})` : `Abrir archivo PDF de ${cleanLang.toUpperCase()} (${totalCount ? `${totalCount} en Archive · 262 catálogo` : "portal"})`;
+  const portalLabel = isEn ? `Open ${canonicalLang.toUpperCase()} PDF archive (${totalCount ? `${totalCount} Archive editions · 262 catalog` : "portal"})` : `Abrir archivo PDF de ${canonicalLang.toUpperCase()} (${totalCount ? `${totalCount} en Archive · 262 catálogo` : "portal"})`;
   const innerHost = `<div id="printArchiveFullEditionsHost" class="ek-mt-xs"><a class="ek-btn-link" href="${portalUrl}">${escArchiveHtml(portalLabel)}</a>${linksHtml}</div>`;
   return innerHost;
 }
@@ -879,9 +883,19 @@ function escHtml(raw) {
 /**
  * Clasifica el Tier epistémico real (`0..4`) del idioma activo para proyectar opciones honestas de impresión.
  */
-export function resolveCorpusPrintTier(lang = "es", bookEpistemicTiers = null) {
+export function resolveCorpusPrintTier(lang = "es", bookEpistemicTiers = null, packMeta = null) {
   const clean = String(lang || "es").trim().toLowerCase();
   if (clean === "he" || clean === "grc") return 0;
+  const booksCount = Number(
+    typeof packMeta === "number"
+      ? packMeta
+      : packMeta?.booksCount ?? packMeta?.books_count ?? (Array.isArray(packMeta?.books) ? packMeta.books.length : 0),
+  );
+  if (Number.isFinite(booksCount) && booksCount > 0) {
+    if (booksCount >= 66) return 1;
+    if (booksCount === 27) return 2;
+    return 3;
+  }
   if (TIER1_FULL_BIBLE_LANGS.has(clean)) return 1;
   if (clean === "stp") return 2;
   if (TIER3_PORTION_LANGS.has(clean)) return 3;
@@ -1107,11 +1121,20 @@ export function renderPrintStageRibbonHtml(descriptor = null, uiLocale = "es") {
 // Costura LCOM4 extraída de dosis.js para proyectar Alcance -> Formato sin jerga interna.
 // ============================================================================
 
-const CANONICAL_66_USFM = [
+export const CANONICAL_66_USFM = [
   "GEN", "EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT", "1SA", "2SA", "1KI", "2KI", "1CH", "2CH", "EZR", "NEH", "EST", "JOB", "PSA", "PRO", "ECC", "SNG",
   "ISA", "JER", "LAM", "EZK", "DAN", "HOS", "JOL", "AMO", "OBA", "JON", "MIC", "NAM", "HAB", "ZEP", "HAG", "ZEC", "MAL",
   "MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS", "1PE", "2PE", "1JN", "2JN", "3JN", "JUD", "REV",
 ];
+
+export function resolveNaturalStagePresetBooks(presetId = "") {
+  const clean = String(presetId || "").trim();
+  if (clean === "evangelios4") return ["MAT", "MRK", "LUK", "JHN"];
+  if (clean === "nt27") return CANONICAL_66_USFM.slice(39);
+  if (clean === "salmosProverbios") return ["PSA", "PRO"];
+  if (clean === "biblia66") return [...CANONICAL_66_USFM];
+  return [];
+}
 const USFM_BOOK_ALIAS_MAP = {
   EZE: "EZK",
   JOE: "JOL",
@@ -1211,6 +1234,11 @@ export function planSequential16MacroTandasGeneration({
     dir: dir === "rtl" ? "rtl" : "ltr",
     blockIds: mt.blockIds,
     blockCodes: mt.blockCodes,
+    booksIncluded: mt.booksIncluded,
+    startBook: mt.startBook,
+    startChapter: mt.startChapter,
+    endBook: mt.endBook,
+    endChapter: mt.endChapter,
     rangeLabel: mt.rangeLabel,
     logicalPagesCount: mt.logicalPagesCount,
     maxSheetsPerSignature: mt.maxSheetsPerSignature,
@@ -1271,6 +1299,8 @@ export function formatUnifiedDoseLinksCopy({
   book = "GEN",
   activeMacroTanda,
   isFullBible16 = false,
+  presetId = "",
+  compiledBooksCount = 0,
   uiLocale = "es",
 } = {}) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
@@ -1286,13 +1316,24 @@ export function formatUnifiedDoseLinksCopy({
   const dose2Text = isEn
     ? `2. Download Book PDF (${bookScopeHint})`
     : `2. Descargar Libro PDF (${bookScopeHint})`;
-  const dose3Text = isFullBible16
+  const presetLabels = {
+    evangelios4: isEn ? "4 Gospels" : "4 Evangelios",
+    nt27: isEn ? "New Testament (27)" : "Nuevo Testamento (27)",
+    salmosProverbios: isEn ? "Psalms & Proverbs" : "Salmos y Proverbios",
+    biblia66: isEn ? "Full Bible (66 books)" : "Biblia Completa (66 libros)",
+  };
+  const booksTag = compiledBooksCount > 0 ? `${compiledBooksCount} ${isEn ? "books" : "libros"}` : (isEn ? "66 books" : "66 libros");
+  const dose3Text = presetId && presetId !== "biblia66" && presetLabels[presetId]
     ? isEn
-      ? `3. Download Full Bible PDF (66 books · ${langUpper})`
-      : `3. Descargar Biblia Completa PDF (66 libros · ${langUpper})`
-    : isEn
-      ? `3. Download Bible Section ${activeMacroTanda?.macroTandaNumber || 1}/16 (${rangeStr} · ${langUpper})`
-      : `3. Descargar Tomo Bíblico ${activeMacroTanda?.macroTandaNumber || 1}/16 (${rangeStr} · ${langUpper})`;
+      ? `3. Download ${presetLabels[presetId]} PDF (${langUpper})`
+      : `3. Descargar ${presetLabels[presetId]} PDF (${langUpper})`
+    : isFullBible16
+      ? isEn
+        ? `3. Download Full Bible PDF (${booksTag} · ${langUpper})`
+        : `3. Descargar Biblia Completa PDF (${booksTag} · ${langUpper})`
+      : isEn
+        ? `3. Download Bible Section ${activeMacroTanda?.macroTandaNumber || 1}/16 (${rangeStr} · ${langUpper})`
+        : `3. Descargar Tomo Bíblico ${activeMacroTanda?.macroTandaNumber || 1}/16 (${rangeStr} · ${langUpper})`;
   return { dose2Text, dose3Text };
 }
 

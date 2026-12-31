@@ -344,9 +344,10 @@ export function createMostradorController(options = {}) {
             paperSel.value = state.paperFormat;
         }
         const corpusLangBtn = getEl("sovereignCorpusLangBtn", targetDoc);
+        const langDlg = getEl("languagePickerDialog", targetDoc);
         const corpusDrawer = getEl("bibleLanguageAndRegisterDrawer", targetDoc);
-        if (corpusLangBtn && corpusDrawer) {
-            corpusLangBtn.setAttribute("aria-expanded", corpusDrawer.open ? "true" : "false");
+        if (corpusLangBtn && (langDlg || corpusDrawer)) {
+            corpusLangBtn.setAttribute("aria-expanded", Boolean(langDlg?.open || corpusDrawer?.open) ? "true" : "false");
         }
         const easyDrawerBtn = getEl("bibleEasyDrawer", targetDoc);
         if (easyDrawerBtn) {

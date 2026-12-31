@@ -211,13 +211,6 @@ export function bindRegisterAndBridgeControls({
     }
   }
 
-  const badgeEl = getEl("activeRegisterModeBadge", targetDoc);
-  if (badgeEl && typeof badgeEl.addEventListener === "function" && !badgeEl._registerBadgeBound) {
-    badgeEl._registerBadgeBound = true;
-    badgeEl.addEventListener("click", () => {
-      if (typeof openAppearancePopover === "function") openAppearancePopover({ focusRegister: true });
-    });
-  }
   const slotEl = getEl("registerBridgeChipSlot", targetDoc);
   if (slotEl && typeof slotEl.addEventListener === "function" && !slotEl._bridgeChipBound) {
     slotEl._bridgeChipBound = true;
@@ -236,13 +229,16 @@ export function bindRegisterAndBridgeControls({
   if (badgeBtn && !badgeBtn._openPickerBound && typeof badgeBtn.addEventListener === "function") {
     badgeBtn._openPickerBound = true;
     badgeBtn.addEventListener("click", () => {
+      state.closeAppearancePopover?.();
       const dlg = getEl("languagePickerDialog", targetDoc);
       const det = getEl("pickerScriptDetails", targetDoc);
       if (det) det.open = true;
       if (dlg && !dlg.open) {
         if (typeof dlg.showModal === "function") dlg.showModal();
-        else dlg.setAttribute?.("open", "");
+        else { dlg.open = true; dlg.setAttribute?.("open", ""); }
       }
+      state.activeModal = "language";
+      getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("aria-expanded", "true");
     });
   }
   syncDom();

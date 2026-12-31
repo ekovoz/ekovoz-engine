@@ -17,7 +17,7 @@ pub const MAX_SNIPER_TOTAL_BYTES: usize = 65_000;
 pub const MIN_SNIPER_UNIQUE_RATIO: f64 = 0.45;
 pub const MIN_SNIPER_HAMMING_DISTANCE: u32 = 3;
 
-const SNIPER_CSS: &str = "body{margin:0;background:#f8f5f0;color:#1c1917;font:400 1rem/1.55 system-ui,-apple-system,sans-serif}main{max-width:44rem;margin:0 auto;padding:1rem}.hd{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem}h1{font-size:1.3rem;margin:.2rem 0}h2{font-size:1rem;margin:.9rem 0 .35rem}.btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:.45rem .9rem;border-radius:10px;border:1px solid #d6cec2;background:#fff;color:#1c1917;font-weight:600;text-decoration:none}.p{background:#1c1917;color:#fff;border-color:#1c1917;border-radius:999px}.box{background:#fff;border:1px solid #d6cec2;border-radius:10px;padding:.75rem .95rem;margin:.6rem 0}.v{margin:.35rem 0}.meta{font-size:.86rem;color:#4a4036}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.5rem;margin:.6rem 0}";
+const SNIPER_CSS: &str = "body{margin:0;background:#f8f5f0;color:#1c1917;font:400 1rem/1.5 system-ui}main{max-width:44rem;margin:0 auto;padding:.75rem}.hd{display:flex;align-items:center;justify-content:space-between;gap:.4rem;max-height:52px;margin-bottom:.45rem}.hd .btn{box-sizing:border-box;height:48px;padding:0 .7rem;white-space:nowrap;font-size:.86rem}h1{font-size:1.3rem;margin:.2rem 0}.btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:.4rem .8rem;border-radius:10px;border:1px solid #d6cec2;background:#fff;color:#1c1917;font-weight:600;text-decoration:none}.p{background:#1c1917;color:#fff;border-color:#1c1917;border-radius:999px}.box{background:#fff;border:1px solid #d6cec2;border-radius:10px;padding:.7rem .9rem;margin:.55rem 0}.v{margin:.35rem 0}.meta{font-size:.86rem;color:#4a4036}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.45rem;margin:.55rem 0}summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}";
 
 const SHARED_BOILERPLATE_TEXT: &str =
     "Ekovoz Copia libre sin anuncios ni registro PDF Carta A4 Letra Grande 18 pt Imprimir en papel offline";
@@ -409,15 +409,44 @@ fn render_passage_page_html(
 
 fn render_hub_html(origin: &str) -> String {
     let can = format!("{}/imprimir/es/", origin.trim_end_matches('/'));
-    let cards: String = SNIPER_PASSAGES_ES
+    let card_note = |slug: &str| -> &'static str {
+        match slug {
+            "salmo-23" => "Pastor y paz",
+            "salmo-91" => "Refugio y cuidado",
+            "mateo-5" => "Dichos de Jesús",
+            "mateo-6" => "Padre nuestro",
+            "juan-3" => "Luz y vida",
+            "1-corintios-13" => "El amor",
+            "romanos-8" => "Fe firme",
+            "proverbios-31" => "Hogar y sabiduría",
+            "salmo-121" => "Ayuda fiel",
+            "isaias-41" => "Fuerza y calma",
+            "filipenses-4" => "Paz y gozo",
+            "salmo-1" => "Buen camino",
+            _ => "Hoja lista",
+        }
+    };
+    let top_cards: String = SNIPER_PASSAGES_ES
         .iter()
+        .take(4)
         .map(|p| {
             format!(
-                "<a class=\"btn\" href=\"./{}/\">{}{}{}</a>",
+                "<a class=\"btn\" href=\"./{}/\">{}{}</a>",
                 p.slug,
                 escape_html(p.short_ref),
-                " · ",
-                escape_html(p.title.split('·').next().unwrap_or(p.title).trim())
+                format!(" · {}", escape_html(card_note(p.slug)))
+            )
+        })
+        .collect();
+    let more_cards: String = SNIPER_PASSAGES_ES
+        .iter()
+        .skip(4)
+        .map(|p| {
+            format!(
+                "<a class=\"btn\" href=\"./{}/\">{}{}</a>",
+                p.slug,
+                escape_html(p.short_ref),
+                format!(" · {}", escape_html(card_note(p.slug)))
             )
         })
         .collect();
@@ -438,16 +467,18 @@ fn render_hub_html(origin: &str) -> String {
 <script type=\"application/ld+json\">{ld}</script>\
 <style>{css}</style></head><body><main>\
 <header class=\"hd\"><a class=\"btn\" href=\"../../\">← Ekovoz</a><a class=\"btn\" href=\"../../pdf/es/\">Biblia ES PDF</a></header>\
-<h1>12 pasajes bíblicos para imprimir</h1>\
-<p class=\"meta\">Copia libre sin anuncios ni registro. Selecciona un pasaje para leerlo, ver cuántas hojas ocupa en estándar o Letra Grande (18 pt) y abrir el PDF offline en 1 clic.</p>\
-<nav class=\"grid\" aria-label=\"12 pasajes imprimibles\">{cards}</nav>\
+<h1>12 pasajes para imprimir</h1>\
+<p class=\"meta\">Copia libre sin cuenta ni pagos. Elige una cita y baja el PDF listo para papel Carta o A4.</p>\
+<nav class=\"grid\" aria-label=\"Pasajes principales para imprimir\">{top_cards}</nav>\
+<details class=\"box\"><summary>Ver los otros 8 pasajes para imprimir</summary><div class=\"grid\">{more_cards}</div></details>\
 <footer class=\"hd\"><a class=\"btn\" href=\"../../felices/es/\">Los Felices (Mateo 5)</a><a class=\"btn\" href=\"../../evangelios/es/\">Los 4 Evangelios</a></footer>\
 </main></body></html>\n",
         can = can,
         ori = origin.trim_end_matches('/'),
         ld = ld,
         css = SNIPER_CSS,
-        cards = cards
+        top_cards = top_cards,
+        more_cards = more_cards
     )
 }
 

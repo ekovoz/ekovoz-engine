@@ -59,7 +59,7 @@ pub fn generate_llms_artifacts_with_drafts(
     // 1. web/llms.txt (Manifiesto Raíz)
     let mut manifest = String::new();
     manifest.push_str("# Ekovoz Editorial — Canonical Manifest for AI Agents\n\n");
-    manifest.push_str("> Ekovoz is a recursive, decentralized, open-access biblical editorial platform. All publications are released under the Creative Commons Attribution-ShareAlike 4.0 International License (CC-BY-SA-4.0).\n\n");
+    manifest.push_str("> Ekovoz is a recursive, decentralized, open-access biblical editorial platform. Publications are released under Public Domain (CC0-1.0) or open permissive licenses (CC-BY-SA-4.0), as specified per work below.\n\n");
     manifest.push_str("## Canonical Works Catalog\n\n");
 
     manifest.push_str(&format!(
@@ -71,6 +71,8 @@ pub fn generate_llms_artifacts_with_drafts(
     for work in &public_works {
         let unit = if work.id == "evangelios" {
             "encounters"
+        } else if work.id == "biblia" {
+            "canonical blocks"
         } else {
             "plates"
         };
@@ -93,16 +95,14 @@ pub fn generate_llms_artifacts_with_drafts(
     ));
 
     manifest.push_str("## Multilingual Partitions (Zero Token Bloat)\n\n");
-    manifest.push_str(&format!(
-        "- [Printable Bible PDF Hub]({}/pdf/): Open directory of printable Bible editions\n\
-         - [Four Gospels Print Hub]({}/evangelios/): Continuous Gospels booklets for paper\n\
-         - [The Blessed Coloring Booklet Hub]({}/felices/): Printable Matthew 5:1-12 plates across 225 .ekpack languages (offline WASM PDF engine & Archive.org vault)\n",
-        origin, origin, origin
-    ));
     for work in &public_works {
         manifest.push_str(&format!("### Work: {} (`{}`)\n\n", work.title, work.id));
+        let has_es = work.manifest.translations.iter().any(|t| t.approved && t.lang == "es");
         for trans in &work.manifest.translations {
             if !trans.approved {
+                continue;
+            }
+            if trans.lang == "spa" && has_es && !langs.contains_key("spa") {
                 continue;
             }
             let lang_name = langs.get(&trans.lang).map(|p| p.name.as_str()).unwrap_or(trans.lang.as_str());
@@ -126,13 +126,6 @@ pub fn generate_llms_artifacts_with_drafts(
     // 2. web/llms-full.txt (Corpus Completo)
     let mut full_txt = String::new();
     full_txt.push_str("# Ekovoz Editorial — Complete Canonical Corpus\n\n");
-
-    manifest.push_str(&format!(
-        "- [Printable Bible PDF Hub]({}/pdf/): Open directory of printable Bible editions\n\
-         - [Four Gospels Print Hub]({}/evangelios/): Continuous Gospels booklets for paper\n\
-         - [The Blessed Coloring Booklet Hub]({}/felices/): Printable Matthew 5:1-12 plates across 225 .ekpack languages (offline WASM PDF engine & Archive.org vault)\n",
-        origin, origin, origin
-    ));
     for work in &public_works {
         let work_llms_dir = llms_dir.join(&work.id);
         fs::create_dir_all(&work_llms_dir)

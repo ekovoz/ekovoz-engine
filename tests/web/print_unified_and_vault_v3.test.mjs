@@ -1295,5 +1295,130 @@ test("SLICE_AHIG26B_B3_print_linear_flow_vault_bottom_clear_and_0_probes_in_r3_r
   const drawerPrintSrc = fs.readFileSync(new URL("../../web/mostrador/drawer_print.js", import.meta.url), "utf8");
   assert.match(drawerPrintSrc, /!?\["R3", "R4", "R5"\]\.includes/);
 });
+
+test("H06: bindImpositionAndLayoutButtons actualiza SVG vivo y páginas al cambiar doseScopeSelect y papel", async () => {
+  const { bindImpositionAndLayoutButtons } = await import("../../web/mostrador/print_guide_and_imposition.js");
+  const listeners = new Map();
+  const scopeCtrl = {
+    id: "doseScopeSelect",
+    value: "1",
+    addEventListener(ev, fn) { listeners.set(`doseScopeSelect:${ev}`, fn); },
+  };
+  const paperCtrl = {
+    id: "kindlePaperFormatSelector",
+    addEventListener(ev, fn) { listeners.set(`kindlePaperFormatSelector:${ev}`, fn); },
+  };
+  const host = { innerHTML: "", setAttribute() {} };
+  const els = new Map([
+    ["impositionBookletPreviewHost", host],
+    ["doseScopeSelect", scopeCtrl],
+    ["kindlePaperFormatSelector", paperCtrl],
+  ]);
+  const state = { paperFormat: "a4", columns: 2, fontSizePt: 9.5, orientation: "portrait", foliationMode: "saddle_stitch", duplex: true, lang: "es", uiLocale: "es" };
+  bindImpositionAndLayoutButtons({ state, targetDoc: {}, getEl: (id) => els.get(id) || null });
+  assert.match(host.innerHTML, /class="imposition-duplex-svg"/);
+  assert.match(host.innerHTML, /A4/);
+  assert.match(host.innerHTML, /data-estimated-pages="4"/);
+  assert.match(host.innerHTML, /1 pliegos doblados · 4 págs\./);
+  assert.ok(listeners.has("doseScopeSelect:change"), "doseScopeSelect debe enlazar listener change");
+
+  state.paperFormat = "letter";
+  scopeCtrl.value = "2";
+  listeners.get("doseScopeSelect:change")();
+  assert.match(host.innerHTML, /Carta/);
+  assert.match(host.innerHTML, /data-estimated-pages="16"/);
+  assert.match(host.innerHTML, /4 pliegos doblados · 16 págs\./);
+
+  scopeCtrl.value = "preset:evangelios4";
+  listeners.get("doseScopeSelect:change")();
+  assert.match(host.innerHTML, /data-estimated-pages="80"/);
+  assert.match(host.innerHTML, /20 pliegos doblados · 80 págs\./);
+
+  const drawerPrintSrc = fs.readFileSync(new URL("../../web/mostrador/drawer_print.js", import.meta.url), "utf8");
+  const drawerPrintLoc = drawerPrintSrc.split(/\r?\n/).length;
+  assert.ok(drawerPrintLoc <= 1400, `drawer_print.js=${drawerPrintLoc} > 1400 LOC`);
+  assert.doesNotMatch(drawerPrintSrc, /~4 hojas/);
+});
+
+test("UNIVERSAL_262_01: planSequential16MacroTandasGeneration includes booksIncluded covering all 66 unique books", async () => {
+  const { planSequential16MacroTandasGeneration } = await import("../../web/mostrador/dosis_editions_catalog.js");
+  const plan = planSequential16MacroTandasGeneration({ lang: "zh-Hans", columns: 2, fontPt: 9.5, paper: "a4" });
+  assert.equal(plan.length, 16);
+  const allBooks = new Set();
+  for (const step of plan) {
+    assert.ok(Array.isArray(step.booksIncluded) && step.booksIncluded.length > 0, `MT-${step.macroTandaNumber} must expose booksIncluded`);
+    assert.ok(step.startBook && step.endBook);
+    for (const bk of step.booksIncluded) allBooks.add(bk);
+  }
+  assert.equal(allBooks.size, 66, "All 16 macro-tandas must cover all 66 canonical books");
+});
+
+test("UNIVERSAL_262_02: collectBlockAndTandaVerses compiles all 66 books, presets, and NT/portion packs missing activeBook", async () => {
+  const { planSequential16MacroTandasGeneration, resolveNaturalStagePresetBooks, resolveMacroTandaForBlock } = await import("../../web/mostrador/dosis_editions_catalog.js");
+  const { collectBlockAndTandaVerses } = await import("../../web/mostrador/print_guide_and_imposition.js");
+  const { filterBookEntriesRange } = await import("../../web/mostrador/drawer_print.js");
+  const all66 = resolveNaturalStagePresetBooks("biblia66");
+  const fakeFetchAll = async (b) => [{ ref: `${b} 1:1`, text: `text ${b}` }];
+
+  const fullRes = await collectBlockAndTandaVerses({
+    activeBook: "JHN",
+    targetMacroPlans: planSequential16MacroTandasGeneration({ lang: "zh-Hans" }),
+    fullBookVerses: [{ ref: "JHN 1:1", text: "text JHN" }],
+    fetchBookEntries: fakeFetchAll,
+    filterBookEntriesRange,
+    resolveMacroTandaForBlock,
+  });
+  assert.equal(fullRes.tandaVerses.length, 66, "Full Bible must collect 66 books, not just activeBook JHN");
+
+  for (const [presetId, expected] of [["evangelios4", 4], ["nt27", 27], ["salmosProverbios", 2]]) {
+    const pRes = await collectBlockAndTandaVerses({
+      activeBook: "GEN",
+      presetBooks: resolveNaturalStagePresetBooks(presetId),
+      fetchBookEntries: fakeFetchAll,
+      filterBookEntriesRange,
+      resolveMacroTandaForBlock,
+    });
+    assert.equal(pRes.tandaVerses.length, expected, `Preset ${presetId} must collect exactly ${expected} books`);
+  }
+
+  const nt27Set = new Set(all66.slice(39));
+  const ntRes = await collectBlockAndTandaVerses({
+    activeBook: "GEN",
+    targetMacroPlans: planSequential16MacroTandasGeneration({ lang: "stp" }),
+    fullBookVerses: [],
+    fetchBookEntries: async (b) => (nt27Set.has(b) ? [{ ref: `${b} 1:1`, text: `nt ${b}` }] : []),
+    filterBookEntriesRange,
+    resolveMacroTandaForBlock,
+  });
+  assert.equal(ntRes.tandaVerses.length, 27, "NT pack missing activeBook GEN must still compile all 27 available NT books");
+});
+
+test("UNIVERSAL_262_03: resolveFontFileForLangOrScript infers script from sampleText for CLDR-ambiguous languages", async () => {
+  const { resolveFontFileForLangOrScript } = await import("../../web/mostrador/dosis.js");
+  assert.equal(resolveFontFileForLangOrScript("mey", "", "في البدء خلق الله السماوات والأرض"), "NotoSansArabic-Regular.ttf");
+  assert.equal(resolveFontFileForLangOrScript("wbq", "", "आदि में परमेश्वर ने आकाश और पृथ्वी की सृष्टि की"), "NotoSansDevanagari-Regular.ttf");
+  assert.equal(resolveFontFileForLangOrScript("unx", "", "ଆଦିରେ ଈଶ୍ୱର ଆକାଶ ଓ ପୃଥିବୀ ସୃଷ୍ଟି କଲେ"), "NotoSansOriya-Regular.ttf");
+  assert.equal(resolveFontFileForLangOrScript("zh-Hans", "", "太初上帝创造了天地"), "NotoSansSC-Regular.ttf");
+  assert.equal(resolveFontFileForLangOrScript("zh-Hant", "", "起初神創造天地"), "NotoSansTC-Regular.ttf");
+});
+
+test("UNIVERSAL_262_04: renderArchiveFullEditionsSummaryHtml preserves mixed-case portal URLs and resolveCorpusPrintTier uses packMeta", async () => {
+  const { renderArchiveFullEditionsSummaryHtml, resolveCorpusPrintTier } = await import("../../web/mostrador/dosis_editions_catalog.js");
+  const mockArchive = {
+    total_editions: 262,
+    editions: {
+      "zh-Hans": { lang: "zh-Hans", bytes: 6328113, total_pages: 322, autonym: "简体中文", archive_pdf_url: "https://archive.org/download/ekovoz-bible-zh-Hans/ekovoz-bible-zh-Hans.pdf" },
+      "zh-Hant": { lang: "zh-Hant", bytes: 6830196, total_pages: 322, autonym: "繁體中文", archive_pdf_url: "https://archive.org/download/ekovoz-bible-zh-Hant/ekovoz-bible-zh-Hant.pdf" },
+    },
+  };
+  const hansHtml = renderArchiveFullEditionsSummaryHtml(mockArchive, "zh-Hans", "es");
+  const hantHtml = renderArchiveFullEditionsSummaryHtml(mockArchive, "zh-Hant", "es");
+  assert.match(hansHtml, /href="pdf\/zh-Hans\/"/);
+  assert.match(hansHtml, /322 pp\./);
+  assert.match(hantHtml, /href="pdf\/zh-Hant\/"/);
+  assert.equal(resolveCorpusPrintTier("zh-Hant", null, { booksCount: 66 }), 1);
+  assert.equal(resolveCorpusPrintTier("zin", null, { booksCount: 27 }), 2);
+  assert.equal(resolveCorpusPrintTier("bou", null, { booksCount: 4 }), 3);
+});
 }
 

@@ -87,33 +87,33 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
         lang: "es",
         title: "Evangelios en Español para Imprimir (Marcos, Mateo, Lucas, Juan PDF) — Ekovoz",
         meta_desc: "Imprime cuadernillos PDF de Marcos, Mateo, Lucas y Juan en español listos para engrapar o fotocopiar en cualquier papelería, sin registros ni conexión.",
-        badge: "Español · Libro continuo y Cuadernillo Carta/A4",
-        h1: "Evangelios completos en español para imprimir y compartir",
-        lead: "Genera cuadernillos listos para doblar o lecciones frente/vuelta de los cuatro Evangelios con versículo ancla, preguntas breves de comprensión y guía de lectura compartida en papel.",
-        cta_primary_label: "Imprimir o leer en Español",
+        badge: "Español · Libro y Folleto Carta/A4",
+        h1: "Los 4 Evangelios en papel para leer y dar",
+        lead: "Arma folletos para doblar u hojas simples de los cuatro Evangelios. Traen letra clara, texto breve y guía fácil para leer en casa o en grupo.",
+        cta_primary_label: "Leer o imprimir en Español",
         cta_primary_href: "../../?work=evangelios&ui=es&lang=es",
-        cta_secondary_label: "Ver Biblias PDF en Español",
+        cta_secondary_label: "Ver Biblias PDF",
         cta_secondary_href: "../../pdf/es/",
-        sister_work_label: "Láminas de Mateo 5 para colorear",
+        sister_work_label: "Mateo 5 para pintar",
         sister_work_href: "../../felices/es/",
-        facts_heading: "Ventajas de la edición impresa en español",
+        facts_heading: "Por qué sirve en papel",
         facts: &[
-            "Cuadernillos engrapables en papel Carta o A4 de máximo 16 hojas por parte, con cuerpo grande legible (11.5 pt y 13 pt) pensado para lectura en voz alta.",
-            "Texto en español claro contemporáneo alineado versículo por versículo con fuentes abiertas verificables sin cuentas ni suscripciones.",
-            "Compatible con impresoras domésticas, tanques de tinta y fotocopiadoras económicas: imprime solo el encuentro de esta semana o el libro completo.",
-            "Reproducción libre bajo licencia abierta para familias, grupos de lectura, escuelas rurales y bibliotecas comunitarias.",
+            "Cada guía trae máximo 16 hojas por parte. La letra es grande y clara para leer en voz alta.",
+            "Texto claro de hoy, versículo por versículo, libre de cuentas y sin pagos.",
+            "Sale bien en impresora de casa o papelería. Imprime solo una hoja de hoy o todo el libro.",
+            "Copia libre para familia, escuela rural o grupo del barrio.",
         ],
-        sample_heading: "Lectura continua de muestra (Marcos, Mateo, Lucas y Juan)",
+        sample_heading: "Muestra de los 4 Evangelios",
         sample_quotes: &[
-            ("Mateo 5:3–4", "Dichosos los pobres en espíritu, porque de ellos es el reino de los cielos. Dichosos los que lloran, porque ellos serán consolados."),
-            ("Juan 3:16", "Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree no se pierda, mas tenga vida eterna."),
-            ("Marcos 10:45", "Porque el Hijo del Hombre no vino para ser servido, sino para servir, y para dar su vida en rescate por muchos."),
+            ("Mateo 5:3–4", "Felices los pobres de espíritu, porque de ellos es el reino del cielo. Felices los que lloran, porque Dios los va a calmar."),
+            ("Juan 3:16", "Tanto amó Dios al mundo que dio a su Hijo único, para que todo el que crea en él tenga vida sin fin."),
+            ("Marcos 10:45", "El Hijo del Hombre no vino a que le sirvan, sino a servir y dar su vida por muchos."),
         ],
-        print_guide_heading: "Pasos para imprimir y doblar tu cuadernillo",
+        print_guide_heading: "Cómo sacar tu folleto",
         print_guide_steps: &[
-            "Abre el generador en español, selecciona Libro continuo o un solo encuentro y escoge papel Carta (216 × 279 mm) o A4 (210 × 297 mm).",
-            "Si imprimes cuadernillo doblado, pide impresión a doble cara volteando por el borde corto, dobla por la mitad y engrapa en el lomo.",
-            "Si prefieres hojas sueltas en una cara, elige la edición de una cara y reparte las hojas listas para fotocopiar.",
+            "Abre el libro, elige una parte o todo el texto y marca Carta o A4.",
+            "Para folleto, pide dos caras por el lado corto. Dobla por mitad y pon grapas.",
+            "Para hojas sueltas, usa una cara y reparte fácil en mesa.",
         ],
         alt_links_label: "Versiones y enlaces relacionados",
         switch_es_href: "./",
@@ -131,19 +131,19 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
         meta_desc: "Print clean Mark, Matthew, Luke, and John study booklets in Letter or A4 across 253 languages with zero ads, zero logins, and full offline support.",
         badge: "English · Printable Gospels · 253 Languages",
         h1: "Printable Four Gospels Booklets for Paper & Table Study",
-        lead: "Generate clean Letter or A4 stapled booklets and two-sided lesson sheets across Mark, Matthew, Luke, and John directly in your browser with zero accounts and offline durability.",
+        lead: "Print clean Letter or A4 stapled booklets for Mark, Matthew, Luke, and John. Free, offline, and no accounts.",
         cta_primary_label: "Open & Print Gospels (English)",
         cta_primary_href: "../../?work=evangelios&ui=en&lang=en",
         cta_secondary_label: "Browse English Bible PDFs",
         cta_secondary_href: "../../pdf/en/",
         sister_work_label: "Matthew 5 Coloring Booklet",
         sister_work_href: "../../felices/en/",
-        facts_heading: "Built for local print shops and zero-connectivity reading",
+        facts_heading: "Built for home printers and copy shops",
         facts: &[
-            "104 continuous encounters with zero skipped chapters across 1-year (52 weekly parts) or 2-year (104 parts) community reading paces.",
-            "Pure black ink typography (11.5 pt and 13 pt) engineered to remain sharp through multiple generations of low-cost photocopying.",
-            "Available in 253 living languages including side-by-side bilingual layouts so multi-generational households can read together.",
-            "Zero tracking scripts, zero ads, and offline-capable browser generation ready for USB transfer to any copy shop.",
+            "104 short parts cover all four books with zero skips. Read one a week or two a week.",
+            "Bold black text (11.5 pt and 13 pt) stays sharp on cheap paper and home copies.",
+            "Works in 253 languages. Pair two languages side by side to read with family.",
+            "No ads, no tracking, and no account needed. Save the PDF on a USB drive and print offline.",
         ],
         sample_heading: "Sample passages from the Four Gospels",
         sample_quotes: &[
@@ -210,32 +210,32 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
         lang: "es",
         title: "Los Felices en Español PDF — 27 Láminas de Mateo 5 para Colorear e Imprimir — Ekovoz",
         meta_desc: "Imprime en Carta o A4 el cuaderno de las Bienaventuranzas (Mateo 5) en español: 27 láminas sueltas o cuadernillo doblado gratuito para aula y hogar.",
-        badge: "Español · Mateo 5 · Papel Carta y A4",
-        h1: "Los Felices del Señor Jesús para imprimir en español",
-        lead: "Prepara en segundos las 27 láminas de las Bienaventuranzas en hojas sueltas o cuadernillo engrapado con trazos nítidos en negro puro aptos para fotocopiadoras e impresoras de hogar.",
+        badge: "Español · Mateo 5 · Carta y A4",
+        h1: "Los Felices para pintar en papel",
+        lead: "Saca las 27 hojas de Mateo 5 en papel suelto o folleto. Traen trazo negro limpio que no gasta tinta y sale muy bien en copia común.",
         cta_primary_label: "Imprimir cuaderno",
         cta_primary_href: "../../?work=felices&ui=es&lang=es",
         cta_secondary_label: "Biblias en PDF",
         cta_secondary_href: "../../pdf/es/",
         sister_work_label: "Los 4 Evangelios",
         sister_work_href: "../../evangelios/es/",
-        facts_heading: "Qué incluye el cuaderno en español",
+        facts_heading: "Qué trae este cuaderno",
         facts: &[
-            "Cada una de las 27 láminas incluye el versículo legible de Mateo 5 y espacio amplio de ilustración en blanco puro sin fondos oscuros que gasten tinta.",
-            "Dos archivos oficiales listos en papel Carta y A4: hojas individuales para colorear en mesa y cuadernillo doblado con portada e índice.",
-            "Diseñado con línea gruesa que no se rompe al sacar fotocopias en papelería económica para grupos escolares o dominicales.",
-            "Cero suscripciones, cero cuentas y dominio público total (CC0): guarda la copia en USB o compártela libremente sin conexión.",
+            "Cada hoja trae un versículo corto de Mateo 5 y un dibujo en blanco puro sin manchas grises.",
+            "Dos modos listos en Carta y A4: hojas sueltas para mesa o folleto con tapa.",
+            "Línea firme que aguanta varias copias en papelería común para niños y grupo.",
+            "Es gratis y sin cuenta. Guarda el archivo en USB y pásalo sin red.",
         ],
-        sample_heading: "Las Bienaventuranzas ilustradas (Mateo 5:3–12)",
+        sample_heading: "Dichos de Mateo 5 en las hojas",
         sample_quotes: &[
-            ("Mateo 5:3", "Bienaventurados los pobres en espíritu, porque de ellos es el reino de los cielos."),
-            ("Mateo 5:8–9", "Bienaventurados los de limpio corazón, porque ellos verán a Dios. Bienaventurados los pacificadores, porque ellos serán llamados hijos de Dios."),
-            ("Mateo 5:10–12", "Bienaventurados los que padecen persecución por causa de la justicia, porque de ellos es el reino de los cielos. Gozaos y alegraos, porque vuestro galardón es grande en los cielos."),
+            ("Mateo 5:3", "Felices los pobres de espíritu, porque de ellos es el reino del cielo."),
+            ("Mateo 5:8–9", "Felices los de limpio corazón, porque ellos verán a Dios. Felices los que hacen paz, porque serán llamados hijos de Dios."),
+            ("Mateo 5:10–12", "Felices los que sufren por hacer el bien, porque de ellos es el reino del cielo. Alégrense mucho, porque su premio en el cielo es grande."),
         ],
-        print_guide_heading: "Recomendaciones de impresión en papelería",
+        print_guide_heading: "Cómo sacar tus copias",
         print_guide_steps: &[
-            "Usa papel bond blanco estándar de 75 g/m² para hojas sueltas de una sola cara, o de 90 g/m² si los niños usarán marcadores o acuarela ligera.",
-            "Para el cuadernillo doblado, imprime a doble cara con volteo por el borde corto, alinea las 7 hojas plegadas y coloca dos grapas al centro.",
+            "Usa hoja blanca normal (75 g) para pintar con color. Si usan plumón, pide hoja más gruesa (90 g).",
+            "Para folleto, imprime en dos caras por el lado corto. Dobla las 7 hojas a la vez y pon dos grapas.",
         ],
         alt_links_label: "Versiones disponibles",
         switch_es_href: "./",
@@ -253,19 +253,19 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
         meta_desc: "Print 27 clean-line Beatitudes (Matthew 5) coloring sheets or a folded Letter/A4 booklet free for classrooms, homes, and local copy shops.",
         badge: "English · Matthew 5 · 27 Printable Plates",
         h1: "The Blessed of the Lord Jesus — Printable Coloring Booklet",
-        lead: "Print 27 clean-line coloring plates from Matthew 5 as loose classroom sheets or a stapled Letter/A4 booklet engineered for crisp home printing and copy-shop reproduction.",
+        lead: "Print 27 clean coloring pages from Matthew 5. Make loose sheets or a small folded booklet on Letter or A4 paper.",
         cta_primary_label: "Print Booklet in English",
         cta_primary_href: "../../?work=felices&ui=en&lang=en",
         cta_secondary_label: "Browse English Bible PDFs",
         cta_secondary_href: "../../pdf/en/",
         sister_work_label: "Printable Four Gospels (English)",
         sister_work_href: "../../evangelios/en/",
-        facts_heading: "Designed for classrooms, families, and local copy shops",
+        facts_heading: "Made for kids, homes, and classrooms",
         facts: &[
-            "27 clean plates pairing readable Beatitudes verses (Matthew 5:1–12) with bold, photocopy-safe line art on pure white paper.",
-            "Instant choice between single-sided loose sheets for group tables and a center-folded saddle-stitch booklet in US Letter or ISO A4.",
-            "Zero shaded backgrounds or heavy ink fills, keeping home inkjet and toner printing fast and economical.",
-            "Public domain educational resource (CC0 1.0) with zero ads, trackers, or logins: print, copy, and share freely offline.",
+            "27 pages with short Matthew 5 verses and bold black lines on pure white paper.",
+            "Pick loose single-sided sheets or a folded booklet in Letter or A4.",
+            "No gray shading or heavy ink. Prints fast and cheap on any home or shop printer.",
+            "Free public domain book (CC0 1.0). No ads or accounts. Copy and share offline.",
         ],
         sample_heading: "Featured Beatitudes verses in the 27 plates",
         sample_quotes: &[
@@ -286,33 +286,33 @@ const WORK_LANDING_SPECS: &[WorkLandingPageSpec] = &[
 
 fn render_folding_diagram_svg(is_en: bool) -> &'static str {
     if is_en {
-        "<svg class=\"fold-svg\" viewBox=\"0 0 660 124\" role=\"img\" aria-label=\"3-step paper folding guide: print double-sided short edge, fold center, staple spine\"><g fill=\"none\" stroke=\"#1c1917\" stroke-width=\"1.5\"><rect x=\"12\" y=\"8\" width=\"190\" height=\"108\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"84\" y=\"18\" width=\"46\" height=\"34\" rx=\"3\" fill=\"#fff\"/><line x1=\"107\" y1=\"18\" x2=\"107\" y2=\"52\" stroke-dasharray=\"3 2\"/><rect x=\"235\" y=\"8\" width=\"190\" height=\"108\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"307\" y=\"18\" width=\"46\" height=\"34\" rx=\"3\" fill=\"#fff\"/><path d=\"M330 22 L330 48 M316 35 L344 35\"/><rect x=\"458\" y=\"8\" width=\"190\" height=\"108\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"530\" y=\"18\" width=\"46\" height=\"34\" rx=\"3\" fill=\"#fff\"/><line x1=\"553\" y1=\"18\" x2=\"553\" y2=\"52\"/><line x1=\"550\" y1=\"27\" x2=\"556\" y2=\"27\" stroke-width=\"2.5\"/><line x1=\"550\" y1=\"43\" x2=\"556\" y2=\"43\" stroke-width=\"2.5\"/></g><g fill=\"#1c1917\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\"><text x=\"107\" y=\"79\">1. Print 2-sided</text><text x=\"107\" y=\"97\" font-weight=\"400\" font-size=\"11\">Short-edge flip (Letter/A4)</text><text x=\"330\" y=\"79\">2. Fold in half</text><text x=\"330\" y=\"97\" font-weight=\"400\" font-size=\"11\">Align edges flat</text><text x=\"553\" y=\"79\">3. Staple spine</text><text x=\"553\" y=\"97\" font-weight=\"400\" font-size=\"11\">Ready for table &amp; class</text></g></svg>"
+        "<svg class=\"fold-svg\" viewBox=\"0 0 660 144\" role=\"img\" aria-label=\"3-step paper folding guide: print double-sided short edge, fold center, staple spine\"><g fill=\"none\" stroke=\"#1c1917\" stroke-width=\"1.8\"><rect x=\"10\" y=\"8\" width=\"202\" height=\"128\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"84\" y=\"18\" width=\"54\" height=\"36\" rx=\"3\" fill=\"#fff\"/><line x1=\"111\" y1=\"18\" x2=\"111\" y2=\"54\" stroke-dasharray=\"3 2\"/><rect x=\"229\" y=\"8\" width=\"202\" height=\"128\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"303\" y=\"18\" width=\"54\" height=\"36\" rx=\"3\" fill=\"#fff\"/><path d=\"M330 22 L330 50 M316 36 L344 36\"/><rect x=\"448\" y=\"8\" width=\"202\" height=\"128\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"522\" y=\"18\" width=\"54\" height=\"36\" rx=\"3\" fill=\"#fff\"/><line x1=\"549\" y1=\"18\" x2=\"549\" y2=\"54\"/><line x1=\"546\" y1=\"28\" x2=\"552\" y2=\"28\" stroke-width=\"2.5\"/><line x1=\"546\" y1=\"44\" x2=\"552\" y2=\"44\" stroke-width=\"2.5\"/></g><g fill=\"#1c1917\" font-family=\"system-ui,sans-serif\" font-size=\"24\" font-weight=\"700\" text-anchor=\"middle\"><text x=\"111\" y=\"86\">1. Print 2-side</text><text x=\"111\" y=\"118\" font-weight=\"400\">Short-edge</text><text x=\"330\" y=\"86\">2. Fold half</text><text x=\"330\" y=\"118\" font-weight=\"400\">Align edges</text><text x=\"549\" y=\"86\">3. Staple</text><text x=\"549\" y=\"118\" font-weight=\"400\">Ready book</text></g></svg>"
     } else {
-        "<svg class=\"fold-svg\" viewBox=\"0 0 660 124\" role=\"img\" aria-label=\"Guía visual en 3 pasos: imprimir doble cara borde corto, doblar al centro y engrapar lomo\"><g fill=\"none\" stroke=\"#1c1917\" stroke-width=\"1.5\"><rect x=\"12\" y=\"8\" width=\"190\" height=\"108\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"84\" y=\"18\" width=\"46\" height=\"34\" rx=\"3\" fill=\"#fff\"/><line x1=\"107\" y1=\"18\" x2=\"107\" y2=\"52\" stroke-dasharray=\"3 2\"/><rect x=\"235\" y=\"8\" width=\"190\" height=\"108\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"307\" y=\"18\" width=\"46\" height=\"34\" rx=\"3\" fill=\"#fff\"/><path d=\"M330 22 L330 48 M316 35 L344 35\"/><rect x=\"458\" y=\"8\" width=\"190\" height=\"108\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"530\" y=\"18\" width=\"46\" height=\"34\" rx=\"3\" fill=\"#fff\"/><line x1=\"553\" y1=\"18\" x2=\"553\" y2=\"52\"/><line x1=\"550\" y1=\"27\" x2=\"556\" y2=\"27\" stroke-width=\"2.5\"/><line x1=\"550\" y1=\"43\" x2=\"556\" y2=\"43\" stroke-width=\"2.5\"/></g><g fill=\"#1c1917\" font-family=\"system-ui,sans-serif\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\"><text x=\"107\" y=\"79\">1. Imprime doble cara</text><text x=\"107\" y=\"97\" font-weight=\"400\" font-size=\"11\">Volteo borde corto (Carta/A4)</text><text x=\"330\" y=\"79\">2. Dobla por mitad</text><text x=\"330\" y=\"97\" font-weight=\"400\" font-size=\"11\">Alinea las hojas</text><text x=\"553\" y=\"79\">3. Engrapa el lomo</text><text x=\"553\" y=\"97\" font-weight=\"400\" font-size=\"11\">Cuadernillo listo</text></g></svg>"
+        "<svg class=\"fold-svg\" viewBox=\"0 0 660 144\" role=\"img\" aria-label=\"Guía visual en 3 pasos: imprimir doble cara borde corto, doblar al centro y engrapar lomo\"><g fill=\"none\" stroke=\"#1c1917\" stroke-width=\"1.8\"><rect x=\"10\" y=\"8\" width=\"202\" height=\"128\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"84\" y=\"18\" width=\"54\" height=\"36\" rx=\"3\" fill=\"#fff\"/><line x1=\"111\" y1=\"18\" x2=\"111\" y2=\"54\" stroke-dasharray=\"3 2\"/><rect x=\"229\" y=\"8\" width=\"202\" height=\"128\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"303\" y=\"18\" width=\"54\" height=\"36\" rx=\"3\" fill=\"#fff\"/><path d=\"M330 22 L330 50 M316 36 L344 36\"/><rect x=\"448\" y=\"8\" width=\"202\" height=\"128\" rx=\"8\" fill=\"#f8f5f0\"/><rect x=\"522\" y=\"18\" width=\"54\" height=\"36\" rx=\"3\" fill=\"#fff\"/><line x1=\"549\" y1=\"18\" x2=\"549\" y2=\"54\"/><line x1=\"546\" y1=\"28\" x2=\"552\" y2=\"28\" stroke-width=\"2.5\"/><line x1=\"546\" y1=\"44\" x2=\"552\" y2=\"44\" stroke-width=\"2.5\"/></g><g fill=\"#1c1917\" font-family=\"system-ui,sans-serif\" font-size=\"24\" font-weight=\"700\" text-anchor=\"middle\"><text x=\"111\" y=\"86\">1. Doble cara</text><text x=\"111\" y=\"118\" font-weight=\"400\">Borde corto</text><text x=\"330\" y=\"86\">2. Doblar</text><text x=\"330\" y=\"118\" font-weight=\"400\">Por mitad</text><text x=\"549\" y=\"86\">3. Engrapar</text><text x=\"549\" y=\"118\" font-weight=\"400\">Listo uso</text></g></svg>"
     }
 }
 
 fn work_faq_pairs(work_id: &str, is_en: bool) -> &'static [(&'static str, &'static str)] {
     match (work_id, is_en) {
         ("felices", false) => &[
-            ("¿Puedo fotocopiar y repartir estas láminas en mi escuela o iglesia?", "Sí. Todo el cuaderno está en Dominio Público (CC0 1.0) y diseñado en negro puro sobre blanco para salir nítido en impresoras de hogar o papelerías económicas."),
-            ("¿Qué tamaño de papel conviene elegir: Carta o A4?", "Elige Carta (216 x 279 mm) en México, América y EE. UU., o A4 (210 x 297 mm) en Europa, África y Asia. Ambos generan exactamente 27 láminas sin recortes."),
-            ("¿Necesito cuenta o internet en la papelería para imprimirlo?", "No. Puedes generar el PDF directamente en tu navegador sin registro y llevarlo en memoria USB o WhatsApp a cualquier centro de copiado."),
+            ("Copia libre en escuela o iglesia", "Sí. Todo el cuaderno es libre (CC0). Sale claro en casa o papelería común."),
+            ("Papel Carta o A4", "Usa Carta en América y EE. UU. Usa A4 en Europa, África y Asia. Los dos traen 27 hojas sin cortes."),
+            ("Sin cuenta ni red en papelería", "Sí. Bajas el PDF desde tu celular sin cuenta. Luego lo llevas en USB o WhatsApp."),
         ],
         ("felices", true) => &[
-            ("Can churches, schools, and families photocopy these coloring sheets freely?", "Yes. All 27 plates are dedicated to the Public Domain (CC0 1.0) with crisp pure-black line art engineered for inexpensive home printers and copy shops."),
-            ("Should I download US Letter or ISO A4?", "Pick US Letter (8.5 x 11 in) across North and Latin America, or ISO A4 (210 x 297 mm) everywhere else. Both fit all 27 plates cleanly without cropping."),
-            ("Do I need an account or live internet at the print shop?", "No. Generate the PDF locally in your browser with zero sign-up and bring it on a USB drive to any local copy shop."),
+            ("Can I copy these pages for free?", "Yes. All 27 pages are free (CC0 1.0). Bold black lines copy well on cheap paper."),
+            ("Letter or A4 paper?", "Pick Letter in the US and Latin America. Pick A4 elsewhere. Both fit all 27 pages cleanly."),
+            ("Need an account or Wi-Fi at the shop?", "No. Make the PDF on your phone, put it on a USB drive, and print anywhere."),
         ],
         ("evangelios", false) => &[
-            ("¿Cómo están organizados los manuales de los 4 Evangelios?", "Cada Evangelio (Marcos, Mateo, Lucas y Juan) se ofrece como libro continuo en 104 encuentros completos sin capítulos saltados, ideal para leer en mesa o en grupo."),
-            ("¿Cuántas hojas gasta imprimir una lección o cuadernillo?", "Una lección semanal ocupa de 2 a 4 hojas frente y vuelta. Cada cuadernillo doblado está acotado a un máximo de 16 hojas para engraparse fácil en el centro."),
-            ("¿Puedo imprimir edición bilingüe para comunidades o familias?", "Sí. Desde el mostrador puedes activar lectura paralela en 253 lenguas, incluida la vista bilingüe con español o lenguas indígenas de México."),
+            ("Orden de los 4 Evangelios", "Cada libro va seguido en 104 partes sin saltos. Sirve para leer en mesa o en grupo."),
+            ("Cuántas hojas usa cada guía", "Una parte semanal usa 2 a 4 hojas. Cada folleto tiene máximo 16 hojas para grapar fácil."),
+            ("Edición en dos idiomas", "Sí. Puedes juntar dos lenguas lado a lado en 253 idiomas para leer en familia."),
         ],
         _ => &[
-            ("How are the Four Gospels printable manuals structured?", "Mark, Matthew, Luke, and John are organized into 104 continuous encounters with zero skipped chapters, built for 1-year or 2-year table reading."),
-            ("How many sheets does a weekly handout or folded booklet take?", "A single weekly lesson uses 2 to 4 sheets, and folded saddle-stitch booklets stay capped at 16 sheets so standard staplers bind them cleanly."),
-            ("Can I print parallel bilingual Gospels for multi-generational homes?", "Yes. Open any Gospel in the web printer and pair any of the 253 supported living languages side by side before exporting to PDF."),
+            ("How are the Four Gospels laid out?", "Mark, Matthew, Luke, and John run in 104 short parts with no skips. Great for 1-year or 2-year group study."),
+            ("How many sheets does a booklet take?", "A weekly part uses 2 to 4 sheets. Each booklet stays at 16 sheets or less so a normal stapler works."),
+            ("Can I print two languages side by side?", "Yes. Open the printer and pair any two of 253 languages before you save the PDF."),
         ],
     }
 }
@@ -339,17 +339,17 @@ fn render_work_extra_html(spec: &WorkLandingPageSpec) -> String {
             ));
         } else {
             out.push_str(&format!(
-                "<h2>Vista previa de las láminas para colorear</h2>\
+                "<h2>Hojas para pintar (Mateo 5)</h2>\
                  <div class=\"pv-grid\">\
-                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/06.jpg\" alt=\"Lámina 6 para colorear Mateo 5:3a Bienaventurados los pobres en espíritu PDF\"><figcaption>Lámina 6 · Pobres en espíritu (Mateo 5:3a)</figcaption></figure>\
-                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/08.jpg\" alt=\"Lámina 8 para colorear Mateo 5:4a Los que lloran serán consolados PDF\"><figcaption>Lámina 8 · Los que lloran (Mateo 5:4a)</figcaption></figure>\
-                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/10.jpg\" alt=\"Lámina 10 para colorear Mateo 5:5a Bienaventurados los mansos PDF\"><figcaption>Lámina 10 · Los mansos (Mateo 5:5a)</figcaption></figure>\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/06.jpg\" alt=\"Lámina 6 para pintar Mateo 5:3a\"><figcaption>Hoja 6 · Pobres de fe (Mt 5:3)</figcaption></figure>\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/08.jpg\" alt=\"Lámina 8 para pintar Mateo 5:4a\"><figcaption>Hoja 8 · Los que lloran (Mt 5:4)</figcaption></figure>\
+                 <figure><img loading=\"lazy\" decoding=\"async\" width=\"300\" height=\"388\" src=\"{r}assets/felices/plates/10.jpg\" alt=\"Lámina 10 para pintar Mateo 5:5a\"><figcaption>Hoja 10 · Los mansos (Mt 5:5)</figcaption></figure>\
                  </div>\
-                 <h2>Guía completa de las 27 láminas (Mateo 5:1–12)</h2>\
+                 <h2>Guía de las 27 hojas (Mateo 5)</h2>\
                  <ul class=\"facts\">\
-                 <li><strong>Láminas 1–11 (Portada y Mateo 5:2–5):</strong> Portada, guardas, separador, apertura, pobres en espíritu, consuelo y mansedumbre.</li>\
-                 <li><strong>Láminas 12–19 (Mateo 5:6–9):</strong> Hambre de justicia, misericordia, limpieza de corazón y pacificadores.</li>\
-                 <li><strong>Láminas 20–27 (Mateo 5:10–12, 5:1 y colofón):</strong> Firmeza, gozo, subida al monte y colofón final.</li>\
+                 <li><strong>Hojas 1–11:</strong> Tapa, paz y dichos de fe (Mt 5:2–5).</li>\
+                 <li><strong>Hojas 12–19:</strong> Sed del bien, perdón y paz (Mt 5:6–9).</li>\
+                 <li><strong>Hojas 20–27:</strong> Gozo, monte y cierre (Mt 5:10–12).</li>\
                  </ul>",
                 r = escape_html(spec.rel_root)
             ));
@@ -360,7 +360,9 @@ fn render_work_extra_html(spec: &WorkLandingPageSpec) -> String {
         let luk_sh = crate::seo_pillar_enrichment::compute_duplex_sheet_budget(30, true);
         let jhn_sh = crate::seo_pillar_enrichment::compute_duplex_sheet_budget(24, true);
         out.push_str(&format!(
-            "<h2>The Four Gospels Included for Printing (Letter / A4)</h2>\
+            "<h2>Open Booklet Preview (Letter / A4)</h2>\
+             <svg class=\"pv-svg\" viewBox=\"0 0 600 190\" role=\"img\" aria-label=\"Open Gospel booklet preview\"><g stroke=\"#1c1917\" stroke-width=\"1.4\"><rect x=\"24\" y=\"16\" width=\"276\" height=\"158\" rx=\"4\" fill=\"#faf8f4\"/><rect x=\"300\" y=\"16\" width=\"276\" height=\"158\" rx=\"4\" fill=\"#fff\"/></g><line x1=\"300\" y1=\"16\" x2=\"300\" y2=\"174\" stroke=\"#69300c\" stroke-dasharray=\"4 3\"/><g fill=\"#1c1917\"><rect x=\"296\" y=\"54\" width=\"8\" height=\"3\"/><rect x=\"296\" y=\"122\" width=\"8\" height=\"3\"/></g><g font-family=\"system-ui,sans-serif\" text-anchor=\"middle\" fill=\"#4a4036\" font-size=\"22\"><text x=\"162\" y=\"64\" font-size=\"26\" font-weight=\"700\" fill=\"#1c1917\">Mark · Matt</text><text x=\"162\" y=\"100\">104 parts</text><text x=\"162\" y=\"136\">Letter / A4</text></g><text x=\"320\" y=\"48\" font-size=\"22\" font-weight=\"700\" fill=\"#69300c\">11.5 pt · B&amp;W</text><path d=\"M320 72h230M320 92h212M320 112h230M320 132h196\" stroke=\"#1c1917\" stroke-width=\"2\"/><text x=\"560\" y=\"162\" text-anchor=\"end\" font-size=\"22\" fill=\"#4a4036\">p.1</text></svg>\
+             <h2>The Four Gospels Included for Printing (Letter / A4)</h2>\
              <table class=\"gtbl\"><thead><tr><th>Gospel</th><th>Chapters</th><th>Key Focus</th><th>Folded booklet</th></tr></thead><tbody>\
              <tr><td>Mark</td><td>16</td><td>Fast-paced action &amp; service</td><td>{mrk_sh} sheets</td></tr>\
              <tr><td>Matthew</td><td>28</td><td>Sermon on the Mount &amp; Kingdom</td><td>{mat_sh} sheets</td></tr>\
@@ -374,16 +376,18 @@ fn render_work_extra_html(spec: &WorkLandingPageSpec) -> String {
         let luk_sh = crate::seo_pillar_enrichment::compute_duplex_sheet_budget(30, true);
         let jhn_sh = crate::seo_pillar_enrichment::compute_duplex_sheet_budget(24, true);
         out.push_str(&format!(
-            "<h2>Los cuatro Evangelios incluidos para imprimir (Carta / A4)</h2>\
-             <table class=\"gtbl\"><thead><tr><th>Evangelio</th><th>Capítulos</th><th>Enfoque principal</th><th>Cuadernillo dúplex</th></tr></thead><tbody>\
-             <tr><td>Marcos</td><td>16</td><td>Servicio, acción y camino de Jesús</td><td>{mrk_sh} hojas</td></tr>\
-             <tr><td>Mateo</td><td>28</td><td>Sermón del Monte y Reino</td><td>{mat_sh} hojas</td></tr>\
-             <tr><td>Lucas</td><td>24</td><td>Parábolas, compasión y oración</td><td>{luk_sh} hojas</td></tr>\
-             <tr><td>Juan</td><td>21</td><td>Señales, Luz y Palabra de Vida</td><td>{jhn_sh} hojas</td></tr>\
+            "<h2>Vista de folleto abierto (Carta / A4)</h2>\
+             <svg class=\"pv-svg\" viewBox=\"0 0 600 190\" role=\"img\" aria-label=\"Vista de folleto abierto\"><g stroke=\"#1c1917\" stroke-width=\"1.4\"><rect x=\"24\" y=\"16\" width=\"276\" height=\"158\" rx=\"4\" fill=\"#faf8f4\"/><rect x=\"300\" y=\"16\" width=\"276\" height=\"158\" rx=\"4\" fill=\"#fff\"/></g><line x1=\"300\" y1=\"16\" x2=\"300\" y2=\"174\" stroke=\"#69300c\" stroke-dasharray=\"4 3\"/><g fill=\"#1c1917\"><rect x=\"296\" y=\"54\" width=\"8\" height=\"3\"/><rect x=\"296\" y=\"122\" width=\"8\" height=\"3\"/></g><g font-family=\"system-ui,sans-serif\" text-anchor=\"middle\" fill=\"#4a4036\" font-size=\"22\"><text x=\"162\" y=\"64\" font-size=\"26\" font-weight=\"700\" fill=\"#1c1917\">Marcos · Mateo</text><text x=\"162\" y=\"100\">104 partes</text><text x=\"162\" y=\"136\">Carta / A4</text></g><text x=\"320\" y=\"48\" font-size=\"22\" font-weight=\"700\" fill=\"#69300c\">11.5 pt · Negro</text><path d=\"M320 72h230M320 92h212M320 112h230M320 132h196\" stroke=\"#1c1917\" stroke-width=\"2\"/><text x=\"560\" y=\"162\" text-anchor=\"end\" font-size=\"22\" fill=\"#4a4036\">p.1</text></svg>\
+             <h2>Los cuatro Evangelios en papel</h2>\
+             <table class=\"gtbl\"><thead><tr><th>Libro</th><th>Partes</th><th>Tema</th><th>Folleto</th></tr></thead><tbody>\
+             <tr><td>Marcos</td><td>16</td><td>Obra y ayuda</td><td>{mrk_sh} hojas</td></tr>\
+             <tr><td>Mateo</td><td>28</td><td>Monte y Reino</td><td>{mat_sh} hojas</td></tr>\
+             <tr><td>Lucas</td><td>24</td><td>Fe y perdón</td><td>{luk_sh} hojas</td></tr>\
+             <tr><td>Juan</td><td>21</td><td>Luz y vida</td><td>{jhn_sh} hojas</td></tr>\
              </tbody></table>"
         ));
     }
-    let faq_heading = if is_en { "Frequently Asked Questions" } else { "Preguntas frecuentes" };
+    let faq_heading = if is_en { "Frequently Asked Questions" } else { "Dudas comunes" };
     out.push_str(&format!("<h2>{}</h2>", faq_heading));
     for (q, a) in work_faq_pairs(spec.work_id, is_en) {
         out.push_str(&format!(

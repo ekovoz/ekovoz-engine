@@ -400,6 +400,7 @@ export async function collectBlockAndTandaVerses({
   activeBlockSpec = null,
   activeBlockNumber = 1,
   targetMacroPlans = [],
+  presetBooks = null,
   fullBookVerses = [],
   fetchBookEntries,
   filterBookEntriesRange,
@@ -425,19 +426,29 @@ export async function collectBlockAndTandaVerses({
   }
   const tandaVerses = [];
   const seenBooks = new Set();
-  for (const mtStep of targetMacroPlans) {
-    const macroBooks = Array.isArray(mtStep?.booksIncluded) && mtStep.booksIncluded.length > 0 ? mtStep.booksIncluded : [activeBook];
-    for (const targetBook of macroBooks) {
-      if (seenBooks.has(targetBook)) continue;
+  if (Array.isArray(presetBooks) && presetBooks.length > 0) {
+    for (const rawBook of presetBooks) {
+      const targetBook = normUsfmBook(rawBook);
+      if (!targetBook || seenBooks.has(targetBook)) continue;
       seenBooks.add(targetBook);
       for (const item of await fetchBookEntries(targetBook)) tandaVerses.push(item);
+    }
+  } else {
+    for (const mtStep of targetMacroPlans) {
+      const macroBooks = Array.isArray(mtStep?.booksIncluded) && mtStep.booksIncluded.length > 0 ? mtStep.booksIncluded : [activeBook];
+      for (const rawBook of macroBooks) {
+        const targetBook = normUsfmBook(rawBook);
+        if (!targetBook || seenBooks.has(targetBook)) continue;
+        seenBooks.add(targetBook);
+        for (const item of await fetchBookEntries(targetBook)) tandaVerses.push(item);
+      }
     }
   }
   if (tandaVerses.length === 0) {
     for (const item of fullBookVerses) tandaVerses.push(item);
   }
   return {
-    dose2Payload: blockVerses.length > 0 ? blockVerses : fullBookVerses,
+    dose2Payload: blockVerses.length > 0 ? blockVerses : (fullBookVerses.length > 0 ? fullBookVerses : tandaVerses),
     tandaVerses,
   };
 }
@@ -448,6 +459,7 @@ export async function collectBlockAndTandaVerses({
 export async function executeDose2And3WorkerDispatch({
   state,
   effectiveLang,
+  script = "",
   activeBook,
   activeBlockSpec,
   activeMacroTanda,
@@ -529,6 +541,7 @@ export async function executeDose2And3WorkerDispatch({
   }
   const baseJob = {
     lang: effectiveLang,
+    ...(script ? { script } : {}),
     editionId: activeEditionId,
     editionRenderSpec: activeRenderSpec,
     columns: activeCols,
@@ -674,20 +687,31 @@ export function bindUnifiedDoseScopeSelector({ state, targetDoc, getEl, hydrateP
   if (scopeSel && state.selectedNaturalStagePreset && !scopeSel.value?.startsWith?.("preset:")) {
     scopeSel.value = `preset:${state.selectedNaturalStagePreset}`;
   }
-  const syncDoseScope = () => {
+  const syncDoseScope = ({ isUserChange = false } = {}) => {
     const fallbackScope = state.selectedNaturalStagePreset ? `preset:${state.selectedNaturalStagePreset}` : (state.activeDoseScope || "1");
     const rawScope = String(scopeSel?.value || fallbackScope);
     if (rawScope.startsWith("preset:")) {
-      state.selectedNaturalStagePreset = rawScope.slice(7);
+      const nextPreset = rawScope.slice(7);
+      const changed = state.selectedNaturalStagePreset !== nextPreset;
+      state.selectedNaturalStagePreset = nextPreset;
       state.activeDoseScope = "3";
       state.activeDose = 3;
-      state.userRequestedPdfBuild = true;
-      state.generateFull66BookBible = false;
-      state.lastHydratedWorkerTandaKey = "";
+      state.generateFull66BookBible = nextPreset === "biblia66";
+      if (isUserChange || changed) {
+        state.lastHydratedWorkerTandaKey = "";
+        state.dose3ObjectUrl = "";
+        state._dose3Streamed16Of16 = false;
+        state._dose3CompiledScope = "";
+        state._dose3CompiledBooksCount = 0;
+      }
     } else {
       state.activeDoseScope = rawScope;
       state.activeDose = Number(rawScope) || state.activeDose || 1;
       state.selectedNaturalStagePreset = "";
+      if (isUserChange && rawScope === "3") {
+        state.generateFull66BookBible = false;
+        state.lastHydratedWorkerTandaKey = "";
+      }
     }
     const active = String(state.activeDoseScope || "1");
     doseCardsHost?.querySelectorAll?.("[data-dose]")?.forEach?.((c) => {
@@ -700,9 +724,9 @@ export function bindUnifiedDoseScopeSelector({ state, targetDoc, getEl, hydrateP
   };
   if (scopeSel && typeof scopeSel.addEventListener === "function" && !scopeSel._scopeBound) {
     scopeSel._scopeBound = true;
-    scopeSel.addEventListener("change", async () => {
-      syncDoseScope();
-      await hydratePrintDrawerPanels?.(targetDoc);
+    scopeSel.addEventListener("change", () => {
+      syncDoseScope({ isUserChange: true });
+      syncDose2AndDose3LinksForActiveLang({ state, targetDoc, getEl });
     });
   }
   syncDoseScope();
@@ -726,22 +750,39 @@ export function bindDose2And3LazySynthLinks({
     linkEl.addEventListener("click", async (ev) => {
       if (linkEl._directSynthesizedClick) return;
       const curHref = String(linkEl.getAttribute?.("href") || linkEl.href || "");
+      const activePreset = String(state.selectedNaturalStagePreset || "").trim();
+      const expectedScope = activePreset && activePreset !== "biblia66" ? `preset:${activePreset}` : "full66";
       const needsSynth = !curHref || curHref.startsWith("#") || curHref.startsWith("data:") ||
-        (linkId === "linkDose2BlockPdf" ? !state.dose2ObjectUrl : !state.dose3ObjectUrl || !state._dose3Streamed16Of16);
+        (linkId === "linkDose2BlockPdf"
+          ? !state.dose2ObjectUrl
+          : !state.dose3ObjectUrl || state._dose3CompiledScope !== expectedScope || (expectedScope === "full66" && !state._dose3Streamed16Of16));
       if (!needsSynth) return;
       ev?.preventDefault?.();
       if (linkId === "linkDose3FullBiblePdf") {
-        state.fullBible16MacroTandasPlan = planSequential16MacroTandasGeneration({
-          lang: state.effectiveCorpusLang || state.lang || "es",
-          columns: state.columns || 2,
-          fontPt: state.fontSizePt || 9.5,
-          paper: state.paperFormat || "a4",
-          dir: isRtlLocale(state.lang) ? "rtl" : "ltr",
-        });
-        state.generateFull66BookBible = true;
+        if (activePreset && activePreset !== "biblia66") {
+          state.userRequestedPdfBuild = true;
+          state.generateFull66BookBible = false;
+        } else {
+          state.fullBible16MacroTandasPlan = planSequential16MacroTandasGeneration({
+            lang: state.effectiveCorpusLang || state.lang || "es",
+            columns: state.columns || 2,
+            fontPt: state.fontSizePt || 9.5,
+            paper: state.paperFormat || "a4",
+            dir: isRtlLocale(state.lang) ? "rtl" : "ltr",
+          });
+          state.userRequestedPdfBuild = true;
+          state.generateFull66BookBible = true;
+        }
+      } else {
+        state.userRequestedPdfBuild = true;
       }
       state.lastHydratedWorkerTandaKey = "";
-      try { await hydratePrintDrawerPanels?.(targetDoc); } finally { if (linkId === "linkDose3FullBiblePdf") state.generateFull66BookBible = false; }
+      try {
+        await hydratePrintDrawerPanels?.(targetDoc);
+      } finally {
+        if (linkId === "linkDose3FullBiblePdf") state.generateFull66BookBible = false;
+        state.userRequestedPdfBuild = false;
+      }
       const readyHref = linkId === "linkDose2BlockPdf"
         ? (state.dose2ObjectUrl || String(linkEl.getAttribute?.("href") || linkEl.href || ""))
         : (state.dose3ObjectUrl || String(linkEl.getAttribute?.("href") || linkEl.href || ""));
@@ -1039,7 +1080,28 @@ export function bindImpositionAndLayoutButtons({
     const curDir = ["ar", "fa", "he", "ur", "ug", "ps", "sd"].includes(String(state?.lang || "").toLowerCase())
       ? "rtl"
       : "ltr";
-    const impParams = { totalPages: 16, paperThicknessMm: 0.09, rtl: curDir === "rtl" };
+    const curIsEn = String(state?.uiLocale || "es").trim().toLowerCase().startsWith("en");
+    const scopeEl = typeof getEl === "function"
+      ? getEl("doseScopeSelect", targetDoc)
+      : targetDoc?.getElementById?.("doseScopeSelect");
+    const rawScope = String(
+      scopeEl?.value ||
+      (state?.selectedNaturalStagePreset ? `preset:${state.selectedNaturalStagePreset}` : state?.activeDoseScope || "1")
+    );
+    const estPages = rawScope === "1"
+      ? 4
+      : rawScope === "2"
+        ? 16
+        : rawScope === "preset:evangelios4"
+          ? 80
+          : rawScope === "preset:nt27"
+            ? 280
+            : rawScope === "preset:salmosProverbios"
+              ? 120
+              : rawScope === "3"
+                ? 1200
+                : 16;
+    const impParams = { totalPages: estPages, paperThicknessMm: 0.09, rtl: curDir === "rtl" };
     const imp = typeof overrideImpositionPlan === "function"
       ? overrideImpositionPlan(impParams)
       : computeSaddleStitchImpositionPlan(impParams);
@@ -1052,7 +1114,6 @@ export function bindImpositionAndLayoutButtons({
         uiLocale: state?.uiLocale || "es",
       })
       : { summaryText: `${curFontPt}pt · ${curCols} col · ${curPaper}` };
-    const curIsEn = String(state?.uiLocale || "es").trim().toLowerCase().startsWith("en");
     const svgDiagram = renderImpositionDuplexSvgDiagram({
       uiLocale: state?.uiLocale || "es",
       dir: curDir,
@@ -1061,17 +1122,17 @@ export function bindImpositionAndLayoutButtons({
       orientation: curOrientation,
       paperFormat: curPaper,
       duplex: curDuplex,
-      totalPages: 4,
+      totalPages: estPages,
       simpleCaption: false,
     });
     const summaryBanner = curIsEn
-      ? `<div class="ek-meta ek-mt-xs" data-reactive-imposition="true"><strong>${imp.sheetCount} folded sheets · Constant folio ${imp.folioSumConstant}</strong> · ${escapeSimple(budgetCalc.summaryText)}</div>`
-      : `<div class="ek-meta ek-mt-xs" data-reactive-imposition="true"><strong>${imp.sheetCount} pliegos doblados · Folio constante ${imp.folioSumConstant}</strong> · ${escapeSimple(budgetCalc.summaryText)}</div>`;
+      ? `<div class="ek-meta ek-mt-xs" data-reactive-imposition="true" data-estimated-pages="${estPages}" data-scope="${escapeSimple(rawScope)}"><strong>${imp.sheetCount} folded sheets · ${estPages} pp. · Constant folio ${imp.folioSumConstant}</strong> · ${escapeSimple(budgetCalc.summaryText)}</div>`
+      : `<div class="ek-meta ek-mt-xs" data-reactive-imposition="true" data-estimated-pages="${estPages}" data-scope="${escapeSimple(rawScope)}"><strong>${imp.sheetCount} pliegos doblados · ${estPages} págs. · Folio constante ${imp.folioSumConstant}</strong> · ${escapeSimple(budgetCalc.summaryText)}</div>`;
     const legacyPreview = typeof renderImpositionAndLayoutPreviewHtml === "function"
       ? renderImpositionAndLayoutPreviewHtml({
         mode: resolvedMode,
         paper: curPaper,
-        pageCount: 16,
+        pageCount: estPages,
         columns: curCols,
         fontPt: curFontPt,
         orientation: curOrientation,
@@ -1085,6 +1146,7 @@ export function bindImpositionAndLayoutButtons({
 
   if (typeof getEl === "function") {
     for (const ctrlId of [
+      "doseScopeSelect",
       "kindleFontSizeSlider",
       "kindleColumnSelector",
       "kindlePaperFormatSelector",

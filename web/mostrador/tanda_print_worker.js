@@ -722,7 +722,9 @@ export async function runWorkerTandaJob(payload = {}, emitProgress = () => { }) 
   const slicePagesTarget = cappedMaxPages === 0 || cappedMaxPages > 50 ? 25 : cappedMaxPages;
   const versesPerTanda = Math.max(40, slicePagesTarget * 22);
   const totalTandas = Math.max(1, Math.ceil(Math.max(1, entries.length) / versesPerTanda));
-  const fontFile = resolveFontFileForLangOrScript(lang, script);
+  const sampleText = Array.isArray(entries) ? entries.slice(0, 8).map((e) => e?.text || "").join(" ") : "";
+  const resolvedScript = resolveScriptIso15924ForLang(lang, script, sampleText);
+  const fontFile = resolveFontFileForLangOrScript(lang, resolvedScript, sampleText);
   const explicitBridgeFontFile = String(bridgeFontFile || "").trim();
   const effectiveBridgeFontFile = explicitBridgeFontFile || "CharisSIL-Regular.ttf";
   const explicitTertiaryFontFile = String(tertiaryFontFile || "").trim();
@@ -779,8 +781,6 @@ export async function runWorkerTandaJob(payload = {}, emitProgress = () => { }) 
 
   const paperCode = encodePaperFormatCode(paper, orientation);
   const isLetter = (paperCode & 0x7f) === 1;
-  const sampleText = Array.isArray(entries) ? entries.slice(0, 8).map((e) => e?.text || "").join(" ") : "";
-  const resolvedScript = resolveScriptIso15924ForLang(lang, script, sampleText);
   const isRtl =
     String(dir || "ltr").toLowerCase() === "rtl" ||
     ["Arab", "Aran", "Hebr", "Syrc", "Thaa"].includes(resolvedScript);

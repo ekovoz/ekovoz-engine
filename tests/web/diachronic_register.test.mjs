@@ -279,4 +279,105 @@ test("Stage 0 modernization cleanly diverges intergeneracional from 1909 clasica
   assert.match(modernizeVerseDiachronic("De cierto, de cierto te digo, Rabbí.").modernizedText, /Te digo con toda certeza, Rabí\./);
   assert.match(modernizeVerseDiachronic("ALEPH. Bienaventurados los perfectos de camino.").modernizedText, /^Alef · /);
 });
+
+test("Mobile popover z-index exceeds top-bar-shell and language/appearance overlays stay strictly XOR", async () => {
+  const css = fs.readFileSync(path.join(REPO_ROOT, "web/mostrador.css"), "utf8");
+  const topBarMatch = css.match(/\.top-bar-shell\{[^}]*z-index:(\d+)/);
+  const popMatch = css.match(/#appearancePopover:not\(\[hidden\]\)\{[^}]*z-index:(\d+)/);
+  assert.ok(topBarMatch && popMatch, "Both .top-bar-shell and #appearancePopover z-index rules must exist");
+  assert.ok(Number(popMatch[1]) > Number(topBarMatch[1]), `#appearancePopover z-index (${popMatch[1]}) must exceed .top-bar-shell (${topBarMatch[1]})`);
+  assert.doesNotMatch(css, /#appearancePopover:not\(\[hidden\]\)\{[^}]*top:56px/);
+
+  const { bindRegisterAndBridgeControls } = await import("../../web/mostrador/polyglot_picker_view.js");
+  const { bindChromeAndPlaneEvents } = await import("../../web/mostrador/surface_compositor.js");
+
+  const mkMultiEl = (id, init = {}) => {
+    const attrs = { ...(init.attrs || {}) };
+    const listeners = {};
+    return {
+      id,
+      hidden: Boolean(init.hidden),
+      open: Boolean(init.open),
+      style: { setProperty() {} },
+      textContent: "",
+      innerHTML: "",
+      value: "",
+      classList: { toggle() {} },
+      setAttribute(k, v) { attrs[k] = String(v); },
+      getAttribute(k) { return attrs[k] ?? null; },
+      removeAttribute(k) { delete attrs[k]; },
+      contains(tgt) { return tgt === this; },
+      getBoundingClientRect() { return init.rect || { top: 6, bottom: 58, left: 0, right: 352 }; },
+      addEventListener(ev, fn) { (listeners[ev] ||= []).push(fn); },
+      dispatch(ev, evtObj = {}) { for (const fn of listeners[ev] || []) fn(evtObj); },
+      showModal() { this.open = true; attrs.open = ""; },
+      close() { this.open = false; delete attrs.open; },
+    };
+  };
+
+  const badge = mkMultiEl("activeRegisterModeBadge");
+  const langDlg = mkMultiEl("languagePickerDialog", { open: false });
+  const scriptDet = mkMultiEl("pickerScriptDetails", { open: false });
+  const corpusBtn = mkMultiEl("sovereignCorpusLangBtn");
+  const appBtn = mkMultiEl("btnAppearanceMenu", { rect: { top: 8, bottom: 56, left: 300, right: 348 } });
+  const appPop = mkMultiEl("appearancePopover", { hidden: true });
+  const topBar = mkMultiEl("sovereignTopBar", { rect: { top: 6, bottom: 58, left: 8, right: 296 } });
+  const nodes = new Map([
+    ["activeRegisterModeBadge", badge],
+    ["languagePickerDialog", langDlg],
+    ["pickerScriptDetails", scriptDet],
+    ["sovereignCorpusLangBtn", corpusBtn],
+    ["btnAppearanceMenu", appBtn],
+    ["appearancePopover", appPop],
+    ["sovereignTopBar", topBar],
+  ]);
+  const doc = {
+    body: mkMultiEl("body"),
+    documentElement: mkMultiEl("html"),
+    defaultView: { innerWidth: 360 },
+    getElementById: (id) => nodes.get(id) || null,
+    addEventListener() {},
+  };
+  const state = { lang: "es", register: "clasica", uiLocale: "es", activeWork: "biblia", activeModal: null };
+  let legacyAppOpened = 0;
+  let moreClosed = 0;
+  state.closeMoreWorkActionsPopover = () => { moreClosed += 1; };
+
+  bindRegisterAndBridgeControls({
+    state,
+    targetDoc: doc,
+    getEl: (id) => nodes.get(id) || null,
+    openAppearancePopover: () => { legacyAppOpened += 1; },
+  });
+  badge.dispatch("click");
+  assert.equal(legacyAppOpened, 0, "#activeRegisterModeBadge must never invoke legacy openAppearancePopover");
+  assert.equal(langDlg.open, true, "#activeRegisterModeBadge must open #languagePickerDialog");
+  assert.equal(scriptDet.open, true, "#pickerScriptDetails must open inside #languagePickerDialog");
+
+  // Re-wire chrome bindings and verify strict XOR between #btnAppearanceMenu and #sovereignCorpusLangBtn
+  langDlg.open = false;
+  bindChromeAndPlaneEvents({
+    state,
+    targetDoc: doc,
+    getEl: (id) => nodes.get(id) || null,
+  });
+  corpusBtn.dispatch("click");
+  assert.equal(langDlg.open, true);
+  assert.equal(appPop.hidden, true);
+  assert.equal(moreClosed, 1, "Opening #languagePickerDialog must close #moreWorkActionsPopover");
+  assert.equal(corpusBtn.getAttribute("aria-expanded"), "true");
+
+  appBtn.dispatch("click");
+  assert.equal(appPop.hidden, false);
+  assert.equal(langDlg.open, false, "Opening #appearancePopover must close #languagePickerDialog");
+  assert.equal(corpusBtn.getAttribute("aria-expanded"), "false");
+  assert.equal(appBtn.getAttribute("aria-expanded"), "true");
+  assert.equal(appPop.style.top, "64px");
+
+  corpusBtn.dispatch("click");
+  assert.equal(appPop.hidden, true, "Opening #languagePickerDialog must close #appearancePopover");
+  assert.equal(langDlg.open, true);
+  assert.equal(appBtn.getAttribute("aria-expanded"), "false");
+  assert.equal(corpusBtn.getAttribute("aria-expanded"), "true");
+});
 }
